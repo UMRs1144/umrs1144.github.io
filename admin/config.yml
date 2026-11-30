@@ -178,8 +178,8 @@ collections:
           - { name: lien, label: "Lien (DOI)", widget: string }
           - { name: pmid, label: PMID, widget: string, required: false }
           - { name: langue, label: "Langue du titre et du résumé (en, fr)", widget: string, default: en, required: false }
-          - { name: resume, label: "Résumé (verbatim, articles en licence libre)", widget: markdown, required: false }
-          - { name: description, label: "Principaux résultats (rédigés, articles sous licence de l'éditeur)", widget: markdown, required: false, hint: "Utilisé quand le résumé ne peut pas être reproduit. Rédiger d'après l'article." }
+          - { name: resume, label: "Résumé (verbatim, articles en licence libre)", widget: text, required: false, hint: "Texte brut ; **gras** accepté ; une ligne vide sépare les paragraphes." }
+          - { name: description, label: "Principaux résultats (rédigés, articles sous licence de l'éditeur)", widget: text, required: false, hint: "Texte brut, **gras** accepté. Utilisé quand le résumé ne peut pas être reproduit. Rédiger d'après l'article." }
           - name: acces
             label: Accès
             widget: select

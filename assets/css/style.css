@@ -883,3 +883,61 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--header-h, 73px) + 64px)
 .tf-axes { display: flex; flex-direction: column; gap: .3rem; }
 .tf-axes span { position: relative; padding-left: 1rem; font-size: .9rem; line-height: 1.45; color: var(--ink-soft); }
 .tf-axes span::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--team, var(--brand)); }
+
+/* ---------------------------------------------------------------------------
+   Audit UX (2026-11-30)
+   --------------------------------------------------------------------------- */
+/* Liens vers l'extérieur : la flèche reste à droite au lieu de passer seule à la ligne */
+.link-list a { position: relative; padding-right: 2.4rem; }
+.link-list a::after { content: "\2197"; position: absolute; right: .95rem; top: .75rem; font-weight: 400; }
+
+/* Textes de moins de 12 px portés à 12-12,5 px */
+.badge { font-size: .75rem; }
+.person-card-role, .person-mail { font-size: .78rem; }
+.person-card-topic { font-size: .76rem; }
+.featured-card-kicker { font-size: .76rem; }
+.featured-figure figcaption { font-size: .78rem; }
+.avatar-thumb { font-size: .75rem; }
+
+/* Résumé des publications phares : replié avec un fondu et un bouton (sans JavaScript : zone défilante) */
+html.js .featured-abstract.is-clamped { max-height: 15em; overflow: hidden; padding-right: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
+html.js .featured-abstract.is-open { max-height: none; overflow: visible; padding-right: 0; }
+.featured-more { display: inline-flex; align-items: center; gap: .35rem; margin: .5rem 0 0; padding: .35rem 0; border: 0; background: none; font: inherit; font-size: .86rem; font-weight: 700; color: #fff; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.featured-more:hover { color: var(--brand-rose); }
+.featured-more::after { content: "\25BE"; text-decoration: none; display: inline-block; transition: transform .2s ease; }
+.featured-more[aria-expanded="true"]::after { transform: rotate(180deg); }
+
+/* Bouton « retour en haut » (pages longues, ajouté par main.js) */
+.to-top { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40;
+  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #fff; background: var(--brand); color: #fff;
+  box-shadow: 0 8px 22px rgba(42, 12, 24, .3); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+.to-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.to-top:hover { background: var(--brand-deep); }
+.to-top svg { width: 20px; height: 20px; }
+
+/* Pages d'équipe : quand la colonne de droite passe sous le texte, la liste des membres y ferait doublon */
+@media (max-width: 980px) {
+  .aside-members-title, .aside-groups { display: none; }
+}
+
+@media (max-width: 620px) {
+  /* Accueil : l'emblème n'occupe plus tout un écran de téléphone */
+  .hero-grid { gap: 1.6rem; }
+  .hero-figure { width: min(55%, 200px); }
+  /* Annuaire : cartes plus compactes */
+  .members { gap: .55rem; }
+  .member { padding: .8rem .9rem; gap: .2rem .85rem; }
+  .member .avatar { width: 42px; height: 42px; }
+  .member-meta, .member-site { font-size: .84rem; line-height: 1.45; }
+  .member-meta { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .member-links { margin-top: .2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .to-top, .featured-more::after { transition: none; }
+}
+@media print {
+  .to-top, .featured-more { display: none; }
+  html.js .featured-abstract.is-clamped { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}

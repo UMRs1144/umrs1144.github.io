@@ -234,18 +234,30 @@ def image_size(rel):
     raise ContentError("image illisible : %s" % rel)
 
 
-def picture(src, alt="", cls="", lazy=True):
-    """<picture> with the .webp sibling when it exists, width/height from the file."""
+def variant(src, suffix):
+    """Light variant written by scripts/variantes_images.py (photo.jpg -> photo-mini.webp), or "" if absent
+    (images added later through /admin have none until the script is run again)."""
+    v = os.path.splitext(src.lstrip("/"))[0] + suffix
+    return v if os.path.exists(os.path.join(ROOT, v)) else ""
+
+
+def picture(src, alt="", cls="", lazy=True, mini=False, mobile=False):
+    """<picture> with the .webp sibling when it exists, width/height from the file.
+    mini: 120 x 160 thumbnail (avatars); mobile: 960 px version for screens up to 700 px wide (banners).
+    Each <source> holds a single URL so that prefix_paths() can rewrite it for member pages."""
     src = src.lstrip("/")
     if not os.path.exists(os.path.join(ROOT, src)):
         raise ContentError("image introuvable : %s" % src)
     w, h = image_size(src)
     img = '<img%s src="%s" width="%d" height="%d"%s alt="%s">' % (
         ' class="%s"' % cls if cls else "", esc(src), w, h, ' loading="lazy"' if lazy else "", esc(alt))
-    webp = os.path.splitext(src)[0] + ".webp"
+    sources = []
+    if mobile and variant(src, "-960.webp"):
+        sources.append('<source media="(max-width: 700px)" srcset="%s" type="image/webp">' % esc(variant(src, "-960.webp")))
+    webp = (mini and variant(src, "-mini.webp")) or os.path.splitext(src)[0] + ".webp"
     if not src.endswith(".webp") and os.path.exists(os.path.join(ROOT, webp)):
-        return '<picture><source srcset="%s" type="image/webp">%s</picture>' % (esc(webp), img)
-    return "<picture>%s</picture>" % img
+        sources.append('<source srcset="%s" type="image/webp">' % esc(webp))
+    return "<picture>%s%s</picture>" % ("".join(sources), img)
 
 
 # ------------------------------------------------------------------ content loading + validation
@@ -387,7 +399,7 @@ def cards_unite(teams):
 
 def cards_list(teams, members):
     out = ['<div class="team-rows">']
-    for t in teams:
+    for i, t in enumerate(teams):
         n = sum(m["equipe"] == str(t["num"]) and m["categorie"] != "doctorant" for m in members)
         d = sum(m["equipe"] == str(t["num"]) and m["categorie"] == "doctorant" for m in members)
         out.append(
@@ -397,7 +409,7 @@ def cards_list(teams, members):
             '    <h3>Axes de recherche</h3>\n    <ol class="axes-list">%s</ol>\n'
             '    <p class="team-row-foot"><span>%d membres%s</span><a class="more" href="equipe-%d.html">Découvrir l\'équipe</a></p>\n'
             '  </div>\n</article>'
-            % (t["num"], t["num"], t["num"], picture(illu(t)), TEAM_ICONS.get(t["num"], ""), t["num"], t["num"], esc(t["titre"]),
+            % (t["num"], t["num"], t["num"], picture(illu(t), lazy=i > 0), TEAM_ICONS.get(t["num"], ""), t["num"], t["num"], esc(t["titre"]),
                '    <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else "",
                '    <p>%s</p>\n' % esc(t["resume"]) if t.get("resume") else "",
                "".join("<li>%s</li>" % esc(("%s : " % a["libelle"] if a["libelle"] else "") + a["titre"]) for a in t["axes"]), n, " et %d doctorant%s" % (d, "s" if d > 1 else "") if d else "", t["num"]))
@@ -412,9 +424,10 @@ def carousel(slides, label, first_eager=True):
         cls = "carousel-slide fit-contain" if sl.get("ajustement") == "contenir" else "carousel-slide"
         cls += {"haut": " focus-top", "bas": " focus-bottom"}.get(sl.get("point_focal", ""), "")
         cap = sl.get("legende") or ""
-        style = (' style="background-image: url(&#39;%s&#39;)"' % esc(sl["image"])) if sl.get("ajustement") == "contenir" else ""
+        backdrop = variant(sl["image"], "-flou.jpg") or sl["image"].lstrip("/")
+        style = (' style="background-image: url(&#39;%s&#39;)"' % esc(backdrop)) if sl.get("ajustement") == "contenir" else ""
         return ('<figure class="%s"%s>%s%s</figure>'
-                % (cls, style, picture(sl["image"], "" if sl.get("conceptuelle") else cap, lazy=not (first_eager and i == 0)),
+                % (cls, style, picture(sl["image"], "" if sl.get("conceptuelle") else cap, lazy=not (first_eager and i == 0), mobile=True),
                    '<figcaption>%s</figcaption>' % esc(cap) if cap else ""))
     if len(slides) == 1:
         return '<div class="carousel single">%s</div>' % fig(slides[0], 0)
@@ -518,9 +531,9 @@ def featured(t):
             return ('<div class="featured-abstract" lang="%s"><p class="featured-abstract-title">Abstract</p>%s</div>'
                     % (lang, md(esc(p["resume"]))))
         if p.get("description"):
-            return ('<div class="featured-abstract"><p class="featured-abstract-title">Principaux résultats</p>%s'
+            return ('<div class="featured-abstract"><p class="featured-abstract-title">Principaux résultats</p>%s</div>'
                     '<p class="featured-disclaimer">Synthèse rédigée par l\'unité d\'après le résumé de l\'article. '
-                    'Texte intégral et figures sur le site de l\'éditeur.</p></div>' % md(esc(p["description"])))
+                    'Texte intégral et figures sur le site de l\'éditeur.</p>' % md(esc(p["description"])))
         return ""
 
     slides = "".join(slide(p, i) for i, p in enumerate(pubs))
@@ -554,7 +567,7 @@ def team_aside(t, members):
                                  "".join('<li><a href="%s">%s<span class="aside-person"><span class="aside-first">%s</span>'
                                          '<span class="nom">%s</span></span></a></li>'
                                          % (member_url(m), avatar(m, "thumb"), esc(m["prenom"]), esc(m["nom"])) for m in group)))
-        parts.append('  <h3>Membres de l\'équipe <span class="count">(%d)</span></h3>\n  <div class="aside-groups">\n%s\n  </div>'
+        parts.append('  <h3 class="aside-members-title">Membres de l\'équipe <span class="count">(%d)</span></h3>\n  <div class="aside-groups">\n%s\n  </div>'
                      % (len(rows), "\n".join(groups)))
     if t["services"]:
         parts.append("  <h3>Services associés</h3>\n  <ul>%s</ul>" % "".join("<li>%s</li>" % esc(s) for s in t["services"]))
@@ -652,7 +665,7 @@ def avatar(m, size=""):
     cls = "avatar%s t%s" % (" avatar-" + size if size else "", m["equipe"] or "0")
     src, theme = portrait_src(m)
     if src:
-        return '<span class="%s has-photo%s" aria-hidden="true">%s</span>' % (cls, " is-theme" if theme else "", picture(src))
+        return '<span class="%s has-photo%s" aria-hidden="true">%s</span>' % (cls, " is-theme" if theme else "", picture(src, mini=True))
     return '<span class="%s" aria-hidden="true">%s</span>' % (cls, esc(initials(m)))
 
 
@@ -743,20 +756,20 @@ def implantations(members):
 
 
 # ------------------------------------------------------------------ news, events, offers
-def news_figure(n):
+def news_figure(n, lazy=True):
     if n.get("image"):
-        return "<figure>%s</figure>" % picture(n["image"], n.get("alt", ""))
+        return "<figure>%s</figure>" % picture(n["image"], n.get("alt", ""), lazy=lazy)
     return ('<figure><div class="thumb placeholder" style="aspect-ratio:16/10;display:grid;place-items:center;'
             'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">%s</div></figure>' % esc(n["categorie"]))
 
 
 def news_list(news):
     out = []
-    for n in news:
+    for i, n in enumerate(news):
         out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s">\n  %s\n  <div>\n'
                    '    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time>%s</div>\n'
                    '    <h2>%s</h2>\n%s\n  </div>\n</article>'
-                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), news_figure(n), esc(n["categorie"]), n["date"], n["date_fr"],
+                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), news_figure(n, lazy=i > 0), esc(n["categorie"]), n["date"], n["date_fr"],
                       " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), n["corps_html"]))
     return "".join(out)
 

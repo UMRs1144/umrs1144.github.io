@@ -443,6 +443,66 @@
     render(false);
   });
 
+  // ---------------------------------------------------------------------------
+  // Publications phares : un résumé long est replié (fondu) avec un bouton « Lire la suite ».
+  // Sans JavaScript, le résumé reste dans une zone défilante.
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll(".featured-abstract").forEach(function (box) {
+    box.classList.add("is-clamped");
+    if (box.scrollHeight <= box.clientHeight + 4) {     // texte court : rien à replier
+      box.classList.remove("is-clamped");
+      return;
+    }
+    if (!box.id) { box.id = "resume-" + Math.random().toString(36).slice(2, 8); }
+    var more = document.createElement("button");
+    more.type = "button";
+    more.className = "featured-more";
+    more.setAttribute("aria-controls", box.id);
+    more.setAttribute("aria-expanded", "false");
+    more.textContent = "Lire la suite";
+    box.insertAdjacentElement("afterend", more);
+    more.addEventListener("click", function () {
+      var open = more.getAttribute("aria-expanded") !== "true";
+      box.classList.toggle("is-clamped", !open);
+      box.classList.toggle("is-open", open);
+      more.setAttribute("aria-expanded", open ? "true" : "false");
+      more.textContent = open ? "Réduire" : "Lire la suite";
+      if (!open && box.getBoundingClientRect().top < 0) {   // repli : on remonte au début du résumé
+        box.scrollIntoView({ block: "start" });
+      }
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Bouton « retour en haut » : seulement sur les pages longues (plus de trois écrans),
+  // visible après un écran et demi de défilement.
+  // ---------------------------------------------------------------------------
+  (function () {
+    if (document.documentElement.scrollHeight < window.innerHeight * 3) { return; }
+    var en = (document.documentElement.lang || "fr").slice(0, 2) === "en";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "to-top";
+    btn.setAttribute("aria-label", en ? "Back to top" : "Retour en haut de la page");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(btn);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ticking = false;
+    function update() {
+      btn.classList.toggle("is-visible", window.scrollY > window.innerHeight * 1.5);
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+    btn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      var home = document.querySelector(".site-header .brand");    // le focus revient en haut de page
+      if (home) { home.focus({ preventScroll: true }); }
+    });
+    update();
+  })();
+
   var y = document.getElementById("year");
   if (y) { y.textContent = new Date().getFullYear(); }
 })();
