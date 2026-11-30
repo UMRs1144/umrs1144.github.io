@@ -45,7 +45,7 @@ On peut les modifier directement sur GitHub (icône crayon) ; la publication sui
 
 ## Outils de maintenance (facultatifs, Python 3 + Pillow)
 
-- Adresse actuelle du site : https://andrianarivelo.github.io/umr1144-site/.
+- Adresse actuelle du site : https://umrs1144.github.io/.
   Si l'adresse change (par exemple retour à www.umrs1144.com), mettre à jour les balises
   `<link rel="canonical">` des pages, `sitemap.xml` et `robots.txt`.
 - Après l'ajout d'une image dans `assets/img/` :

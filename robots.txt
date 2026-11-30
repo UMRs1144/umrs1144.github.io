@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://andrianarivelo.github.io/umr1144-site/sitemap.xml
+Sitemap: https://umrs1144.github.io/sitemap.xml
