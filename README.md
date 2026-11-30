@@ -61,6 +61,8 @@ dans les fichiers de données, pas dans la page.
 - **Interface d'administration : https://umrs1144.github.io/admin/** (mode d'emploi : `admin/LISEZMOI.md`).
   Elle gère les membres, le contenu des équipes, les actualités et la page Intranet, sans toucher au code.
   Connexion par jeton GitHub personnel ; seules les personnes ayant un accès en écriture au dépôt peuvent enregistrer.
+- Chaque membre a sa page `membres/<identifiant>.html` (photo, statut, équipe, ORCID, bouton « Contacter », publications
+  récentes trouvées dans les flux PubMed de l'unité), générée à partir de sa fiche.
 - Les contenus sont des fichiers JSON dans `content/` (un fichier par membre, par équipe, par actualité,
   plus `content/intranet.json`). On peut aussi les modifier directement sur GitHub.
 - À chaque modification, GitHub Actions lance `scripts/build_site.py`, qui régénère les blocs des pages

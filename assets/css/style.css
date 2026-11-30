@@ -530,3 +530,71 @@ html:not(.js) .js-only { display: none; }
 .team-members-sub { font-size: 1rem; margin: 1.4rem 0 .5rem; }
 @media (max-width: 860px) { .intranet-grid { grid-template-columns: 1fr 1fr; } .intranet-main { grid-column: span 2; } }
 @media (max-width: 520px) { .intranet-grid { grid-template-columns: 1fr; } .intranet-main { grid-column: auto; } .intranet-main a { flex-direction: column; align-items: flex-start; } }
+
+/* ==========================================================================
+   Pages membres, photos, axes détaillés, membres dans la colonne de droite
+   ========================================================================== */
+
+/* Avatars : photo si elle existe, sinon initiales sur la couleur de l'équipe */
+.avatar.has-photo { background: var(--bg-soft); overflow: hidden; }
+.avatar picture, .avatar img { width: 100%; height: 100%; display: block; }
+.avatar img { object-fit: cover; }
+.avatar-sm { width: 44px; height: 44px; font-size: .82rem; grid-row: auto; flex: none; }
+.avatar-xs { width: 28px; height: 28px; font-size: .62rem; grid-row: auto; flex: none; letter-spacing: 0; }
+.t0 { --team: var(--muted); }
+.member-name a { color: inherit; text-decoration: none; }
+.member-name a:hover { color: var(--brand); text-decoration: underline; }
+
+/* Page d'un membre */
+.member-hero-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2.4rem; align-items: center; }
+.member-photo { width: 220px; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(160deg, var(--team, var(--brand)), color-mix(in srgb, var(--team, var(--brand)) 55%, #000));
+  box-shadow: 0 18px 40px rgba(42, 12, 24, .22); border: 4px solid #fff; }
+.member-photo picture, .member-photo img { width: 100%; height: 100%; display: block; }
+.member-photo img { object-fit: cover; }
+.member-initials { font-family: var(--serif); font-size: 4.2rem; font-weight: 600; color: #fff; letter-spacing: .04em; opacity: .92; }
+.member-hero h1 { margin-bottom: .3rem; }
+.member-hero h1 .nom { letter-spacing: .02em; }
+.member-grade { font-weight: 600; color: var(--ink-soft); margin: 0; }
+.member-fonction { color: var(--brand-deep); margin: .3rem 0 0; }
+.member-hero .btn-row { margin-top: 1.2rem; }
+.btn .icon, .btn .orcid-icon { flex: none; }
+.btn-outline { border: 1px solid var(--brand); color: var(--brand); background: #fff; }
+.btn-outline:hover { background: var(--accent-soft); color: var(--brand-deep); }
+.facts { margin: 0 0 1.2rem; display: grid; gap: .55rem; }
+.facts dt { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0 0 .3rem; }
+.facts .meta { display: block; margin: .15rem 0 0; font-size: .82rem; }
+
+/* Colonne de droite : liste des membres, non collante quand elle est longue */
+.aside-static, .layout-aside .aside-card:has(.aside-members) { position: static; }
+.aside-members { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .15rem; }
+.aside-members li { margin: 0; }
+.aside-members a { display: flex; align-items: center; gap: .55rem; padding: .25rem .3rem; border-radius: 8px; text-decoration: none; color: var(--ink); font-size: .9rem; }
+.aside-members a:hover { background: var(--accent-soft); color: var(--brand-deep); }
+.aside-members .nom, .person-name .nom { letter-spacing: .02em; }
+
+/* Membres dans le corps de la page d'équipe */
+.team-people { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; }
+.prose .team-people { padding-left: 0; }
+.team-people li { margin: 0; }
+.team-people a { display: flex; align-items: center; gap: .75rem; height: 100%; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-decoration: none; color: inherit; transition: border-color .15s ease, transform .15s ease; }
+.team-people a:hover { border-color: var(--team, var(--brand)); transform: translateY(-1px); }
+.person-text { display: flex; flex-direction: column; min-width: 0; }
+.person-name { font-weight: 650; color: var(--navy); font-size: .93rem; }
+.person-meta { font-size: .8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* Axes de recherche détaillés */
+.axes-detail { display: grid; gap: 1rem; margin-bottom: 1rem; }
+.axe { padding: 1rem 1.2rem 1.1rem; background: var(--bg-soft); border-radius: 12px; border-left: 4px solid var(--team, var(--accent)); }
+.axe h3 { display: flex; gap: .8rem; align-items: baseline; margin: 0; font-size: 1.05rem; }
+.axe h3 + * { margin-top: .6rem; }
+.axe p { margin: .5rem 0 0; }
+.axe ul { margin: .5rem 0 0; }
+.axe em { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .member-hero-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+  .member-photo { width: 160px; }
+  .member-initials { font-size: 3rem; }
+}

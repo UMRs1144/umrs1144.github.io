@@ -6,14 +6,32 @@
     "Pr Mikaël Mazighi (PU-PH)"
   ],
   "resume": "Rôle de la cascade thrombo-inflammatoire (plaquettes, leucocytes, endothélium) dans l'AVC et les maladies cérébrovasculaires.",
-  "presentation": "Composée de chercheurs, d'universitaires et de cliniciens, l'équipe mène ses études en étroite collaboration avec les services de neurologie de l'hôpital Lariboisière et de l'Hôpital Fondation Adolphe de Rothschild.\n\nSes recherches portent sur la contribution des acteurs de la cascade thrombo-inflammatoire, comme les plaquettes, les leucocytes et les cellules endothéliales, à la physiopathologie des maladies cérébrovasculaires.",
+  "presentation": "Composée de chercheurs, d'universitaires et de cliniciens, l'équipe mène ses études en étroite collaboration avec les services de neurologie de l'hôpital Lariboisière et de l'Hôpital Fondation Adolphe de Rothschild.\n\nSes recherches portent sur la contribution des acteurs de la cascade thrombo-inflammatoire, comme les plaquettes, les leucocytes et les cellules endothéliales, à la physiopathologie des maladies cérébrovasculaires.\n\nObjectif : promouvoir les découvertes scientifiques fondamentales et les combiner avec des investigations cliniques, afin de favoriser le développement de nouvelles stratégies thérapeutiques pour le traitement des AVC et des autres maladies cérébrovasculaires.",
   "axes": [
-    "Physiopathologie de l’AVC ischémique",
-    "Nouvelles thérapies pour améliorer la prise en charge de l’AVC ischémique aigu",
-    "Physiopathologie du traumatisme crânien",
-    "Mécanismes régulant la différenciation des oligodendrocytes et la myélinisation cérébrale",
-    "Études pharmacocinétiques et pharmacodynamiques des traitements antithrombotiques",
-    "Nouvelles voies d’activation plaquettaire"
+    {
+      "titre": "Physiopathologie de l’AVC ischémique",
+      "texte": "- Rôle des plaquettes et des neutrophiles dans la thrombose et les lésions de la microcirculation lors d'un AVC ischémique (rupture de la barrière hémato-encéphalique, microthromboses).\n- Participation des plaquettes au remodelage cérébral après un AVC."
+    },
+    {
+      "titre": "Nouvelles thérapies pour améliorer la prise en charge de l’AVC ischémique aigu",
+      "texte": "- Mécanismes de la résistance à la thrombolyse intraveineuse chez les patients victimes d'AVC."
+    },
+    {
+      "titre": "Physiopathologie du traumatisme crânien",
+      "texte": ""
+    },
+    {
+      "titre": "Mécanismes régulant la différenciation des oligodendrocytes et la myélinisation cérébrale",
+      "texte": ""
+    },
+    {
+      "titre": "Études pharmacocinétiques et pharmacodynamiques des traitements antithrombotiques",
+      "texte": ""
+    },
+    {
+      "titre": "Nouvelles voies d’activation plaquettaire",
+      "texte": "- Participation des plaquettes au développement et à la régulation des environnements microvasculaires et immunitaires des tumeurs solides."
+    }
   ],
   "services": [
     "Service de Neurologie, Hôpital Lariboisière, Paris",

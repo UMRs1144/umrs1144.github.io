@@ -8,10 +8,22 @@
   "resume": "Mécanismes de toxicité et de neuropharmacologie des psychotropes, en intoxication aiguë comme en prescription, et vulnérabilité aux troubles liés à l'usage de substances.",
   "presentation": "L'équipe étudie les mécanismes de toxicité et la neuropharmacologie des psychotropes, y compris ceux à potentiel d'abus et les antalgiques centraux, en situation d'intoxication aiguë comme de prescription. L'identification des facteurs de variabilité individuelle repose sur une approche transversale associant pharmacogénétique, pharmacocinétique (PK), pharmacodynamie (PD) et étude des interactions médicamenteuses, source importante de variabilité chez les patients polymédiqués.",
   "axes": [
-    "Mécanismes de toxicité des psychotropes",
-    "Vulnérabilité aux troubles liés à l’usage de substances psychoactives",
-    "Biomarqueurs de l’altération de l’hémostase",
-    "Supports analytiques et données cliniques"
+    {
+      "titre": "Mécanismes de toxicité des psychotropes",
+      "texte": "Toxicité des médicaments psychotropes et des drogues d'abus, en particulier les nouveaux produits de synthèse : approche épidémiologique des consommations, description des tableaux cliniques avec évaluation des facteurs prédictifs du risque, de la variabilité et du pronostic, et approche comportementale et mécanistique expérimentale, notamment des effets neurorespiratoires.\n\n*Responsables : L. Chevillard, N. Benturquia, B. Mégarbane*\n\n**Neurotoxicité du lithium.** En complément des biomarqueurs de réponse étudiés par l'équipe 1 et des interactions du lithium avec la barrière hémato-encéphalique étudiées par l'équipe 3, ce projet expérimental et clinique caractérise les conséquences neurotoxiques du lithium et leurs marqueurs prédictifs, afin d'optimiser sa prescription et de mieux prédire le pronostic en cas de surdosage.\n\n*Responsable : B. Mégarbane*"
+    },
+    {
+      "titre": "Vulnérabilité aux troubles liés à l’usage de substances psychoactives",
+      "texte": "Des projets translationnels et multidisciplinaires (comportement, biologie moléculaire et cellulaire, statistiques) organisés selon deux volets :\n\n- comprendre les mécanismes d'action des drogues d'abus, comme la tolérance comportementale (cocaïne, morphine, cathinones de synthèse, alcool), et identifier des biomarqueurs transférables à la clinique ;\n- comprendre la variabilité de réponse aux drogues d'abus dans des modèles d'addiction chez le rongeur, en identifiant des marqueurs de résilience et de vulnérabilité à la consommation et à la rechute.\n\n*Responsable : N. Benturquia*"
+    },
+    {
+      "titre": "Biomarqueurs de l’altération de l’hémostase",
+      "texte": ""
+    },
+    {
+      "titre": "Supports analytiques et données cliniques",
+      "texte": ""
+    }
   ],
   "services": [
     "Service de Réanimation Toxicologique, Hôpital Lariboisière",

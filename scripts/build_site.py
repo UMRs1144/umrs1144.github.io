@@ -3,7 +3,8 @@
     python scripts/build_site.py            (also run by GitHub Actions before each publication)
 
 Content (editable in the administration interface /admin, or by hand):
-  content/membres/*.json      one file per member (directory, team lists, work sites)
+  content/membres/*.json      one file per member (directory, member pages membres/<id>.html,
+                              team lists, work sites)
   content/equipes/*.json      one file per team (title, presentation, axes, co-direction...)
   content/actualites/*.json   one file per news item (also feeds events and job offers)
   content/intranet.json       links of the intranet page
@@ -239,6 +240,13 @@ def load_teams():
         need(t, "titre", where)
         need(t, "axes", where)
         need(t, "illustration", where)
+        axes = []
+        for i, a in enumerate(t["axes"], 1):
+            a = {"titre": a} if isinstance(a, str) else dict(a)
+            need(a, "titre", "%s, axe %d" % (where, i))
+            a["texte"] = a.get("texte") or ""
+            axes.append(a)
+        t["axes"] = axes
         for k in ("codirection", "services", "mots_cles", "publications"):
             t[k] = t.get(k) or []
         t["codirection_texte"] = " et ".join(t["codirection"])
@@ -256,8 +264,12 @@ def load_members():
         where = os.path.relpath(path, ROOT)
         need(m, "nom", where)
         m["id"] = os.path.splitext(os.path.basename(path))[0]
-        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site"):
+        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation"):
             m[k] = str(m.get(k) or "").strip()
+        if m["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", m["email"]):
+            raise ContentError("%s : adresse électronique mal formée (%s)" % (where, m["email"]))
+        if m["photo"]:
+            picture(m["photo"])                      # raises if the photo is missing
         if m["orcid"] and not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", m["orcid"]):
             raise ContentError("%s : identifiant ORCID mal formé (%s)" % (where, m["orcid"]))
         if m["categorie"] and m["categorie"] not in CATEGORIES:
@@ -334,7 +346,7 @@ def cards_list(teams, members):
             % (t["num"], t["num"], t["num"], picture(illu(t)), TEAM_ICONS.get(t["num"], ""), t["num"], t["num"], esc(t["titre"]),
                '    <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else "",
                '    <p>%s</p>\n' % esc(t["resume"]) if t.get("resume") else "",
-               "".join("<li>%s</li>" % esc(a) for a in t["axes"]), n, " et %d doctorant%s" % (d, "s" if d > 1 else "") if d else "", t["num"]))
+               "".join("<li>%s</li>" % esc(a["titre"]) for a in t["axes"]), n, " et %d doctorant%s" % (d, "s" if d > 1 else "") if d else "", t["num"]))
     out.append("</div>")
     return "\n".join(out)
 
@@ -349,10 +361,17 @@ def team_hero(t):
                '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else "", picture(illu(t), lazy=False)))
 
 
-def team_aside(t):
+def team_aside(t, members):
     parts = []
     if t["codirection"]:
         parts.append("  <h3>Co-direction</h3>\n  <p>%s</p>" % "<br>".join(esc(c) for c in t["codirection"]))
+    rows = [m for m in members if m["equipe"] == str(t["num"])]
+    for label, group in (("Membres", [m for m in rows if m["categorie"] != "doctorant"]),
+                         ("Doctorants", [m for m in rows if m["categorie"] == "doctorant"])):
+        if group:
+            parts.append('  <h3>%s <span class="count">(%d)</span></h3>\n  <ul class="aside-members">%s</ul>'
+                         % (label, len(group), "".join('<li><a href="%s">%s%s <span class="nom">%s</span></a></li>'
+                                                       % (member_url(m), avatar(m, "xs"), esc(m["prenom"]), esc(m["nom"])) for m in group)))
     if t["services"]:
         parts.append("  <h3>Services associés</h3>\n  <ul>%s</ul>" % "".join("<li>%s</li>" % esc(s) for s in t["services"]))
     if t["mots_cles"]:
@@ -366,8 +385,13 @@ def team_aside(t):
 
 
 def axes_block(t):
-    return '<ol class="axes-list axes-big">%s</ol>' % "".join(
-        '<li><span class="axe-num">%d.%d.%d</span>%s</li>' % (2, t["num"], i, esc(a)) for i, a in enumerate(t["axes"], 1))
+    """Numbered axes (2.N.i as in the arborescence) with their text when there is one."""
+    out = ['<div class="axes-detail">']
+    for i, a in enumerate(t["axes"], 1):
+        out.append('<section class="axe">\n  <h3><span class="axe-num">2.%d.%d</span>%s</h3>\n%s</section>'
+                   % (t["num"], i, esc(a["titre"]), ("  " + md(a["texte"]) + "\n") if a["texte"] else ""))
+    out.append("</div>")
+    return "\n".join(out)
 
 
 # ------------------------------------------------------------------ members
@@ -392,6 +416,18 @@ def initials(m):
     return (first + last).upper()
 
 
+def member_url(m):
+    return "membres/%s.html" % m["id"]
+
+
+def avatar(m, size=""):
+    """Photo when there is one, otherwise the initials on the team colour."""
+    cls = "avatar%s t%s" % (" avatar-" + size if size else "", m["equipe"] or "0")
+    if m["photo"]:
+        return '<span class="%s has-photo" aria-hidden="true">%s</span>' % (cls, picture(m["photo"]))
+    return '<span class="%s" aria-hidden="true">%s</span>' % (cls, esc(initials(m)))
+
+
 def directory(members, teams):
     titles = {str(t["num"]): t["titre"] for t in teams}
     out = ['<ul class="members" id="annuaire-liste">']
@@ -406,10 +442,10 @@ def directory(members, teams):
             meta.append(esc(m["fonction"]))
         out.append(
             '<li class="member" id="m-%s" data-equipe="%s" data-tags="%s" data-search="%s">\n'
-            '  <span class="avatar t%s" aria-hidden="true">%s</span>\n'
-            '  <div class="member-body">\n    <p class="member-name">%s <span class="nom">%s</span></p>\n'
+            '  %s\n'
+            '  <div class="member-body">\n    <p class="member-name"><a href="%s">%s <span class="nom">%s</span></a></p>\n'
             '%s%s  </div>\n  <div class="member-links">%s%s</div>\n</li>'
-            % (m["id"], m["equipe"], tags, esc(search), m["equipe"] or "0", esc(initials(m)), esc(m["prenom"]), esc(m["nom"]),
+            % (m["id"], m["equipe"], tags, esc(search), avatar(m), member_url(m), esc(m["prenom"]), esc(m["nom"]),
                '    <p class="member-meta">%s</p>\n' % " · ".join(meta) if meta else "",
                '    <p class="member-site">%s</p>\n' % esc(m["site"]) if m["site"] else "",
                team, orcid_link(m)))
@@ -418,19 +454,21 @@ def directory(members, teams):
 
 
 def team_members(members, num):
+    """Members of a team in the page body: cards with photo or initials, linking to the member pages."""
     rows = [m for m in members if m["equipe"] == str(num)]
     staff = [m for m in rows if m["categorie"] != "doctorant"]
     phd = [m for m in rows if m["categorie"] == "doctorant"]
 
-    def lis(group):
-        return "".join('<li><a href="membres.html#m-%s">%s <span class="nom">%s</span></a>%s%s</li>'
-                       % (m["id"], esc(m["prenom"]), esc(m["nom"]),
-                          ' <span class="grade">%s</span>' % grade_html(m) if grade_html(m) else "", orcid_link(m, False))
+    def cards(group):
+        return "".join('<li><a href="%s">%s<span class="person-text"><span class="person-name">%s <span class="nom">%s</span></span>'
+                       '<span class="person-meta">%s</span></span></a></li>'
+                       % (member_url(m), avatar(m, "sm"), esc(m["prenom"]), esc(m["nom"]),
+                          grade_html(m) if m["categorie"] != "doctorant" else esc(m["fonction"].replace("Thèse : ", "")[:90] or "Doctorat en cours"))
                        for m in group)
-    out = '<p class="count-line">%d membres</p>\n<ul class="team-members">%s</ul>' % (len(staff), lis(staff))
+    out = '<p class="count-line">%d membres</p>\n<ul class="team-people">%s</ul>' % (len(staff), cards(staff))
     if phd:
-        out += ('\n<h3 class="team-members-sub">Doctorants <span class="count">(%d)</span></h3>\n<ul class="team-members">%s</ul>'
-                % (len(phd), lis(phd)))
+        out += ('\n<h3 class="team-members-sub">Doctorants <span class="count">(%d)</span></h3>\n<ul class="team-people">%s</ul>'
+                % (len(phd), cards(phd)))
     return out
 
 
@@ -536,6 +574,119 @@ def intranet_block(data):
     return "\n".join(out)
 
 
+# ------------------------------------------------------------------ member pages (membres/<id>.html)
+def prefix_paths(s, pre="../"):
+    """Make the relative links of a root page work from a sub-folder."""
+    def fix(m):
+        url = m.group(2)
+        if re.match(r"(https?:|mailto:|tel:|#|/|data:)", url):
+            return m.group(0)
+        return '%s="%s%s"' % (m.group(1), pre, url)
+    return re.sub(r'\b(href|src|srcset)="([^"]*)"', fix, s)
+
+
+def load_feeds():
+    items = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, "assets", "data", "pubmed-equipe-*.json"))):
+        try:
+            for a in load_json(path).get("articles", []):
+                items.setdefault(a["pmid"], a)
+        except ContentError:
+            continue                                 # a damaged feed file must not block the site
+    return sorted(items.values(), key=lambda a: a.get("date", ""), reverse=True)
+
+
+def is_author(m, author):
+    """Same family name and same first initial (full first name for very short family names)."""
+    a = norm(author).replace("-", " ").split()
+    if len(a) < 2 or not m["prenom"]:
+        return False
+    family = norm(m["nom"]).replace("-", " ").split()
+    first = norm(m["prenom"]).replace("-", " ").split()[0]
+    if a[-1] not in family:
+        return False
+    return a[0] == first if len(a[-1]) <= 3 else a[0][:1] == first[:1]
+
+
+def contact_button(m):
+    if m["email"]:
+        # the address is stored reversed and only turned into a mailto: link by main.js when clicked
+        return ('<a class="btn btn-accent btn-contact" href="contact.html" data-courriel="%s">%sContacter</a>'
+                % (esc(m["email"][::-1]), SVG % INTRANET_ICONS["courrier"]))
+    return '<a class="btn btn-outline" href="contact.html">%sContacter l\'unité</a>' % (SVG % INTRANET_ICONS["courrier"])
+
+
+def member_main(m, teams, members, feeds):
+    team = next((t for t in teams if str(t["num"]) == m["equipe"]), None)
+    grade_title = GRADES.get(m["grade"], "")
+    grade_line = ("%s (%s)" % (grade_title, m["grade"]) if grade_title else m["grade"]) or CATEGORIES.get(m["categorie"], "")
+    eyebrow = ("Équipe %s" % m["equipe"]) if team else "UMR-S 1144"
+    if m["categorie"] in CATEGORIES:
+        eyebrow += " · " + CATEGORIES[m["categorie"]]
+    photo = (picture(m["photo"], "Photo de %s" % m["nom_complet"], lazy=False) if m["photo"]
+             else '<span class="member-initials" aria-hidden="true">%s</span>' % esc(initials(m)))
+    buttons = [contact_button(m)]
+    if m["orcid"]:
+        buttons.append('<a class="btn btn-outline" href="https://orcid.org/%s">%sProfil ORCID</a>' % (m["orcid"], ORCID_ICON))
+    pubs = [a for a in feeds if any(is_author(m, au) for au in a.get("auteurs", []))][:6]
+    body = []
+    if m["presentation"]:
+        body.append('<h2 style="margin-top:0">Présentation</h2>\n%s' % md(m["presentation"]))
+    if m["fonction"].startswith("Thèse : "):
+        body.append('<h2%s>Sujet de thèse</h2>\n<p class="lead-p">%s</p>' % ("" if body else ' style="margin-top:0"', esc(m["fonction"][8:])))
+    body.append('<h2%s>Publications récentes</h2>' % ("" if body else ' style="margin-top:0"'))
+    if pubs:
+        body.append('<ul class="pubfeed-list">%s</ul>\n<p class="note">D\'après les flux PubMed des équipes de l\'unité (mise à jour quotidienne).%s</p>'
+                    % ("".join('<li class="t%s"><a class="pub-title" href="%s">%s</a><span class="pub-authors">%s%s</span>'
+                               '<span class="pub-meta">%s · %s</span></li>'
+                               % (m["equipe"] or "0", esc(a["lien"]), esc(a["titre"]), esc(", ".join(a.get("auteurs", []))),
+                                  " et al." if a.get("et_al") else "", esc(a.get("revue", "")), esc(a.get("date", "")[8:10] + "/" + a.get("date", "")[5:7] + "/" + a.get("date", "")[:4]))
+                               for a in pubs),
+                       " Liste complète sur le profil ORCID." if m["orcid"] else ""))
+    else:
+        body.append('<p class="note">Aucune publication récente trouvée dans les flux PubMed de l\'unité.%s</p>'
+                    % (' Voir le <a href="https://orcid.org/%s">profil ORCID</a>.' % m["orcid"] if m["orcid"] else ""))
+    aside = ['  <h3>Informations</h3>\n  <dl class="facts">%s%s%s%s</dl>' % (
+        '<dt>Équipe</dt><dd><a href="equipe-%s.html">Équipe %s</a><br><span class="meta">%s</span></dd>' % (m["equipe"], m["equipe"], esc(team["titre"])) if team else "",
+        "<dt>Statut</dt><dd>%s</dd>" % esc(grade_line) if grade_line else "",
+        "<dt>Fonction</dt><dd>%s</dd>" % esc(m["fonction"]) if m["fonction"] and not m["fonction"].startswith("Thèse : ") else "",
+        "<dt>Lieu de travail</dt><dd>%s</dd>" % "<br>".join(esc(x.strip()) for x in m["site"].split(" / ")) if m["site"] else "")]
+    colleagues = [c for c in members if team and c["equipe"] == m["equipe"] and c["id"] != m["id"]]
+    if colleagues:
+        aside.append('  <h3>Équipe %s <span class="count">(%d autres membres)</span></h3>\n  <ul class="aside-members">%s</ul>'
+                     % (m["equipe"], len(colleagues), "".join('<li><a href="%s">%s%s <span class="nom">%s</span></a></li>'
+                                                             % (member_url(c), avatar(c, "xs"), esc(c["prenom"]), esc(c["nom"])) for c in colleagues)))
+    aside.append('  <h3>Annuaire</h3>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>')
+    return ('<section class="page-hero member-hero t%s"><div class="container member-hero-grid">\n'
+            '  <div class="member-photo">%s</div>\n  <div>\n'
+            '    <nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Laboratoire / <a href="membres.html">Membres</a> / %s</nav>\n'
+            '    <p class="eyebrow team-eyebrow t%s">%s</p>\n    <h1>%s <span class="nom">%s</span></h1>\n'
+            '    <p class="member-grade">%s</p>\n%s    <div class="btn-row">%s</div>\n  </div>\n</div></section>\n'
+            '<section class="block t%s"><div class="container layout-aside"><div class="prose">\n%s\n</div>'
+            '<aside class="aside-card aside-static">\n%s\n</aside></div></section>'
+            % (m["equipe"] or "0", photo, esc(m["nom_complet"]), m["equipe"] or "0", esc(eyebrow), esc(m["prenom"]), esc(m["nom"]),
+               esc(grade_line),
+               '    <p class="member-fonction">%s</p>\n' % esc(m["fonction"]) if m["fonction"] and not m["fonction"].startswith("Thèse : ") else "",
+               "".join(buttons), m["equipe"] or "0", "\n".join(body), "\n".join(aside)))
+
+
+def member_page(m, teams, members, feeds, header, footer):
+    desc = ", ".join(filter(None, [m["grade"] or CATEGORIES.get(m["categorie"], ""), "équipe %s" % m["equipe"] if m["equipe"] else "", "UMR-S 1144"]))
+    head = ('<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#8a1538">\n'
+            '<title>%s | UMR-S 1144</title>\n<meta name="description" content="%s">\n'
+            '<meta property="og:title" content="%s | UMR-S 1144">\n<meta property="og:description" content="%s">\n'
+            '<meta property="og:type" content="profile">\n<meta property="og:image" content="%sassets/img/brand/og-image.jpg">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="%s%s">\n'
+            '<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="../assets/css/style.css">\n</head>\n'
+            % (esc(m["nom_complet"]), esc(desc), esc(m["nom_complet"]), esc(desc), BASE_URL, BASE_URL, member_url(m)))
+    h = header.replace('<li class="has-sub" data-section="laboratoire">', '<li class="has-sub is-current" data-section="laboratoire">')
+    body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
+            '<script src="assets/js/main.js"></script>\n</body>\n</html>\n'
+            % (h.rstrip("\n"), member_main(m, teams, members, feeds), footer.rstrip("\n")))
+    return head + prefix_paths(body)
+
+
 # ------------------------------------------------------------------ header / footer
 def header_for(page, header):
     h = header
@@ -591,8 +742,19 @@ def build():
         blocks["axes:equipe-%d" % n] = axes_block(t)
         blocks["equipe-%d:entete" % n] = team_hero(t)
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
-        blocks["equipe-%d:encart" % n] = team_aside(t)
+        blocks["equipe-%d:encart" % n] = team_aside(t, members)
     changed, index, sitemap, used = [], [], [], set()
+    feeds = load_feeds()
+    os.makedirs(os.path.join(ROOT, "membres"), exist_ok=True)
+    wanted = set()
+    for m in members:
+        wanted.add(m["id"] + ".html")
+        if write(member_url(m), member_page(m, teams, members, feeds, header, footer)):
+            changed.append(member_url(m))
+    for stale in sorted(set(os.listdir(os.path.join(ROOT, "membres"))) - wanted):
+        if stale.endswith(".html"):
+            os.remove(os.path.join(ROOT, "membres", stale))
+            changed.append("removed membres/" + stale)
     for page in real:
         s = read(page)
         if page not in SKIP:
@@ -612,7 +774,7 @@ def build():
         heads, text = page_text(s)
         index.append({"u": page, "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
     for m in members:
-        index.append({"u": "membres.html#m-" + m["id"], "t": m["nom_complet"], "h": ["Membres"],
+        index.append({"u": member_url(m), "t": m["nom_complet"], "h": ["Membres"],
                       "x": " ".join(filter(None, [m["grade"], GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
@@ -620,14 +782,15 @@ def build():
         changed.append("assets/data/recherche.json")
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, "" if p == "index.html" else p) for p in sorted(sitemap, key=lambda p: (p != "index.html", p))]
+    xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, member_url(m)) for m in members]
     xml.append("</urlset>\n")
     if write("sitemap.xml", "\n".join(xml)):
         changed.append("sitemap.xml")
     missing = [b for b in blocks if b not in used and not b.startswith(("equipes:", "annuaire:doctorants"))]
     if missing:
         raise ContentError("blocs sans page : %s" % ", ".join(missing))
-    print("pages: %d | members: %d | teams: %d | news: %d | sitemap: %d | search entries: %d"
-          % (len(real), len(members), len(teams), len(news), len(sitemap), len(index)))
+    print("pages: %d | member pages: %d | teams: %d | news: %d | sitemap: %d | search entries: %d"
+          % (len(real), len(members), len(teams), len(news), len(sitemap) + len(members), len(index)))
     print("changed:", ", ".join(changed) if changed else "nothing")
 
 

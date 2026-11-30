@@ -6,10 +6,16 @@
     "Dr Cynthia Marie-Claire (DR CNRS)"
   ],
   "resume": "Biomarqueurs de la réponse aux traitements et de la rechute dans les troubles de l'humeur, les addictions et les troubles neurocognitifs, à partir de cohortes de patients.",
-  "presentation": "L'équipe 1 développe des programmes de recherche portant sur l'identification de biomarqueurs de la réponse aux traitements et sur la définition de nouvelles stratégies thérapeutiques susceptibles de modifier les trajectoires des patients dans les troubles de l'humeur, les troubles liés à l'usage de substances et les pathologies impliquant la mort neuronale et la souffrance synaptique.\n\nCes travaux reposent sur l'étude de cohortes de patients recrutés à l'hôpital Fernand-Widal : centre Murger, Centre Mémoire Ressources Recherche, hospitalisation de psychiatrie et centres experts trouble bipolaire et dépression résistante (affiliés à la Fondation FondaMental). Les projets s'organisent selon trois axes.",
+  "presentation": "L'équipe 1 développe des programmes de recherche portant sur l'identification de biomarqueurs de la réponse aux traitements et sur la définition de nouvelles stratégies thérapeutiques susceptibles de modifier les trajectoires des patients dans les troubles de l'humeur, les troubles liés à l'usage de substances et les pathologies impliquant la mort neuronale et la souffrance synaptique.\n\nCes travaux reposent sur l'étude de cohortes de patients recrutés à l'hôpital Fernand-Widal : centre Murger, Centre Mémoire Ressources Recherche, hospitalisation de psychiatrie et centres experts trouble bipolaire et dépression résistante (affiliés à la Fondation FondaMental). Les projets s'organisent selon deux axes.",
   "axes": [
-    "Troubles liés à l’usage de substances",
-    "Troubles de l’humeur"
+    {
+      "titre": "Troubles liés à l’usage de substances",
+      "texte": "Dans les troubles liés à l'usage de substances, étude de la variabilité interindividuelle de réponse aux substances addictives (initiation, progression, sévérité) et aux traitements pharmacologiques des formes les plus graves.\n\nL'équipe développe des outils visant à identifier des marqueurs prédictifs des rechutes dans les troubles graves liés aux substances, et étudie l'extension à ces troubles du concept de thérapies modificatrices de la maladie, qui regroupe les traitements modifiant l'évolution clinique et biologique d'une maladie.\n\n- Variabilité individuelle de la sévérité des troubles de l'usage de substances *(F. Vorspan, R. Icick, C. Marie-Claire)*\n- Biomarqueurs de la rechute dans les troubles sévères de l'usage de substances *(F. Vorspan, C. Marie-Claire)*\n- Traitements innovants et essais cliniques dans les troubles liés à l'usage de substances *(F. Vorspan, V. Bloch)*"
+    },
+    {
+      "titre": "Troubles de l’humeur",
+      "texte": "Identification de biomarqueurs de la réponse aux stabilisateurs de l'humeur dans les troubles bipolaires et la dépression résistante.\n\nL'équipe caractérise les marqueurs prédictifs de la récurrence des épisodes thymiques dans le trouble bipolaire et étudie l'extension aux troubles de l'humeur du concept de thérapies modificatrices de la maladie.\n\n- Biomarqueurs de la réponse aux régulateurs de l'humeur chez les patients bipolaires *(F. Bellivier, B. Etain, C. Marie-Claire)*\n- Caractérisation clinique et moléculaire de la variabilité des rechutes thymiques dans le trouble bipolaire *(B. Etain, F. Bellivier, C. Marie-Claire)*\n- Variabilité de réponse aux nouvelles thérapeutiques dans le trouble bipolaire *(F. Bellivier, B. Etain)*"
+    }
   ],
   "services": [
     "Département de Psychiatrie et de Médecine Addictologique",

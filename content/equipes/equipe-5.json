@@ -5,10 +5,22 @@
   "resume": "",
   "presentation": "",
   "axes": [
-    "Maladie à corps de Lewy : de la physiopathologie aux biomarqueurs",
-    "Maladie d’Alzheimer et audition (IHU reConnect)",
-    "Nutricognition dans les maladies neurodégénératives : des modèles in vivo aux approches thérapeutiques",
-    "Biomarqueurs innovants dans les troubles neurocognitifs"
+    {
+      "titre": "Maladie à corps de Lewy : de la physiopathologie aux biomarqueurs",
+      "texte": ""
+    },
+    {
+      "titre": "Maladie d’Alzheimer et audition (IHU reConnect)",
+      "texte": ""
+    },
+    {
+      "titre": "Nutricognition dans les maladies neurodégénératives : des modèles in vivo aux approches thérapeutiques",
+      "texte": ""
+    },
+    {
+      "titre": "Biomarqueurs innovants dans les troubles neurocognitifs",
+      "texte": "Identification de marqueurs de la souffrance neuronale et synaptique dans les troubles neurocognitifs, et recherche de thérapies visant à ralentir la mort neuronale.\n\n- Biomarqueurs de la mort neuronale et synaptique *(C. Paquet)*\n- Nouvelles cibles thérapeutiques dans les troubles neurocognitifs *(C. Paquet)*"
+    }
   ],
   "services": [],
   "mots_cles": [],

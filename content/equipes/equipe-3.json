@@ -8,8 +8,14 @@
   "resume": "Fonctions de la barrière hémato-encéphalique : homéostasie cérébrale et contrôle de l'exposition du cerveau aux médicaments psychotropes.",
   "presentation": "L'équipe 3 mène une recherche fondamentale sur deux fonctions essentielles de la barrière hémato-encéphalique (BHE) : le maintien de l'homéostasie cérébrale vis-à-vis des composés endogènes et le contrôle de l'exposition cérébrale aux médicaments psychotropes.\n\nGrâce à une approche intégrée, du gène à la fonction, dans des modèles rongeurs *in vivo* et *in vitro* (tissus isolés et modèles cellulaires humains), l'équipe étudie les mécanismes moléculaires qui régulent l'expression et l'activité des transporteurs et enzymes de la BHE, ainsi que leurs conséquences fonctionnelles lors de l'exposition aux drogues d'abus, dans les pathologies psychiatriques et sous traitement, en lien avec les deux orientations de l'unité : addiction et maladie bipolaire.",
   "axes": [
-    "Bases moléculaires de la perméabilité cérébrale",
-    "Modulation physiologique, pathologique et pharmacologique de la BHE et de l’UNV"
+    {
+      "titre": "Bases moléculaires de la perméabilité cérébrale",
+      "texte": "Approfondir les connaissances sur les acteurs moléculaires impliqués dans le transport et le métabolisme des drogues d'abus, des psychotropes et des composés endogènes à la BHE.\n\n- Caractérisation de transporteurs de psychotropes\n- Caractérisation de transporteurs ABC"
+    },
+    {
+      "titre": "Modulation physiologique, pathologique et pharmacologique de la BHE et de l’UNV",
+      "texte": "Étudier l'adaptation de la BHE lors de l'exposition à des neuromodulateurs d'intérêt (endogènes ou médicamenteux) en pathologie psychiatrique, ou dans des contextes neuroinflammatoires et neurodégénératifs.\n\n- BHE : addiction, inflammation et contexte neurodégénératif\n- Hétérogénéité moléculaire et fonctionnelle de l'endothélium cérébral"
+    }
   ],
   "services": [
     "UF Pharmacocinétique et Pharmacochimie, Hôpital Cochin, Paris",

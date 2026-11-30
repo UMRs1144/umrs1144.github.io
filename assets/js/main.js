@@ -293,6 +293,20 @@
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Bouton « Contacter » des pages membres : l'adresse est écrite à l'envers dans la page
+  // (data-courriel) pour échapper aux robots ; elle n'est reconstituée qu'au clic.
+  // Sans JavaScript, le lien mène à la page Contact de l'unité.
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll("[data-courriel]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var addr = a.getAttribute("data-courriel").split("").reverse().join("");
+      if (addr.indexOf("@") < 1) { return; }
+      e.preventDefault();
+      window.location.href = "mailto:" + addr;
+    });
+  });
+
   var y = document.getElementById("year");
   if (y) { y.textContent = new Date().getFullYear(); }
 })();

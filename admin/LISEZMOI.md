@@ -37,8 +37,8 @@ le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
 
 | Rubrique | Ce qu'elle alimente |
 | --- | --- |
-| **Membres** | Annuaire, membres et doctorants de chaque équipe, liste des lieux de travail. Une fiche par personne. La catégorie sert aux filtres ; une fonction commençant par « Direct » place la personne dans le filtre *Direction*. |
-| **Équipes** | Titre, présentation, co-direction, axes, services, mots-clés, liens de publications, flux PubMed et illustration des cinq pages d'équipe et des cartes d'équipe. |
+| **Membres** | Page personnelle de chaque membre (`membres/<identifiant>.html` : photo, statut, équipe, lieux, ORCID, bouton « Contacter », publications récentes), annuaire, membres et doctorants de chaque équipe (corps de page et colonne de droite), liste des lieux de travail. Une fiche par personne. La catégorie sert aux filtres ; une fonction commençant par « Direct » place la personne dans le filtre *Direction*. |
+| **Équipes** | Titre, présentation, co-direction, axes (intitulé et description), services, mots-clés, liens de publications, flux PubMed et illustration des cinq pages d'équipe et des cartes d'équipe. |
 | **Actualités** | Page Actualités et les trois cartes de l'accueil. Case *Événement* : la page Colloques et séminaires. Catégorie *Annonce* : la page Rejoindre l'unité. |
 | **Intranet** | Lien vers l'espace de dépôt de documents (Fichiers, La Suite numérique) et raccourcis de la page Intranet. |
 
@@ -48,6 +48,10 @@ Le texte des actualités et des présentations s'écrit en Markdown simple :
 ## Confidentialité
 
 Le dépôt et le site sont **publics** : tout ce qui est saisi dans l'interface est visible par tous.
-N'y saisir aucune adresse électronique personnelle, aucune donnée de santé ni aucun document interne.
+Les adresses électroniques **professionnelles** des membres sont publiées (décision de l'unité du 30/11/2026) :
+elles servent au bouton « Contacter » et ne figurent dans les pages qu'à l'envers, reconstituées au clic,
+pour échapper aux robots ; elles restent lisibles dans les fichiers du dépôt. Les membres doivent en être informés.
+Photos : uniquement avec l'accord de la personne (dossier `assets/img/membres/`).
+N'y saisir aucune adresse personnelle, aucune donnée de santé ni aucun document interne.
 Les documents internes se déposent dans l'espace **Fichiers** de La Suite numérique
 (connexion ProConnect), dont l'adresse figure sur la page Intranet.

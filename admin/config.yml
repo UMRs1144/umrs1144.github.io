@@ -27,9 +27,12 @@ collections:
     label: Membres
     label_singular: Membre
     description: >-
-      Une fiche par personne. Elle alimente l'annuaire, la liste des membres de chaque équipe
-      et la page « Venir à l'UMR1144 ». Les adresses électroniques ne sont pas publiées.
+      Une fiche par personne. Elle produit la page personnelle du membre (membres/<identifiant>.html)
+      et alimente l'annuaire, les pages d'équipe et la page « Venir à l'UMR1144 ».
+      L'adresse électronique sert au bouton « Contacter » (masquée aux robots, mais le dépôt est public).
     folder: content/membres
+    media_folder: /assets/img/membres
+    public_folder: /assets/img/membres
     extension: json
     format: json
     create: true
@@ -74,6 +77,14 @@ collections:
         required: false
         pattern: ['^$|^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$', "Format attendu : 0000-0000-0000-0000"]
       - { name: site, label: "Lieu(x) de travail", widget: string, required: false, hint: "Plusieurs lieux : les séparer par « / »." }
+      - name: email
+        label: Adresse électronique professionnelle
+        widget: string
+        required: false
+        pattern: ['^$|^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$', "Adresse électronique invalide"]
+        hint: "Utilisée par le bouton « Contacter ». Vide : le bouton mène à la page Contact de l'unité."
+      - { name: photo, label: Photo, widget: image, required: false, hint: "Portrait vertical (format 4/5), au moins 600 px de haut. Uniquement avec l'accord de la personne." }
+      - { name: presentation, label: "Présentation (page du membre)", widget: markdown, required: false }
 
   # ------------------------------------------------------------------ Équipes
   - name: equipes
@@ -101,8 +112,12 @@ collections:
       - { name: presentation, label: "Présentation (haut de la page d'équipe)", widget: markdown, required: false }
       - name: axes
         label: Axes de recherche
+        label_singular: Axe
         widget: list
-        field: { name: axe, label: Axe, widget: string }
+        summary: "{{fields.titre}}"
+        fields:
+          - { name: titre, label: Intitulé de l'axe, widget: string }
+          - { name: texte, label: Description, widget: markdown, required: false }
       - name: services
         label: Services associés
         widget: list

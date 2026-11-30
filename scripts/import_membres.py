@@ -10,8 +10,10 @@ Since the administration interface (/admin) exists, content/membres/ is the refe
   * a person who has no file yet: a new file is created;
   * nothing is ever deleted: people absent from the spreadsheet are listed at the end,
     to be removed in /admin if they have left the unit.
-Privacy (the repository is public): e-mail addresses, the spreadsheet's links and the
-values marked "à confirmer" are never imported.
+Privacy (the repository is public): the unit decided on 30/11/2026 to publish professional
+e-mail addresses (shown on the member pages through a "Contacter" button, assembled in the
+browser so that page-reading robots do not see them). The spreadsheet's links and the values
+marked "à confirmer" are never imported.
 CORRECTIONS lists the only changes made to the spreadsheet, each with its verification.
 """
 import json
@@ -60,6 +62,7 @@ def main():
     col = lambda name: next(i for i, h in enumerate(head) if h.lower().startswith(name))
     i_type, i_nom, i_pre, i_grade = col("type"), col("nom"), col("prénom"), col("corps")
     i_eq, i_orcid, i_site = col("n° de l'équipe"), col("numéro orcid"), col("site")
+    i_mail = col("adresse e-mail")
     os.makedirs(OUT, exist_ok=True)
     seen, created, updated = set(), [], []
     for r in ws.iter_rows(min_row=2, values_only=True):
@@ -73,8 +76,10 @@ def main():
         site = clean(r[i_site])
         site = "" if "confirmer" in site.lower() else site
         grade = clean(r[i_grade])
+        email = clean(r[i_mail]).lower()
+        email = email if re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", email) else ""
         sheet = dict(prenom=prenom, nom=nom, grade=grade, equipe=clean(r[i_eq]),
-                     categorie=category(clean(r[i_type]), grade), orcid=orcid, site=site)
+                     categorie=category(clean(r[i_type]), grade), orcid=orcid, site=site, email=email)
         sid = slug(prenom, nom)
         seen.add(sid)
         path = os.path.join(OUT, sid + ".json")
