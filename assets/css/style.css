@@ -614,3 +614,9 @@ html:not(.js) .js-only { display: none; }
 .these-title { margin: .2rem 0 0; }
 .these-meta { margin: .2rem 0 0; font-size: .85rem; color: var(--muted); }
 @media (max-width: 620px) { .these-list li { grid-template-columns: 1fr; gap: .2rem; } }
+
+/* Logo d'équipe et responsables d'axes */
+.team-logo { width: 112px; height: 112px; margin-bottom: 1rem; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 8px 22px rgba(42, 12, 24, .16); border: 3px solid #fff; }
+.team-logo picture, .team-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.axe-leads { margin: .45rem 0 0; font-size: .9rem; font-weight: 600; color: var(--team, var(--brand-deep)); }
+.axe-leads a { color: inherit; }

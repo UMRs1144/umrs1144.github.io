@@ -257,6 +257,8 @@ def load_teams():
             a = {"titre": a} if isinstance(a, str) else dict(a)
             need(a, "titre", "%s, axe %d" % (where, i))
             a["texte"] = a.get("texte") or ""
+            a["libelle"] = (a.get("libelle") or "").strip()
+            a["responsables"] = [r for r in (a.get("responsables") or []) if str(r).strip()]
             axes.append(a)
         t["axes"] = axes
         for k in ("codirection", "services", "mots_cles", "publications"):
@@ -361,7 +363,7 @@ def cards_list(teams, members):
             % (t["num"], t["num"], t["num"], picture(illu(t)), TEAM_ICONS.get(t["num"], ""), t["num"], t["num"], esc(t["titre"]),
                '    <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else "",
                '    <p>%s</p>\n' % esc(t["resume"]) if t.get("resume") else "",
-               "".join("<li>%s</li>" % esc(a["titre"]) for a in t["axes"]), n, " et %d doctorant%s" % (d, "s" if d > 1 else "") if d else "", t["num"]))
+               "".join("<li>%s</li>" % esc(("%s : " % a["libelle"] if a["libelle"] else "") + a["titre"]) for a in t["axes"]), n, " et %d doctorant%s" % (d, "s" if d > 1 else "") if d else "", t["num"]))
     out.append("</div>")
     return "\n".join(out)
 
@@ -370,9 +372,10 @@ def team_hero(t):
     return ('<section class="page-hero has-figure"><div class="container hero-split"><div>'
             '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Recherche / '
             '<a href="equipes.html">Nos équipes</a> / Équipe %d</nav>'
-            '<p class="eyebrow team-eyebrow t%d">Équipe %d</p><h1>%s</h1>%s</div>'
+            '%s<p class="eyebrow team-eyebrow t%d">Équipe %d</p><h1>%s</h1>%s</div>'
             '<figure class="hero-illu">%s<figcaption>Illustration conceptuelle</figcaption></figure></div></section>'
-            % (t["num"], t["num"], t["num"], esc(t["titre"]),
+            % (t["num"], '<div class="team-logo">%s</div>' % picture(t["logo"], "Logo de l'équipe %d" % t["num"], lazy=False) if t.get("logo") else "",
+               t["num"], t["num"], esc(t["titre"]),
                '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else "", picture(illu(t), lazy=False)))
 
 
@@ -425,12 +428,33 @@ def team_aside(t, members):
     return "\n".join(parts)
 
 
-def axes_block(t):
-    """Numbered axes (2.N.i as in the arborescence) with their text when there is one."""
+def person_link(label, members):
+    """'L. Chevillard' or 'Mouly' -> link to the member page when exactly one member matches."""
+    toks = lambda x: norm(x).replace("-", " ").replace(".", " ").split()
+    parts = toks(label)
+    if not parts:
+        return esc(label)
+    initial = parts[0] if len(parts) > 1 and len(parts[0]) == 1 else ""
+    family = parts[1:] if initial else parts
+    hits = [m for m in members if set(family) <= set(toks(m["nom"]))
+            and (not initial or toks(m["prenom"])[:1] and toks(m["prenom"])[0][0] == initial)]
+    if len(hits) == 1:
+        return '<a href="%s">%s</a>' % (member_url(hits[0]), esc(label))
+    return esc(label)
+
+
+def axes_block(t, members=()):
+    """Axes with their label ('Axe 1', 'Support 1', default 2.N.i as in the arborescence), leaders and text."""
     out = ['<div class="axes-detail">']
     for i, a in enumerate(t["axes"], 1):
-        out.append('<section class="axe">\n  <h3><span class="axe-num">2.%d.%d</span>%s</h3>\n%s</section>'
-                   % (t["num"], i, esc(a["titre"]), ("  " + md(a["texte"]) + "\n") if a["texte"] else ""))
+        leads = ""
+        if a["responsables"]:
+            leads = '  <p class="axe-leads">Responsable%s scientifique%s : %s</p>\n' % (
+                "s" if len(a["responsables"]) > 1 else "", "s" if len(a["responsables"]) > 1 else "",
+                ", ".join(person_link(r, members) for r in a["responsables"]))
+        out.append('<section class="axe">\n  <h3><span class="axe-num">%s</span>%s</h3>\n%s%s</section>'
+                   % (esc(a["libelle"]) or "2.%d.%d" % (t["num"], i), esc(a["titre"]), leads,
+                      ("  " + md(a["texte"]) + "\n") if a["texte"] else ""))
     out.append("</div>")
     return "\n".join(out)
 
@@ -833,7 +857,7 @@ def build():
     for t in teams:
         n = t["num"]
         blocks["membres:equipe-%d" % n] = team_members(members, n)
-        blocks["axes:equipe-%d" % n] = axes_block(t)
+        blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:entete" % n] = team_hero(t)
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
         blocks["equipe-%d:encart" % n] = team_aside(t, members)
