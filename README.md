@@ -56,6 +56,19 @@ On peut les modifier directement sur GitHub (icône crayon) ; la publication sui
   à partir de la page archivée (mode d'emploi en tête du script). On peut aussi la modifier à la main.
 - Vérification du HTML : `npx html-validate *.html` (règles dans `.htmlvalidate.json`).
 
+## Identité visuelle
+
+- Couleur principale : le bordeaux de l'Université Paris Cité (`#8a1538`, relevé sur u-paris.fr),
+  avec des tons dérivés. Toutes les couleurs sont des variables en tête de `assets/css/style.css`.
+- Titres en police serif du système (Palatino, Georgia...), texte courant en police sans serif du système :
+  aucune police n'est téléchargée.
+- Emblème, dessin de la cour et signatures des tutelles : fichiers d'origine dans `assets/brand/sources/`
+  (non modifiés). `scripts/build_brand.mjs` en extrait les éléments, `scripts/build_brand_art.py` produit
+  l'emblème recoloré, l'illustration d'accueil, les filigranes et l'icône d'onglet (`assets/img/brand/`).
+  Les signatures Université Paris Cité et Inserm sont reprises telles quelles, sans modification.
+- Image de partage sur les réseaux : `assets/img/brand/og-image.jpg`, source `assets/brand/og-image.html`.
+- Icônes (adresse, réseau, orbite, une par équipe) : dessinées en SVG directement dans `index.html` et `unite.html`.
+
 ## Ce qui a changé par rapport à l'ancien site
 
 - Plus de publicité ni de scripts tiers, aucun cookie ; pages légères et adaptées au mobile.
