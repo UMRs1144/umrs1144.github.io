@@ -494,22 +494,25 @@ def directory(members, teams):
 
 
 def team_members(members, num):
-    """Members of a team in the page body: cards with photo or initials, linking to the member pages."""
+    """Members of a team in the page body, grouped by role like the sidebar (team_role):
+    cards with photo or initials, linking to the member pages."""
     rows = [m for m in members if m["equipe"] == str(num)]
-    staff = [m for m in rows if m["categorie"] != "doctorant"]
-    phd = [m for m in rows if m["categorie"] == "doctorant"]
 
     def cards(group):
         return "".join('<li><a href="%s">%s<span class="person-text"><span class="person-name">%s <span class="nom">%s</span></span>'
                        '<span class="person-meta">%s</span></span></a></li>'
                        % (member_url(m), avatar(m, "sm"), esc(m["prenom"]), esc(m["nom"]),
-                          grade_html(m) if m["categorie"] != "doctorant" else esc(m["fonction"].replace("Thèse : ", "")[:90] or "Doctorat en cours"))
+                          esc(m["fonction"].replace("Thèse : ", "")[:90] or "Doctorat en cours") if m["categorie"] == "doctorant"
+                          else grade_html(m))
                        for m in group)
-    out = '<p class="count-line">%d membres</p>\n<ul class="team-people">%s</ul>' % (len(staff), cards(staff))
-    if phd:
-        out += ('\n<h3 class="team-members-sub">Doctorants <span class="count">(%d)</span></h3>\n<ul class="team-people">%s</ul>'
-                % (len(phd), cards(phd)))
-    return out
+    out = ['<p class="count-line">%d membres, dont %d doctorants</p>' % (len(rows), sum(team_role(m) == "doctorant" for m in rows))
+           if any(team_role(m) == "doctorant" for m in rows) else '<p class="count-line">%d membres</p>' % len(rows)]
+    for key, (one, many) in TEAM_ROLES.items():
+        group = [m for m in rows if team_role(m) == key]
+        if group:
+            out.append('<h3 class="team-members-sub">%s <span class="count">(%d)</span></h3>\n<ul class="team-people">%s</ul>'
+                       % (one if len(group) == 1 else many, len(group), cards(group)))
+    return "\n".join(out)
 
 
 SITE_ALIASES = {"Fernand-Widal et Lariboisière (Paris 10e)": ["Hôpital Fernand-Widal (Paris 10e)", "Hôpital Lariboisière (Paris 10e)"]}
