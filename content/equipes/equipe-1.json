@@ -72,6 +72,24 @@
   ],
   "publications_phares": [
     {
+      "titre": "Sleep disturbances and first onset of major mental disorders in adolescence and early adulthood: A systematic review and meta-analysis",
+      "auteurs": "Scott J, Kallestad H, Vedaa O, Sivertsen B, Etain B",
+      "auteurs_courts": "Scott et al.",
+      "revue": "Sleep medicine reviews",
+      "annee": 2021,
+      "lien": "https://doi.org/10.1016/j.smrv.2021.101429",
+      "pmid": "33549912",
+      "langue": "en",
+      "acces": "editeur",
+      "resume": "",
+      "description": "Méta-analyse de 25 jeux de données (plus de 45 000 jeunes, âge moyen d'environ 17 ans) : les troubles du sommeil, quelle que soit leur définition, sont associés à un risque accru d'apparition d'un trouble de l'humeur ou d'un trouble psychotique à l'adolescence et au début de l'âge adulte (odds ratio 1,88). L'association est la plus forte pour les troubles du sommeil répondant aux critères diagnostiques (odds ratio 2,53).\n\nLes auteurs plaident pour des stratégies de dépistage partagées et pour davantage d'études prospectives des rythmes veille-sommeil chez les jeunes.",
+      "licence": "",
+      "licence_url": "",
+      "figure": "",
+      "figure_label": "",
+      "figure_alt": ""
+    },
+    {
       "titre": "Alcohol Withdrawal Is an Oxidative Stress Challenge for the Brain: Does It Pave the Way toward Severe Alcohol-Related Cognitive Impairment?",
       "auteurs": "Clergue-Duval V, Coulbault L, Questel F, Cabé N, Laniepce A, Delage C, Boudehent C, Bloch V, Segobin S, Naassila M, Pitel AL, Vorspan F",
       "auteurs_courts": "Clergue-Duval et al.",
@@ -80,7 +98,9 @@
       "lien": "https://doi.org/10.3390/antiox11102078",
       "pmid": "36290801",
       "langue": "en",
+      "acces": "ouvert",
       "resume": "Alcohol use is a leading cause of mortality, brain morbidity, neurological complications and minor to major neurocognitive disorders. Alcohol-related neurocognitive disorders are consecutive to the direct effect of chronic and excessive alcohol use, but not only. Indeed, patients with severe alcohol use disorders (AUD) associated with pharmacological dependence suffer from repetitive events of alcohol withdrawal (AW). If those AW are not managed by adequate medical and pharmacological treatment, they may evolve into severe AW, or be complicated by epileptic seizure or delirium tremens (DT). In addition, we suggest that AW favors the occurrence of Wernicke’s encephalopathy (WE) in patients with known or unknown thiamine depletion. We reviewed the literature on oxidative stress as a core mechanism in brain suffering linked with those conditions: AW, epileptic seizure, DT and WE. Thus, we propose perspectives to further develop research projects aiming at better identifying oxidative stress brain damage related to AW, assessing the effect of repetitive episodes of AW, and their long-term cognitive consequences. This research field should develop neuroprotective strategies during AW itself or during the periwithdrawal period. This could contribute to the prevention of severe alcohol-related brain damage and cognitive impairments.",
+      "description": "",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "figure": "assets/img/publications/equipe-1-pmc9598168.jpg",
@@ -96,28 +116,14 @@
       "lien": "https://doi.org/10.1038/s41398-025-03466-5",
       "pmid": "40715078",
       "langue": "en",
+      "acces": "ouvert",
       "resume": "Polygenic risk scores (PRSs) for several psychiatric disorders have been associated with the clinical presentation of bipolar disorder (BD). PRSs have also been suggested to moderate the associations between childhood maltreatment and BD severity. In this study, we investigated how PRSs for BD, schizophrenia, major depressive disorders (MDD) and attention-deficit/hyperactivity disorder (ADHD) might disentangle the clinical and dimensional heterogeneity of BD in a sample of 852 affected individuals. We used logistic and linear regressions, moderation and mediation models to test the associations between PRSs, dimensions in childhood/adulthood and clinical indicators of severity of BD. All models were adjusted for age, sex, BD type and depressive symptoms. None of the PRSs were significantly associated with the clinical expression of BD when considered in terms of mode of onset, course, or psychiatric comorbidities. Nevertheless, the PRS-ADHD significantly and positively correlated with the levels of childhood maltreatment, childhood ADHD symptoms, and of some adulthood measures (affective lability, impulsivity and hostility) with p values ranging from 3.10−8–4.10−4. None of the PRSs moderated the effects of childhood maltreatment on the clinical or dimensional variables. Mediation model suggested paths from both PRS-ADHD and PRS-MDD to childhood ADHD symptoms and childhood maltreatment. The links between PRS-ADHD to all adulthood dimensions were mediated by childhood ADHD symptoms (p < 0.002). In turn, some adulthood dimensions (mainly affect intensity and affective lability) were associated with the clinical severity of BD, as defined by rapid cycling, suicide attempts and anxiety disorders. In conclusion, this study disentangles the associations between the genetic liability for four psychiatric disorders and the clinical/dimensional heterogeneity of BD. We suggest a continuum from the genetic risk for ADHD and MDD through dimensions in childhood/adulthood to a severe/complex clinical expression of BD.",
+      "description": "",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "figure": "assets/img/publications/equipe-1-pmc12297605.jpg",
       "figure_label": "Fig. 1",
       "figure_alt": "Fig. 1 de l'article : Associations of each dimensional assessment in association with the four PRSs in multivariable analyses adjusted for age, se, bipolar disorder type, depressive symptoms and the six first components of the population’s ge"
-    },
-    {
-      "titre": "Methylomic Biomarkers of Lithium Response in Bipolar Disorder: A Proof of Transferability Study",
-      "auteurs": "Marie-Claire C, Courtin C, Bellivier F, Scott J, Etain B",
-      "auteurs_courts": "Marie-Claire et al.",
-      "revue": "Pharmaceuticals (Basel, Switzerland)",
-      "annee": 2022,
-      "lien": "https://doi.org/10.3390/ph15020133",
-      "pmid": "35215246",
-      "langue": "en",
-      "resume": "Response to lithium (Li) is highly variable in bipolar disorders (BD) and no clinical or biological predictors of long-term response have been validated to date. Using a genome-wide methylomic approach (SeqCapEpi), we previously identified seven differentially methylated regions (DMRs) that discriminated good from non-responders (prophylactic response phenotype defined using the “Alda” scale). This study is a proof of transferability from bench to bedside of this epigenetic signature. For this purpose, we used Methylation Specific High-Resolution Melting (MS-HRM), a PCR based method that can be implemented in any medical laboratory at low cost and with minimal equipment. In 23 individuals with BD, MS-HRM measures of three out of seven DMRs were technically feasible and consistencies between SeqCapEpi and MS-HRM-measures were moderate to high. In an extended sample of individuals with BD (n = 70), the three MS-HRM-measured DMRs mainly predicted nonresponse, with AUC between 0.70–0.80 according to different definitions of the phenotype (Alda- or machine-learning-based definitions). Classification tree analyses further suggested that the MS-HRM-measured DMRs correctly classified up to 84% of individuals as good or non-responders. This study suggested that epigenetic biomarkers, identified in a retrospective sample, accurately discriminate non-responders from responders to Li and may be transferrable to routine practice.",
-      "licence": "CC BY 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-      "figure": "assets/img/publications/equipe-1-pmc8877131.jpg",
-      "figure_label": "Figure 3",
-      "figure_alt": "Figure 3 de l'article : Receiver operating characteristics (ROC) curves showing the accuracy of the MS-HRM assay of the three DMRs to predict Li response using three different assessments of the response: (A) Alda-based broad definition, (B) Al"
     }
   ]
 }

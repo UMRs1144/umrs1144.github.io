@@ -178,7 +178,16 @@ collections:
           - { name: lien, label: "Lien (DOI)", widget: string }
           - { name: pmid, label: PMID, widget: string, required: false }
           - { name: langue, label: "Langue du titre et du résumé (en, fr)", widget: string, default: en, required: false }
-          - { name: resume, label: Résumé (verbatim), widget: markdown }
+          - { name: resume, label: "Résumé (verbatim, articles en licence libre)", widget: markdown, required: false }
+          - { name: description, label: "Principaux résultats (rédigés, articles sous licence de l'éditeur)", widget: markdown, required: false, hint: "Utilisé quand le résumé ne peut pas être reproduit. Rédiger d'après l'article." }
+          - name: acces
+            label: Accès
+            widget: select
+            required: false
+            default: ouvert
+            options:
+              - { label: Accès ouvert (licence Creative Commons), value: ouvert }
+              - { label: "Licence de l'éditeur", value: editeur }
           - { name: figure, label: Figure clé, widget: image, required: false }
           - { name: figure_label, label: "Numéro de la figure (ex. Figure 1)", widget: string, required: false }
           - { name: figure_alt, label: "Description de la figure (accessibilité)", widget: string, required: false }

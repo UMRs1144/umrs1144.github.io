@@ -751,7 +751,7 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--header-h, 73px) + 64px)
 .featured-band :focus-visible { outline-color: #fff; }
 .featured-carousel .carousel-track { background: transparent; box-shadow: none; border-radius: 0; }
 .featured-slide { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.4rem; align-items: start; padding: 0 .2rem; }
-.featured-slide:not(:has(.featured-figure)) { grid-template-columns: minmax(0, 1fr); }
+.featured-slide:not(:has(.featured-figure, .featured-card)) { grid-template-columns: minmax(0, 1fr); }
 .featured-figure { margin: 0; }
 .featured-figure > a { display: block; background: #fff; border-radius: 10px; padding: .7rem; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
 .featured-figure picture { display: block; aspect-ratio: auto; background: #fff; }
@@ -780,3 +780,12 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--header-h, 73px) + 64px)
   .featured-figure img { max-height: 320px; }
 }
 .featured-figure figcaption { background: none; border: 0; min-height: 0; padding: 0; position: static; }
+/* Carte illustrée quand la figure de l'article ne peut pas être reproduite */
+.featured-card { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--brand-deep); box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.featured-card picture, .featured-card img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.featured-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(42, 12, 24, .25) 0%, rgba(42, 12, 24, .88) 75%); }
+.featured-card-text { position: absolute; left: 1.6rem; right: 1.6rem; bottom: 1.5rem; z-index: 1; display: flex; flex-direction: column; gap: .35rem; color: #fff; }
+.featured-card-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-rose); }
+.featured-card-journal { font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.15; }
+.featured-card-year { font-size: .95rem; color: #ead7de; }
+.featured-disclaimer { margin-top: .8rem !important; font-size: .76rem; font-style: italic; color: #cdb5be; }

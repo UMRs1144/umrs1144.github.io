@@ -92,12 +92,32 @@
       "lien": "https://doi.org/10.1016/j.ebiom.2025.105989",
       "pmid": "41187618",
       "langue": "en",
+      "acces": "ouvert",
       "resume": "**Background** We aimed to provide pharmacokinetic-pharmacodynamic (PK/PD) rationale for selecting the optimal induction and maintenance dosing regimens in ANCA-associated vasculitis (AAV) using a population modelling approach based on PK, ANCA, and gammaglobulins data from a real-world cohort.\n\n**Methods** A total of 121 patients with 296 plasma rituximab concentrations (99 and 197 in the induction and maintenance phases, respectively), 439 ANCA levels and 559 gammaglobulin levels were included in the analysis. Simulations of induction (375 mg/m2 weekly for 4 weeks and 1000 mg on day 0 and 14) and maintenance regimens (500 mg every 6 months [Q6M], 500 mg Q6M starting at month 4, 1000 mg Q4M, 500 mg Q4M) were performed in 1000 virtual patients. Dosing regimens were compared using a clinical utility score that equally weighted the percentage of patients in serological remission and at risk of hypogammaglobulinaemia (<6 g/L).\n\n**Findings** The PK/PD model satisfactorily described the relationship between rituximab, gammaglobulins and ANCA concentrations over time. Both induction regimens resulted in a similar number of patients achieving serological remission and hypogammaglobulinaemia at 6 months. In the maintenance phase, increasing the dose (to 1000 mg) or the frequency of administration (Q4M versus Q6M) was associated with a higher number of patients with serological remission at month 24, but also with a higher risk of hypogammaglobulinaemia. In the maintenance phase, 500 mg Q6M (start at month 4 or 6), had a significantly higher utility score than 1000 mg Q4M.\n\n**Interpretation** This PK/PD study can inform clinical decisions regarding the choice between different rituximab induction and maintenance regimens in patients with AAV in daily practice.\n\n**Funding** This study received no funding.",
+      "description": "",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "figure": "assets/img/publications/equipe-3-pmc12677076.jpg",
       "figure_label": "Fig. 1",
       "figure_alt": "Fig. 1 de l'article : Schematic representation of the final pharmacokinetic-pharmacodynamic model. CL, rituximab clearance; Q, intercompartmental clearance; V1, central volume of distribution; V2, peripheral volume of distribution; kin,GG, ga"
+    },
+    {
+      "titre": "The role of brain barriers in the neurokinetics and pharmacodynamics of lithium",
+      "auteurs": "Luo H, Chevillard L, Bellivier F, Mégarbane B, Etain B, Cisternino S, Declèves X",
+      "auteurs_courts": "Luo et al.",
+      "revue": "Pharmacological research",
+      "annee": 2021,
+      "lien": "https://doi.org/10.1016/j.phrs.2021.105480",
+      "pmid": "33549730",
+      "langue": "en",
+      "acces": "editeur",
+      "resume": "",
+      "description": "Revue sur le rôle des barrières cérébrales (barrière hémato-encéphalique et barrière sang-liquide cérébrospinal) dans la pharmacocinétique cérébrale du lithium, régulateur de l'humeur de référence dans le trouble bipolaire. Plus de la moitié des patients ne répondent pas ou seulement partiellement au lithium malgré des concentrations sériques dans la zone thérapeutique, et la spectroscopie par résonance magnétique montre une distribution cérébrale hétérogène, pas toujours corrélée aux concentrations sériques.\n\nLes auteurs examinent comment le passage du lithium à travers ces barrières, et ses propres effets sur elles, pourraient expliquer la variabilité de la réponse.",
+      "licence": "",
+      "licence_url": "",
+      "figure": "",
+      "figure_label": "",
+      "figure_alt": ""
     },
     {
       "titre": "Translation of Monoclonal Antibodies Pharmacokinetics from Animal to Human Using Physiologically Based Modeling in Open Systems Pharmacology (OSP) Suite: A Retrospective Analysis of Bevacizumab",
@@ -108,28 +128,14 @@
       "lien": "https://doi.org/10.3390/pharmaceutics15082129",
       "pmid": "37631343",
       "langue": "en",
+      "acces": "ouvert",
       "resume": "Interspecies translation of monoclonal antibodies (mAbs) pharmacokinetics (PK) in presence of target-mediated drug disposition (TMDD) is particularly challenging. Incorporation of TMDD in physiologically based PK (PBPK) modeling is recent and needs to be consolidated and generalized to provide better prediction of TMDD regarding inter-species translation during preclinical and clinical development steps of mAbs. The objective of this study was to develop a generic PBPK translational approach for mAbs using the open-source software (PK-Sim® and Mobi®). The translation of bevacizumab based on data in non-human primates (NHP), healthy volunteers (HV), and cancer patients was used as a case example for model demonstration purpose. A PBPK model for bevacizumab concentration-time data was developed using data from literature and the Open Systems Pharmacology (OSP) Suite version 10. PK-sim® was used to build the linear part of bevacizumab PK (mainly FcRn-mediated), whereas MoBi® was used to develop the target-mediated part. The model was first developed for NHP and used for a priori PK prediction in HV. Then, the refined model obtained in HV was used for a priori prediction in cancer patients. A priori predictions were within 2-fold prediction error (predicted/observed) for both area under the concentration-time curve (AUC) and maximum concentration (Cmax) and all the predicted concentrations were within 2-fold average fold error (AFE) and average absolute fold error (AAFE). Sensitivity analysis showed that FcRn-mediated distribution and elimination processes must be accounted for at all mAb concentration levels, whereas the lower the mAb concentration, the more significant the target-mediated elimination. This project is the first step to generalize the full PBPK translational approach in Model-Informed Drug Development (MIDD) of mAbs using OSP Suite.",
+      "description": "",
       "licence": "CC BY 4.0",
       "licence_url": "https://creativecommons.org/licenses/by/4.0/",
       "figure": "assets/img/publications/equipe-3-pmc10459442.jpg",
       "figure_label": "Figure 4",
       "figure_alt": "Figure 4 de l'article : Observed and PBPK model-predicted concentrations in healthy volunteers for different intravenous doses: (a) 0.5 mg/kg; (b) 1 mg/kg; (c) 3 mg/kg. Green dashed curve represents a priori predictions of PK profiles using non"
-    },
-    {
-      "titre": "Review of the Existing Translational Pharmacokinetics Modeling Approaches Specific to Monoclonal Antibodies (mAbs) to Support the First-In-Human (FIH) Dose Selection",
-      "auteurs": "Pasquiers B, Benamara S, Felices M, Nguyen L, Declèves X",
-      "auteurs_courts": "Pasquiers et al.",
-      "revue": "International journal of molecular sciences",
-      "annee": 2022,
-      "lien": "https://doi.org/10.3390/ijms232112754",
-      "pmid": "36361546",
-      "langue": "en",
-      "resume": "The interest in therapeutic monoclonal antibodies (mAbs) has continuously growing in several diseases. However, their pharmacokinetics (PK) is complex due to their target-mediated drug disposition (TMDD) profiles which can induce a non-linear PK. This point is particularly challenging during the pre-clinical and translational development of a new mAb. This article reviews and describes the existing PK modeling approaches used to translate the mAbs PK from animal to human for intravenous (IV) and subcutaneous (SC) administration routes. Several approaches are presented, from the most empirical models to full physiologically based pharmacokinetic (PBPK) models, with a focus on the population PK methods (compartmental and minimal PBPK models). They include the translational approaches for the linear part of the PK and the TMDD mechanism of mAbs. The objective of this article is to provide an up-to-date overview and future perspectives of the translational PK approaches for mAbs during a model-informed drug development (MIDD), since the field of PK modeling has gained recently significant interest for guiding mAbs drug development.",
-      "licence": "CC BY 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
-      "figure": "assets/img/publications/equipe-3-pmc9657028.jpg",
-      "figure_label": "Figure 7",
-      "figure_alt": "Figure 7 de l'article : (a) PBPK model of IgG disposition where the major organs are included in the model, and the various compartments are connected by plasma (solid arrows) and lymphatic flow (dashed arrows). Each tissue within this model is"
     }
   ]
 }

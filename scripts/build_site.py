@@ -419,11 +419,11 @@ def team_tabs(t, page_html):
     if t.get("presentation"):
         tabs.append(("presentation", "Présentation"))
     tabs.append(("axes", "Axes de recherche"))
-    if t["publications_phares"]:
-        tabs.append(("publications-phares", "Publications phares"))
     tabs += [("membres", "Membres"), ("publications", "Publications récentes")]
     if 'id="formation"' in page_html:
         tabs.append(("formation", "Formation"))
+    if t["publications_phares"]:                   # band placed after the main block (page order = tab order)
+        tabs.append(("publications-phares", "Publications phares"))
     return ('<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>%s</ul></div></nav>'
             % "".join('<li><a href="#%s">%s</a></li>' % (k, esc(v)) for k, v in tabs))
 
@@ -482,13 +482,32 @@ def featured(t):
             fig = ('<figure class="featured-figure"><a href="%s" title="Agrandir la figure">%s</a>'
                    '<figcaption>%s</figcaption></figure>'
                    % (esc(p["figure"]), picture(p["figure"], p.get("figure_alt") or "Figure clé de l'article", lazy=i > 0), credit))
+        else:
+            theme = "assets/img/equipes/equipe-%d-theme-1.jpg" % t["num"]
+            fig = ('<div class="featured-card" aria-hidden="true">%s<div class="featured-card-text">'
+                   '<span class="featured-card-kicker">%s</span><span class="featured-card-journal">%s</span>'
+                   '<span class="featured-card-year">%s</span></div></div>'
+                   % (picture(theme, lazy=i > 0) if os.path.exists(os.path.join(ROOT, theme)) else "",
+                      "Accès ouvert" if p.get("acces") == "ouvert" else "Article", esc(p.get("revue") or ""),
+                      esc(str(p.get("annee") or ""))))
         meta = " · ".join(x for x in (esc(p.get("revue") or ""), esc(str(p.get("annee") or ""))) if x)
         return ('<article class="carousel-slide featured-slide">%s<div class="featured-text">'
                 '<p class="featured-meta">%s</p><h3 lang="%s">%s</h3><p class="featured-authors">%s</p>'
-                '<div class="featured-abstract" lang="%s"><p class="featured-abstract-title">Abstract</p>%s</div>'
+                '%s'
                 '<p class="featured-actions"><a class="btn btn-light" href="%s">Lire l\'article</a>%s</p></div></article>'
-                % (fig, meta, lang, esc(p["titre"]), esc(p.get("auteurs") or ""), lang, md(esc(p.get("resume") or "")),   # external text: escaped, only **bold** kept
+                % (fig, meta, lang, esc(p["titre"]), esc(p.get("auteurs") or ""), summary(p, lang),
                    esc(p["lien"]), ' <a class="featured-pubmed" href="https://pubmed.ncbi.nlm.nih.gov/%s/">PubMed</a>' % esc(p["pmid"]) if p.get("pmid") else ""))
+
+    def summary(p, lang):
+        """Verbatim abstract (open licence) or the unit's French description (publisher's licence)."""
+        if p.get("resume"):      # external text: escaped, only **bold** kept
+            return ('<div class="featured-abstract" lang="%s"><p class="featured-abstract-title">Abstract</p>%s</div>'
+                    % (lang, md(esc(p["resume"]))))
+        if p.get("description"):
+            return ('<div class="featured-abstract"><p class="featured-abstract-title">Principaux résultats</p>%s'
+                    '<p class="featured-disclaimer">Synthèse rédigée par l\'unité d\'après le résumé de l\'article. '
+                    'Texte intégral et figures sur le site de l\'éditeur.</p></div>' % md(esc(p["description"])))
+        return ""
 
     slides = "".join(slide(p, i) for i, p in enumerate(pubs))
     if len(pubs) > 1:
@@ -502,7 +521,7 @@ def featured(t):
         body = '<div class="carousel featured-carousel single"><div class="carousel-track">%s</div></div>' % slides
     return ('<section class="featured-band t%d" aria-labelledby="publications-phares"><div class="container">'
             '<h2 id="publications-phares">Publications phares</h2>'
-            '<p class="featured-note">Articles en accès ouvert dont un membre de l\'équipe est premier ou dernier auteur.</p>%s</div></section>'
+            '<p class="featured-note">Articles dont un membre de l\'équipe est premier ou dernier auteur.</p>%s</div></section>'
             % (t["num"], body))
 
 
