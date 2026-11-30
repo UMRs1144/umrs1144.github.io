@@ -307,6 +307,104 @@
     });
   });
 
+  // ---------------------------------------------------------------------------
+  // Hauteur de l'en-tête collant : sert à placer les onglets de section juste dessous
+  // et à décaler les ancres pour que les titres ne passent pas sous les deux barres.
+  // ---------------------------------------------------------------------------
+  var header = document.querySelector(".site-header");
+  function setHeaderHeight() {
+    if (header) { document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px"); }
+  }
+  setHeaderHeight();
+  window.addEventListener("resize", setHeaderHeight);
+
+  // ---------------------------------------------------------------------------
+  // Onglets de section (pages d'équipe) : l'onglet de la section visible est mis en évidence.
+  // Ce sont de simples liens d'ancre ; sans JavaScript ils fonctionnent tels quels.
+  // ---------------------------------------------------------------------------
+  var tabs = document.querySelector(".section-tabs");
+  if (tabs && "IntersectionObserver" in window) {
+    var links = Array.prototype.slice.call(tabs.querySelectorAll("a[href^='#']"));
+    var targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+    var mark = function (i) {
+      links.forEach(function (a, k) {
+        if (k === i) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); }
+      });
+      var active = links[i];
+      if (active) {                                   // garder l'onglet actif visible sur mobile
+        var ul = active.parentNode.parentNode;
+        var left = active.offsetLeft - ul.offsetLeft;
+        if (left < ul.scrollLeft || left + active.offsetWidth > ul.scrollLeft + ul.clientWidth) {
+          ul.scrollLeft = left - 16;
+        }
+      }
+    };
+    var update = function () {
+      var limit = (header ? header.offsetHeight : 0) + tabs.offsetHeight + 80;
+      var current = 0;
+      targets.forEach(function (t, k) { if (t && t.getBoundingClientRect().top <= limit) { current = k; } });
+      mark(current);
+    };
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(function () { ticking = false; update(); }); }
+    }, { passive: true });
+    update();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Diaporamas : piste à défilement natif (scroll-snap) ; ce script ajoute les boutons
+  // précédent / suivant, les points et les flèches du clavier. Pas de défilement automatique.
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll("[data-carousel]").forEach(function (box) {
+    var track = box.querySelector(".carousel-track");
+    var slides = box.querySelectorAll(".carousel-slide");
+    var prev = box.querySelector(".carousel-prev");
+    var next = box.querySelector(".carousel-next");
+    var dotsBox = box.querySelector(".carousel-dots");
+    var status = box.querySelector(".carousel-status");
+    var n = slides.length;
+    var index = 0;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var dots = [];
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement("button");
+      d.type = "button";
+      d.setAttribute("aria-label", "Image " + (i + 1) + " sur " + n);
+      d.addEventListener("click", (function (k) { return function () { go(k); }; })(i));
+      dotsBox.appendChild(d);
+      dots.push(d);
+    }
+    function render(announce) {
+      dots.forEach(function (d, k) { d.setAttribute("aria-current", k === index ? "true" : "false"); });
+      prev.disabled = index === 0;
+      next.disabled = index === n - 1;
+      if (announce && status) { status.textContent = "Image " + (index + 1) + " sur " + n; }
+    }
+    function go(k) {
+      index = Math.max(0, Math.min(n - 1, k));
+      track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft, behavior: reduce ? "auto" : "smooth" });
+      render(true);
+    }
+    prev.addEventListener("click", function () { go(index - 1); });
+    next.addEventListener("click", function () { go(index + 1); });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+      else if (e.key === "Home") { e.preventDefault(); go(0); }
+      else if (e.key === "End") { e.preventDefault(); go(n - 1); }
+    });
+    var timer;
+    track.addEventListener("scroll", function () {         // glissement au doigt ou au trackpad
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var k = Math.round(track.scrollLeft / track.clientWidth);
+        if (k !== index) { index = Math.max(0, Math.min(n - 1, k)); render(true); }
+      }, 90);
+    }, { passive: true });
+    render(false);
+  });
+
   var y = document.getElementById("year");
   if (y) { y.textContent = new Date().getFullYear(); }
 })();

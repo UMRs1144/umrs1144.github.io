@@ -37,5 +37,38 @@
   ],
   "publications": [],
   "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1Li5J1cBG7VNyJOCgyd6a5mvirBE3EAcMDhYeaJHCpX6qAyopR/?limit=15&utm_campaign=pubmed-2&fc=20261101103712",
-  "illustration": "assets/img/illu-equipe-1-720.jpg"
+  "illustration": "assets/img/illu-equipe-1-720.jpg",
+  "diaporama": [
+    {
+      "image": "assets/img/news-224.jpg",
+      "legende": "Séminaire stratégique de l'équipe 1, 19 juin 2026.",
+      "ajustement": "couvrir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/equipes/equipe-1-theme-1.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    },
+    {
+      "image": "assets/img/news-221.jpg",
+      "legende": "Rythmes circadiens et sommeil dans le trouble bipolaire (actualité du 13/12/2024).",
+      "ajustement": "contenir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/news-223.jpg",
+      "legende": "Validation d'un questionnaire pour le diagnostic du TDAH en cas d'addiction (actualité du 19/04/2026).",
+      "ajustement": "contenir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/equipes/equipe-1-theme-2.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    }
+  ],
+  "publications_phares": []
 }

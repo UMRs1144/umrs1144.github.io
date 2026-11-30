@@ -26,5 +26,14 @@
   "mots_cles": [],
   "publications": [],
   "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1nGQFE-05Nk25i-6kMvhTqev0tLg4vozQY9cu9geXvEUxfpkOp/?limit=15&utm_campaign=pubmed-2&fc=20261101104918",
-  "illustration": "assets/img/illu-equipe-5-720.jpg"
+  "illustration": "assets/img/illu-equipe-5-720.jpg",
+  "diaporama": [
+    {
+      "image": "assets/img/equipes/equipe-5-theme-1.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    }
+  ],
+  "publications_phares": []
 }

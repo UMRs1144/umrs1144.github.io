@@ -47,5 +47,26 @@
   ],
   "publications": [],
   "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&utm_campaign=pubmed-2&fc=20261104053230",
-  "illustration": "assets/img/illu-equipe-4-720.jpg"
+  "illustration": "assets/img/illu-equipe-4-720.jpg",
+  "diaporama": [
+    {
+      "image": "assets/img/equipes/equipe-4-theme-1.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    },
+    {
+      "image": "assets/img/equipes/equipe-4-theme-2.jpg",
+      "legende": "Illustration conceptuelle : plaquettes et hémostase.",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    },
+    {
+      "image": "assets/img/equipes/equipe-4-theme-3.jpg",
+      "legende": "Illustration conceptuelle : oligodendrocytes et myéline.",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    }
+  ],
+  "publications_phares": []
 }

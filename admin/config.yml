@@ -162,6 +162,24 @@ collections:
       - { name: flux, label: "Flux RSS PubMed de l'équipe", widget: string, required: false }
       - { name: illustration, label: Illustration, widget: image, hint: "Image horizontale (16/9), 720 px de large environ." }
       - { name: logo, label: "Logo de l'équipe", widget: image, required: false, hint: "Image carrée, 480 px environ." }
+      - name: diaporama
+        label: "Diaporama (haut de la page d'équipe)"
+        label_singular: Image
+        widget: list
+        required: false
+        summary: "{{fields.legende}}"
+        fields:
+          - { name: image, label: Image, widget: image }
+          - { name: legende, label: Légende, widget: string, required: false }
+          - { name: conceptuelle, label: "Illustration conceptuelle (image générée, pas une photo)", widget: boolean, default: false, required: false }
+          - name: ajustement
+            label: Cadrage
+            widget: select
+            required: false
+            default: couvrir
+            options:
+              - { label: "Remplir le cadre (photo)", value: couvrir }
+              - { label: "Image entière (figure, schéma)", value: contenir }
 
   # ------------------------------------------------------------------ Actualités
   - name: actualites

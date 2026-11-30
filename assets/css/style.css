@@ -622,24 +622,28 @@ html:not(.js) .js-only { display: none; }
 .axe-leads a { color: inherit; }
 
 /* « Membres de l'équipe » : cartes portrait (photo ou image du thème de l'équipe) */
-.people-grid { list-style: none; padding: 0; margin: 0 0 1.4rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 1.4rem 1.1rem; }
+/* catégories côte à côte : chaque groupe prend la largeur de ses cartes et passe à la ligne si besoin */
+.people-groups { --card: 128px; --gap: .9rem; display: flex; flex-wrap: wrap; gap: .4rem 2.6rem; align-items: flex-start; }
+.people-group { flex: 0 0 auto; width: min(100%, calc(var(--n) * var(--card) + (var(--n) - 1) * var(--gap))); }
+.people-group .team-members-sub { margin-top: .6rem; white-space: nowrap; }
+.people-grid { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; grid-template-columns: repeat(auto-fill, var(--card, 128px)); gap: 1.1rem var(--gap, .9rem); }
 .prose .people-grid { padding-left: 0; }
 .person-card { margin: 0; display: flex; flex-direction: column; }
-.person-photo { display: block; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--bg-soft); box-shadow: 0 6px 18px rgba(42, 12, 24, .10); transition: transform .2s ease, box-shadow .2s ease; }
+.person-photo { display: block; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--bg-soft); box-shadow: 0 6px 18px rgba(42, 12, 24, .10); transition: transform .2s ease, box-shadow .2s ease; }
 .person-photo picture, .person-photo img { width: 100%; height: 100%; display: block; }
 .person-photo img { object-fit: cover; transition: transform .4s ease; }
 .person-card:hover .person-photo { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(42, 12, 24, .18); }
 .person-card:hover .person-photo img { transform: scale(1.04); }
 .person-photo.is-theme { position: relative; }
 .person-photo.is-theme::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 -40px 40px -30px rgba(0, 0, 0, .25); }
-.person-initials { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--serif); font-size: 2.6rem; color: #fff; background: var(--team, var(--muted)); }
-.person-card-name { margin: .7rem 0 .1rem; font-family: var(--font); font-size: .98rem; font-weight: 650; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--navy); }
+.person-initials { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--serif); font-size: 2rem; color: #fff; background: var(--team, var(--muted)); }
+.person-card-name { margin: .5rem 0 .1rem; font-family: var(--font); font-size: .88rem; font-weight: 650; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--navy); }
 .person-card-name a { color: inherit; text-decoration: none; }
 .person-card-name a:hover { color: var(--brand); text-decoration: underline; }
-.person-card-role { margin: 0; font-size: .8rem; color: var(--muted); }
-.person-card-topic { margin: .25rem 0 0; font-size: .78rem; line-height: 1.35; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.person-card-role { margin: 0; font-size: .74rem; color: var(--muted); }
+.person-card-topic { margin: .2rem 0 0; font-size: .72rem; line-height: 1.35; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .person-card-links { margin: .35rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center; }
-.person-mail { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--brand); }
+.person-mail { display: inline-flex; align-items: center; gap: .25rem; font-size: .74rem; font-weight: 600; text-decoration: none; color: var(--brand); }
 .person-mail .icon { width: 16px; height: 16px; }
 .person-mail:hover span { text-decoration: underline; }
 
@@ -650,3 +654,56 @@ html:not(.js) .js-only { display: none; }
 .aside-first { font-size: .84rem; color: var(--ink-soft); }
 .aside-person .nom { font-weight: 650; font-size: .86rem; letter-spacing: .02em; overflow-wrap: anywhere; }
 .aside-members a { gap: .7rem; padding: .3rem .35rem; }
+
+/* Texte réservé aux lecteurs d'écran */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
+
+/* Diaporama du haut des pages d'équipe (défilement natif, utilisable sans JavaScript) */
+.hero-split:has(.carousel) { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); }
+.hero-media { min-width: 0; }
+.carousel { position: relative; margin: 0; }
+.carousel-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border-radius: 14px; box-shadow: var(--shadow); background: #fff; }
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.carousel-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
+.carousel.single .carousel-slide { border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); background: #fff; }
+.carousel-slide picture { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg-soft); }
+.carousel-slide img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.carousel-slide.fit-contain { background-size: 0 0; }
+.carousel-slide.fit-contain picture { position: relative; background-color: var(--brand-night); background-image: inherit; background-size: 0 0; }
+.carousel-slide.fit-contain picture::before { content: ""; position: absolute; inset: -20px; background-image: inherit; background-size: cover; background-position: center; filter: blur(16px) brightness(.85); }
+.carousel-slide.fit-contain img { position: relative; object-fit: contain; }
+.carousel-slide figcaption { padding: .55rem .9rem .7rem; font-size: .8rem; line-height: 1.4; color: var(--ink-soft); background: #fff; border-top: 1px solid var(--line); min-height: 3.4em; }
+.carousel-controls { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .7rem; }
+.carousel-controls button { appearance: none; border: 1px solid var(--line); background: #fff; color: var(--brand-deep); cursor: pointer; }
+.carousel-prev, .carousel-next { width: 36px; height: 36px; border-radius: 50%; font-size: 1.4rem; line-height: 1; display: grid; place-items: center; padding: 0 0 3px; transition: background .15s ease, color .15s ease; }
+.carousel-prev:hover, .carousel-next:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+.carousel-prev:disabled, .carousel-next:disabled { opacity: .35; cursor: default; background: #fff; color: var(--brand-deep); border-color: var(--line); }
+.carousel-dots { display: flex; gap: .45rem; }
+.carousel-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; background: var(--line); border: 0; transition: width .2s ease, background .2s ease; }
+.carousel-dots button[aria-current="true"] { width: 26px; border-radius: 6px; background: var(--brand); }
+.carousel-controls button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* Onglets de section des pages d'équipe */
+.section-tabs { position: sticky; top: var(--header-h, 73px); z-index: 40; background: rgba(255, 255, 255, .96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.section-tabs ul { list-style: none; margin: 0; padding: 0; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; }
+.section-tabs ul::-webkit-scrollbar { display: none; }
+.section-tabs li { flex: none; }
+.section-tabs a { display: block; padding: .85rem .9rem .75rem; font-size: .9rem; font-weight: 600; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+.section-tabs a:hover { color: var(--brand); }
+.section-tabs a[aria-current="true"] { color: var(--team, var(--brand)); border-bottom-color: var(--team, var(--brand)); }
+.section-tabs a:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+html:has(.section-tabs) { scroll-padding-top: calc(var(--header-h, 73px) + 64px); }
+.block-team-people { padding-top: 1rem; }
+.prose-team > h2 { margin-top: 0; }
+
+@media (max-width: 860px) {
+  .hero-split:has(.carousel) { grid-template-columns: 1fr; }
+  .hero-media { max-width: 620px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel-track { scroll-behavior: auto; }
+  .carousel-dots button, .person-photo, .person-photo img { transition: none; }
+}
+.person-card-links .orcid-link, .person-card-links a[href*='orcid.org'] { font-size: .74rem; }
+@media (max-width: 520px) { .people-groups { --card: 100px; --gap: .7rem; gap: .2rem 1.6rem; } }

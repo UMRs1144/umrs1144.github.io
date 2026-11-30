@@ -37,5 +37,50 @@
     }
   ],
   "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&utm_campaign=pubmed-2&fc=20261101110136",
-  "illustration": "assets/img/illu-equipe-3-720.jpg"
+  "illustration": "assets/img/illu-equipe-3-720.jpg",
+  "diaporama": [
+    {
+      "image": "assets/img/equipe3-bhe.jpg",
+      "legende": "Vaisseau cérébral de rat en microscopie confocale : astrocytes (GFAP, jaune), P-gp endothéliale (magenta), noyaux (cyan).",
+      "ajustement": "contenir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/equipes/equipe-3-theme-1.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    },
+    {
+      "image": "assets/img/met-vaisseau.jpg",
+      "legende": "Paroi d'un vaisseau cérébral en microscopie électronique à transmission (imagerie cellulaire et moléculaire).",
+      "ajustement": "contenir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/astrocytes-gfap.jpg",
+      "legende": "Astrocytes dans l'hippocampe de rat, marquage GFAP.",
+      "ajustement": "contenir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/radiopharmacologie.jpg",
+      "legende": "Laboratoire de radiopharmacologie : passage de la barrière hémato-encéphalique par perfusion cérébrale in situ.",
+      "ajustement": "couvrir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/laboratoire-l2.jpg",
+      "legende": "Laboratoire L2 de l'unité.",
+      "ajustement": "couvrir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/equipes/equipe-3-theme-2.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    }
+  ],
+  "publications_phares": []
 }

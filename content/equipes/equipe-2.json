@@ -85,5 +85,26 @@
   ],
   "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&utm_campaign=pubmed-2&fc=20261104053520",
   "illustration": "assets/img/illu-equipe-2-720.jpg",
-  "logo": "assets/img/equipes/equipe-2-logo.jpg"
+  "logo": "assets/img/equipes/equipe-2-logo.jpg",
+  "diaporama": [
+    {
+      "image": "assets/img/plethysmographie.jpg",
+      "legende": "Pléthysmographie corps entier chez le rongeur, plateau d'exploration physiologique (responsables : L. Chevillard et N. Benturquia).",
+      "ajustement": "couvrir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/equipes/equipe-2-theme-1.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    },
+    {
+      "image": "assets/img/equipes/equipe-2-theme-2.jpg",
+      "legende": "Illustration conceptuelle",
+      "conceptuelle": true,
+      "ajustement": "couvrir"
+    }
+  ],
+  "publications_phares": []
 }

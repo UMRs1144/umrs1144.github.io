@@ -17,6 +17,7 @@ with an explicit message and a non-zero exit code, so the publication is cancell
 the live site stays as it was. Standard library only.
 """
 import glob
+import hashlib
 import html
 import json
 import os
@@ -115,8 +116,28 @@ def read(rel):
         return fh.read()
 
 
+ASSET_VERSIONS = {}
+
+
+def asset_version(rel):
+    """Short content hash of a CSS/JS file: changes whenever the file changes, so browsers fetch the new one
+    instead of a cached copy (GitHub Pages lets browsers keep files for 10 minutes)."""
+    if rel not in ASSET_VERSIONS:
+        with open(os.path.join(ROOT, rel), "rb") as fh:
+            ASSET_VERSIONS[rel] = hashlib.sha1(fh.read()).hexdigest()[:10]
+    return ASSET_VERSIONS[rel]
+
+
+def stamp_assets(text):
+    """assets/css/style.css or assets/js/main.js (any ../ prefix, any previous ?v=) -> ...?v=<hash>."""
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/style\.css|js/main\.js))(?:\?v=[0-9a-f]+)?"',
+                  lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
+
+
 def write(rel, text):
     path = os.path.join(ROOT, rel)
+    if rel.endswith(".html"):
+        text = stamp_assets(text)
     old = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else None
     if old != text:
         with open(path, "w", encoding="utf-8", newline="") as fh:
@@ -261,8 +282,10 @@ def load_teams():
             a["responsables"] = [r for r in (a.get("responsables") or []) if str(r).strip()]
             axes.append(a)
         t["axes"] = axes
-        for k in ("codirection", "services", "mots_cles", "publications"):
+        for k in ("codirection", "services", "mots_cles", "publications", "diaporama", "publications_phares"):
             t[k] = t.get(k) or []
+        for i, sl in enumerate(t["diaporama"], 1):
+            need(sl, "image", "%s, diaporama %d" % (where, i))
         t["codirection_texte"] = " et ".join(t["codirection"])
         teams.append(t)
     teams.sort(key=lambda t: t["num"])
@@ -368,15 +391,53 @@ def cards_list(teams, members):
     return "\n".join(out)
 
 
+def carousel(slides, label, first_eager=True):
+    """Accessible slideshow: scroll-snap track (usable without JavaScript), previous/next buttons and dots added
+    by main.js, no autoplay. A single slide is shown as a plain figure."""
+    def fig(sl, i):
+        cls = "carousel-slide fit-contain" if sl.get("ajustement") == "contenir" else "carousel-slide"
+        cap = sl.get("legende") or ""
+        style = (' style="background-image: url(&#39;%s&#39;)"' % esc(sl["image"])) if sl.get("ajustement") == "contenir" else ""
+        return ('<figure class="%s"%s>%s%s</figure>'
+                % (cls, style, picture(sl["image"], "" if sl.get("conceptuelle") else cap, lazy=not (first_eager and i == 0)),
+                   '<figcaption>%s</figcaption>' % esc(cap) if cap else ""))
+    if len(slides) == 1:
+        return '<div class="carousel single">%s</div>' % fig(slides[0], 0)
+    return ('<section class="carousel" data-carousel aria-roledescription="carrousel" aria-label="%s">\n'
+            '  <div class="carousel-track" tabindex="0">%s</div>\n'
+            '  <div class="carousel-controls js-only"><button type="button" class="carousel-prev" aria-label="Image précédente">'
+            '<span aria-hidden="true">&#8249;</span></button><div class="carousel-dots"></div>'
+            '<button type="button" class="carousel-next" aria-label="Image suivante"><span aria-hidden="true">&#8250;</span></button></div>\n'
+            '  <p class="visually-hidden carousel-status" aria-live="polite"></p>\n</section>'
+            % (esc(label), "".join(fig(sl, i) for i, sl in enumerate(slides))))
+
+
+def team_tabs(t, page_html):
+    """In-page links to the sections that exist on this team page."""
+    tabs = []
+    if t.get("presentation"):
+        tabs.append(("presentation", "Présentation"))
+    tabs.append(("axes", "Axes de recherche"))
+    if t["publications_phares"]:
+        tabs.append(("publications-phares", "Publications phares"))
+    tabs += [("membres", "Membres"), ("publications", "Publications récentes")]
+    if 'id="formation"' in page_html:
+        tabs.append(("formation", "Formation"))
+    return ('<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>%s</ul></div></nav>'
+            % "".join('<li><a href="#%s">%s</a></li>' % (k, esc(v)) for k, v in tabs))
+
+
 def team_hero(t):
     return ('<section class="page-hero has-figure"><div class="container hero-split"><div>'
             '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Recherche / '
             '<a href="equipes.html">Nos équipes</a> / Équipe %d</nav>'
             '%s<p class="eyebrow team-eyebrow t%d">Équipe %d</p><h1>%s</h1>%s</div>'
-            '<figure class="hero-illu">%s<figcaption>Illustration conceptuelle</figcaption></figure></div></section>'
+            '<div class="hero-media">%s</div></div></section>'
             % (t["num"], '<div class="team-logo">%s</div>' % picture(t["logo"], "Logo de l'équipe %d" % t["num"], lazy=False) if t.get("logo") else "",
                t["num"], t["num"], esc(t["titre"]),
-               '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else "", picture(illu(t), lazy=False)))
+               '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else "",
+               carousel(t["diaporama"], "Images de l'équipe %d" % t["num"]) if t["diaporama"]
+               else '<figure class="hero-illu">%s<figcaption>Illustration conceptuelle</figcaption></figure>' % picture(illu(t), lazy=False)))
 
 
 def team_role(m):
@@ -398,6 +459,11 @@ def team_role(m):
     if g.startswith(("IE", "IR", "AI", "TCH", "TECH", "ADJ")):
         return "ingenieur-technicien"
     return "autre"
+
+
+def featured(t):
+    """Featured publications band (filled in step 5); nothing when the team has none."""
+    return ""
 
 
 def team_aside(t, members):
@@ -551,10 +617,10 @@ def mail_link(m, label="Contacter"):
 
 
 def role_line(m):
-    one = TEAM_ROLES[team_role(m)][0]
+    """Grade only: the category is already the heading of the group (doctorants show their topic instead)."""
     if team_role(m) == "doctorant":
-        return one
-    return "%s · %s" % (one, m["grade"]) if m["grade"] else one
+        return ""
+    return m["grade"]
 
 
 def team_members(members, num):
@@ -569,17 +635,19 @@ def team_members(members, num):
             extra = '<p class="person-card-topic">%s</p>' % esc(m["fonction"][8:])
         return ('<li class="person-card">\n  <a class="person-photo%s" href="%s" tabindex="-1" aria-hidden="true">%s</a>\n'
                 '  <h4 class="person-card-name"><a href="%s">%s <span class="nom">%s</span></a></h4>\n'
-                '  <p class="person-card-role">%s</p>\n  %s<p class="person-card-links">%s%s</p>\n</li>'
+                '  %s%s<p class="person-card-links">%s%s</p>\n</li>'
                 % (" is-theme" if theme else "", member_url(m), pic, member_url(m), esc(m["prenom"]), esc(m["nom"]),
-                   esc(role_line(m)), extra, mail_link(m), orcid_link(m)))
+                   ('<p class="person-card-role">%s</p>\n  ' % esc(role_line(m))) if role_line(m) else "",
+                   extra, mail_link(m), orcid_link(m)))
     n_doc = sum(team_role(m) == "doctorant" for m in rows)
     out = ['<p class="count-line">%d membres%s</p>' % (len(rows), ", dont %d doctorants" % n_doc if n_doc else "")]
     for key, (one, many) in TEAM_ROLES.items():
         group = [m for m in rows if team_role(m) == key]
         if group:
-            out.append('<h3 class="team-members-sub">%s <span class="count">(%d)</span></h3>\n<ul class="people-grid">%s</ul>'
-                       % (one if len(group) == 1 else many, len(group), "\n".join(card(m) for m in group)))
-    return "\n".join(out)
+            out.append('<div class="people-group" style="--n: %d"><h3 class="team-members-sub">%s <span class="count">(%d)</span></h3>\n'
+                       '<ul class="people-grid">%s</ul></div>'
+                       % (min(len(group), 6), one if len(group) == 1 else many, len(group), "\n".join(card(m) for m in group)))
+    return out[0] + '\n<div class="people-groups">' + "\n".join(out[1:]) + "</div>"
 
 
 SITE_ALIASES = {"Fernand-Widal et Lariboisière (Paris 10e)": ["Hôpital Fernand-Widal (Paris 10e)", "Hôpital Lariboisière (Paris 10e)"]}
@@ -908,6 +976,8 @@ def build():
         blocks["equipe-%d:entete" % n] = team_hero(t)
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
         blocks["equipe-%d:encart" % n] = team_aside(t, members)
+        blocks["equipe-%d:onglets" % n] = team_tabs(t, read("equipe-%d.html" % n))
+        blocks["equipe-%d:phares" % n] = featured(t)
     changed, index, sitemap, used = [], [], [], set()
     feeds = load_feeds()
     os.makedirs(os.path.join(ROOT, "membres"), exist_ok=True)
