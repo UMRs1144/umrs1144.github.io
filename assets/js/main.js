@@ -13,8 +13,15 @@
     });
   }
   document.querySelectorAll(".sub-toggle").forEach(function (b) {
+    var li = b.closest(".has-sub");
+    // Après Échap, le sous-menu reste fermé jusqu'à ce que le focus ou la souris quitte l'élément
+    var reset = function (e) {
+      if (!e.relatedTarget || !li.contains(e.relatedTarget)) { li.classList.remove("esc-closed"); }
+    };
+    li.addEventListener("focusout", reset);
+    li.addEventListener("mouseleave", function () { li.classList.remove("esc-closed"); });
     b.addEventListener("click", function () {
-      var li = b.closest(".has-sub");
+      li.classList.remove("esc-closed");
       var open = li.classList.toggle("open");
       b.setAttribute("aria-expanded", open ? "true" : "false");
     });
@@ -24,11 +31,34 @@
       if (!li.contains(e.target)) { li.classList.remove("open"); }
     });
   });
+  // Clavier : Échap ferme le sous-menu « Équipes » ou le menu mobile et rend le focus au bouton
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") { return; }
+    // Menu mobile ouvert : on le ferme entièrement
+    if (nav && nav.classList.contains("open")) {
+      nav.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
+      return;
+    }
+    // Bureau : on ferme le sous-menu dans lequel se trouve le focus
+    var li = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".has-sub") : null;
+    if (li) {
+      var b = li.querySelector(".sub-toggle");
+      li.classList.remove("open");
+      li.classList.add("esc-closed"); // masque le sous-menu malgré :focus-within (voir style.css)
+      if (b) { b.setAttribute("aria-expanded", "false"); b.focus(); }
+    }
+  });
 
-  // Images : si le fichier local n'a pas encore été récupéré, on affiche la copie archivée
+  // Images : si le fichier local n'a pas encore été récupéré, on affiche la copie archivée.
+  // Dans un <picture>, on retire d'abord les <source> (WebP), sinon le navigateur les garderait.
   document.querySelectorAll("img[data-archive]").forEach(function (img) {
     var fallback = function () {
       img.removeEventListener("error", fallback);
+      if (img.parentNode && img.parentNode.tagName === "PICTURE") {
+        img.parentNode.querySelectorAll("source").forEach(function (s) { s.remove(); });
+      }
       img.addEventListener("error", function () { img.classList.add("missing"); });
       img.src = ARCHIVE + "im_/" + ORIGIN + img.getAttribute("data-archive");
     };

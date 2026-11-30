@@ -1,0 +1,15 @@
+file,width,height,bytes_before,bytes_after,webp_bytes,resized
+accueil.jpg,800,600,49333,27510,12738,False
+astrocytes-gfap.jpg,500,500,395310,395310,196736,False
+equipe3-bhe.jpg,800,432,102066,66187,46458,False
+laboratoire-l2.jpg,800,600,85563,60938,31646,False
+met-vaisseau.jpg,500,500,98573,67604,58858,False
+microtep.jpg,450,600,58428,40744,24536,False
+news-218.png,800,663,657304,567663,21358,False
+news-220.png,800,529,258309,221822,17070,False
+news-221.jpg,800,684,70885,42428,18448,False
+news-223.jpg,800,580,100139,52798,28100,False
+news-224.jpg,800,600,179009,90732,65374,False
+plethysmographie.jpg,527,600,67658,48396,26234,False
+radiopharmacologie.jpg,800,600,78853,56052,28010,False
+taches-collectives.jpg,800,531,57258,40548,20414,False
