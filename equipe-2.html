@@ -17,49 +17,97 @@
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
+<!-- en-tete:debut -->
+<script>document.documentElement.classList.add("js");</script>
+<div class="utility-bar">
+  <div class="container utility-inner">
+    <a href="recherche.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Rechercher</a>
+    <a href="contact.html">Contact</a>
+    <a class="lang" href="en.html" lang="en" hreflang="en">EN</a>
+  </div>
+</div>
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <img class="brand-mark" src="assets/img/brand/emblem.svg" width="139" height="138" alt="">
       <span class="brand-text"><strong>UMR-S 1144</strong><span>Optimisation Thérapeutique en Neuropharmacologie</span></span>
     </a>
-    <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
     <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
       <ul>
-        <li><a href="index.html">Accueil</a></li>
-        <li><a href="unite.html">L'unité</a></li>
-        <li class="has-sub is-current">
-          <button class="sub-toggle" type="button" aria-expanded="false">Équipes ▾</button>
-          <ul class="submenu"><li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de réponse thérapeutique et de rechute</small></a></li><li><a href="equipe-2.html" aria-current="page">Équipe 2<small>Mécanismes de toxicité, troubles de l'usage et optimisation thérapeutique</small></a></li><li><a href="equipe-3.html">Équipe 3<small>Barrières cérébrales et variabilité neuropharmacocinétique</small></a></li><li><a href="equipe-4.html">Équipe 4<small>Pathologies cérébrovasculaires et thrombotiques</small></a></li></ul>
+        <li class="has-sub" data-section="laboratoire">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-laboratoire">Laboratoire</button>
+          <ul class="submenu" id="menu-laboratoire">
+            <li><a href="unite.html">Présentation</a></li>
+            <li><a href="membres.html">Membres</a></li>
+            <li><a href="plateaux.html">Ressources technologiques</a></li>
+            <li><a href="actualites.html">Actualités</a></li>
+            <li><a href="acces.html">Venir à l’UMR1144</a></li>
+            <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
+          </ul>
         </li>
-        <li><a href="plateaux.html">Plateaux techniques</a></li>
-        <li><a href="actualites.html">Actualités</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a class="lang" href="en.html" lang="en" hreflang="en">EN</a></li>
+        <li class="has-sub is-current" data-section="recherche">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-recherche">Recherche</button>
+          <ul class="submenu submenu-wide" id="menu-recherche">
+            <li><a href="equipes.html">Nos équipes</a></li>
+            <li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques</small></a></li>
+            <li><a href="equipe-2.html" aria-current="page">Équipe 2<small>Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »</small></a></li>
+            <li><a href="equipe-3.html">Équipe 3<small>Barrières hémato-encéphaliques : physiopathologie et thérapie</small></a></li>
+            <li><a href="equipe-4.html">Équipe 4<small>Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques</small></a></li>
+            <li><a href="equipe-5.html">Équipe 5<small>Approche translationnelle des maladies neurodégénératives</small></a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="activites">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-activites">Activités scientifiques</button>
+          <ul class="submenu" id="menu-activites">
+            <li><a href="seminaires.html">Colloques et séminaires</a></li>
+            <li><a href="theses.html">Thèses et soutenances</a></li>
+            <li><a href="publications.html">Publications</a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="formations">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-formations">Formations</button>
+          <ul class="submenu" id="menu-formations">
+            <li><a href="formations.html#masters">Masters</a></li>
+            <li><a href="formations.html#ecoles-doctorales">Écoles doctorales</a></li>
+            <li><a href="formations.html#tutoriels">Tutoriels</a></li>
+          </ul>
+        </li>
       </ul>
     </nav>
+    <div class="header-actions">
+      <a class="btn-reserve" href="https://umr1144.mygrr.net/"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Réserver</span></a>
+      <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </div>
 </header>
+<!-- en-tete:fin -->
 <main id="contenu">
-<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Équipes / Équipe 2</nav><h1>Mécanismes de toxicité, troubles de l'usage et optimisation thérapeutique (MDOT)</h1><p class="leads">Pr Bruno Mégarbane (PU-PH) et Pr Nadia Benturquia (Université Paris Cité)</p></div></section><section class="block t2"><div class="container layout-aside"><div class="prose">
+<section class="page-hero has-figure"><div class="container hero-split"><div><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Recherche / <a href="equipes.html">Nos équipes</a> / Équipe 2</nav><p class="eyebrow team-eyebrow t2">Équipe 2</p><h1>Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »</h1><p class="leads">Pr Bruno Mégarbane (PU-PH) et Pr Nadia Benturquia (Université Paris Cité)</p></div><figure class="hero-illu"><picture><source srcset="assets/img/illu-equipe-2-720.webp" type="image/webp"><img src="assets/img/illu-equipe-2-720.jpg" width="720" height="405" alt=""></picture><figcaption>Illustration conceptuelle</figcaption></figure></div></section><section class="block t2"><div class="container layout-aside"><div class="prose">
+
 <p class="lead-p">L'équipe étudie les mécanismes de toxicité et la neuropharmacologie des psychotropes, y compris ceux à potentiel d'abus et les antalgiques centraux, en situation d'intoxication aiguë comme de prescription. L'identification des facteurs de variabilité individuelle repose sur une approche transversale associant pharmacogénétique, pharmacocinétique (PK), pharmacodynamie (PD) et étude des interactions médicamenteuses, source importante de variabilité chez les patients polymédiqués.</p>
 
+<h2 id="axes">Axes de recherche</h2>
+<!-- axes:equipe-2:debut -->
+<ol class="axes-list axes-big"><li><span class="axe-num">2.2.1</span>Mécanismes de toxicité des psychotropes</li><li><span class="axe-num">2.2.2</span>Vulnérabilité aux troubles liés à l’usage de substances psychoactives</li><li><span class="axe-num">2.2.3</span>Biomarqueurs de l’altération de l’hémostase</li><li><span class="axe-num">2.2.4</span>Supports analytiques et données cliniques</li></ol>
+<!-- axes:equipe-2:fin -->
+
+<details class="fold archive-fold"><summary><span>Thèmes présentés sur l'ancien site (contrat précédent)</span></summary><div class="fold-body">
 <div class="axis">
-<h2>Thème 1. Toxicité des psychotropes</h2>
+<h3>Thème 1. Toxicité des psychotropes</h3>
 <p class="who">Responsables : L. Chevillard, N. Benturquia, B. Mégarbane</p>
 <p>Toxicité des médicaments psychotropes et des drogues d'abus, en particulier les nouveaux produits de synthèse : approche épidémiologique des consommations, description des tableaux cliniques avec évaluation des facteurs prédictifs du risque, de la variabilité et du pronostic, et approche comportementale et mécanistique expérimentale, notamment des effets neurorespiratoires.</p>
 </div>
 
 <div class="axis">
-<h2>Thème 2. Neurotoxicité du lithium</h2>
+<h3>Thème 2. Neurotoxicité du lithium</h3>
 <p class="who">Responsable : B. Mégarbane</p>
 <p>En complément des biomarqueurs de réponse étudiés par l'équipe 1 et des interactions du lithium avec la barrière hémato-encéphalique étudiées par l'équipe 3, ce projet expérimental et clinique caractérise les conséquences neurotoxiques du lithium et leurs marqueurs prédictifs, afin d'optimiser sa prescription et de mieux prédire le pronostic en cas de surdosage.</p>
 </div>
 
 <div class="axis">
-<h2>Thème 3. Vulnérabilité aux troubles liés à l'usage de substances</h2>
+<h3>Thème 3. Vulnérabilité aux troubles liés à l'usage de substances</h3>
 <p class="who">Responsable : N. Benturquia</p>
 <p>Des projets translationnels et multidisciplinaires (comportement, biologie moléculaire et cellulaire, statistiques) organisés en deux axes :</p>
 <ul>
@@ -67,11 +115,22 @@
 <li>comprendre la variabilité de réponse aux drogues d'abus dans des modèles d'addiction chez le rongeur, en identifiant des marqueurs de résilience et de vulnérabilité à la consommation et à la rechute.</li>
 </ul>
 </div>
+</div></details>
 
-<h2>Formation par la recherche</h2>
-<details class="fold" open><summary><span>Doctorants et projets doctoraux <span class="count">(6)</span></span></summary><div class="fold-body"><ul><li><span class="name">Clara Eskenasi</span>. <em>Signature moléculaire de la tolérance locomotrice aux drogues d'abus</em></li><li><span class="name">Perla Sader</span>. <em>Effets neurorespiratoires de la gabapentine seule ou en association chez le rat</em></li><li><span class="name">Joséphine Gasparri</span>. <em>Étude du lien entre le microbiome intestinal et la vulnérabilité à la cocaïne dans un modèle d'addiction chez le rat</em></li><li><span class="name">Marie Allard</span>. <em>Étude de la variabilité pharmacocinétique et pharmacodynamique des effets neurorespiratoires du gamma-hydroxybutyrate (GHB)</em></li><li><span class="name">Isabelle Malissin</span></li><li><span class="name">Sader Gaye</span></li></ul></div></details>
-<details class="fold"><summary><span>Thèses soutenues <span class="count">(9)</span></span></summary><div class="fold-body"><ul><li><span class="name">Karam Chamoun</span>. <em>Étude clinique, préclinique et pharmacogénétique du trouble de l'usage des opioïdes : des effets neurorespiratoires des fentanyloïdes à la perturbation du rythme circadien</em> <span class="date">(5 décembre 2023)</span></li><li><span class="name">Laurène Dufayet</span>. <em>Étude des effets neurocomportementaux et neurorespiratoires de la prégabaline</em> <span class="date">(24 novembre 2023)</span></li><li><span class="name">Mathieu Klein</span>. <em>Toxicités cérébrale, rénale et minérale après exposition au lithium : étude histopathologique et mécanistique chez le rat</em> <span class="date">(5 décembre 2022)</span></li><li><span class="name">Luisa Alessandra Atehortua Martinez</span>. <em>Étude moléculaire et comportementale de la variabilité de réponse à la cocaïne</em> <span class="date">(1er juillet 2021)</span></li><li><span class="name">Dominique Vodovar</span>. <em>Apport de l'imagerie TEP pour l'étude du mécanisme d'interaction entre buprénorphine et diazépam et de sa réversion par antidotes</em> <span class="date">(12 novembre 2018)</span></li><li><span class="name">Camille Lagard</span>. <em>Douleur et tramadol : mécanismes de toxicité et optimisation thérapeutique, étude expérimentale chez le rat</em> <span class="date">(16 janvier 2018)</span></li><li><span class="name">Anne-Sophie Hanak</span>. <em>Pharmacocinétique et toxicité neurocomportementale du lithium chez le rat : étude de la variabilité en fonction du modèle d'intoxication</em> <span class="date">(22 novembre 2016)</span></li><li><span class="name">Camille Cohier</span>. <em>Toxicité neurorespiratoire de la buprénorphine associée au diazépam ou à l'éthanol en présence ou non de naloxone : étude expérimentale chez le rat des mécanismes d'interaction</em> <span class="date">(26 octobre 2016)</span></li><li><span class="name">Sébastien Beaune</span>. <em>Toxicité sérotoninergique du citalopram : aspects cliniques et modèle expérimental</em> <span class="date">(7 octobre 2014)</span></li></ul></div></details>
-<details class="fold"><summary><span>Étudiants de Master 2 <span class="count">(35)</span></span></summary><div class="fold-body"><h3>2022-2023</h3><ul><li><span class="name">Clara Eskenasi</span>. <em>Caractérisation du lien entre le microbiote intestinal et la variabilité de réponse interindividuelle à la cocaïne</em> <span class="date">(M2 Neurosciences)</span></li><li><span class="name">Priscilla Martins</span>. <em>Nouvelle approche de l'analyse salivaire des cannabinoïdes par un système de microéchantillonnage</em> <span class="date">(M2 Chimie analytique)</span></li><li><span class="name">Valentin Morandeau</span>. <em>Effets neurorespiratoires et métaboliques du GHB/GBL en association à l'éthanol chez le rat : approche PK/PD</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Perla Sader</span>. <em>Effets neurorespiratoires de la gabapentine seule ou en association chez le rat</em> <span class="date">(M2 THERV)</span></li></ul><h3>2021-2022</h3><ul><li><span class="name">Joséphine Gasparri</span>. <em>Lien entre le microbiote intestinal et la variabilité de réponse à la cocaïne</em> <span class="date">(M2 Neurosciences)</span></li><li><span class="name">Tanina Bellil</span>. <em>Effets neurorespiratoires et métaboliques du GHB et du GBL chez le rat : approche PK/PD</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Maria Tannous</span>. <em>Effets neurorespiratoires du fentanyl et de l'oxycodone chez le rat en comparaison avec la morphine</em> <span class="date">(M2 THERV)</span></li></ul><h3>2020-2021</h3><ul><li><span class="name">Sophie Hendrix</span>. <em>Influence du microbiote intestinal sur la variabilité de réponse à la cocaïne chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Christian Beani</span>. <em>Caractérisation chez la souris des effets analgésiques et neurorespiratoires de deux nouvelles formulations opioïdes</em> <span class="date">(M2 PIPC)</span></li><li><span class="name">Simon Mathé</span>. <em>Effets du venin de Bothrops lanceolatus sur les fonctions d'organe et l'hémostase chez le rat, et effets protecteurs de l'antivenin Bothrofav</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Hamza Charef</span></li></ul><h3>2019-2020</h3><ul><li><span class="name">Tristan Hourcade</span>. <em>Caractérisation de la variabilité de réponse à l'alcool chez le rat</em> <span class="date">(M2 SDV EPHE-PSL)</span></li><li><span class="name">Karam Chamoun</span>. <em>Neuro-respiratory effects induced by fentanyl analogs: review of experimental studies</em> <span class="date">(M2 PIPC)</span></li><li><span class="name">Laurène Dufayet</span>. <em>Effets neurorespiratoires de la prégabaline seule et en association à d'autres psychotropes</em> <span class="date">(M2 THERV)</span></li></ul><h3>2018-2019</h3><ul><li><span class="name">Claire Larrieu</span>. <em>Variabilité de réponse moléculaire et comportementale aux drogues d'abus chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Vanessa Naffah</span>. <em>Conséquences histopathologiques cérébrales et rénales d'une exposition au lithium</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Amina Timhadjelt</span>. <em>Réponse ventilatoire aux fentanyloïdes chez le rat</em> <span class="date">(M2 THERV)</span></li></ul><h3>2017-2018</h3><ul><li><span class="name">Christophe Camillerapp</span>. <em>Mécanismes d'acquisition de la tolérance neurorespiratoire au baclofène chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Solène Palmieri</span>. <em>Sevrage au baclofène et sa réversion chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Pierre-François Rogliano</span>. <em>Rapport bénéfice/risque de deux nouveaux hybrides opioïdes dans la prise en charge de la douleur</em> <span class="date">(M2 THERV)</span></li></ul><h3>2016-2017</h3><ul><li><span class="name">Magali Chartier</span>. <em>Tolérance et sevrage au baclofène chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Damien Coste</span>. <em>Distribution cérébrale de la MDPV dans un modèle d'addiction chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Marguerite de Saxcé</span>. <em>Impact de l'éthanol sur la distribution cérébrale de la buprénorphine et la fonction respiratoire</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Karim Jaffa</span>. <em>Mise au point du dosage de la quétiapine et étude cinétique chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Nawel Mekdad</span>. <em>Variabilité de réponse à la cocaïne chez le rat</em> <span class="date">(M2 THERV)</span></li></ul><h3>2015-2016</h3><ul><li><span class="name">Lorry Hachon</span>. <em>Pharmacocinétique de la morphine à libération prolongée chez les patients opérés d'un by-pass gastrique</em> <span class="date">(M2 THEO)</span></li><li><span class="name">Liang Hao</span>. <em>Approche mécanistique expérimentale du syndrome sérotoninergique induit par les psychotropes</em> <span class="date">(M2 Chimie médicinale et pharmacologie moléculaire)</span></li><li><span class="name">Nawel Mekdad</span>. <em>Rôle de l'unité neurovasculaire dans la vulnérabilité à la cocaïne chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Salma Tannous</span>. <em>Toxicité du baclofène en surdosage : tableaux cliniques et mécanismes de toxicité neurorespiratoire</em> <span class="date">(M2 THERV)</span></li></ul><h3>2014-2015</h3><ul><li><span class="name">Camille Gamblin</span>. <em>Étude PK/PD de la naphyrone chez la souris</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Camille Lagard</span>. <em>Réponse analgésique et dépression respiratoire induites par de nouveaux peptides opioïdes</em> <span class="date">(M2 Pharmacologie intégrée clinique et préclinique)</span></li><li><span class="name">Cyriac Masnière</span>. <em>Troubles neurocomportementaux induits par la MDPV en dose unique et répétée dans un modèle expérimental</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Christophe Poiré</span>. <em>Effets des administrations combinées de nouveaux produits de synthèse</em> <span class="date">(M2 THERV)</span></li></ul><h3>2013-2014</h3><ul><li><span class="name">Camille Lagard</span>. <em>Effets neurorespiratoires du tramadol seul et en association au diazépam chez le rat</em> <span class="date">(M2 THERV)</span></li><li><span class="name">Agathe Potier</span>. <em>Toxicité mitochondriale de l'acide valproïque et sa réversion sous L-carnitine : mise au point du modèle expérimental</em> <span class="date">(M2 THERV)</span></li></ul></div></details>
+<h2 id="membres">Membres de l'équipe</h2>
+<!-- membres:equipe-2:debut -->
+<p class="count-line">14 membres</p>
+<ul class="team-members"><li><a href="membres.html#m-andry-andrianarivelo">Andry <span class="nom">ANDRIANARIVELO</span></a> <span class="grade"><abbr title="Maître de conférences">MCF</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-6369-4201" aria-label="Profil ORCID de Andry ANDRIANARIVELO"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-nadia-benturquia">Nadia <span class="nom">BENTURQUIA</span></a> <span class="grade"><abbr title="Maître de conférences hors classe">MCFHC</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-9778-7158" aria-label="Profil ORCID de Nadia BENTURQUIA"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-david-boels">David <span class="nom">BOELS</span></a> <span class="grade"><abbr title="Praticien hospitalier">PH</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-5599-9593" aria-label="Profil ORCID de David BOELS"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-lucie-chevillard">Lucie <span class="nom">CHEVILLARD</span></a> <span class="grade"><abbr title="Maître de conférences">MCF</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-2910-9117" aria-label="Profil ORCID de Lucie CHEVILLARD"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-maxime-delrue">Maxime <span class="nom">DELRUE</span></a> <span class="grade"><abbr title="Praticien hospitalier">PH</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-9777-6205" aria-label="Profil ORCID de Maxime DELRUE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-pascal-houze">Pascal <span class="nom">HOUZE</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-2706-4226" aria-label="Profil ORCID de Pascal HOUZE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-laurence-labat-deveaux">Laurence <span class="nom">LABAT-DEVEAUX</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier">MCUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-8291-3054" aria-label="Profil ORCID de Laurence LABAT-DEVEAUX"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-sebastien-larreche">Sébastien <span class="nom">LARRECHE</span></a> <span class="grade"><abbr title="Praticien hospitalier">PH</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-8961-7132" aria-label="Profil ORCID de Sébastien LARRECHE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-minh-le">Minh <span class="nom">LE</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier">MCUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-4670-8288" aria-label="Profil ORCID de Minh LE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-bruno-megarbane">Bruno <span class="nom">MEGARBANE</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier, 1re classe">PUPH1</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-2522-2764" aria-label="Profil ORCID de Bruno MEGARBANE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-stephane-mouly">Stéphane <span class="nom">MOULY</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-4118-8989" aria-label="Profil ORCID de Stéphane MOULY"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-eric-pautas">Eric <span class="nom">PAUTAS</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-6717-7589" aria-label="Profil ORCID de Eric PAUTAS"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-virginie-siguret">Virginie <span class="nom">SIGURET</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-6509-8964" aria-label="Profil ORCID de Virginie SIGURET"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-dominique-vodovar">Dominique <span class="nom">VODOVAR</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier">MCUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-8196-5511" aria-label="Profil ORCID de Dominique VODOVAR"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li></ul>
+<!-- membres:equipe-2:fin -->
+
+<h2 id="publications">Publications récentes</h2>
+<div class="pubfeed" data-equipe="2" data-limit="5">
+  <p class="pubfeed-fallback">Les publications récentes de l'équipe sont disponibles dans son <a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261104053520">flux RSS PubMed</a>.</p>
+</div>
+<p class="pubfeed-more"><a href="publications.html#equipe-2">Publications des cinq équipes</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261104053520">Flux RSS PubMed de l'équipe</a></p>
+
+<h2 id="formation">Formation par la recherche</h2>
+<p>Doctorants, thèses soutenues, habilitations et étudiants de Master 2 de l'équipe : <a href="theses.html#equipe-2">Thèses et soutenances</a>.</p>
 </div><aside class="aside-card">
   <h3>Co-direction</h3>
   <p>Pr Bruno Mégarbane (PU-PH)<br>Pr Nadia Benturquia (Université Paris Cité)</p>
@@ -81,16 +140,23 @@
   <ul class="tags"><li>Toxicologie clinique</li><li>Neuropharmacologie des addictions</li><li>Opioïdes</li><li>Psychotropes d'abus</li><li>Nouveaux produits de synthèse</li><li>Interactions drogues-drogues</li><li>Comportement du rongeur</li><li>Modèles d'addiction</li><li>Modèles animaux d'intoxication</li><li>Toxicocinétique</li><li>Pléthysmographie</li></ul>
   <h3>Publications</h3>
 <ul>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261104053520">Flux RSS PubMed</a></li>
 <li><a href="publications-equipe-2.html">Publications depuis 2018</a></li>
 <li><a href="assets/docs/publications-equipe2-2012-2017.pdf" data-archive="publications-compla-tes-team-2-final(1).pdf">Publications 2012-2017 (PDF)</a></li>
 </ul>
 </aside></div></section>
 </main>
+<!-- pied:debut -->
 <footer class="site-footer">
   <div class="partners">
     <div class="container partners-inner">
       <a href="https://u-paris.fr/"><img class="upc" src="assets/img/brand/upc.svg" width="245" height="74" alt="Université Paris Cité"></a>
       <a href="https://www.inserm.fr/"><img class="inserm" src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
+      <ul class="partners-text">
+        <li><a href="https://pharmacie.u-paris.fr/">Faculté de Pharmacie de Paris</a></li>
+        <li><a href="https://www.aphp.fr/">AP-HP</a></li>
+        <li><a href="https://www.fondation-fondamental.org/">Fondation FondaMental</a></li>
+      </ul>
     </div>
   </div>
   <div class="container">
@@ -104,7 +170,9 @@
         <h2>Liens</h2>
         <ul>
           <li><a href="contact.html">Contact</a></li>
+          <li><a href="acces.html">Venir à l’UMR1144</a></li>
           <li><a href="https://umr1144.mygrr.net/">Espace membres : réservation des salles et appareils</a></li>
+          <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
           <li><a href="mentions-legales.html">Mentions légales</a></li>
         </ul>
       </div>
@@ -124,6 +192,7 @@
     </div>
   </div>
 </footer>
+<!-- pied:fin -->
 <script src="assets/js/main.js"></script>
 </body>
 </html>

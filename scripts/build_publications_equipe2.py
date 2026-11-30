@@ -129,7 +129,7 @@ def render(groups, template):
     body = []
     body.append('<main id="contenu">\n<section class="page-hero"><div class="container">'
                 '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / '
-                'Équipes / <a href="equipe-2.html">Équipe 2</a> / Publications</nav>'
+                'Recherche / <a href="equipe-2.html">Équipe 2</a> / Publications</nav>'
                 '<h1>Publications de l\'équipe 2 depuis 2018</h1>'
                 '<p>%d références, regroupées par année.</p></div></section>\n' % total)
     body.append('<section class="block t2"><div class="container"><div class="prose pubs">\n')

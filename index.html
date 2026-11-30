@@ -17,31 +17,72 @@
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
+<!-- en-tete:debut -->
+<script>document.documentElement.classList.add("js");</script>
+<div class="utility-bar">
+  <div class="container utility-inner">
+    <a href="recherche.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Rechercher</a>
+    <a href="contact.html">Contact</a>
+    <a class="lang" href="en.html" lang="en" hreflang="en">EN</a>
+  </div>
+</div>
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <img class="brand-mark" src="assets/img/brand/emblem.svg" width="139" height="138" alt="">
       <span class="brand-text"><strong>UMR-S 1144</strong><span>Optimisation Thérapeutique en Neuropharmacologie</span></span>
     </a>
-    <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
     <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
       <ul>
-        <li><a href="index.html" aria-current="page">Accueil</a></li>
-        <li><a href="unite.html">L'unité</a></li>
-        <li class="has-sub">
-          <button class="sub-toggle" type="button" aria-expanded="false">Équipes ▾</button>
-          <ul class="submenu"><li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de réponse thérapeutique et de rechute</small></a></li><li><a href="equipe-2.html">Équipe 2<small>Mécanismes de toxicité, troubles de l'usage et optimisation thérapeutique</small></a></li><li><a href="equipe-3.html">Équipe 3<small>Barrières cérébrales et variabilité neuropharmacocinétique</small></a></li><li><a href="equipe-4.html">Équipe 4<small>Pathologies cérébrovasculaires et thrombotiques</small></a></li></ul>
+        <li class="has-sub" data-section="laboratoire">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-laboratoire">Laboratoire</button>
+          <ul class="submenu" id="menu-laboratoire">
+            <li><a href="unite.html">Présentation</a></li>
+            <li><a href="membres.html">Membres</a></li>
+            <li><a href="plateaux.html">Ressources technologiques</a></li>
+            <li><a href="actualites.html">Actualités</a></li>
+            <li><a href="acces.html">Venir à l’UMR1144</a></li>
+            <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
+          </ul>
         </li>
-        <li><a href="plateaux.html">Plateaux techniques</a></li>
-        <li><a href="actualites.html">Actualités</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a class="lang" href="en.html" lang="en" hreflang="en">EN</a></li>
+        <li class="has-sub" data-section="recherche">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-recherche">Recherche</button>
+          <ul class="submenu submenu-wide" id="menu-recherche">
+            <li><a href="equipes.html">Nos équipes</a></li>
+            <li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques</small></a></li>
+            <li><a href="equipe-2.html">Équipe 2<small>Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »</small></a></li>
+            <li><a href="equipe-3.html">Équipe 3<small>Barrières hémato-encéphaliques : physiopathologie et thérapie</small></a></li>
+            <li><a href="equipe-4.html">Équipe 4<small>Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques</small></a></li>
+            <li><a href="equipe-5.html">Équipe 5<small>Approche translationnelle des maladies neurodégénératives</small></a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="activites">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-activites">Activités scientifiques</button>
+          <ul class="submenu" id="menu-activites">
+            <li><a href="seminaires.html">Colloques et séminaires</a></li>
+            <li><a href="theses.html">Thèses et soutenances</a></li>
+            <li><a href="publications.html">Publications</a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="formations">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-formations">Formations</button>
+          <ul class="submenu" id="menu-formations">
+            <li><a href="formations.html#masters">Masters</a></li>
+            <li><a href="formations.html#ecoles-doctorales">Écoles doctorales</a></li>
+            <li><a href="formations.html#tutoriels">Tutoriels</a></li>
+          </ul>
+        </li>
       </ul>
     </nav>
+    <div class="header-actions">
+      <a class="btn-reserve" href="https://umr1144.mygrr.net/"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Réserver</span></a>
+      <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </div>
 </header>
+<!-- en-tete:fin -->
 <main id="contenu">
 
 <section class="hero">
@@ -54,7 +95,7 @@
         <a class="btn btn-primary" href="#equipes">Découvrir les équipes</a>
         <a class="btn btn-ghost" href="contact.html">Nous contacter</a>
       </div>
-      <div class="tutelles"><span>Contrat quinquennal 2025-2029</span><span>4 équipes</span><span>Membre de la Fondation FondaMental</span></div>
+      <div class="tutelles"><span>Contrat quinquennal 2025-2029</span><span>5 équipes</span><span>Membre de la Fondation FondaMental</span></div>
     </div>
     <div class="hero-figure"><img src="assets/img/brand/hero-art.svg" width="440" height="560" fetchpriority="high" alt="Emblème de l'unité dans une fenêtre en arc, au-dessus de la cour de la Faculté de Pharmacie de Paris"></div>
   </div>
@@ -63,7 +104,7 @@
 <section class="block">
   <div class="container">
     <div class="info-strip">
-      <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M2.5 20h19"/><path d="M7 20v-4.2a1.7 1.7 0 0 1 3.4 0V20M13.6 20v-4.2a1.7 1.7 0 0 1 3.4 0V20" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10.6" r="1.4"/></svg></span><div><h2>Faculté de Pharmacie de Paris</h2><p>4, avenue de l'Observatoire, 75006 Paris. <a href="https://cloud.parisdescartes.fr/index.php/s/HffkYEr8CZT7B7L">Plan d'accès</a></p></div></div>
+      <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M2.5 20h19"/><path d="M7 20v-4.2a1.7 1.7 0 0 1 3.4 0V20M13.6 20v-4.2a1.7 1.7 0 0 1 3.4 0V20" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10.6" r="1.4"/></svg></span><div><h2>Faculté de Pharmacie de Paris</h2><p>4, avenue de l'Observatoire, 75006 Paris. <a href="acces.html">Plan d'accès</a></p></div></div>
       <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.3" fill="currentColor" fill-opacity=".18"/><circle cx="18" cy="6.5" r="2.3" fill="currentColor" fill-opacity=".18"/><circle cx="12.5" cy="17" r="2.8" fill="currentColor" fill-opacity=".18"/><path d="M7.4 9 11 14.6M16.9 8.6l-3.3 6M8.3 6.9l7.4-.3"/><path d="M3.2 12.2 4.9 11M20.8 11.8l-1.7-1.1M12.5 19.8V22"/></svg></span><div><h2>Une unité pluridisciplinaire</h2><p>Chercheurs Inserm et CNRS, enseignants-chercheurs et hospitalo-universitaires des facultés de Pharmacie et de Médecine.</p></div></div>
       <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/><circle cx="12" cy="12" r="4.3" fill="currentColor" fill-opacity=".18"/><path d="M19.2 2.6v3M17.7 4.1h3"/><circle cx="4.4" cy="18.6" r="1" fill="currentColor" stroke="none"/></svg></span><div><h2>Nouveau nom depuis 2025</h2><p>L'unité est devenue « Optimisation Thérapeutique en Neuropharmacologie » avec le contrat 2025-2029.</p></div></div>
     </div>
@@ -72,36 +113,16 @@
 
 <section class="block soft" id="equipes">
   <div class="container">
-    <div class="section-head"><div><p class="eyebrow">Recherche</p><h2>Quatre équipes</h2></div><a href="unite.html">Organisation de l'unité →</a></div>
-    <div class="grid grid-4"><a class="card team-card t1" href="equipe-1.html">
-  <span class="team-ico" aria-hidden="true"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3c0 4.5 9 4.5 9 9s-9 4.5-9 9"/><path d="M16.5 3c0 4.5-9 4.5-9 9s9 4.5 9 9"/><path d="M8.4 4.9h7.2M7.8 12h8.4M8.4 19.1h7.2" stroke-opacity=".55"/></svg></span>
-  <span class="team-num">Équipe 1</span>
-  <h3>Biomarqueurs de réponse thérapeutique et de rechute</h3>
-  <p class="leads">Pr Frank Bellivier (PU-PH) et Dr Cynthia Marie-Claire (DR CNRS)</p>
-  <p>Biomarqueurs de la réponse aux traitements et de la rechute dans les troubles de l'humeur, les addictions et les troubles neurocognitifs, à partir de cohortes de patients.</p>
-  <span class="more">Découvrir l'équipe</span>
-</a><a class="card team-card t2" href="equipe-2.html">
-  <span class="team-ico" aria-hidden="true"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 12 12)"><path d="M12 8h5a4 4 0 0 1 0 8h-5z" fill="currentColor" fill-opacity=".18" stroke="none"/><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/></g><circle cx="5" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="19.5" cy="19" r="1" fill="currentColor" stroke="none"/></svg></span>
-  <span class="team-num">Équipe 2</span>
-  <h3>Mécanismes de toxicité, troubles de l'usage et optimisation thérapeutique</h3>
-  <p class="leads">Pr Bruno Mégarbane (PU-PH) et Pr Nadia Benturquia (Université Paris Cité)</p>
-  <p>Mécanismes de toxicité et de neuropharmacologie des psychotropes, en intoxication aiguë comme en prescription, et vulnérabilité aux troubles liés à l'usage de substances.</p>
-  <span class="more">Découvrir l'équipe</span>
-</a><a class="card team-card t3" href="equipe-3.html">
-  <span class="team-ico" aria-hidden="true"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".18"/><path d="M12.00 7.80L12.00 3.00M8.36 9.90L4.21 7.50M8.36 14.10L4.21 16.50M12.00 16.20L12.00 21.00M15.64 14.10L19.79 16.50M15.64 9.90L19.79 7.50" stroke-opacity=".6"/></svg></span>
-  <span class="team-num">Équipe 3</span>
-  <h3>Barrières cérébrales et variabilité neuropharmacocinétique</h3>
-  <p class="leads">Pr Xavier Declèves (PU-PH) et Pr Salvatore Cisternino (PU-PH)</p>
-  <p>Fonctions de la barrière hémato-encéphalique : homéostasie cérébrale et contrôle de l'exposition du cerveau aux médicaments psychotropes.</p>
-  <span class="more">Découvrir l'équipe</span>
-</a><a class="card team-card t4" href="equipe-4.html">
-  <span class="team-ico" aria-hidden="true"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-6.5M12 15.5 6.5 10V3M12 15.5l5.5-5.5V7.4"/><circle cx="17.5" cy="4.6" r="2.5" fill="currentColor" fill-opacity=".35"/><path d="M5 17.5c0 1.1.8 1.9 1.7 1.9s1.7-.8 1.7-1.9c0-1.2-1.7-3.1-1.7-3.1S5 16.3 5 17.5z" fill="currentColor" fill-opacity=".18"/></svg></span>
-  <span class="team-num">Équipe 4</span>
-  <h3>Pathologies cérébrovasculaires et thrombotiques</h3>
-  <p class="leads">Dr Benoît Ho-Tin-Noé (DR Inserm) et Pr Mikaël Mazighi (PU-PH)</p>
-  <p>Rôle de la cascade thrombo-inflammatoire (plaquettes, leucocytes, endothélium) dans l'AVC et les maladies cérébrovasculaires.</p>
-  <span class="more">Découvrir l'équipe</span>
-</a></div>
+    <div class="section-head"><div><p class="eyebrow">Recherche</p><h2>Cinq équipes</h2></div><a href="equipes.html">Nos équipes →</a></div>
+<!-- equipes:accueil:debut -->
+<div class="team-grid">
+<a class="team-tile t1" href="equipe-1.html"><picture><source srcset="assets/img/illu-equipe-1-720.webp" type="image/webp"><img class="team-tile-img" src="assets/img/illu-equipe-1-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="team-tile-body"><span class="team-num">Équipe 1</span><span class="team-tile-title">Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques</span></span></a>
+<a class="team-tile t2" href="equipe-2.html"><picture><source srcset="assets/img/illu-equipe-2-720.webp" type="image/webp"><img class="team-tile-img" src="assets/img/illu-equipe-2-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="team-tile-body"><span class="team-num">Équipe 2</span><span class="team-tile-title">Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »</span></span></a>
+<a class="team-tile t3" href="equipe-3.html"><picture><source srcset="assets/img/illu-equipe-3-720.webp" type="image/webp"><img class="team-tile-img" src="assets/img/illu-equipe-3-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="team-tile-body"><span class="team-num">Équipe 3</span><span class="team-tile-title">Barrières hémato-encéphaliques : physiopathologie et thérapie</span></span></a>
+<a class="team-tile t4" href="equipe-4.html"><picture><source srcset="assets/img/illu-equipe-4-720.webp" type="image/webp"><img class="team-tile-img" src="assets/img/illu-equipe-4-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="team-tile-body"><span class="team-num">Équipe 4</span><span class="team-tile-title">Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques</span></span></a>
+<a class="team-tile t5" href="equipe-5.html"><picture><source srcset="assets/img/illu-equipe-5-720.webp" type="image/webp"><img class="team-tile-img" src="assets/img/illu-equipe-5-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="team-tile-body"><span class="team-num">Équipe 5</span><span class="team-tile-title">Approche translationnelle des maladies neurodégénératives</span></span></a>
+</div>
+<!-- equipes:accueil:fin -->
   </div>
 </section>
 
@@ -136,12 +157,27 @@
   </div>
 </section>
 
+<section class="block soft">
+  <div class="container">
+    <div class="section-head"><div><p class="eyebrow">Activités scientifiques</p><h2>Publications récentes</h2></div><a href="publications.html">Toutes les publications →</a></div>
+    <div class="pubfeed pubfeed-cards" data-equipe="toutes" data-limit="4">
+      <p class="pubfeed-fallback">Publications récentes des équipes : <a href="publications.html">Publications</a>.</p>
+    </div>
+  </div>
+</section>
+
 </main>
+<!-- pied:debut -->
 <footer class="site-footer">
   <div class="partners">
     <div class="container partners-inner">
       <a href="https://u-paris.fr/"><img class="upc" src="assets/img/brand/upc.svg" width="245" height="74" alt="Université Paris Cité"></a>
       <a href="https://www.inserm.fr/"><img class="inserm" src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
+      <ul class="partners-text">
+        <li><a href="https://pharmacie.u-paris.fr/">Faculté de Pharmacie de Paris</a></li>
+        <li><a href="https://www.aphp.fr/">AP-HP</a></li>
+        <li><a href="https://www.fondation-fondamental.org/">Fondation FondaMental</a></li>
+      </ul>
     </div>
   </div>
   <div class="container">
@@ -155,7 +191,9 @@
         <h2>Liens</h2>
         <ul>
           <li><a href="contact.html">Contact</a></li>
+          <li><a href="acces.html">Venir à l’UMR1144</a></li>
           <li><a href="https://umr1144.mygrr.net/">Espace membres : réservation des salles et appareils</a></li>
+          <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
           <li><a href="mentions-legales.html">Mentions légales</a></li>
         </ul>
       </div>
@@ -175,6 +213,7 @@
     </div>
   </div>
 </footer>
+<!-- pied:fin -->
 <script src="assets/js/main.js"></script>
 </body>
 </html>

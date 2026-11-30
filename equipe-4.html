@@ -17,44 +17,106 @@
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
+<!-- en-tete:debut -->
+<script>document.documentElement.classList.add("js");</script>
+<div class="utility-bar">
+  <div class="container utility-inner">
+    <a href="recherche.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Rechercher</a>
+    <a href="contact.html">Contact</a>
+    <a class="lang" href="en.html" lang="en" hreflang="en">EN</a>
+  </div>
+</div>
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <img class="brand-mark" src="assets/img/brand/emblem.svg" width="139" height="138" alt="">
       <span class="brand-text"><strong>UMR-S 1144</strong><span>Optimisation Thérapeutique en Neuropharmacologie</span></span>
     </a>
-    <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
     <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
       <ul>
-        <li><a href="index.html">Accueil</a></li>
-        <li><a href="unite.html">L'unité</a></li>
-        <li class="has-sub is-current">
-          <button class="sub-toggle" type="button" aria-expanded="false">Équipes ▾</button>
-          <ul class="submenu"><li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de réponse thérapeutique et de rechute</small></a></li><li><a href="equipe-2.html">Équipe 2<small>Mécanismes de toxicité, troubles de l'usage et optimisation thérapeutique</small></a></li><li><a href="equipe-3.html">Équipe 3<small>Barrières cérébrales et variabilité neuropharmacocinétique</small></a></li><li><a href="equipe-4.html" aria-current="page">Équipe 4<small>Pathologies cérébrovasculaires et thrombotiques</small></a></li></ul>
+        <li class="has-sub" data-section="laboratoire">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-laboratoire">Laboratoire</button>
+          <ul class="submenu" id="menu-laboratoire">
+            <li><a href="unite.html">Présentation</a></li>
+            <li><a href="membres.html">Membres</a></li>
+            <li><a href="plateaux.html">Ressources technologiques</a></li>
+            <li><a href="actualites.html">Actualités</a></li>
+            <li><a href="acces.html">Venir à l’UMR1144</a></li>
+            <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
+          </ul>
         </li>
-        <li><a href="plateaux.html">Plateaux techniques</a></li>
-        <li><a href="actualites.html">Actualités</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a class="lang" href="en.html" lang="en" hreflang="en">EN</a></li>
+        <li class="has-sub is-current" data-section="recherche">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-recherche">Recherche</button>
+          <ul class="submenu submenu-wide" id="menu-recherche">
+            <li><a href="equipes.html">Nos équipes</a></li>
+            <li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques</small></a></li>
+            <li><a href="equipe-2.html">Équipe 2<small>Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »</small></a></li>
+            <li><a href="equipe-3.html">Équipe 3<small>Barrières hémato-encéphaliques : physiopathologie et thérapie</small></a></li>
+            <li><a href="equipe-4.html" aria-current="page">Équipe 4<small>Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques</small></a></li>
+            <li><a href="equipe-5.html">Équipe 5<small>Approche translationnelle des maladies neurodégénératives</small></a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="activites">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-activites">Activités scientifiques</button>
+          <ul class="submenu" id="menu-activites">
+            <li><a href="seminaires.html">Colloques et séminaires</a></li>
+            <li><a href="theses.html">Thèses et soutenances</a></li>
+            <li><a href="publications.html">Publications</a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="formations">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-formations">Formations</button>
+          <ul class="submenu" id="menu-formations">
+            <li><a href="formations.html#masters">Masters</a></li>
+            <li><a href="formations.html#ecoles-doctorales">Écoles doctorales</a></li>
+            <li><a href="formations.html#tutoriels">Tutoriels</a></li>
+          </ul>
+        </li>
       </ul>
     </nav>
+    <div class="header-actions">
+      <a class="btn-reserve" href="https://umr1144.mygrr.net/"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Réserver</span></a>
+      <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </div>
 </header>
+<!-- en-tete:fin -->
 <main id="contenu">
-<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Équipes / Équipe 4</nav><h1>Innovation diagnostique et thérapeutique en pathologies cérébrovasculaires et thrombotiques</h1><p class="leads">Dr Benoît Ho-Tin-Noé (DR Inserm) et Pr Mikaël Mazighi (PU-PH)</p></div></section><section class="block t4"><div class="container layout-aside"><div class="prose">
+<section class="page-hero has-figure"><div class="container hero-split"><div><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Recherche / <a href="equipes.html">Nos équipes</a> / Équipe 4</nav><p class="eyebrow team-eyebrow t4">Équipe 4</p><h1>Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques</h1><p class="leads">Dr Benoît Ho-Tin-Noé (DR Inserm) et Pr Mikaël Mazighi (PU-PH)</p></div><figure class="hero-illu"><picture><source srcset="assets/img/illu-equipe-4-720.webp" type="image/webp"><img src="assets/img/illu-equipe-4-720.jpg" width="720" height="405" alt=""></picture><figcaption>Illustration conceptuelle</figcaption></figure></div></section><section class="block t4"><div class="container layout-aside"><div class="prose">
+
 <p class="lead-p">Composée de chercheurs, d'universitaires et de cliniciens, l'équipe mène ses études en étroite collaboration avec les services de neurologie de l'hôpital Lariboisière et de l'Hôpital Fondation Adolphe de Rothschild.</p>
 <p>Ses recherches portent sur la contribution des acteurs de la cascade thrombo-inflammatoire, comme les plaquettes, les leucocytes et les cellules endothéliales, à la physiopathologie des maladies cérébrovasculaires.</p>
-<h2>Thématiques</h2>
+
+<h2 id="axes">Axes de recherche</h2>
+<!-- axes:equipe-4:debut -->
+<ol class="axes-list axes-big"><li><span class="axe-num">2.4.1</span>Physiopathologie de l’AVC ischémique</li><li><span class="axe-num">2.4.2</span>Nouvelles thérapies pour améliorer la prise en charge de l’AVC ischémique aigu</li><li><span class="axe-num">2.4.3</span>Physiopathologie du traumatisme crânien</li><li><span class="axe-num">2.4.4</span>Mécanismes régulant la différenciation des oligodendrocytes et la myélinisation cérébrale</li><li><span class="axe-num">2.4.5</span>Études pharmacocinétiques et pharmacodynamiques des traitements antithrombotiques</li><li><span class="axe-num">2.4.6</span>Nouvelles voies d’activation plaquettaire</li></ol>
+<!-- axes:equipe-4:fin -->
+
+<details class="fold archive-fold"><summary><span>Thèmes présentés sur l'ancien site (contrat précédent)</span></summary><div class="fold-body">
+<h3>Thématiques</h3>
 <ul>
 <li>Rôle des plaquettes et des neutrophiles dans la thrombose et les lésions de la microcirculation lors d'un AVC ischémique (rupture de la barrière hémato-encéphalique, microthromboses).</li>
 <li>Mécanismes de la résistance à la thrombolyse intraveineuse chez les patients victimes d'AVC.</li>
 <li>Participation des plaquettes au remodelage cérébral après un AVC.</li>
 <li>Participation des plaquettes au développement et à la régulation des environnements microvasculaires et immunitaires des tumeurs solides.</li>
 </ul>
-<h2>Objectif</h2>
+<h3>Objectif</h3>
 <p>Promouvoir les découvertes scientifiques fondamentales et les combiner avec des investigations cliniques, afin de favoriser le développement de nouvelles stratégies thérapeutiques pour le traitement des AVC et des autres maladies cérébrovasculaires.</p>
+</div></details>
+
+<h2 id="membres">Membres de l'équipe</h2>
+<!-- membres:equipe-4:debut -->
+<p class="count-line">21 membres</p>
+<ul class="team-members"><li><a href="membres.html#m-nadine-ajzenberg">Nadine <span class="nom">AJZENBERG</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-8960-1766" aria-label="Profil ORCID de Nadine AJZENBERG"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-eduardo-angles-cano">Eduardo <span class="nom">ANGLES-CANO</span></a> <span class="grade"><abbr title="Directeur de recherche de 1re classe, émérite">DR1 Emerite</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-7891-3975" aria-label="Profil ORCID de Eduardo ANGLES-CANO"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-christilla-bachelot-loza">Christilla <span class="nom">BACHELOT-LOZA</span></a> <span class="grade"><abbr title="Chargé de recherche hors classe">CRHC</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-6264-902X" aria-label="Profil ORCID de Christilla BACHELOT-LOZA"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-valerie-besson">Valérie <span class="nom">BESSON</span></a> <span class="grade"><abbr title="Professeur des universités">PR</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-1491-2380" aria-label="Profil ORCID de Valérie BESSON"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-philippe-bonnin">Philippe <span class="nom">BONNIN</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier">MCUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-3184-3740" aria-label="Profil ORCID de Philippe BONNIN"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-marie-charlotte-bourrienne">Marie Charlotte <span class="nom">BOURRIENNE</span></a> <span class="grade"><abbr title="Praticien hospitalier">PH</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-0125-9236" aria-label="Profil ORCID de Marie Charlotte BOURRIENNE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-clement-delage">Clément <span class="nom">DELAGE</span></a> <span class="grade"><abbr title="Assistant hospitalo-universitaire">AHU</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-0710-1659" aria-label="Profil ORCID de Clément DELAGE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-jean-philippe-desilles">Jean-Philippe <span class="nom">DESILLES</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier">MCUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-8395-6312" aria-label="Profil ORCID de Jean-Philippe DESILLES"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-alison-domingues">Alison <span class="nom">DOMINGUES</span></a> <span class="grade"><abbr title="Maître de conférences">MCF</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-5493-455X" aria-label="Profil ORCID de Alison DOMINGUES"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-dorothee-faille">Dorothée <span class="nom">FAILLE</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier">MCUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-4414-739X" aria-label="Profil ORCID de Dorothée FAILLE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-sophie-gandrille">Sophie <span class="nom">GANDRILLE</span></a> <span class="grade"><abbr title="Directeur de recherche de 2e classe">DR2</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-1367-6352" aria-label="Profil ORCID de Sophie GANDRILLE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-daniel-guerin">Daniel <span class="nom">GUERIN</span></a> <span class="grade"><abbr title="Technicien">Tech</abbr></span></li><li><a href="membres.html#m-benoit-ho-tin-noe">Benoit <span class="nom">HO-TIN-NOE</span></a> <span class="grade"><abbr title="Directeur de recherche de 2e classe">DR2</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-7428-1760" aria-label="Profil ORCID de Benoit HO-TIN-NOE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-georges-jourdi">Georges <span class="nom">JOURDI</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier">MCUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-8738-5975" aria-label="Profil ORCID de Georges JOURDI"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-nathalie-kubis">Nathalie <span class="nom">KUBIS</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-9637-3682" aria-label="Profil ORCID de Nathalie KUBIS"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-dominique-lerouet">Dominique <span class="nom">LEROUET</span></a> <span class="grade"><abbr title="Maître de conférences">MCF</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-5656-8768" aria-label="Profil ORCID de Dominique LEROUET"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-aurore-marchelli">Aurore <span class="nom">MARCHELLI</span></a> <span class="grade"><abbr title="Technicien">Tech</abbr></span></li><li><a href="membres.html#m-isabelle-margaill">Isabelle <span class="nom">MARGAILL</span></a> <span class="grade"><abbr title="Professeur des universités">PR</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-7941-6644" aria-label="Profil ORCID de Isabelle MARGAILL"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-mikael-mazighi">Mikael <span class="nom">MAZIGHI</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-0911-8999" aria-label="Profil ORCID de Mikael MAZIGHI"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-valerie-nivet-antoine">Valérie <span class="nom">NIVET-ANTOINE</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier">PUPH</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-2490-0428" aria-label="Profil ORCID de Valérie NIVET-ANTOINE"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-bruno-palmier">Bruno <span class="nom">PALMIER</span></a> <span class="grade"><abbr title="Ingénieur d&#x27;études">IE</abbr></span></li></ul>
+<!-- membres:equipe-4:fin -->
+
+<h2 id="publications">Publications récentes</h2>
+<div class="pubfeed" data-equipe="4" data-limit="5">
+  <p class="pubfeed-fallback">Les publications récentes de l'équipe sont disponibles dans son <a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261104053230">flux RSS PubMed</a>.</p>
+</div>
+<p class="pubfeed-more"><a href="publications.html#equipe-4">Publications des cinq équipes</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261104053230">Flux RSS PubMed de l'équipe</a></p>
 </div><aside class="aside-card">
   <h3>Co-direction</h3>
   <p>Dr Benoît Ho-Tin-Noé (DR Inserm)<br>Pr Mikaël Mazighi (PU-PH)</p>
@@ -62,14 +124,21 @@
   <ul><li>Service de Neurologie, Hôpital Lariboisière, Paris</li><li>Hôpital Fondation Adolphe de Rothschild</li></ul>
   <h3>Mots-clés</h3>
   <ul class="tags"><li>Accident vasculaire cérébral</li><li>Plaquettes</li><li>Thrombolyse</li><li>Thrombo-inflammation</li><li>Microcirculation</li><li>Plasticité cérébrale</li></ul>
-
+  <h3>Publications</h3>
+  <ul><li><a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261104053230">Flux RSS PubMed</a></li></ul>
 </aside></div></section>
 </main>
+<!-- pied:debut -->
 <footer class="site-footer">
   <div class="partners">
     <div class="container partners-inner">
       <a href="https://u-paris.fr/"><img class="upc" src="assets/img/brand/upc.svg" width="245" height="74" alt="Université Paris Cité"></a>
       <a href="https://www.inserm.fr/"><img class="inserm" src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
+      <ul class="partners-text">
+        <li><a href="https://pharmacie.u-paris.fr/">Faculté de Pharmacie de Paris</a></li>
+        <li><a href="https://www.aphp.fr/">AP-HP</a></li>
+        <li><a href="https://www.fondation-fondamental.org/">Fondation FondaMental</a></li>
+      </ul>
     </div>
   </div>
   <div class="container">
@@ -83,7 +152,9 @@
         <h2>Liens</h2>
         <ul>
           <li><a href="contact.html">Contact</a></li>
+          <li><a href="acces.html">Venir à l’UMR1144</a></li>
           <li><a href="https://umr1144.mygrr.net/">Espace membres : réservation des salles et appareils</a></li>
+          <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
           <li><a href="mentions-legales.html">Mentions légales</a></li>
         </ul>
       </div>
@@ -103,6 +174,7 @@
     </div>
   </div>
 </footer>
+<!-- pied:fin -->
 <script src="assets/js/main.js"></script>
 </body>
 </html>

@@ -17,54 +17,112 @@
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
+<!-- en-tete:debut -->
+<script>document.documentElement.classList.add("js");</script>
+<div class="utility-bar">
+  <div class="container utility-inner">
+    <a href="recherche.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>Rechercher</a>
+    <a href="contact.html">Contact</a>
+    <a class="lang" href="en.html" lang="en" hreflang="en">EN</a>
+  </div>
+</div>
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <img class="brand-mark" src="assets/img/brand/emblem.svg" width="139" height="138" alt="">
       <span class="brand-text"><strong>UMR-S 1144</strong><span>Optimisation Thérapeutique en Neuropharmacologie</span></span>
     </a>
-    <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
     <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
       <ul>
-        <li><a href="index.html">Accueil</a></li>
-        <li><a href="unite.html">L'unité</a></li>
-        <li class="has-sub is-current">
-          <button class="sub-toggle" type="button" aria-expanded="false">Équipes ▾</button>
-          <ul class="submenu"><li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de réponse thérapeutique et de rechute</small></a></li><li><a href="equipe-2.html">Équipe 2<small>Mécanismes de toxicité, troubles de l'usage et optimisation thérapeutique</small></a></li><li><a href="equipe-3.html" aria-current="page">Équipe 3<small>Barrières cérébrales et variabilité neuropharmacocinétique</small></a></li><li><a href="equipe-4.html">Équipe 4<small>Pathologies cérébrovasculaires et thrombotiques</small></a></li></ul>
+        <li class="has-sub" data-section="laboratoire">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-laboratoire">Laboratoire</button>
+          <ul class="submenu" id="menu-laboratoire">
+            <li><a href="unite.html">Présentation</a></li>
+            <li><a href="membres.html">Membres</a></li>
+            <li><a href="plateaux.html">Ressources technologiques</a></li>
+            <li><a href="actualites.html">Actualités</a></li>
+            <li><a href="acces.html">Venir à l’UMR1144</a></li>
+            <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
+          </ul>
         </li>
-        <li><a href="plateaux.html">Plateaux techniques</a></li>
-        <li><a href="actualites.html">Actualités</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a class="lang" href="en.html" lang="en" hreflang="en">EN</a></li>
+        <li class="has-sub is-current" data-section="recherche">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-recherche">Recherche</button>
+          <ul class="submenu submenu-wide" id="menu-recherche">
+            <li><a href="equipes.html">Nos équipes</a></li>
+            <li><a href="equipe-1.html">Équipe 1<small>Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques</small></a></li>
+            <li><a href="equipe-2.html">Équipe 2<small>Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »</small></a></li>
+            <li><a href="equipe-3.html" aria-current="page">Équipe 3<small>Barrières hémato-encéphaliques : physiopathologie et thérapie</small></a></li>
+            <li><a href="equipe-4.html">Équipe 4<small>Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques</small></a></li>
+            <li><a href="equipe-5.html">Équipe 5<small>Approche translationnelle des maladies neurodégénératives</small></a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="activites">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-activites">Activités scientifiques</button>
+          <ul class="submenu" id="menu-activites">
+            <li><a href="seminaires.html">Colloques et séminaires</a></li>
+            <li><a href="theses.html">Thèses et soutenances</a></li>
+            <li><a href="publications.html">Publications</a></li>
+          </ul>
+        </li>
+        <li class="has-sub" data-section="formations">
+          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-formations">Formations</button>
+          <ul class="submenu" id="menu-formations">
+            <li><a href="formations.html#masters">Masters</a></li>
+            <li><a href="formations.html#ecoles-doctorales">Écoles doctorales</a></li>
+            <li><a href="formations.html#tutoriels">Tutoriels</a></li>
+          </ul>
+        </li>
       </ul>
     </nav>
+    <div class="header-actions">
+      <a class="btn-reserve" href="https://umr1144.mygrr.net/"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Réserver</span></a>
+      <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </div>
 </header>
+<!-- en-tete:fin -->
 <main id="contenu">
-<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Équipes / Équipe 3</nav><h1>Barrières cérébrales et variabilité neuropharmacocinétique</h1><p class="leads">Pr Xavier Declèves (PU-PH) et Pr Salvatore Cisternino (PU-PH)</p></div></section><section class="block t3"><div class="container layout-aside"><div class="prose">
+<section class="page-hero has-figure"><div class="container hero-split"><div><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Recherche / <a href="equipes.html">Nos équipes</a> / Équipe 3</nav><p class="eyebrow team-eyebrow t3">Équipe 3</p><h1>Barrières hémato-encéphaliques : physiopathologie et thérapie</h1><p class="leads">Pr Xavier Declèves (PU-PH) et Pr Salvatore Cisternino (PU-PH)</p></div><figure class="hero-illu"><picture><source srcset="assets/img/illu-equipe-3-720.webp" type="image/webp"><img src="assets/img/illu-equipe-3-720.jpg" width="720" height="405" alt=""></picture><figcaption>Illustration conceptuelle</figcaption></figure></div></section><section class="block t3"><div class="container layout-aside"><div class="prose">
+
 <p class="lead-p">L'équipe 3 mène une recherche fondamentale sur deux fonctions essentielles de la barrière hémato-encéphalique (BHE) : le maintien de l'homéostasie cérébrale vis-à-vis des composés endogènes et le contrôle de l'exposition cérébrale aux médicaments psychotropes.</p>
 <p>Grâce à une approche intégrée, du gène à la fonction, dans des modèles rongeurs <em>in vivo</em> et <em>in vitro</em> (tissus isolés et modèles cellulaires humains), l'équipe étudie les mécanismes moléculaires qui régulent l'expression et l'activité des transporteurs et enzymes de la BHE, ainsi que leurs conséquences fonctionnelles lors de l'exposition aux drogues d'abus, dans les pathologies psychiatriques et sous traitement, en lien avec les deux orientations de l'unité : addiction et maladie bipolaire.</p>
 
+<h2 id="axes">Axes de recherche</h2>
+<!-- axes:equipe-3:debut -->
+<ol class="axes-list axes-big"><li><span class="axe-num">2.3.1</span>Bases moléculaires de la perméabilité cérébrale</li><li><span class="axe-num">2.3.2</span>Modulation physiologique, pathologique et pharmacologique de la BHE et de l’UNV</li></ol>
+<!-- axes:equipe-3:fin -->
+
+<figure class="fig"><picture><source srcset="assets/img/equipe3-bhe.webp" type="image/webp"><img src="assets/img/equipe3-bhe.jpg" width="800" height="432" data-archive="pgp-gfap-8-5-8-pg-027-rescala-1-2.jpg" loading="lazy" alt="Vaisseau cérébral de rat en microscopie confocale : astrocytes (GFAP, jaune), P-gp endothéliale (magenta), noyaux (cyan)"></picture><figcaption>Barrière hémato-encéphalique : veinule du cerveau de rat (immunomarquages, microscopie confocale). Les pieds astrocytaires (GFAP, jaune) recouvrent presque entièrement les vaisseaux ; la P-gp endothéliale (magenta) limite l'entrée de nombreuses substances toxiques et de nombreux médicaments ; noyaux en cyan. Dr Bruno Saubaméa, UMR-S 1144.</figcaption></figure>
+<details class="fold archive-fold"><summary><span>Thèmes présentés sur l'ancien site (contrat précédent)</span></summary><div class="fold-body">
 <div class="axis">
-<h2>Thème 1. Nouveaux mécanismes de transport et d'échange à la BHE</h2>
+<h3>Thème 1. Nouveaux mécanismes de transport et d'échange à la BHE</h3>
 <p>Approfondir les connaissances sur les acteurs moléculaires impliqués dans le transport et le métabolisme des drogues d'abus, des psychotropes et des composés endogènes à la BHE.</p>
 <ul><li>Caractérisation de transporteurs de psychotropes</li><li>Caractérisation de transporteurs ABC</li></ul>
 </div>
 
 <div class="axis">
-<h2>Thème 2. Dynamique et hétérogénéité de l'endothélium cérébral</h2>
+<h3>Thème 2. Dynamique et hétérogénéité de l'endothélium cérébral</h3>
 <p>Étudier l'adaptation de la BHE lors de l'exposition à des neuromodulateurs d'intérêt (endogènes ou médicamenteux) en pathologie psychiatrique, ou dans des contextes neuroinflammatoires et neurodégénératifs.</p>
 <ul><li>BHE : addiction, inflammation et contexte neurodégénératif</li><li>Hétérogénéité moléculaire et fonctionnelle de l'endothélium cérébral</li></ul>
 </div>
+</div></details>
 
-<figure class="fig"><picture><source srcset="assets/img/equipe3-bhe.webp" type="image/webp"><img src="assets/img/equipe3-bhe.jpg" width="800" height="432" data-archive="pgp-gfap-8-5-8-pg-027-rescala-1-2.jpg" loading="lazy" alt="Vaisseau cérébral de rat en microscopie confocale : astrocytes (GFAP, jaune), P-gp endothéliale (magenta), noyaux (cyan)"></picture><figcaption>Barrière hémato-encéphalique : veinule du cerveau de rat (immunomarquages, microscopie confocale). Les pieds astrocytaires (GFAP, jaune) recouvrent presque entièrement les vaisseaux ; la P-gp endothéliale (magenta) limite l'entrée de nombreuses substances toxiques et de nombreux médicaments ; noyaux en cyan. Dr Bruno Saubaméa, UMR-S 1144.</figcaption></figure>
+<h2 id="membres">Membres de l'équipe</h2>
+<!-- membres:equipe-3:debut -->
+<p class="count-line">14 membres</p>
+<ul class="team-members"><li><a href="membres.html#m-sylvain-auvity">Sylvain <span class="nom">AUVITY</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier, 2e classe">MCUPH2</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-6208-6709" aria-label="Profil ORCID de Sylvain AUVITY"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-stephanie-chasseigneaux">Stéphanie <span class="nom">CHASSEIGNEAUX</span></a> <span class="grade"><abbr title="Maître de conférences">MCF</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-2859-371X" aria-label="Profil ORCID de Stéphanie CHASSEIGNEAUX"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-salvatore-cisternino">Salvatore <span class="nom">CISTERNINO</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier, 2e classe">PUPH2</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-8500-3574" aria-label="Profil ORCID de Salvatore CISTERNINO"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-veronique-cochois-guegan">Véronique <span class="nom">COCHOIS-GUEGAN</span></a> <span class="grade"><abbr title="Ingénieur d&#x27;études">IE</abbr></span></li><li><a href="membres.html#m-xavier-decleves">Xavier <span class="nom">DECLEVES</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier, classe exceptionnelle">PUPHEX</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-9526-2294" aria-label="Profil ORCID de Xavier DECLEVES"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-stephane-goutagny">Stéphane <span class="nom">GOUTAGNY</span></a> <span class="grade"><abbr title="Professeur des universités - praticien hospitalier, 2e classe">PUPH2</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-6975-9945" aria-label="Profil ORCID de Stéphane GOUTAGNY"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-benoit-hosten">Benoit <span class="nom">HOSTEN</span></a> <span class="grade"><abbr title="Maître de conférences des universités - praticien hospitalier, 1re classe">MCUPH1</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-9481-5515" aria-label="Profil ORCID de Benoit HOSTEN"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-murielle-lochus">Murielle <span class="nom">LOCHUS</span></a> <span class="grade"><abbr title="Technicien">TCH</abbr></span></li><li><a href="membres.html#m-sophie-nicolic">Sophie <span class="nom">NICOLIC</span></a> <span class="grade"><abbr title="Technicien">TCH</abbr></span></li><li><a href="membres.html#m-alicja-puszkiel">Alicja <span class="nom">PUSZKIEL</span></a> <span class="grade"><abbr title="Assistant hospitalo-universitaire">AHU</abbr></span><a class="orcid" href="https://orcid.org/0000-0003-2954-4418" aria-label="Profil ORCID de Alicja PUSZKIEL"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-elisa-rossi">Elisa <span class="nom">ROSSI</span></a> <span class="grade"><abbr title="Maître de conférences">MCF</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-0570-6104" aria-label="Profil ORCID de Elisa ROSSI"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-bruno-saubamea">Bruno <span class="nom">SAUBAMEA</span></a> <span class="grade"><abbr title="Maître de conférences hors classe">MCFHC</abbr></span><a class="orcid" href="https://orcid.org/0000-0002-6218-0460" aria-label="Profil ORCID de Bruno SAUBAMEA"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li><li><a href="membres.html#m-maria-smirnova">Maria <span class="nom">SMIRNOVA</span></a> <span class="grade"><abbr title="Assistant ingénieur">AI</abbr></span></li><li><a href="membres.html#m-meryam-taghi">Méryam <span class="nom">TAGHI</span></a> <span class="grade"><abbr title="Assistant ingénieur">AI</abbr></span><a class="orcid" href="https://orcid.org/0000-0001-7543-0409" aria-label="Profil ORCID de Méryam TAGHI"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg></a></li></ul>
+<!-- membres:equipe-3:fin -->
 
-<h2>Formation par la recherche</h2>
-<details class="fold" open><summary><span>Doctorants et projets doctoraux <span class="count">(3)</span></span></summary><div class="fold-body"><p class="meta">Liste mise à jour en octobre 2018.</p><ul><li><span class="name">Béatrice Bigel</span>. <em>Modélisation PB-PK d'anticorps bispécifiques</em></li><li><span class="name">Nina Choublier</span>. <em>Développement d'un modèle humain de barrière hémato-encéphalique sous flux</em></li><li><span class="name">Nicolas Vignal</span>. <em>Apport de l'imagerie cérébrale par tomographie à émission de positons (TEP) dans l'étude des processus inflammatoires</em></li></ul></div></details>
-<details class="fold"><summary><span>Thèses soutenues <span class="count">(10)</span></span></summary><div class="fold-body"><ul><li><span class="name">Huilong Luo</span>. <em>Membrane exchangers of inorganic cations at the human blood-brain barrier: focus on lithium transport and TRPV channels in human brain endothelial cells</em> <span class="date">(10 octobre 2018)</span></li><li><span class="name">Camille Taccola</span>. <em>Évaluation de l'intégrité physique et fonctionnelle de la barrière hémato-encéphalique dans un modèle murin de neurodégénérescence ; impact pharmacocinétique sur un exemple de candidat médicament</em> <span class="date">(16 mars 2018)</span></li><li><span class="name">Olivia Campagne</span>. <em>Translational population pharmacokinetic and pharmacodynamic modeling of immunotherapeutic drugs</em> <span class="date">(26 janvier 2018)</span></li><li><span class="name">Betty Gourdon</span>. <em>Conception d'un système d'administration pour la voie orale interagissant avec les cellules gastro-intestinales pour améliorer les performances biopharmaceutiques d'un principe actif</em> <span class="date">(7 novembre 2017)</span></li><li><span class="name">Agnès Dodacki</span>. <em>Expression et rôle des transporteurs Abcg4 et Abca2 au niveau de la barrière hémato-encéphalique chez la souris</em> <span class="date">(31 janvier 2017)</span></li><li><span class="name">Sylvain Auvity</span>. <em>Apport de l'imagerie par tomographie d'émission de positons pour l'étude de la variabilité de réponse aux opioïdes</em> <span class="date">(25 janvier 2017)</span></li><li><span class="name">David Gomez Zepeda</span>. <em>Application de la quantification ciblée par LC-MS/MS de transporteurs à la barrière hémato-encéphalique et applications en neuropsychopharmacologie</em> <span class="date">(25 novembre 2016)</span></li><li><span class="name">Catarina Chaves</span>. <em>Mechanisms of regulation of P-gp and BCRP at the blood-brain barrier: focus on the role of morphine, and P-gp activation</em> <span class="date">(30 novembre 2015)</span></li><li><span class="name">Hélène Chapy</span>. <em>Identification moléculaire et fonctionnelle d'un transporteur de psychotropes et substances d'abus</em> <span class="date">(7 mai 2015)</span></li><li><span class="name">Kathryn Ball</span>. <em>Physiologically based pharmacokinetics modelling of the central nervous system: strategies for drug development</em> <span class="date">(16 mai 2014)</span></li></ul></div></details>
-<details class="fold"><summary><span>Étudiants de Master 2 <span class="count">(6)</span></span></summary><div class="fold-body"><h3>2017-2018</h3><ul><li><span class="name">Jérôme Le Goareguer</span>. <em>Impact sur la barrière hémato-encéphalique du rongeur de régimes alimentaires mimant les thérapies métaboliques utilisées chez l'Homme</em> <span class="date">(M2 NuMeSi, Paris 7)</span></li></ul><h3>2015-2016</h3><ul><li><span class="name">Thomas Corbett</span>. <em>Expression et fonctionnalité d'Abca sur les cellules D3</em> <span class="date">(M2 Pharmacologie)</span></li><li><span class="name">Lucien Tchara</span>. <em>Quantification absolue des protéines à la barrière hémato-encéphalique</em> <span class="date">(M2 Biologie moléculaire et cellulaire, UPMC)</span></li></ul><h3>2014-2015</h3><ul><li><span class="name">Nassim Ait Benamara</span>. <em>Fonctionnalité de la voie Sonic Hedgehog à la barrière hémato-encéphalique</em> <span class="date">(M2 BSIS, Nancy)</span></li><li><span class="name">Xi Tan</span>. <em>Étude du lithium dans un modèle in vitro de BHE</em> <span class="date">(M2 Pharmacocinétique)</span></li></ul><h3>2013-2014</h3><ul><li><span class="name">Mathieu Gauthier</span>. <em>Lithium et BHE</em> <span class="date">(M2 THERV)</span></li></ul></div></details>
+<h2 id="publications">Publications récentes</h2>
+<div class="pubfeed" data-equipe="3" data-limit="5">
+  <p class="pubfeed-fallback">Les publications récentes de l'équipe sont disponibles dans son <a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261101110136">flux RSS PubMed</a>.</p>
+</div>
+<p class="pubfeed-more"><a href="publications.html#equipe-3">Publications des cinq équipes</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261101110136">Flux RSS PubMed de l'équipe</a></p>
+
+<h2 id="formation">Formation par la recherche</h2>
+<p>Doctorants, thèses soutenues, habilitations et étudiants de Master 2 de l'équipe : <a href="theses.html#equipe-3">Thèses et soutenances</a>.</p>
 </div><aside class="aside-card">
   <h3>Co-direction</h3>
   <p>Pr Xavier Declèves (PU-PH)<br>Pr Salvatore Cisternino (PU-PH)</p>
@@ -73,14 +131,21 @@
   <h3>Mots-clés</h3>
   <ul class="tags"><li>Barrière hémato-encéphalique</li><li>Signalisation et différenciation</li><li>Cellules endothéliales cérébrales</li><li>Transport et métabolisme des psychotropes</li><li>Passage membranaire</li><li>Protéomique quantitative</li><li>Modélisation PK/PD</li></ul>
   <h3>Publications</h3>
-<ul><li><a href="assets/docs/publications-equipe3-2012-2017.pdf" data-archive="publications-equipe3-u1144-2012-2017-version-finale.pdf">Publications 2012-2017 (PDF)</a></li></ul>
+<ul>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261101110136">Flux RSS PubMed</a></li><li><a href="assets/docs/publications-equipe3-2012-2017.pdf" data-archive="publications-equipe3-u1144-2012-2017-version-finale.pdf">Publications 2012-2017 (PDF)</a></li></ul>
 </aside></div></section>
 </main>
+<!-- pied:debut -->
 <footer class="site-footer">
   <div class="partners">
     <div class="container partners-inner">
       <a href="https://u-paris.fr/"><img class="upc" src="assets/img/brand/upc.svg" width="245" height="74" alt="Université Paris Cité"></a>
       <a href="https://www.inserm.fr/"><img class="inserm" src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
+      <ul class="partners-text">
+        <li><a href="https://pharmacie.u-paris.fr/">Faculté de Pharmacie de Paris</a></li>
+        <li><a href="https://www.aphp.fr/">AP-HP</a></li>
+        <li><a href="https://www.fondation-fondamental.org/">Fondation FondaMental</a></li>
+      </ul>
     </div>
   </div>
   <div class="container">
@@ -94,7 +159,9 @@
         <h2>Liens</h2>
         <ul>
           <li><a href="contact.html">Contact</a></li>
+          <li><a href="acces.html">Venir à l’UMR1144</a></li>
           <li><a href="https://umr1144.mygrr.net/">Espace membres : réservation des salles et appareils</a></li>
+          <li><a href="rejoindre.html">Rejoindre l’unité</a></li>
           <li><a href="mentions-legales.html">Mentions légales</a></li>
         </ul>
       </div>
@@ -114,6 +181,7 @@
     </div>
   </div>
 </footer>
+<!-- pied:fin -->
 <script src="assets/js/main.js"></script>
 </body>
 </html>

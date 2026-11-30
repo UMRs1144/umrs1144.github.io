@@ -1,12 +1,17 @@
-# Publie le site sur GitHub Pages à chaque modification de la branche main.
-# Avant la publication, les images et PDF manquants sont récupérés depuis archive.org.
-# Deux étapes séparées (préparation puis publication), comme dans le modèle officiel de GitHub :
-# la publication attend que l'archive du site soit bien enregistrée.
+# Publie le site sur GitHub Pages à chaque modification de la branche main,
+# et chaque jour à 5 h 17 (UTC) pour rafraîchir les flux PubMed des équipes.
+# Avant la publication : images et PDF manquants récupérés depuis archive.org,
+# puis flux PubMed téléchargés (en cas d'échec, la version précédente est conservée).
+# Deux étapes séparées (préparation puis publication), comme dans le modèle officiel de GitHub.
+# Remarque : GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans commit ;
+# un commit (même minime) ou un lancement manuel (onglet Actions) les réactive.
 name: Publier le site
 
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -25,6 +30,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Récupérer les images et documents archivés
         run: bash scripts/fetch_assets.sh
+        continue-on-error: true
+      - name: Mettre à jour les flux PubMed des équipes
+        run: python3 scripts/fetch_feeds.py
         continue-on-error: true
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

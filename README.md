@@ -33,15 +33,44 @@ Tant qu'une image manque, le site affiche automatiquement sa copie archivée.
 
 Les anciennes adresses (par exemple `42+organisation-de-lunite.html`) redirigent vers les nouvelles pages.
 
+## Arborescence
+
+Elle suit le document « Arborescence_UMRS1144_finale_AA » (novembre 2026).
+
+| Rubrique | Pages |
+| --- | --- |
+| Laboratoire | `unite.html` (Présentation), `membres.html`, `plateaux.html` (Ressources technologiques), `actualites.html`, `acces.html` (Venir à l’UMR1144), `rejoindre.html` |
+| Recherche | `equipes.html` (Nos équipes), `equipe-1.html` à `equipe-5.html`, `publications-equipe-2.html` |
+| Activités scientifiques | `seminaires.html`, `theses.html`, `publications.html` |
+| Formations | `formations.html` (masters, écoles doctorales, tutoriels) |
+| En-tête | Rechercher (`recherche.html`), Contact (`contact.html`), Réserver (site GRR), EN (`en.html`) |
+
 ## Modifier le contenu
 
-Chaque page est un fichier HTML : `index.html`, `unite.html`, `equipe-1.html` à `equipe-4.html`,
-`plateaux.html`, `actualites.html`, `contact.html`, `en.html`, `mentions-legales.html`.
-On peut les modifier directement sur GitHub (icône crayon) ; la publication suit automatiquement.
+Chaque page est un fichier HTML que l'on peut modifier directement sur GitHub (icône crayon) ;
+la publication suit automatiquement. Exceptions : les blocs placés entre deux commentaires
+`<!-- nom:debut -->` et `<!-- nom:fin -->` sont **générés** (voir ci-dessous) : les modifier
+dans les fichiers de données, pas dans la page.
 
 - Ajouter une actualité : copier un bloc `<article class="news">` dans `actualites.html`
   (et, si besoin, une carte dans la section Actualités de `index.html`).
 - Ajouter une image : la déposer dans `assets/img/` et l'appeler avec `<img src="assets/img/nom.jpg" alt="description">`.
+
+## Données et blocs générés (Python 3, sans module supplémentaire)
+
+- **Membres** : `data/membres.csv` (une ligne par personne, une seule fiche par membre).
+  Ce fichier alimente l'annuaire (`membres.html`), la liste des membres de chaque équipe et la page
+  `acces.html` (lieux de travail). Pour importer une nouvelle version de la liste Excel de l'unité :
+  `python scripts/import_membres.py "liste.xlsx"` (module `openpyxl`). Les adresses électroniques
+  et les liens de la feuille ne sont **pas** importés, le dépôt étant public.
+- **Équipes** : `data/equipes.json` (intitulés, axes, co-direction, flux PubMed, illustration).
+- **Menu et pied de page** : `partials/header.html` et `partials/footer.html`, recopiés dans toutes les pages.
+- Après toute modification de ces fichiers : `python scripts/build_site.py`. Le script régénère les blocs,
+  le menu, `sitemap.xml` et l'index de recherche (`assets/data/recherche.json`).
+  Si `publications-equipe-2.html` est reconstruite, lancer `build_site.py` ensuite.
+- **Flux PubMed** : `scripts/fetch_feeds.py` télécharge les flux des cinq équipes dans
+  `assets/data/pubmed-equipe-N.json`. Le workflow le lance à chaque publication et chaque jour ;
+  si PubMed ne répond pas, la version précédente est conservée.
 
 ## Outils de maintenance (facultatifs, Python 3 + Pillow)
 
@@ -67,7 +96,11 @@ On peut les modifier directement sur GitHub (icône crayon) ; la publication sui
   l'emblème recoloré, l'illustration d'accueil, les filigranes et l'icône d'onglet (`assets/img/brand/`).
   Les signatures Université Paris Cité et Inserm sont reprises telles quelles, sans modification.
 - Image de partage sur les réseaux : `assets/img/brand/og-image.jpg`, source `assets/brand/og-image.html`.
-- Icônes (adresse, réseau, orbite, une par équipe) : dessinées en SVG directement dans `index.html` et `unite.html`.
+- Icônes (adresse, réseau, orbite, une par équipe) : dessinées en SVG ; celles des équipes sont dans
+  `scripts/build_site.py`.
+- Illustrations des équipes et des formations (`assets/img/illu-*.jpg`) : images conceptuelles générées,
+  issues de la maquette « UMR-S 1144 : Audit et maquette du nouveau site » ; elles ne représentent
+  ni des résultats ni du matériel de l'unité.
 
 ## Ce qui a changé par rapport à l'ancien site
 

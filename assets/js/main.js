@@ -1,7 +1,18 @@
 // UMR-S 1144 : petits comportements du site (menu mobile, repli sur l'archive)
 (function () {
+  // Signale que JavaScript est actif (les filtres et la recherche ne s'affichent qu'alors)
+  document.documentElement.classList.add("js");
   var ARCHIVE = "https://web.archive.org/web/2026";
   var ORIGIN = "https://www.umrs1144.com/uploaded/";
+
+  // Ferme toutes les rubriques dépliées
+  function closeSubmenus() {
+    document.querySelectorAll(".has-sub.open").forEach(function (li) {
+      li.classList.remove("open");
+      var b = li.querySelector(".sub-toggle");
+      if (b) { b.setAttribute("aria-expanded", "false"); }
+    });
+  }
 
   // Menu mobile
   var toggle = document.querySelector(".nav-toggle");
@@ -10,6 +21,13 @@
     toggle.addEventListener("click", function () {
       var open = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        // le menu précède le bouton dans la page : on y place le focus pour le parcourir au clavier
+        var first = nav.querySelector("button, a");
+        if (first) { first.focus(); }
+      } else {
+        closeSubmenus();
+      }
     });
   }
   document.querySelectorAll(".sub-toggle").forEach(function (b) {
@@ -22,6 +40,14 @@
     li.addEventListener("mouseleave", function () { li.classList.remove("esc-closed"); });
     b.addEventListener("click", function () {
       li.classList.remove("esc-closed");
+      // une seule rubrique ouverte à la fois
+      document.querySelectorAll(".has-sub.open").forEach(function (other) {
+        if (other !== li) {
+          other.classList.remove("open");
+          var ob = other.querySelector(".sub-toggle");
+          if (ob) { ob.setAttribute("aria-expanded", "false"); }
+        }
+      });
       var open = li.classList.toggle("open");
       b.setAttribute("aria-expanded", open ? "true" : "false");
     });
@@ -38,6 +64,7 @@
     if (nav && nav.classList.contains("open")) {
       nav.classList.remove("open");
       toggle.setAttribute("aria-expanded", "false");
+      closeSubmenus();
       toggle.focus();
       return;
     }
@@ -75,6 +102,196 @@
       a.href = ARCHIVE + "id_/" + ORIGIN + a.getAttribute("data-archive");
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // Outils communs
+  // ---------------------------------------------------------------------------
+  // Texte sans accents ni majuscules, pour comparer « Mégarbane » et « megarbane »
+  function plain(s) {
+    return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text) { e.textContent = text; }   // toujours du texte, jamais du HTML
+    return e;
+  }
+  function frDate(iso) {
+    var p = (iso || "").split("T")[0].split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+  }
+  function getJSON(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) { throw new Error(r.status); }
+      return r.json();
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Publications récentes (flux PubMed des équipes, fichiers assets/data/pubmed-equipe-N.json)
+  // <div class="pubfeed" data-equipe="2" data-limit="5"> ou data-equipe="toutes"
+  // ---------------------------------------------------------------------------
+  document.querySelectorAll(".pubfeed").forEach(function (box) {
+    if (!window.fetch) { return; }
+    var which = box.getAttribute("data-equipe");
+    var limit = parseInt(box.getAttribute("data-limit"), 10) || 5;
+    var teams = which === "toutes" ? [1, 2, 3, 4, 5] : [parseInt(which, 10)];
+    Promise.all(teams.map(function (n) {
+      return getJSON("assets/data/pubmed-equipe-" + n + ".json").catch(function () { return null; });
+    })).then(function (feeds) {
+      var byId = {}, list = [], updated = "";
+      feeds.forEach(function (f) {
+        if (!f) { return; }
+        if (f.mis_a_jour > updated) { updated = f.mis_a_jour; }
+        f.articles.forEach(function (a) {
+          if (byId[a.pmid]) { byId[a.pmid].equipes.push(f.equipe); return; }
+          var item = Object.assign({ equipes: [f.equipe] }, a);
+          byId[a.pmid] = item;
+          list.push(item);
+        });
+      });
+      if (!list.length) { return; }          // on garde le texte de repli
+      list.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+      var ul = el("ul", "pubfeed-list");
+      list.slice(0, limit).forEach(function (a) {
+        var li = el("li", "t" + a.equipes[0]);
+        var link = el("a", "pub-title", a.titre);
+        link.href = a.lien;
+        li.appendChild(link);
+        if (a.auteurs && a.auteurs.length) {
+          li.appendChild(el("span", "pub-authors", a.auteurs.join(", ") + (a.et_al ? " et al." : "")));
+        }
+        var meta = [a.revue, frDate(a.date)];
+        if (teams.length > 1) { meta.push("Équipe" + (a.equipes.length > 1 ? "s " : " ") + a.equipes.sort().join(", ")); }
+        li.appendChild(el("span", "pub-meta", meta.filter(Boolean).join(" · ")));
+        ul.appendChild(li);
+      });
+      box.textContent = "";
+      box.appendChild(ul);
+      if (updated) { box.appendChild(el("p", "pubfeed-updated", "Source : PubMed, mis à jour le " + frDate(updated) + ".")); }
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Annuaire des membres : statut, équipe, texte (membres.html?equipe=2 présélectionne l'équipe)
+  // ---------------------------------------------------------------------------
+  var dir = document.getElementById("annuaire-liste");
+  if (dir) {
+    var members = Array.prototype.slice.call(dir.querySelectorAll(".member"));
+    var state = { tag: "", eq: "", q: "" };
+    var count = document.getElementById("f-compte");
+    var sel = document.getElementById("f-equipe");
+    var txt = document.getElementById("f-texte");
+    var chips = document.querySelectorAll(".member-tools .chip");
+    var applyMembers = function () {
+      var terms = plain(state.q).split(/\s+/).filter(Boolean), shown = 0;
+      members.forEach(function (m) {
+        var ok = (!state.tag || (" " + m.getAttribute("data-tags") + " ").indexOf(" " + state.tag + " ") >= 0) &&
+                 (!state.eq || m.getAttribute("data-equipe") === state.eq) &&
+                 terms.every(function (t) { return m.getAttribute("data-search").indexOf(t) >= 0; });
+        m.classList.toggle("is-hidden", !ok);
+        if (ok) { shown++; }
+      });
+      if (count) { count.textContent = shown + " membre" + (shown > 1 ? "s" : "") + " affiché" + (shown > 1 ? "s" : "") + " sur " + members.length + "."; }
+    };
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        chips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
+        state.tag = c.getAttribute("data-filtre");
+        applyMembers();
+      });
+    });
+    if (sel) {
+      var pre = new URLSearchParams(location.search).get("equipe");
+      if (pre) { sel.value = pre; state.eq = pre; }
+      sel.addEventListener("change", function () { state.eq = sel.value; applyMembers(); });
+    }
+    if (txt) { txt.addEventListener("input", function () { state.q = txt.value; applyMembers(); }); }
+    applyMembers();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Actualités : filtre par catégorie ou par équipe
+  // ---------------------------------------------------------------------------
+  var newsChips = document.querySelectorAll(".news-filters .chip");
+  if (newsChips.length) {
+    var articles = document.querySelectorAll("article.news");
+    var newsCount = document.getElementById("news-count");
+    newsChips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        newsChips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
+        var cat = c.getAttribute("data-cat"), eq = c.getAttribute("data-eq"), shown = 0;
+        articles.forEach(function (a) {
+          var ok = eq ? a.getAttribute("data-equipe") === eq : (!cat || a.getAttribute("data-categorie") === cat);
+          a.classList.toggle("is-hidden", !ok);
+          if (ok) { shown++; }
+        });
+        if (newsCount) { newsCount.textContent = shown + " actualité" + (shown > 1 ? "s" : "") + " affichée" + (shown > 1 ? "s" : "") + "."; }
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Recherche dans le site (index assets/data/recherche.json produit par scripts/build_site.py)
+  // ---------------------------------------------------------------------------
+  var results = document.getElementById("search-results");
+  if (results && window.fetch) {
+    var q = new URLSearchParams(location.search).get("q") || "";
+    var input = document.getElementById("q");
+    var info = document.getElementById("search-count");
+    if (input) { input.value = q; input.focus(); }
+    var terms = plain(q).split(/\s+/).filter(function (t) { return t.length > 1; });
+    if (terms.length) {
+      getJSON("assets/data/recherche.json").then(function (index) {
+        var found = [];
+        index.forEach(function (e) {
+          var t = plain(e.t), h = plain(e.h.join(" ")), x = plain(e.x), score = 0;
+          var all = terms.every(function (term) {
+            var s = 0;
+            if (t.indexOf(term) >= 0) { s += 8; }
+            if (h.indexOf(term) >= 0) { s += 4; }
+            var n = x.split(term).length - 1;
+            s += Math.min(n, 5);
+            score += s;
+            return s > 0;
+          });
+          if (all) { found.push({ e: e, score: score }); }
+        });
+        found.sort(function (a, b) { return b.score - a.score; });
+        if (info) { info.textContent = found.length + " résultat" + (found.length > 1 ? "s" : "") + " pour « " + q + " »."; }
+        found.slice(0, 40).forEach(function (r) {
+          var li = el("li"), a = el("a", "", r.e.t);
+          a.href = r.e.u;
+          li.appendChild(a);
+          li.appendChild(el("span", "url", " " + r.e.u.split("#")[0]));
+          // extrait autour du premier terme trouvé, termes surlignés
+          var px = plain(r.e.x), pos = -1;
+          terms.some(function (term) { pos = px.indexOf(term); return pos >= 0; });
+          if (pos >= 0) {
+            var start = Math.max(0, pos - 90), snippet = r.e.x.substr(start, 220), ps = plain(snippet);
+            var p = el("p"), i = 0;
+            if (start > 0) { p.appendChild(document.createTextNode("… ")); }
+            while (i < snippet.length) {
+              var next = -1, len = 0;
+              terms.forEach(function (term) {
+                var k = ps.indexOf(term, i);
+                if (k >= 0 && (next < 0 || k < next)) { next = k; len = term.length; }
+              });
+              if (next < 0) { p.appendChild(document.createTextNode(snippet.slice(i))); break; }
+              p.appendChild(document.createTextNode(snippet.slice(i, next)));
+              p.appendChild(el("mark", "", snippet.substr(next, len)));
+              i = next + len;
+            }
+            p.appendChild(document.createTextNode(" …"));
+            li.appendChild(p);
+          }
+          results.appendChild(li);
+        });
+      }).catch(function () {
+        if (info) { info.textContent = "La recherche est momentanément indisponible."; }
+      });
+    }
+  }
 
   var y = document.getElementById("year");
   if (y) { y.textContent = new Date().getFullYear(); }
