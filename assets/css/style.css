@@ -511,3 +511,22 @@ html:not(.js) .js-only { display: none; }
 .js .pubfeed-cards { min-height: 310px; }
 @media (max-width: 1100px) { .js .pubfeed { min-height: 660px; } .js .pubfeed-cards { min-height: 470px; } }
 @media (max-width: 620px) { .js .pubfeed, .js .prose .pubfeed { min-height: 980px; } .js .pubfeed-cards { min-height: 880px; } }
+
+/* Intranet : grille de raccourcis, le dépôt de documents en premier et plus grand */
+.intranet-intro { max-width: 75ch; margin-bottom: 1.6rem; padding: 1rem 1.2rem; background: var(--bg-soft); border-left: 4px solid var(--brand); border-radius: 0 12px 12px 0; }
+.intranet-intro p { margin: 0; }
+.intranet-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.intranet-grid a { display: flex; flex-direction: column; gap: .45rem; height: 100%; padding: 1.3rem 1.3rem 1.4rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: transform .15s ease, border-color .15s ease; }
+.intranet-grid a:hover { transform: translateY(-2px); border-color: var(--brand); }
+.intranet-grid strong { color: var(--navy); font-size: 1.05rem; }
+.intranet-grid span:last-child { color: var(--ink-soft); font-size: .92rem; }
+.intranet-ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: var(--accent-soft); color: var(--brand); }
+.intranet-main { grid-column: span 3; }
+.intranet-main a { flex-direction: row; align-items: center; gap: 1.2rem; background: linear-gradient(135deg, var(--brand-night), var(--brand)); border: 0; color: #fff; }
+.intranet-main strong { color: #fff; font-size: 1.25rem; }
+.intranet-main span:last-child { color: #f3dfe4; }
+.intranet-main .intranet-ico { flex: none; width: 58px; height: 58px; background: rgba(255, 255, 255, .14); color: #fff; }
+.intranet-main a:focus-visible { outline-color: var(--brand-night); }
+.team-members-sub { font-size: 1rem; margin: 1.4rem 0 .5rem; }
+@media (max-width: 860px) { .intranet-grid { grid-template-columns: 1fr 1fr; } .intranet-main { grid-column: span 2; } }
+@media (max-width: 520px) { .intranet-grid { grid-template-columns: 1fr; } .intranet-main { grid-column: auto; } .intranet-main a { flex-direction: column; align-items: flex-start; } }

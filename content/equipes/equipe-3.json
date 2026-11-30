@@ -1,0 +1,35 @@
+{
+  "num": 3,
+  "titre": "Barrières hémato-encéphaliques : physiopathologie et thérapie",
+  "codirection": [
+    "Pr Xavier Declèves (PU-PH)",
+    "Pr Salvatore Cisternino (PU-PH)"
+  ],
+  "resume": "Fonctions de la barrière hémato-encéphalique : homéostasie cérébrale et contrôle de l'exposition du cerveau aux médicaments psychotropes.",
+  "presentation": "L'équipe 3 mène une recherche fondamentale sur deux fonctions essentielles de la barrière hémato-encéphalique (BHE) : le maintien de l'homéostasie cérébrale vis-à-vis des composés endogènes et le contrôle de l'exposition cérébrale aux médicaments psychotropes.\n\nGrâce à une approche intégrée, du gène à la fonction, dans des modèles rongeurs *in vivo* et *in vitro* (tissus isolés et modèles cellulaires humains), l'équipe étudie les mécanismes moléculaires qui régulent l'expression et l'activité des transporteurs et enzymes de la BHE, ainsi que leurs conséquences fonctionnelles lors de l'exposition aux drogues d'abus, dans les pathologies psychiatriques et sous traitement, en lien avec les deux orientations de l'unité : addiction et maladie bipolaire.",
+  "axes": [
+    "Bases moléculaires de la perméabilité cérébrale",
+    "Modulation physiologique, pathologique et pharmacologique de la BHE et de l’UNV"
+  ],
+  "services": [
+    "UF Pharmacocinétique et Pharmacochimie, Hôpital Cochin, Paris",
+    "Service Pharmacie, Hôpital Necker, Paris"
+  ],
+  "mots_cles": [
+    "Barrière hémato-encéphalique",
+    "Signalisation et différenciation",
+    "Cellules endothéliales cérébrales",
+    "Transport et métabolisme des psychotropes",
+    "Passage membranaire",
+    "Protéomique quantitative",
+    "Modélisation PK/PD"
+  ],
+  "publications": [
+    {
+      "titre": "Publications 2012-2017 (PDF)",
+      "url": "assets/docs/publications-equipe3-2012-2017.pdf"
+    }
+  ],
+  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&utm_campaign=pubmed-2&fc=20261101110136",
+  "illustration": "assets/img/illu-equipe-3-720.jpg"
+}

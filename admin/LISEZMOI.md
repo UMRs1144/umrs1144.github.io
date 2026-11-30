@@ -1,0 +1,53 @@
+# Administration du site de l'UMR-S 1144
+
+Interface : **https://umrs1144.github.io/admin/**
+Elle permet de gérer, sans toucher au code, les **membres**, le **contenu des équipes**,
+les **actualités** (qui alimentent aussi les événements et les offres) et la **page Intranet**.
+
+## Qui peut modifier
+
+Toute personne ayant un **accès en écriture** au dépôt GitHub `UMRs1144/umrs1144.github.io`
+(membre de l'organisation GitHub `UMRs1144` avec le rôle *Write*, *Maintain* ou *Admin*).
+Pour ajouter un éditeur : organisation `UMRs1144` > *People* > *Invite member*, puis lui donner
+l'accès en écriture au dépôt. Il est conseillé d'avoir **au moins deux propriétaires** de l'organisation.
+
+## Se connecter (une fois par navigateur)
+
+1. Sur GitHub : photo de profil > *Settings* > *Developer settings* > *Personal access tokens* >
+   *Fine-grained tokens* > *Generate new token*.
+2. *Resource owner* : **UMRs1144** ; *Repository access* : *Only select repositories* >
+   **umrs1144.github.io** ; *Repository permissions* > **Contents : Read and write**.
+   Choisir une date d'expiration (par exemple un an).
+   Si l'organisation demande une approbation des jetons, un propriétaire l'accorde dans
+   *Settings* > *Personal access tokens* de l'organisation.
+3. Copier le jeton, ouvrir l'interface et cliquer sur **« Se connecter avec un jeton d'accès »**.
+
+Le jeton reste dans le navigateur (stockage local). Ne jamais l'écrire dans un fichier du dépôt
+ni l'envoyer par courriel. Pour se déconnecter : menu du compte, en haut à droite.
+
+## Publier une modification
+
+Chaque enregistrement crée un commit dans le dépôt. GitHub régénère alors les pages et publie
+le site, en **2 à 3 minutes** (suivi dans l'onglet *Actions* du dépôt).
+Si un contenu est invalide (champ obligatoire vide, date mal saisie, image introuvable…),
+la publication est **annulée** et le site en ligne reste dans son état précédent ;
+le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
+
+## Rubriques
+
+| Rubrique | Ce qu'elle alimente |
+| --- | --- |
+| **Membres** | Annuaire, membres et doctorants de chaque équipe, liste des lieux de travail. Une fiche par personne. La catégorie sert aux filtres ; une fonction commençant par « Direct » place la personne dans le filtre *Direction*. |
+| **Équipes** | Titre, présentation, co-direction, axes, services, mots-clés, liens de publications, flux PubMed et illustration des cinq pages d'équipe et des cartes d'équipe. |
+| **Actualités** | Page Actualités et les trois cartes de l'accueil. Case *Événement* : la page Colloques et séminaires. Catégorie *Annonce* : la page Rejoindre l'unité. |
+| **Intranet** | Lien vers l'espace de dépôt de documents (Fichiers, La Suite numérique) et raccourcis de la page Intranet. |
+
+Le texte des actualités et des présentations s'écrit en Markdown simple :
+`**gras**`, `*italique*`, `[lien](https://…)`, listes avec `- `, intertitres avec `## `.
+
+## Confidentialité
+
+Le dépôt et le site sont **publics** : tout ce qui est saisi dans l'interface est visible par tous.
+N'y saisir aucune adresse électronique personnelle, aucune donnée de santé ni aucun document interne.
+Les documents internes se déposent dans l'espace **Fichiers** de La Suite numérique
+(connexion ProConnect), dont l'adresse figure sur la page Intranet.

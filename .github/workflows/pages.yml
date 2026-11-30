@@ -34,6 +34,11 @@ jobs:
       - name: Mettre à jour les flux PubMed des équipes
         run: python3 scripts/fetch_feeds.py
         continue-on-error: true
+      # Régénère les pages à partir de content/ (modifications faites dans /admin).
+      # Si un contenu est invalide, cette étape échoue : rien n'est publié et le site
+      # en ligne reste dans son état précédent. Le message d'erreur est dans le journal.
+      - name: Générer les pages à partir des contenus
+        run: python3 scripts/build_site.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

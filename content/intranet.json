@@ -1,0 +1,40 @@
+{
+  "presentation": "Espace réservé aux membres de l'unité. Cette page ne contient que des liens : les documents internes sont déposés dans l'espace **Fichiers** de La Suite numérique (DINUM), accessible avec un compte ProConnect, et ne sont jamais publiés sur ce site.",
+  "depot": {
+    "titre": "Dépôt de documents",
+    "url": "https://fichiers.numerique.gouv.fr/",
+    "texte": "Espace Fichiers de l'unité (La Suite numérique) : déposer, partager et retrouver les documents internes."
+  },
+  "liens": [
+    {
+      "icone": "calendrier",
+      "titre": "Réserver une salle ou un appareil",
+      "url": "https://umr1144.mygrr.net/",
+      "description": "Espace membres : réservation des salles et appareils."
+    },
+    {
+      "icone": "personnes",
+      "titre": "Annuaire des membres",
+      "url": "membres.html",
+      "description": "Membres par équipe, lieux de travail et identifiants ORCID."
+    },
+    {
+      "icone": "livre",
+      "titre": "Tutoriels",
+      "url": "formations.html#tutoriels",
+      "description": "Guides pratiques de l'unité."
+    },
+    {
+      "icone": "courrier",
+      "titre": "Secrétariat et direction",
+      "url": "contact.html",
+      "description": "Contacts administratifs de l'unité."
+    },
+    {
+      "icone": "reglages",
+      "titre": "Administration du site",
+      "url": "admin/",
+      "description": "Gestion des membres, des équipes et des actualités (accès réservé)."
+    }
+  ]
+}

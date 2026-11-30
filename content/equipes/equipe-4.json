@@ -1,0 +1,33 @@
+{
+  "num": 4,
+  "titre": "Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques",
+  "codirection": [
+    "Dr Benoît Ho-Tin-Noé (DR Inserm)",
+    "Pr Mikaël Mazighi (PU-PH)"
+  ],
+  "resume": "Rôle de la cascade thrombo-inflammatoire (plaquettes, leucocytes, endothélium) dans l'AVC et les maladies cérébrovasculaires.",
+  "presentation": "Composée de chercheurs, d'universitaires et de cliniciens, l'équipe mène ses études en étroite collaboration avec les services de neurologie de l'hôpital Lariboisière et de l'Hôpital Fondation Adolphe de Rothschild.\n\nSes recherches portent sur la contribution des acteurs de la cascade thrombo-inflammatoire, comme les plaquettes, les leucocytes et les cellules endothéliales, à la physiopathologie des maladies cérébrovasculaires.",
+  "axes": [
+    "Physiopathologie de l’AVC ischémique",
+    "Nouvelles thérapies pour améliorer la prise en charge de l’AVC ischémique aigu",
+    "Physiopathologie du traumatisme crânien",
+    "Mécanismes régulant la différenciation des oligodendrocytes et la myélinisation cérébrale",
+    "Études pharmacocinétiques et pharmacodynamiques des traitements antithrombotiques",
+    "Nouvelles voies d’activation plaquettaire"
+  ],
+  "services": [
+    "Service de Neurologie, Hôpital Lariboisière, Paris",
+    "Hôpital Fondation Adolphe de Rothschild"
+  ],
+  "mots_cles": [
+    "Accident vasculaire cérébral",
+    "Plaquettes",
+    "Thrombolyse",
+    "Thrombo-inflammation",
+    "Microcirculation",
+    "Plasticité cérébrale"
+  ],
+  "publications": [],
+  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&utm_campaign=pubmed-2&fc=20261104053230",
+  "illustration": "assets/img/illu-equipe-4-720.jpg"
+}

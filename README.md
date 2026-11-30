@@ -43,7 +43,7 @@ Elle suit le document « Arborescence_UMRS1144_finale_AA » (novembre 2026).
 | Recherche | `equipes.html` (Nos équipes), `equipe-1.html` à `equipe-5.html`, `publications-equipe-2.html` |
 | Activités scientifiques | `seminaires.html`, `theses.html`, `publications.html` |
 | Formations | `formations.html` (masters, écoles doctorales, tutoriels) |
-| En-tête | Rechercher (`recherche.html`), Contact (`contact.html`), Réserver (site GRR), EN (`en.html`) |
+| En-tête | Rechercher (`recherche.html`), Intranet (`intranet.html`), Contact (`contact.html`), Réserver (site GRR), EN (`en.html`) |
 
 ## Modifier le contenu
 
@@ -56,21 +56,28 @@ dans les fichiers de données, pas dans la page.
   (et, si besoin, une carte dans la section Actualités de `index.html`).
 - Ajouter une image : la déposer dans `assets/img/` et l'appeler avec `<img src="assets/img/nom.jpg" alt="description">`.
 
-## Données et blocs générés (Python 3, sans module supplémentaire)
+## Administration (type WordPress) et contenus
 
-- **Membres** : `data/membres.csv` (une ligne par personne, une seule fiche par membre).
-  Ce fichier alimente l'annuaire (`membres.html`), la liste des membres de chaque équipe et la page
-  `acces.html` (lieux de travail). Pour importer une nouvelle version de la liste Excel de l'unité :
-  `python scripts/import_membres.py "liste.xlsx"` (module `openpyxl`). Les adresses électroniques
-  et les liens de la feuille ne sont **pas** importés, le dépôt étant public.
-- **Équipes** : `data/equipes.json` (intitulés, axes, co-direction, flux PubMed, illustration).
-- **Menu et pied de page** : `partials/header.html` et `partials/footer.html`, recopiés dans toutes les pages.
-- Après toute modification de ces fichiers : `python scripts/build_site.py`. Le script régénère les blocs,
-  le menu, `sitemap.xml` et l'index de recherche (`assets/data/recherche.json`).
-  Si `publications-equipe-2.html` est reconstruite, lancer `build_site.py` ensuite.
-- **Flux PubMed** : `scripts/fetch_feeds.py` télécharge les flux des cinq équipes dans
-  `assets/data/pubmed-equipe-N.json`. Le workflow le lance à chaque publication et chaque jour ;
+- **Interface d'administration : https://umrs1144.github.io/admin/** (mode d'emploi : `admin/LISEZMOI.md`).
+  Elle gère les membres, le contenu des équipes, les actualités et la page Intranet, sans toucher au code.
+  Connexion par jeton GitHub personnel ; seules les personnes ayant un accès en écriture au dépôt peuvent enregistrer.
+- Les contenus sont des fichiers JSON dans `content/` (un fichier par membre, par équipe, par actualité,
+  plus `content/intranet.json`). On peut aussi les modifier directement sur GitHub.
+- À chaque modification, GitHub Actions lance `scripts/build_site.py`, qui régénère les blocs des pages
+  (entre `<!-- nom:debut -->` et `<!-- nom:fin -->`), le menu, le pied de page, `sitemap.xml` et l'index
+  de recherche, puis publie. Un contenu invalide annule la publication (le site en ligne ne change pas).
+- Pour travailler sur un ordinateur : `python scripts/build_site.py` (Python 3, sans module supplémentaire).
+- **Liste Excel des membres** : `python scripts/import_membres.py "liste.xlsx"` (module `openpyxl`) fusionne
+  la liste dans `content/membres/` sans rien supprimer ni écraser les fonctions saisies dans l'administration.
+  Les adresses électroniques et les liens de la feuille ne sont pas importés (le dépôt est public).
+- **Flux PubMed** : `scripts/fetch_feeds.py` télécharge les flux des cinq équipes (adresse dans la fiche
+  de chaque équipe) dans `assets/data/pubmed-equipe-N.json`, à chaque publication et chaque jour ;
   si PubMed ne répond pas, la version précédente est conservée.
+- **Intranet** (`intranet.html`) : page publique de liens, non référencée ; les documents internes sont
+  déposés dans l'espace Fichiers de La Suite numérique (connexion ProConnect), jamais sur ce site.
+- Menu et pied de page : `partials/header.html` et `partials/footer.html`.
+- `publications-equipe-2.html` est produite une fois pour toutes par `scripts/build_publications_equipe2.py`
+  (source : page archivée) ; lancer `build_site.py` ensuite.
 
 ## Outils de maintenance (facultatifs, Python 3 + Pillow)
 

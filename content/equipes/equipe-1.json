@@ -1,0 +1,35 @@
+{
+  "num": 1,
+  "titre": "Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques",
+  "codirection": [
+    "Pr Frank Bellivier (PU-PH)",
+    "Dr Cynthia Marie-Claire (DR CNRS)"
+  ],
+  "resume": "Biomarqueurs de la réponse aux traitements et de la rechute dans les troubles de l'humeur, les addictions et les troubles neurocognitifs, à partir de cohortes de patients.",
+  "presentation": "L'équipe 1 développe des programmes de recherche portant sur l'identification de biomarqueurs de la réponse aux traitements et sur la définition de nouvelles stratégies thérapeutiques susceptibles de modifier les trajectoires des patients dans les troubles de l'humeur, les troubles liés à l'usage de substances et les pathologies impliquant la mort neuronale et la souffrance synaptique.\n\nCes travaux reposent sur l'étude de cohortes de patients recrutés à l'hôpital Fernand-Widal : centre Murger, Centre Mémoire Ressources Recherche, hospitalisation de psychiatrie et centres experts trouble bipolaire et dépression résistante (affiliés à la Fondation FondaMental). Les projets s'organisent selon trois axes.",
+  "axes": [
+    "Troubles liés à l’usage de substances",
+    "Troubles de l’humeur"
+  ],
+  "services": [
+    "Département de Psychiatrie et de Médecine Addictologique",
+    "Centres Experts Bipolaire et Dépression Résistante de la Fondation FondaMental",
+    "Centre de Neurologie Cognitive",
+    "Hôpitaux Lariboisière-Fernand Widal"
+  ],
+  "mots_cles": [
+    "Psychiatrie",
+    "Dépression bipolaire",
+    "Addiction",
+    "Maladies neurodégénératives",
+    "Troubles cognitifs",
+    "Rechute",
+    "Neuropsychopharmacologie",
+    "Cohortes",
+    "Génomique",
+    "Essais cliniques"
+  ],
+  "publications": [],
+  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1Li5J1cBG7VNyJOCgyd6a5mvirBE3EAcMDhYeaJHCpX6qAyopR/?limit=15&utm_campaign=pubmed-2&fc=20261101103712",
+  "illustration": "assets/img/illu-equipe-1-720.jpg"
+}

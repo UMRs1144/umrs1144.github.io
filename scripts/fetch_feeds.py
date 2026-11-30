@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-TEAMS = os.path.join(ROOT, "data", "equipes.json")
+TEAMS_DIR = os.path.join(ROOT, "content", "equipes")
 OUT_DIR = os.path.join(ROOT, "assets", "data")
 MAX_ITEMS = 15          # items kept per team (the feeds return 15)
 MAX_AUTHORS = 6         # authors kept per item, then "et al."
@@ -60,12 +60,17 @@ def parse(xml_bytes):
 
 
 def main():
-    with open(TEAMS, encoding="utf-8") as fh:
-        teams = json.load(fh)["equipes"]
+    teams = []
+    for name in sorted(os.listdir(TEAMS_DIR)):
+        if name.endswith(".json"):
+            with open(os.path.join(TEAMS_DIR, name), encoding="utf-8") as fh:
+                teams.append(json.load(fh))
     os.makedirs(OUT_DIR, exist_ok=True)
     status = 0
     for t in teams:
         out = os.path.join(OUT_DIR, "pubmed-equipe-%d.json" % t["num"])
+        if not t.get("flux"):
+            continue
         try:
             req = urllib.request.Request(t["flux"], headers={"User-Agent": "umrs1144-site-feeds/1.0"})
             with urllib.request.urlopen(req, timeout=60) as r:

@@ -1,39 +1,41 @@
-"""Build the generated parts of the site. Run after any change to partials/ or data/:
+"""Build the generated parts of the site from the content files.
 
-    python scripts/build_site.py
+    python scripts/build_site.py            (also run by GitHub Actions before each publication)
 
-What it does (pages stay plain HTML, editable by hand outside the generated blocks):
-  1. copies partials/header.html and partials/footer.html into every French page, between
-     the markers <!-- en-tete:debut --> / <!-- en-tete:fin --> and <!-- pied:debut --> /
-     <!-- pied:fin -->, and highlights the current page and section in the menu;
-  2. fills the generated blocks (between <!-- NAME:debut --> and <!-- NAME:fin -->):
-       equipes:accueil, equipes:unite, equipes:liste   team cards (data/equipes.json)
-       annuaire                                        members directory (data/membres.csv)
-       membres:equipe-N                                members of team N
-       axes:equipe-N                                   research axes of team N
-       implantations                                   work sites of the members
-  3. writes sitemap.xml and the search index assets/data/recherche.json.
-Each block is regenerated entirely: edit the data files, not the generated HTML.
-Standard library only. The script stops with an error if a marker is missing.
+Content (editable in the administration interface /admin, or by hand):
+  content/membres/*.json      one file per member (directory, team lists, work sites)
+  content/equipes/*.json      one file per team (title, presentation, axes, co-direction...)
+  content/actualites/*.json   one file per news item (also feeds events and job offers)
+  content/intranet.json       links of the intranet page
+  partials/header.html, partials/footer.html   menu and footer copied into every French page
+
+Pages stay plain HTML: only the blocks between <!-- NAME:debut --> and <!-- NAME:fin -->
+are regenerated; everything else in a page can be edited by hand.
+Validation: if a content file is invalid (missing title, wrong date...), the script stops
+with an explicit message and a non-zero exit code, so the publication is cancelled and
+the live site stays as it was. Standard library only.
 """
-import csv
 import glob
 import html
 import json
 import os
 import re
+import struct
 import sys
 import unicodedata
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BASE_URL = "https://umrs1144.github.io/"
-SKIP = {"en.html"}                     # English page keeps its own header and footer
-NOT_IN_SITEMAP = {"404.html", "recherche.html"}
-
-# page -> menu section (pages that are not themselves in a submenu)
+SKIP = {"en.html"}                                   # English page keeps its own header and footer
+NOT_IN_SITEMAP = {"404.html", "recherche.html", "intranet.html"}
+NOT_IN_SEARCH = {"intranet.html"}
 SECTION_OF = {"publications-equipe-2.html": "recherche"}
+EVENT_HINT = "evenement"
 
-# grade codes of the member list -> official name (shown as a tooltip, the code is displayed as written)
+CATEGORIES = {   # member category -> label (directory filters use the keys)
+    "permanent": "Personnel permanent", "non-permanent": "Personnel non permanent",
+    "doctorant": "Doctorat en cours", "postdoc": "Post-doctorat",
+}
 GRADES = {
     "PUPH": "Professeur des universités - praticien hospitalier",
     "PUPH1": "Professeur des universités - praticien hospitalier, 1re classe",
@@ -66,7 +68,6 @@ TEAM_ICONS = {
     4: SVG % ('<path d="M12 22v-6.5M12 15.5 6.5 10V3M12 15.5l5.5-5.5V7.4"/>'
               '<circle cx="17.5" cy="4.6" r="2.5" fill="currentColor" fill-opacity=".35"/>'
               '<path d="M5 17.5c0 1.1.8 1.9 1.7 1.9s1.7-.8 1.7-1.9c0-1.2-1.7-3.1-1.7-3.1S5 16.3 5 17.5z" %s/>' % DUO),
-    # équipe 5 : neurone dont l'axone se fragmente (neurodégénérescence)
     5: SVG % ('<circle cx="12" cy="10" r="3.3" %s/><path d="M12 6.7V2.8M9.2 8.3 5.2 5.6M14.8 8.3l4-2.7M9 11.4l-4 1.4"/>'
               '<path d="M12 13.3v8" stroke-dasharray="1.6 2.3"/><circle cx="16.6" cy="16.4" r=".9" fill="currentColor" stroke="none"/>'
               '<circle cx="7.4" cy="18.2" r=".9" fill="currentColor" stroke="none"/>' % DUO),
@@ -75,8 +76,21 @@ ORCID_ICON = ('<svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24
               '<circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/>'
               '<path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" '
               'd="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg>')
+INTRANET_ICONS = {
+    "dossier": '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2.2h9A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" %s/><path d="M12 11v5M9.6 13.4 12 11l2.4 2.4"/>' % DUO,
+    "calendrier": '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" %s/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>' % DUO,
+    "personnes": '<circle cx="9" cy="8" r="3" %s/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/>' % DUO,
+    "livre": '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z" %s/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z"/>' % DUO,
+    "courrier": '<rect x="3" y="5.5" width="18" height="13" rx="2" %s/><path d="m3.5 7 8.5 6.5L20.5 7"/>' % DUO,
+    "lien": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.1 1.1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
+    "reglages": '<circle cx="12" cy="12" r="3" %s/><path d="M12 2.8v2.4M12 18.8v2.4M4.4 7.2l2.1 1.2M17.5 15.6l2.1 1.2M4.4 16.8l2.1-1.2M17.5 8.4l2.1-1.2"/>' % DUO,
+}
 
 esc = lambda s: html.escape(s or "", quote=True)
+
+
+class ContentError(Exception):
+    pass
 
 
 def norm(s):
@@ -103,38 +117,193 @@ def fill(page, s, name, content, required=True):
     pat = re.compile(r"(<!-- %s:debut[^>]*-->)(.*?)(<!-- %s:fin -->)" % (re.escape(name), re.escape(name)), re.S)
     if not pat.search(s):
         if required:
-            sys.exit("%s: marker '%s' not found" % (page, name))
+            raise ContentError("%s : repère « %s » introuvable" % (page, name))
         return s
     return pat.sub(lambda m: m.group(1) + "\n" + content.rstrip("\n") + "\n" + m.group(3), s)
 
 
-# ------------------------------------------------------------------------- data
-def load_data():
-    teams = json.loads(read("data/equipes.json"))["equipes"]
-    with open(os.path.join(ROOT, "data", "membres.csv"), encoding="utf-8") as fh:
-        members = list(csv.DictReader(fh))
-    for m in members:
-        m["permanent"] = m.get("permanent", "") == "oui"
-        # unit direction only (Directeur, Directrice adjointe), not the team co-directions
-        m["direction"] = m["fonction"].lower().startswith("direct")
-        m["doc"] = m["grade"].lower() in ("postdoc", "doctorant", "doctorante")
-        m["nom_complet"] = "%s %s" % (m["prenom"], m["nom"])
-    return teams, members
+# ------------------------------------------------------------------ Markdown (small, trusted subset)
+def md_inline(t):
+    """**gras**, *italique* / _italique_, [lien](url), échappements \\*. Le HTML en ligne est conservé tel quel
+    (le contenu vient d'éditeurs de confiance qui ont un accès en écriture au dépôt)."""
+    keep = {}
+
+    def protect(m):
+        key = "\u0000%d\u0000" % len(keep)
+        keep[key] = m.group(1)
+        return key
+    t = re.sub(r"\\([\\`*_{}\[\]()#+\-.!<>])", protect, t)
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: '<a href="%s">%s</a>' % (m.group(2).replace('"', "%22"), m.group(1)), t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
+    t = re.sub(r"(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])", r"<em>\1</em>", t)
+    for k, v in keep.items():
+        t = t.replace(k, esc(v) if v in "<>" else v)
+    return t
 
 
-def picture(base, alt, w, h, cls="", lazy=True):
-    return ('<picture><source srcset="%s.webp" type="image/webp"><img%s src="%s.jpg" width="%d" height="%d"%s alt="%s"></picture>'
-            % (base, ' class="%s"' % cls if cls else "", base, w, h, ' loading="lazy"' if lazy else "", esc(alt)))
+def md(text, first_class=""):
+    """Blocks separated by blank lines: paragraphs, '- ' lists, '## ' / '### ' headings, raw HTML blocks."""
+    out = []
+    for i, block in enumerate(re.split(r"\n\s*\n", (text or "").replace("\r\n", "\n").strip())):
+        if not block.strip():
+            continue
+        lines = [l.rstrip() for l in block.split("\n")]
+        if lines[0].lstrip().startswith("<"):
+            out.append(block.strip())
+        elif all(re.match(r"\s*[-*] ", l) for l in lines if l.strip()):
+            out.append("<ul>\n%s\n</ul>" % "\n".join("<li>%s</li>" % md_inline(re.sub(r"^\s*[-*] ", "", l)) for l in lines if l.strip()))
+        elif lines[0].startswith("### "):
+            out.append("<h4>%s</h4>" % md_inline(lines[0][4:]))
+        elif lines[0].startswith("## "):
+            out.append("<h3>%s</h3>" % md_inline(lines[0][3:]))
+        else:
+            cls = ' class="%s"' % first_class if first_class and not out else ""
+            out.append("<p%s>%s</p>" % (cls, md_inline(" ".join(l.strip() for l in lines))))
+    return "\n".join(out)
 
 
-# ---------------------------------------------------------------- team blocks
+def text_of(html_fragment):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", html_fragment or ""))).strip()
+
+
+# ------------------------------------------------------------------ images
+def image_size(rel):
+    """(width, height) of a JPEG, PNG, GIF or WebP file, read from its header (standard library only)."""
+    path = os.path.join(ROOT, rel)
+    with open(path, "rb") as fh:
+        head = fh.read(64)
+        if head[:8] == b"\x89PNG\r\n\x1a\n":
+            return struct.unpack(">II", head[16:24])
+        if head[:6] in (b"GIF87a", b"GIF89a"):
+            return struct.unpack("<HH", head[6:10])
+        if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+            kind = head[12:16]
+            if kind == b"VP8X":
+                return (int.from_bytes(head[24:27], "little") + 1, int.from_bytes(head[27:30], "little") + 1)
+            if kind == b"VP8L":
+                b = head[21:25]
+                return (((b[1] & 0x3F) << 8 | b[0]) + 1, ((b[3] & 0xF) << 10 | b[2] << 2 | (b[1] & 0xC0) >> 6) + 1)
+            return struct.unpack("<HH", head[26:30])[0] & 0x3FFF, struct.unpack("<HH", head[26:30])[1] & 0x3FFF
+        if head[:2] == b"\xff\xd8":
+            fh.seek(2)
+            while True:
+                marker = fh.read(2)
+                if len(marker) < 2 or marker[0] != 0xFF:
+                    break
+                if marker[1] in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    fh.read(3)
+                    h, w = struct.unpack(">HH", fh.read(4))
+                    return w, h
+                length = struct.unpack(">H", fh.read(2))[0]
+                fh.seek(length - 2, 1)
+    raise ContentError("image illisible : %s" % rel)
+
+
+def picture(src, alt="", cls="", lazy=True):
+    """<picture> with the .webp sibling when it exists, width/height from the file."""
+    src = src.lstrip("/")
+    if not os.path.exists(os.path.join(ROOT, src)):
+        raise ContentError("image introuvable : %s" % src)
+    w, h = image_size(src)
+    img = '<img%s src="%s" width="%d" height="%d"%s alt="%s">' % (
+        ' class="%s"' % cls if cls else "", esc(src), w, h, ' loading="lazy"' if lazy else "", esc(alt))
+    webp = os.path.splitext(src)[0] + ".webp"
+    if not src.endswith(".webp") and os.path.exists(os.path.join(ROOT, webp)):
+        return '<picture><source srcset="%s" type="image/webp">%s</picture>' % (esc(webp), img)
+    return "<picture>%s</picture>" % img
+
+
+# ------------------------------------------------------------------ content loading + validation
+def load_json(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except json.JSONDecodeError as e:
+        raise ContentError("%s : JSON invalide (%s)" % (os.path.relpath(path, ROOT), e))
+
+
+def need(entry, field, where):
+    v = entry.get(field)
+    if v in (None, "", []):
+        raise ContentError("%s : le champ « %s » est obligatoire" % (where, field))
+    return v
+
+
+def load_teams():
+    teams = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "content", "equipes", "*.json"))):
+        t = load_json(path)
+        where = os.path.relpath(path, ROOT)
+        t["num"] = int(need(t, "num", where))
+        need(t, "titre", where)
+        need(t, "axes", where)
+        need(t, "illustration", where)
+        for k in ("codirection", "services", "mots_cles", "publications"):
+            t[k] = t.get(k) or []
+        t["codirection_texte"] = " et ".join(t["codirection"])
+        teams.append(t)
+    teams.sort(key=lambda t: t["num"])
+    if [t["num"] for t in teams] != list(range(1, len(teams) + 1)):
+        raise ContentError("content/equipes : numéros d'équipe attendus 1 à %d" % len(teams))
+    return teams
+
+
+def load_members():
+    members = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "content", "membres", "*.json"))):
+        m = load_json(path)
+        where = os.path.relpath(path, ROOT)
+        need(m, "nom", where)
+        m["id"] = os.path.splitext(os.path.basename(path))[0]
+        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site"):
+            m[k] = str(m.get(k) or "").strip()
+        if m["orcid"] and not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", m["orcid"]):
+            raise ContentError("%s : identifiant ORCID mal formé (%s)" % (where, m["orcid"]))
+        if m["categorie"] and m["categorie"] not in CATEGORIES:
+            raise ContentError("%s : catégorie inconnue (%s)" % (where, m["categorie"]))
+        m["permanent"] = m["categorie"] == "permanent"
+        m["direction"] = m["fonction"].lower().startswith("direct")     # unit direction, not team co-direction
+        m["doc"] = m["categorie"] in ("doctorant", "postdoc")
+        m["nom_complet"] = ("%s %s" % (m["prenom"], m["nom"])).strip()
+        members.append(m)
+    members.sort(key=lambda m: (norm(m["nom"]), norm(m["prenom"])))
+    return members
+
+
+def load_news():
+    news = []
+    for path in glob.glob(os.path.join(ROOT, "content", "actualites", "*.json")):
+        n = load_json(path)
+        where = os.path.relpath(path, ROOT)
+        n["id"] = os.path.splitext(os.path.basename(path))[0]
+        need(n, "titre", where)
+        need(n, "categorie", where)
+        d = str(need(n, "date", where))[:10]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+            raise ContentError("%s : date attendue au format AAAA-MM-JJ (%s)" % (where, d))
+        n["date"] = d
+        n["date_fr"] = "%s/%s/%s" % (d[8:10], d[5:7], d[:4])
+        n["equipe"] = str(n.get("equipe") or "")
+        n["corps_html"] = md(n.get("corps", ""))
+        if n.get("image"):
+            picture(n["image"])                      # raises if the image is missing
+        news.append(n)
+    news.sort(key=lambda n: (n["date"], n["id"]), reverse=True)
+    return news
+
+
+# ------------------------------------------------------------------ team blocks
+def illu(t):
+    return t["illustration"].lstrip("/")
+
+
 def cards_home(teams):
     out = ['<div class="team-grid">']
     for t in teams:
-        out.append(
-            '<a class="team-tile t%d" href="equipe-%d.html">%s<span class="team-tile-body">'
-            '<span class="team-num">Équipe %d</span><span class="team-tile-title">%s</span></span></a>'
-            % (t["num"], t["num"], picture(t["illustration"] + "-720", "", 720, 405, "team-tile-img"), t["num"], esc(t["titre"])))
+        out.append('<a class="team-tile t%d" href="equipe-%d.html">%s<span class="team-tile-body">'
+                   '<span class="team-num">Équipe %d</span><span class="team-tile-title">%s</span></span></a>'
+                   % (t["num"], t["num"], picture(illu(t), "", "team-tile-img"), t["num"], esc(t["titre"])))
     out.append("</div>")
     return "\n".join(out)
 
@@ -144,8 +313,8 @@ def cards_unite(teams):
     for t in teams:
         out.append('<a class="card team-card t%d" href="equipe-%d.html">\n  <span class="team-ico" aria-hidden="true">%s</span>\n'
                    '  <span class="team-num">Équipe %d</span>\n  <h3>%s</h3>\n%s  <span class="more">Découvrir l\'équipe</span>\n</a>'
-                   % (t["num"], t["num"], TEAM_ICONS[t["num"]], t["num"], esc(t["titre"]),
-                      '  <p class="leads">%s</p>\n' % esc(t["codirection"]) if t["codirection"] else ""))
+                   % (t["num"], t["num"], TEAM_ICONS.get(t["num"], ""), t["num"], esc(t["titre"]),
+                      '  <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else ""))
     out.append("</div>")
     return "\n".join(out)
 
@@ -153,22 +322,47 @@ def cards_unite(teams):
 def cards_list(teams, members):
     out = ['<div class="team-rows">']
     for t in teams:
-        n = sum(m["equipe"] == str(t["num"]) for m in members)
-        axes = "".join("<li>%s</li>" % esc(a) for a in t["axes"])
+        n = sum(m["equipe"] == str(t["num"]) and m["categorie"] != "doctorant" for m in members)
+        d = sum(m["equipe"] == str(t["num"]) and m["categorie"] == "doctorant" for m in members)
         out.append(
             '<article class="team-row t%d" id="equipe-%d">\n  <a class="team-row-media" href="equipe-%d.html" tabindex="-1" aria-hidden="true">%s</a>\n'
             '  <div class="team-row-body">\n    <p class="team-num"><span class="team-ico" aria-hidden="true">%s</span>Équipe %d</p>\n'
             '    <h2><a href="equipe-%d.html">%s</a></h2>\n%s%s'
             '    <h3>Axes de recherche</h3>\n    <ol class="axes-list">%s</ol>\n'
-            '    <p class="team-row-foot"><span>%d membres</span><a class="more" href="equipe-%d.html">Découvrir l\'équipe</a></p>\n'
+            '    <p class="team-row-foot"><span>%d membres%s</span><a class="more" href="equipe-%d.html">Découvrir l\'équipe</a></p>\n'
             '  </div>\n</article>'
-            % (t["num"], t["num"], t["num"], picture(t["illustration"] + "-720", "", 720, 405), TEAM_ICONS[t["num"]], t["num"],
-               t["num"], esc(t["titre"]),
-               '    <p class="leads">%s</p>\n' % esc(t["codirection"]) if t["codirection"] else "",
-               '    <p>%s</p>\n' % esc(t["resume"]) if t["resume"] else "",
-               axes, n, t["num"]))
+            % (t["num"], t["num"], t["num"], picture(illu(t)), TEAM_ICONS.get(t["num"], ""), t["num"], t["num"], esc(t["titre"]),
+               '    <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else "",
+               '    <p>%s</p>\n' % esc(t["resume"]) if t.get("resume") else "",
+               "".join("<li>%s</li>" % esc(a) for a in t["axes"]), n, " et %d doctorant%s" % (d, "s" if d > 1 else "") if d else "", t["num"]))
     out.append("</div>")
     return "\n".join(out)
+
+
+def team_hero(t):
+    return ('<section class="page-hero has-figure"><div class="container hero-split"><div>'
+            '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Recherche / '
+            '<a href="equipes.html">Nos équipes</a> / Équipe %d</nav>'
+            '<p class="eyebrow team-eyebrow t%d">Équipe %d</p><h1>%s</h1>%s</div>'
+            '<figure class="hero-illu">%s<figcaption>Illustration conceptuelle</figcaption></figure></div></section>'
+            % (t["num"], t["num"], t["num"], esc(t["titre"]),
+               '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else "", picture(illu(t), lazy=False)))
+
+
+def team_aside(t):
+    parts = []
+    if t["codirection"]:
+        parts.append("  <h3>Co-direction</h3>\n  <p>%s</p>" % "<br>".join(esc(c) for c in t["codirection"]))
+    if t["services"]:
+        parts.append("  <h3>Services associés</h3>\n  <ul>%s</ul>" % "".join("<li>%s</li>" % esc(s) for s in t["services"]))
+    if t["mots_cles"]:
+        parts.append('  <h3>Mots-clés</h3>\n  <ul class="tags">%s</ul>' % "".join("<li>%s</li>" % esc(k) for k in t["mots_cles"]))
+    links = ['<li><a href="%s">Flux RSS PubMed</a></li>' % esc(t["flux"])] if t.get("flux") else []
+    links += ['<li><a href="%s">%s</a></li>' % (esc(p.get("url", "")), esc(p.get("titre", ""))) for p in t["publications"]]
+    if links:
+        parts.append("  <h3>Publications</h3>\n  <ul>%s</ul>" % "\n".join(links))
+    parts.append('  <h3>Autres équipes</h3>\n  <ul><li><a href="equipes.html">Nos équipes</a></li></ul>')
+    return "\n".join(parts)
 
 
 def axes_block(t):
@@ -176,8 +370,11 @@ def axes_block(t):
         '<li><span class="axe-num">%d.%d.%d</span>%s</li>' % (2, t["num"], i, esc(a)) for i, a in enumerate(t["axes"], 1))
 
 
-# ------------------------------------------------------------------- members
-def grade_html(g):
+# ------------------------------------------------------------------ members
+def grade_html(m):
+    g = m["grade"]
+    if not g:
+        return esc(CATEGORIES.get(m["categorie"], "")) if m["categorie"] in ("doctorant",) else ""
     title = GRADES.get(g)
     return '<abbr title="%s">%s</abbr>' % (esc(title), esc(g)) if title else esc(g)
 
@@ -201,10 +398,10 @@ def directory(members, teams):
     for m in members:
         tags = " ".join(k for k in ("permanent", "direction", "doc") if m[k])
         search = norm(" ".join([m["prenom"], m["nom"], m["grade"], m["fonction"], m["site"],
-                                "equipe " + m["equipe"] if m["equipe"] else ""]))
+                                CATEGORIES.get(m["categorie"], ""), "equipe " + m["equipe"] if m["equipe"] else ""]))
         team = ('<a class="team-chip t%s" href="equipe-%s.html" title="%s">Équipe %s</a>'
                 % (m["equipe"], m["equipe"], esc(titles.get(m["equipe"], "")), m["equipe"]) if m["equipe"] else "")
-        meta = [grade_html(m["grade"])] if m["grade"] else []
+        meta = [grade_html(m)] if grade_html(m) else []
         if m["fonction"]:
             meta.append(esc(m["fonction"]))
         out.append(
@@ -222,14 +419,21 @@ def directory(members, teams):
 
 def team_members(members, num):
     rows = [m for m in members if m["equipe"] == str(num)]
-    lis = "".join('<li><a href="membres.html#m-%s">%s <span class="nom">%s</span></a>%s%s</li>'
-                  % (m["id"], esc(m["prenom"]), esc(m["nom"]),
-                     ' <span class="grade">%s</span>' % grade_html(m["grade"]) if m["grade"] else "", orcid_link(m, False))
-                  for m in rows)
-    return '<p class="count-line">%d membres</p>\n<ul class="team-members">%s</ul>' % (len(rows), lis)
+    staff = [m for m in rows if m["categorie"] != "doctorant"]
+    phd = [m for m in rows if m["categorie"] == "doctorant"]
+
+    def lis(group):
+        return "".join('<li><a href="membres.html#m-%s">%s <span class="nom">%s</span></a>%s%s</li>'
+                       % (m["id"], esc(m["prenom"]), esc(m["nom"]),
+                          ' <span class="grade">%s</span>' % grade_html(m) if grade_html(m) else "", orcid_link(m, False))
+                       for m in group)
+    out = '<p class="count-line">%d membres</p>\n<ul class="team-members">%s</ul>' % (len(staff), lis(staff))
+    if phd:
+        out += ('\n<h3 class="team-members-sub">Doctorants <span class="count">(%d)</span></h3>\n<ul class="team-members">%s</ul>'
+                % (len(phd), lis(phd)))
+    return out
 
 
-# how a work-site cell of the member list is counted in the "Autres implantations" list
 SITE_ALIASES = {"Fernand-Widal et Lariboisière (Paris 10e)": ["Hôpital Fernand-Widal (Paris 10e)", "Hôpital Lariboisière (Paris 10e)"]}
 MAIN_SITE = "Faculté de pharmacie, site Observatoire (Paris 6e)"
 
@@ -249,7 +453,90 @@ def implantations(members):
     return '<ul class="sites-list">%s</ul>' % "".join(lis)
 
 
-# ------------------------------------------------------------------- header
+# ------------------------------------------------------------------ news, events, offers
+def news_figure(n):
+    if n.get("image"):
+        return "<figure>%s</figure>" % picture(n["image"], n.get("alt", ""))
+    return ('<figure><div class="thumb placeholder" style="aspect-ratio:16/10;display:grid;place-items:center;'
+            'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">%s</div></figure>' % esc(n["categorie"]))
+
+
+def news_list(news):
+    out = []
+    for n in news:
+        out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s">\n  %s\n  <div>\n'
+                   '    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time>%s</div>\n'
+                   '    <h2>%s</h2>\n%s\n  </div>\n</article>'
+                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), news_figure(n), esc(n["categorie"]), n["date"], n["date_fr"],
+                      " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), n["corps_html"]))
+    return "".join(out)
+
+
+def news_filters(news):
+    chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">Toutes</button>']
+    for c in dict.fromkeys(n["categorie"] for n in news):
+        chips.append('<button type="button" class="chip" aria-pressed="false" data-cat="%s">%s</button>' % (esc(c), esc(c)))
+    for e in sorted({n["equipe"] for n in news if n["equipe"]}):
+        chips.append('<button type="button" class="chip" aria-pressed="false" data-eq="%s">Équipe %s</button>' % (e, e))
+    return '<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités">%s</div>' % "".join(chips)
+
+
+def summary(n, length=170):
+    if n.get("resume"):
+        return n["resume"]
+    t = text_of(n["corps_html"])
+    return t if len(t) <= length else t[:length].rsplit(" ", 1)[0] + "…"
+
+
+def news_cards(news, count=3):
+    out = ['<div class="grid grid-3">']
+    for n in news[:count]:
+        thumb = ('<div class="thumb">%s</div>' % picture(n["image"], n.get("alt", "")) if n.get("image")
+                 else '<div class="thumb placeholder">%s</div>' % esc(n["categorie"]))
+        out.append('<a class="card news-card" href="actualites.html#%s" style="text-decoration:none;color:inherit">\n  %s\n'
+                   '  <div class="body">\n    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time></div>\n'
+                   '    <h3>%s</h3>\n    <p>%s</p>\n    <span class="more">Lire</span>\n  </div>\n</a>'
+                   % (esc(n["id"]), thumb, esc(n["categorie"]), n["date"], n["date_fr"], esc(n["titre"]), esc(summary(n))))
+    out.append("</div>")
+    return "".join(out)
+
+
+def events(news):
+    ev = [n for n in news if n.get(EVENT_HINT)]
+    if not ev:
+        return '<p class="note">Aucun événement publié pour le moment.</p>'
+    return '<ul class="archive-list">%s</ul>' % "".join(
+        '<li><time datetime="%s">%s</time><div><strong><a href="actualites.html#%s">%s</a></strong><p>%s</p></div></li>'
+        % (n["date"], n["date_fr"], esc(n["id"]), esc(n["titre"]), esc(n.get("auteurs", ""))) for n in ev)
+
+
+def offers(news):
+    off = [n for n in news if n["categorie"] == "Annonce"]
+    if not off:
+        return '<p class="note">Aucune offre publiée pour le moment.</p>'
+    return '<ul class="link-cards">%s</ul>' % "".join(
+        '<li><a href="actualites.html#%s"><span class="badge">Annonce</span><time datetime="%s">%s</time><strong>%s</strong><span>%s</span></a></li>'
+        % (esc(n["id"]), n["date"], n["date_fr"], esc(n["titre"]), esc(summary(n, 140))) for n in off)
+
+
+# ------------------------------------------------------------------ intranet
+def intranet_block(data):
+    cards = []
+    depot = data.get("depot") or {}
+    if depot.get("url"):
+        cards.append(('dossier', depot.get("titre") or "Dépôt de documents", depot["url"], depot.get("texte", ""), True))
+    for l in data.get("liens") or []:
+        cards.append((l.get("icone") or "lien", l.get("titre", ""), l.get("url", ""), l.get("description", ""), False))
+    out = ['<div class="intranet-intro">%s</div>' % md(data.get("presentation", "")), '<ul class="intranet-grid">']
+    for icon, title, url, text, main in cards:
+        out.append('<li%s><a href="%s"><span class="intranet-ico" aria-hidden="true">%s</span><strong>%s</strong><span>%s</span></a></li>'
+                   % (' class="intranet-main"' if main else "", esc(url), SVG % INTRANET_ICONS.get(icon, INTRANET_ICONS["lien"]),
+                      esc(title), md_inline(esc(text))))
+    out.append("</ul>")
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------------ header / footer
 def header_for(page, header):
     h = header
     if page.endswith(".html"):
@@ -266,71 +553,93 @@ def header_for(page, header):
 
 
 def inject_partials(page, s, header, footer):
-    if "<!-- en-tete:debut -->" not in s:     # first run: wrap the existing header and footer
+    if "<!-- en-tete:debut -->" not in s:
         s = re.sub(r"(<div class=\"utility-bar\">.*?</div>\s*</div>\s*)?<header class=\"site-header\">.*?</header>",
                    "<!-- en-tete:debut -->\n<!-- en-tete:fin -->", s, count=1, flags=re.S)
         s = re.sub(r"<footer class=\"site-footer\">.*?</footer>", "<!-- pied:debut -->\n<!-- pied:fin -->", s, count=1, flags=re.S)
     s = fill(page, s, "en-tete", header_for(page, header))
-    s = fill(page, s, "pied", footer)
-    return s
+    return fill(page, s, "pied", footer)
 
 
-# ------------------------------------------------------------------- search + sitemap
 def page_text(s):
     s = re.sub(r"(?s)<!-- en-tete:debut -->.*?<!-- en-tete:fin -->|<!-- pied:debut -->.*?<!-- pied:fin -->", " ", s)
     main = re.search(r"(?s)<main[^>]*>(.*)</main>", s)
     body = main.group(1) if main else s
     body = re.sub(r"(?s)<(script|style|svg|noscript)\b.*?</\1>", " ", body)
-    heads = [html.unescape(re.sub(r"<[^>]+>", "", h)).strip() for h in re.findall(r"(?s)<h[1-3][^>]*>(.*?)</h[1-3]>", body)]
-    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", body))).strip()
-    return heads, text
+    heads = [text_of(h) for h in re.findall(r"(?s)<h[1-3][^>]*>(.*?)</h[1-3]>", body)]
+    return heads, text_of(body)
 
 
-def main():
-    teams, members = load_data()
+# ------------------------------------------------------------------ main
+def build():
+    teams, members, news = load_teams(), load_members(), load_news()
+    intranet = load_json(os.path.join(ROOT, "content", "intranet.json"))
     header, footer = read("partials/header.html"), read("partials/footer.html")
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
-    # site pages only: skip redirect stubs and non-page files (e.g. the Google Search Console verification file)
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
-    changed, index, sitemap = [], [], []
+    blocks = {
+        "equipes:accueil": cards_home(teams), "equipes:unite": cards_unite(teams), "equipes:liste": cards_list(teams, members),
+        "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
+        "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
+        "implantations": implantations(members),
+        "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil": news_cards(news),
+        "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
+    }
+    for t in teams:
+        n = t["num"]
+        blocks["membres:equipe-%d" % n] = team_members(members, n)
+        blocks["axes:equipe-%d" % n] = axes_block(t)
+        blocks["equipe-%d:entete" % n] = team_hero(t)
+        blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
+        blocks["equipe-%d:encart" % n] = team_aside(t)
+    changed, index, sitemap, used = [], [], [], set()
     for page in real:
         s = read(page)
         if page not in SKIP:
             s = inject_partials(page, s, header, footer)
-            s = fill(page, s, "equipes:accueil", cards_home(teams), required=False)
-            s = fill(page, s, "equipes:unite", cards_unite(teams), required=False)
-            s = fill(page, s, "equipes:liste", cards_list(teams, members), required=False)
-            s = fill(page, s, "annuaire", directory(members, teams), required=False)
-            s = fill(page, s, "annuaire:total", "%d" % len(members), required=False)
-            s = fill(page, s, "implantations", implantations(members), required=False)
-            for t in teams:
-                s = fill(page, s, "membres:equipe-%d" % t["num"], team_members(members, t["num"]), required=False)
-                s = fill(page, s, "axes:equipe-%d" % t["num"], axes_block(t), required=False)
+            for name, content in blocks.items():
+                if "<!-- %s:debut" % name in s:
+                    s = fill(page, s, name, content)
+                    used.add(name)
         if write(page, s):
             changed.append(page)
         if page in NOT_IN_SITEMAP or 'name="robots" content="noindex"' in s:
             continue
         sitemap.append(page)
+        if page in NOT_IN_SEARCH:
+            continue
         title = re.search(r"<title>(.*?)</title>", s).group(1)
         heads, text = page_text(s)
         index.append({"u": page, "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
     for m in members:
-        index.append({"u": "membres.html#m-" + m["id"], "t": m["nom_complet"],
-                      "h": ["Membres"], "x": " ".join(filter(None, [m["grade"], GRADES.get(m["grade"], ""), m["fonction"],
-                                                                     "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
+        index.append({"u": "membres.html#m-" + m["id"], "t": m["nom_complet"], "h": ["Membres"],
+                      "x": " ".join(filter(None, [m["grade"], GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
+                                                  m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
     if write(os.path.join("assets", "data", "recherche.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/recherche.json")
-    order = lambda p: (p != "index.html", p)
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, "" if p == "index.html" else p) for p in sorted(sitemap, key=order)]
+    xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, "" if p == "index.html" else p) for p in sorted(sitemap, key=lambda p: (p != "index.html", p))]
     xml.append("</urlset>\n")
     if write("sitemap.xml", "\n".join(xml)):
         changed.append("sitemap.xml")
-    print("pages: %d (redirect stubs skipped: %d) | members: %d | sitemap URLs: %d | search entries: %d"
-          % (len(real), len(pages) - len(real), len(members), len(sitemap), len(index)))
+    missing = [b for b in blocks if b not in used and not b.startswith(("equipes:", "annuaire:doctorants"))]
+    if missing:
+        raise ContentError("blocs sans page : %s" % ", ".join(missing))
+    print("pages: %d | members: %d | teams: %d | news: %d | sitemap: %d | search entries: %d"
+          % (len(real), len(members), len(teams), len(news), len(sitemap), len(index)))
     print("changed:", ", ".join(changed) if changed else "nothing")
 
 
+def main():
+    try:
+        build()
+    except ContentError as e:
+        print("ERREUR DE CONTENU : %s" % e, file=sys.stderr)
+        print("Rien n'a été publié ; corriger le contenu dans /admin ou dans le fichier indiqué.", file=sys.stderr)
+        return 1
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -1,0 +1,45 @@
+{
+  "num": 2,
+  "titre": "Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »",
+  "codirection": [
+    "Pr Bruno Mégarbane (PU-PH)",
+    "Pr Nadia Benturquia (Université Paris Cité)"
+  ],
+  "resume": "Mécanismes de toxicité et de neuropharmacologie des psychotropes, en intoxication aiguë comme en prescription, et vulnérabilité aux troubles liés à l'usage de substances.",
+  "presentation": "L'équipe étudie les mécanismes de toxicité et la neuropharmacologie des psychotropes, y compris ceux à potentiel d'abus et les antalgiques centraux, en situation d'intoxication aiguë comme de prescription. L'identification des facteurs de variabilité individuelle repose sur une approche transversale associant pharmacogénétique, pharmacocinétique (PK), pharmacodynamie (PD) et étude des interactions médicamenteuses, source importante de variabilité chez les patients polymédiqués.",
+  "axes": [
+    "Mécanismes de toxicité des psychotropes",
+    "Vulnérabilité aux troubles liés à l’usage de substances psychoactives",
+    "Biomarqueurs de l’altération de l’hémostase",
+    "Supports analytiques et données cliniques"
+  ],
+  "services": [
+    "Service de Réanimation Toxicologique, Hôpital Lariboisière",
+    "Laboratoire et Unité Pédagogique de Biologie Cellulaire, Faculté de Pharmacie de Paris"
+  ],
+  "mots_cles": [
+    "Toxicologie clinique",
+    "Neuropharmacologie des addictions",
+    "Opioïdes",
+    "Psychotropes d'abus",
+    "Nouveaux produits de synthèse",
+    "Interactions drogues-drogues",
+    "Comportement du rongeur",
+    "Modèles d'addiction",
+    "Modèles animaux d'intoxication",
+    "Toxicocinétique",
+    "Pléthysmographie"
+  ],
+  "publications": [
+    {
+      "titre": "Publications depuis 2018",
+      "url": "publications-equipe-2.html"
+    },
+    {
+      "titre": "Publications 2012-2017 (PDF)",
+      "url": "assets/docs/publications-equipe2-2012-2017.pdf"
+    }
+  ],
+  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&utm_campaign=pubmed-2&fc=20261104053520",
+  "illustration": "assets/img/illu-equipe-2-720.jpg"
+}

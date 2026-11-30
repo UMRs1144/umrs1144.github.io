@@ -1,19 +1,20 @@
-"""Import the unit's member spreadsheet (xlsx) into data/membres.csv, the single source
-used by scripts/build_site.py to generate the directory (membres.html) and team lists.
+"""Merge the unit's member spreadsheet (xlsx) into content/membres/ (one JSON file per member).
 
 Usage:  python scripts/import_membres.py "<path to the .xlsx>"
 Needs:  openpyxl (pip install openpyxl)
 
-Rules (deliberate, see README):
-  * e-mail addresses and the "evidence" hyperlinks of the spreadsheet are NOT imported
-    (the repository is public); work sites marked "à confirmer" are left empty;
-  * names and grades are copied exactly as written in the spreadsheet;
-  * CORRECTIONS lists the only changes, each with its verification source;
-  * EXTRA adds people shown on the previous site but absent from the spreadsheet;
-  * FONCTIONS adds roles taken from the previous site (direction, team co-direction,
-    collective tasks). Edit data/membres.csv by hand afterwards if needed.
+Since the administration interface (/admin) exists, content/membres/ is the reference:
+  * a person of the spreadsheet who already has a file: only the fields that come from the
+    spreadsheet are updated (prénom, nom, grade, équipe, catégorie, ORCID, lieu de travail);
+    the role ("fonction") and anything edited in /admin are kept;
+  * a person who has no file yet: a new file is created;
+  * nothing is ever deleted: people absent from the spreadsheet are listed at the end,
+    to be removed in /admin if they have left the unit.
+Privacy (the repository is public): e-mail addresses, the spreadsheet's links and the
+values marked "à confirmer" are never imported.
+CORRECTIONS lists the only changes made to the spreadsheet, each with its verification.
 """
-import csv
+import json
 import os
 import re
 import sys
@@ -22,40 +23,12 @@ import unicodedata
 import openpyxl
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-OUT = os.path.join(ROOT, "data", "membres.csv")
-FIELDS = ["id", "prenom", "nom", "grade", "equipe", "permanent", "fonction", "orcid", "site"]
-# The CSV is public: no e-mail, no raw employment code, no internal note.
-# "permanent" = oui for the *_tit employment types of the spreadsheet, non for *_aut, empty if unknown.
+OUT = os.path.join(ROOT, "content", "membres")
 
-# ORCID corrections, verified on 30/11/2026 (registry name at pub.orcid.org, and PubMed feeds)
+# ORCID corrections, verified on 30/11/2026 (registry name at pub.orcid.org, PubMed feeds)
 CORRECTIONS = {
-    ("CHASSEIGNEAUX", "Stéphanie"): ("0000-0003-2859-371X",
-        "ORCID corrigé : la feuille contenait un identifiant ResearcherID (A-4291-2017) ; "
-        "ORCID confirmé par le registre ORCID et par le flux PubMed de l'équipe 3"),
-    ("TAGHI", "Méryam"): ("0000-0001-7543-0409",
-        "ORCID absent de la colonne ORCID mais présent dans le lien de la feuille ; confirmé par le registre ORCID"),
-}
-# People shown on the previous site, absent from the spreadsheet
-EXTRA = [
-    # absent from the 2026 spreadsheet, shown on the previous site (unite.html): to be confirmed by the unit
-    dict(prenom="Ariane", nom="TERSAC", grade="", equipe="", permanent="", fonction="Gestion", orcid="", site=""),
-]
-# Roles from the previous site (unite.html, contact.html and team pages)
-FONCTIONS = {
-    ("DECLEVES", "Xavier"): "Directeur de l'unité ; co-direction de l'équipe 3",
-    ("MARIE-CLAIRE", "Cynthia"): "Directrice adjointe de l'unité ; co-direction de l'équipe 1",
-    ("BELLIVIER", "Frank"): "Co-direction de l'équipe 1",
-    ("MEGARBANE", "Bruno"): "Co-direction de l'équipe 2",
-    ("BENTURQUIA", "Nadia"): "Co-direction de l'équipe 2",
-    ("CISTERNINO", "Salvatore"): "Co-direction de l'équipe 3",
-    ("HO-TIN-NOE", "Benoit"): "Co-direction de l'équipe 4",
-    ("MAZIGHI", "Mikael"): "Co-direction de l'équipe 4",
-    ("TAGHI", "Méryam"): "Gestion",
-    ("COCHOIS-GUEGAN", "Véronique"): "Prévention et assurance qualité",
-    ("PALMIER", "Bruno"): "Prévention et assurance qualité",
-    ("AUVITY", "Sylvain"): "Radioprotection (PCR)",
-    ("CHASSEIGNEAUX", "Stéphanie"): "Responsable du laboratoire L2",
-    ("PRINCE", "Nathalie"): "Correspondante formation",
+    ("CHASSEIGNEAUX", "Stéphanie"): "0000-0003-2859-371X",   # sheet had a ResearcherID; registry + team 3 feed
+    ("TAGHI", "Méryam"): "0000-0001-7543-0409",              # only present in a link of the sheet; registry
 }
 ORCID_RE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 
@@ -69,6 +42,16 @@ def clean(v):
     return re.sub(r"\s+", " ", str(v)).strip() if v is not None else ""
 
 
+def category(employment, grade):
+    if grade.lower() == "postdoc":
+        return "postdoc"
+    if employment.endswith("_tit"):
+        return "permanent"
+    if employment.endswith("_aut"):
+        return "non-permanent"
+    return ""
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -77,45 +60,40 @@ def main():
     col = lambda name: next(i for i, h in enumerate(head) if h.lower().startswith(name))
     i_type, i_nom, i_pre, i_grade = col("type"), col("nom"), col("prénom"), col("corps")
     i_eq, i_orcid, i_site = col("n° de l'équipe"), col("numéro orcid"), col("site")
-    rows = []
+    os.makedirs(OUT, exist_ok=True)
+    seen, created, updated = set(), [], []
     for r in ws.iter_rows(min_row=2, values_only=True):
         nom, prenom = clean(r[i_nom]), clean(r[i_pre])
         if not nom:
             continue
-        key = (nom, prenom)
-        orcid = clean(r[i_orcid]).upper()
-        remarque = ""
-        if key in CORRECTIONS:
-            orcid, remarque = CORRECTIONS[key]
-        elif orcid and not ORCID_RE.match(orcid):
-            remarque = "Valeur de la colonne ORCID non conforme (%s), non publiée" % orcid
+        orcid = CORRECTIONS.get((nom, prenom), clean(r[i_orcid]).upper())
+        if orcid and not ORCID_RE.match(orcid):
+            print("NOTE %s %s : colonne ORCID non conforme (%s), non importée" % (prenom, nom, orcid))
             orcid = ""
         site = clean(r[i_site])
-        if "confirmer" in site.lower():
-            site = ""
-        t = clean(r[i_type])
-        permanent = "oui" if t.endswith("_tit") else ("non" if t.endswith("_aut") else "")
-        if remarque:
-            print("NOTE %s %s: %s" % (prenom, nom, remarque))   # shown to the person running the import only
-        rows.append(dict(prenom=prenom, nom=nom, grade=clean(r[i_grade]), equipe=clean(r[i_eq]),
-                         permanent=permanent, fonction=FONCTIONS.get(key, ""), orcid=orcid, site=site))
-    rows += EXTRA
-    for m in rows:
-        m["id"] = slug(m["prenom"], m["nom"])
-    rows.sort(key=lambda m: (slug(m["nom"]), slug(m["prenom"])))
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
-        w.writeheader()
-        w.writerows(rows)
-    per_team = {}
-    for m in rows:
-        per_team[m["equipe"] or "-"] = per_team.get(m["equipe"] or "-", 0) + 1
-    print("%d members written to %s" % (len(rows), os.path.relpath(OUT, ROOT)))
-    print("per team:", dict(sorted(per_team.items())), "| with ORCID:", sum(bool(m["orcid"]) for m in rows))
-    missing = [k for k in FONCTIONS if k not in {(m["nom"], m["prenom"]) for m in rows}]
-    if missing:
-        print("WARNING roles for unknown people:", missing)
+        site = "" if "confirmer" in site.lower() else site
+        grade = clean(r[i_grade])
+        sheet = dict(prenom=prenom, nom=nom, grade=grade, equipe=clean(r[i_eq]),
+                     categorie=category(clean(r[i_type]), grade), orcid=orcid, site=site)
+        sid = slug(prenom, nom)
+        seen.add(sid)
+        path = os.path.join(OUT, sid + ".json")
+        entry = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        before = dict(entry)
+        merged = dict(entry)
+        merged.update(sheet)
+        merged.setdefault("fonction", "")
+        if merged != before:
+            (updated if before else created).append(sid)
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(merged, fh, ensure_ascii=False, indent=2)
+                fh.write("\n")
+    others = sorted(os.path.splitext(f)[0] for f in os.listdir(OUT)
+                    if f.endswith(".json") and os.path.splitext(f)[0] not in seen)
+    print("created: %d %s" % (len(created), created))
+    print("updated: %d %s" % (len(updated), updated))
+    print("not in the spreadsheet (kept; remove in /admin if they have left): %d %s" % (len(others), others))
+    print("Then run: python scripts/build_site.py")
 
 
 if __name__ == "__main__":

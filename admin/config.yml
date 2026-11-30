@@ -1,0 +1,201 @@
+# Configuration de l'interface d'administration (Sveltia CMS 0.268.0).
+# Chaque rubrique (« collection ») correspond à un dossier de content/.
+# Après chaque enregistrement, GitHub Actions régénère les pages (scripts/build_site.py)
+# puis publie le site ; si un contenu est invalide, la publication est annulée et le
+# site en ligne reste inchangé (le message d'erreur figure dans l'onglet Actions du dépôt).
+
+backend:
+  name: github
+  repo: UMRs1144/umrs1144.github.io
+  branch: main
+  auth_methods: [token]          # connexion par jeton GitHub personnel, sans serveur OAuth
+  commit_messages:
+    create: "Administration : ajout {{collection}} « {{slug}} »"
+    update: "Administration : modification {{collection}} « {{slug}} »"
+    delete: "Administration : suppression {{collection}} « {{slug}} »"
+    uploadMedia: "Administration : ajout du fichier {{path}}"
+    deleteMedia: "Administration : suppression du fichier {{path}}"
+
+site_url: https://umrs1144.github.io
+display_url: https://umrs1144.github.io
+media_folder: assets/img/uploads
+public_folder: /assets/img/uploads
+
+collections:
+  # ------------------------------------------------------------------ Membres
+  - name: membres
+    label: Membres
+    label_singular: Membre
+    description: >-
+      Une fiche par personne. Elle alimente l'annuaire, la liste des membres de chaque équipe
+      et la page « Venir à l'UMR1144 ». Les adresses électroniques ne sont pas publiées.
+    folder: content/membres
+    extension: json
+    format: json
+    create: true
+    delete: true
+    identifier_field: nom
+    slug: "{{prenom}}-{{nom}}"
+    summary: "{{nom}} {{prenom}} · équipe {{equipe}} · {{grade}}"
+    sortable_fields: [nom, equipe, grade, categorie]
+    fields:
+      - { name: prenom, label: Prénom, widget: string }
+      - { name: nom, label: Nom, widget: string, hint: "En majuscules, comme dans la liste de l'unité (ex. DECLEVES)." }
+      - name: equipe
+        label: Équipe
+        widget: select
+        required: false
+        options:
+          - { label: "Équipe 1", value: "1" }
+          - { label: "Équipe 2", value: "2" }
+          - { label: "Équipe 3", value: "3" }
+          - { label: "Équipe 4", value: "4" }
+          - { label: "Équipe 5", value: "5" }
+        hint: "Laisser vide pour les personnels de l'unité sans équipe (gestion, direction…)."
+      - name: categorie
+        label: Catégorie
+        widget: select
+        required: false
+        options:
+          - { label: "Personnel permanent", value: "permanent" }
+          - { label: "Personnel non permanent", value: "non-permanent" }
+          - { label: "Doctorant ou doctorante", value: "doctorant" }
+          - { label: "Post-doctorant ou post-doctorante", value: "postdoc" }
+        hint: "Sert aux filtres de l'annuaire (Permanents, Doctorants et post-doctorants)."
+      - { name: grade, label: Grade, widget: string, required: false, hint: "Sigle tel qu'utilisé par l'unité : PUPH, MCF, DR2, IE, Postdoc…" }
+      - name: fonction
+        label: Fonction
+        widget: string
+        required: false
+        hint: "Ex. « Directeur de l'unité », « Co-direction de l'équipe 2 », « Thèse : titre ». Une fonction qui commence par « Direct » place la personne dans le filtre Direction."
+      - name: orcid
+        label: ORCID
+        widget: string
+        required: false
+        pattern: ['^$|^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$', "Format attendu : 0000-0000-0000-0000"]
+      - { name: site, label: "Lieu(x) de travail", widget: string, required: false, hint: "Plusieurs lieux : les séparer par « / »." }
+
+  # ------------------------------------------------------------------ Équipes
+  - name: equipes
+    label: Équipes
+    label_singular: Équipe
+    description: "Contenu des cinq pages d'équipe (les membres se gèrent dans la rubrique Membres)."
+    folder: content/equipes
+    extension: json
+    format: json
+    create: false
+    delete: false
+    identifier_field: titre
+    summary: "Équipe {{num}} · {{titre}}"
+    sortable_fields: [num]
+    fields:
+      - { name: num, label: "Numéro de l'équipe", widget: number, value_type: int, hint: "Ne pas modifier." }
+      - { name: titre, label: Intitulé, widget: string }
+      - name: codirection
+        label: Co-direction
+        widget: list
+        required: false
+        field: { name: personne, label: Personne, widget: string }
+        hint: "Une ligne par personne, ex. « Pr Bruno Mégarbane (PU-PH) »."
+      - { name: resume, label: "Résumé (page Nos équipes)", widget: text, required: false }
+      - { name: presentation, label: "Présentation (haut de la page d'équipe)", widget: markdown, required: false }
+      - name: axes
+        label: Axes de recherche
+        widget: list
+        field: { name: axe, label: Axe, widget: string }
+      - name: services
+        label: Services associés
+        widget: list
+        required: false
+        field: { name: service, label: Service, widget: string }
+      - name: mots_cles
+        label: Mots-clés
+        widget: list
+        required: false
+        field: { name: mot, label: Mot-clé, widget: string }
+      - name: publications
+        label: "Liens de publications (en plus du flux PubMed)"
+        widget: list
+        required: false
+        fields:
+          - { name: titre, label: Libellé, widget: string }
+          - { name: url, label: Adresse, widget: string }
+      - { name: flux, label: "Flux RSS PubMed de l'équipe", widget: string, required: false }
+      - { name: illustration, label: Illustration, widget: image, hint: "Image horizontale (16/9), 720 px de large environ." }
+
+  # ------------------------------------------------------------------ Actualités
+  - name: actualites
+    label: Actualités
+    label_singular: Actualité
+    description: >-
+      Une fiche par actualité. Les trois plus récentes apparaissent sur l'accueil ;
+      « Événement » les ajoute à la page Colloques et séminaires ; la catégorie « Annonce »
+      les ajoute aux offres de la page Rejoindre l'unité.
+    folder: content/actualites
+    extension: json
+    format: json
+    create: true
+    delete: true
+    identifier_field: titre
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{date}} · {{titre}}"
+    sortable_fields: [date, titre, categorie]
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - name: categorie
+        label: Catégorie
+        widget: select
+        options:
+          - "Vie du laboratoire"
+          - "Publications et médias"
+          - "Congrès scientifiques"
+          - "Séminaire"
+          - "Annonce"
+          - "Prix et distinctions"
+          - "Hommage"
+      - name: equipe
+        label: Équipe concernée
+        widget: select
+        required: false
+        options:
+          - { label: "Équipe 1", value: "1" }
+          - { label: "Équipe 2", value: "2" }
+          - { label: "Équipe 3", value: "3" }
+          - { label: "Équipe 4", value: "4" }
+          - { label: "Équipe 5", value: "5" }
+      - { name: auteurs, label: "Auteurs ou équipe (affiché après la date)", widget: string, required: false }
+      - { name: image, label: Image, widget: image, required: false }
+      - { name: alt, label: "Description de l'image (accessibilité)", widget: string, required: false }
+      - { name: resume, label: "Résumé (carte de l'accueil)", widget: text, required: false, hint: "Sinon, le début du texte est utilisé." }
+      - { name: evenement, label: "Événement (colloque, séminaire…)", widget: boolean, default: false, required: false }
+      - { name: corps, label: Texte, widget: markdown }
+
+  # ------------------------------------------------------------------ Intranet
+  - name: pages
+    label: Intranet
+    files:
+      - name: intranet
+        label: Page Intranet
+        file: content/intranet.json
+        fields:
+          - { name: presentation, label: Présentation, widget: markdown }
+          - name: depot
+            label: Dépôt de documents
+            widget: object
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: url, label: "Adresse du dossier partagé (Fichiers, La Suite numérique)", widget: string }
+              - { name: texte, label: Description, widget: text }
+          - name: liens
+            label: Liens
+            widget: list
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: url, label: Adresse, widget: string }
+              - { name: description, label: Description, widget: string, required: false }
+              - name: icone
+                label: Icône
+                widget: select
+                required: false
+                options: [dossier, calendrier, personnes, livre, courrier, lien, reglages]
