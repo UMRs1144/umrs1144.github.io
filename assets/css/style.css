@@ -50,6 +50,9 @@ h3 { font-size: 1.2rem; margin-top: 1.4em; }
 h1, h2 { font-family: var(--serif); font-weight: 600; }
 ::selection { background: var(--brand-rose); color: var(--brand-night); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* anneau de focus clair sur les fonds sombres, bordeaux de nouveau sur le bandeau crème des tutelles */
+.hero :focus-visible, .site-footer :focus-visible { outline-color: #fff; }
+.partners :focus-visible { outline-color: var(--brand); }
 p { margin: 0 0 1em; }
 .container { width: min(var(--max), 100% - 2.5rem); margin-inline: auto; }
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--navy); color: #fff; padding: .6rem 1rem; z-index: 100; }
