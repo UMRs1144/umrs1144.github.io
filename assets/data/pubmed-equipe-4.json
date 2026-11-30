@@ -1,0 +1,261 @@
+{
+ "equipe": 4,
+ "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&utm_campaign=pubmed-2&fc=20261104053230",
+ "mis_a_jour": "2026-11-30T12:08Z",
+ "articles": [
+  {
+   "pmid": "42974594",
+   "titre": "Predictors of Hemorrhagic Transformation After IV Continuous Cangrelor Infusion Initiated During Mechanical Thrombectomy",
+   "revue": "Stroke (Hoboken, N.J.)",
+   "date": "2026-11-03",
+   "auteurs": [
+    "Andrea Gambino",
+    "David Weisenburger-Lile",
+    "Aurélien Freiherr von Seckendorff",
+    "Manar Abomulay",
+    "Marie Ernst",
+    "Benjamin Maïer"
+   ],
+   "et_al": true,
+   "doi": "10.1161/SVIN.126.002475",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42974594/"
+  },
+  {
+   "pmid": "42953917",
+   "titre": "Engineering a Translational Human Thrombus Platform to Evaluate Clinical Therapies in Ischemic Stroke",
+   "revue": "Arteriosclerosis, thrombosis, and vascular biology",
+   "date": "2026-10-29",
+   "auteurs": [
+    "Charly Helaine",
+    "Audrey Picot",
+    "Mialitiana Solo Nomenjanahary",
+    "Mélina Ianszen",
+    "Didier Goux",
+    "Christophe Gaudin"
+   ],
+   "et_al": true,
+   "doi": "10.1161/ATVBAHA.126.325244",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42953917/"
+  },
+  {
+   "pmid": "42803010",
+   "titre": "Current Evidence on Periprocedural Flat-Panel CT in Endovascular Stroke Treatment: A Systematic Review and Meta-Analysis",
+   "revue": "Stroke",
+   "date": "2026-09-28",
+   "auteurs": [
+    "Lorenz Grunder",
+    "Petra Cimflova",
+    "Matthew M Zidan",
+    "Jeremy Hofmeister",
+    "Manuel Requena",
+    "Daniel Olivier Windecker"
+   ],
+   "et_al": true,
+   "doi": "10.1161/STROKEAHA.126.055666",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42803010/"
+  },
+  {
+   "pmid": "42742287",
+   "titre": "Neutrophil Extracellular Traps Block Fibrinolysis in Ischemic Stroke",
+   "revue": "Annals of neurology",
+   "date": "2026-09-15",
+   "auteurs": [
+    "Mialitiana Solo Nomenjanahary",
+    "Jean-Philippe Desilles",
+    "Fatima Zemali",
+    "Astride Perrot",
+    "Lucas Di Meglio",
+    "Sara Zalghout"
+   ],
+   "et_al": true,
+   "doi": "10.1002/ana.78346",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42742287/"
+  },
+  {
+   "pmid": "42735339",
+   "titre": "The blood cell-derived bioactive lipid sphingosine 1-phosphate maintains blood pressure and cardiac function",
+   "revue": "Medecine sciences : M/S",
+   "date": "2026-09-14",
+   "auteurs": [
+    "Ilaria Del Gaudio",
+    "Philippe Bonnin",
+    "Émilie Vessieres",
+    "Daniel Henrion",
+    "Éric Camerer"
+   ],
+   "et_al": false,
+   "doi": "10.1051/medsci/2026120",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42735339/"
+  },
+  {
+   "pmid": "42686208",
+   "titre": "Performance Assessment of Staclot-LA Assay on Fully Automated Coagulation Analyser for Lupus Anticoagulant Testing Using Internal and External Quality Controls",
+   "revue": "International journal of laboratory hematology",
+   "date": "2026-09-02",
+   "auteurs": [
+    "V Siguret",
+    "G Jourdi",
+    "S Melicine",
+    "L Goubeau",
+    "Q Pomorski",
+    "B Joly-Laffargue"
+   ],
+   "et_al": true,
+   "doi": "10.1111/ijlh.70241",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42686208/"
+  },
+  {
+   "pmid": "42675197",
+   "titre": "Venular-centered thrombo-inflammation drives microvascular failure after arterial recanalization in acute mesenteric ischemia",
+   "revue": "Communications medicine",
+   "date": "2026-08-31",
+   "auteurs": [
+    "Déborah François",
+    "Lambert Kernanet",
+    "Melinda Bajul",
+    "Abigail Brami",
+    "Véronique Arocas",
+    "Marie-Christine Bouton"
+   ],
+   "et_al": true,
+   "doi": "10.1038/s43856-026-01878-y",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42675197/"
+  },
+  {
+   "pmid": "42595775",
+   "titre": "Peripheral autonomic dysfunction and vascular mechanics in non-diabetic hypertensive patients: a pilot study using electrochemical skin conductance",
+   "revue": "Journal of human hypertension",
+   "date": "2026-08-13",
+   "auteurs": [
+    "Laure Arama-Limoudtora",
+    "Nassim Mohamedi",
+    "Alexandre Boutigny",
+    "Nathalie Kubis",
+    "Philippe Bonnin",
+    "Guy Amah"
+   ],
+   "et_al": false,
+   "doi": "10.1038/s41371-026-01198-7",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42595775/"
+  },
+  {
+   "pmid": "42585603",
+   "titre": "Individualized vs Standard Blood Pressure Control During Thrombectomy for Ischemic Stroke: The DETERMINE Randomized Clinical Trial",
+   "revue": "Neurology",
+   "date": "2026-08-12",
+   "auteurs": [
+    "Benjamin Maïer",
+    "Benjamin Gory",
+    "Russell Chabanne",
+    "Benoit Tavernier",
+    "Alice Jacquens",
+    "Baptiste Balanca"
+   ],
+   "et_al": true,
+   "doi": "10.1212/WNL.0000000000218420",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42585603/"
+  },
+  {
+   "pmid": "42497287",
+   "titre": "Impact of prior intravenous thrombolysis on first-line thrombectomy strategy. A secondary analysis of the VECTOR trial",
+   "revue": "European stroke journal",
+   "date": "2026-07-24",
+   "auteurs": [
+    "Samuel J Mouyal",
+    "Benjamin Maïer",
+    "Julien Labreuche",
+    "Jean-Philippe Desilles",
+    "Mikael Mazighi",
+    "Romain Bourcier"
+   ],
+   "et_al": true,
+   "doi": "10.1093/esj/aakag087",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42497287/"
+  },
+  {
+   "pmid": "42200460",
+   "titre": "A comprehensive multicenter study assessing the impact of abelacimab, asundexian, and milvexian on coagulation assays",
+   "revue": "Blood advances",
+   "date": "2026-05-27",
+   "auteurs": [
+    "Laurie Goubeau",
+    "Emmanuel Curis",
+    "Xavier Delavenne",
+    "Isabelle Gouin-Thibault",
+    "Sophie Hodin",
+    "Adrien Genin"
+   ],
+   "et_al": true,
+   "doi": "10.1182/bloodadvances.2026020472",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42200460/"
+  },
+  {
+   "pmid": "42089148",
+   "titre": "Core Blood-Brain Barrier Disruption in Patients With Large Vessel Occlusion",
+   "revue": "Stroke",
+   "date": "2026-05-06",
+   "auteurs": [
+    "Richard Leigh",
+    "Nefeli Valyraki",
+    "Nae-Yuh Wang",
+    "Manar Abomulay",
+    "Adrien Ter Schiphorst",
+    "Adrián Valls Carbó"
+   ],
+   "et_al": true,
+   "doi": "10.1161/STROKEAHA.126.055955",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42089148/"
+  },
+  {
+   "pmid": "41815305",
+   "titre": "Mastering the Maze: A Narrative Guide on Advanced Tips and Tricks for the Management of Complex Thrombectomy",
+   "revue": "Stroke (Hoboken, N.J.)",
+   "date": "2026-03-12",
+   "auteurs": [
+    "Benjamin Maïer",
+    "Solène Hébert",
+    "Simon Escalard",
+    "Hocine Redjem",
+    "Jean-Philippe Desilles",
+    "William Boisseau"
+   ],
+   "et_al": true,
+   "doi": "10.1161/SVIN.125.002209",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41815305/"
+  },
+  {
+   "pmid": "41804921",
+   "titre": "Specific Features of Cerebral Venous Thrombosis Associated With Iron Deficiency Anemia",
+   "revue": "Journal of the American Heart Association",
+   "date": "2026-03-10",
+   "auteurs": [
+    "Diana Doukhi",
+    "Agnes Aghetti",
+    "Virginie Siguret",
+    "Julien Labreuche",
+    "Maxime Delrue",
+    "Peggy Reiner"
+   ],
+   "et_al": true,
+   "doi": "10.1161/JAHA.125.046478",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41804921/"
+  },
+  {
+   "pmid": "41669883",
+   "titre": "Biomarkers of Cardioembolic Stroke in Thrombus Composition: Diagnostic Value of DNA and Fibrin Content",
+   "revue": "European journal of neurology",
+   "date": "2026-02-11",
+   "auteurs": [
+    "Jéromine Fasille",
+    "Mialitiana Solo Nomenjanahary",
+    "Dorothée Faille",
+    "Capucine Habay",
+    "Laurine Bedoucha",
+    "Maeva Kyheng"
+   ],
+   "et_al": true,
+   "doi": "10.1111/ene.70484",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41669883/"
+  }
+ ]
+}

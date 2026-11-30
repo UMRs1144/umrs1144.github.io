@@ -1,0 +1,73 @@
+{
+  "_lisez_moi": "Données des cinq équipes. Intitulés et axes repris mot pour mot de l'arborescence (Arborescence_UMRS1144_finale_AA.docx). 'codirection' et 'resume' viennent de l'ancien site ; laisser vide (null) ce qui n'a pas été transmis. Après modification : python scripts/build_site.py",
+  "equipes": [
+    {
+      "num": 1,
+      "titre": "Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques",
+      "codirection": "Pr Frank Bellivier (PU-PH) et Dr Cynthia Marie-Claire (DR CNRS)",
+      "resume": "Biomarqueurs de la réponse aux traitements et de la rechute dans les troubles de l'humeur, les addictions et les troubles neurocognitifs, à partir de cohortes de patients.",
+      "axes": [
+        "Troubles liés à l’usage de substances",
+        "Troubles de l’humeur"
+      ],
+      "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1Li5J1cBG7VNyJOCgyd6a5mvirBE3EAcMDhYeaJHCpX6qAyopR/?limit=15&utm_campaign=pubmed-2&fc=20261101103712",
+      "illustration": "assets/img/illu-equipe-1"
+    },
+    {
+      "num": 2,
+      "titre": "Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »",
+      "codirection": "Pr Bruno Mégarbane (PU-PH) et Pr Nadia Benturquia (Université Paris Cité)",
+      "resume": "Mécanismes de toxicité et de neuropharmacologie des psychotropes, en intoxication aiguë comme en prescription, et vulnérabilité aux troubles liés à l'usage de substances.",
+      "axes": [
+        "Mécanismes de toxicité des psychotropes",
+        "Vulnérabilité aux troubles liés à l’usage de substances psychoactives",
+        "Biomarqueurs de l’altération de l’hémostase",
+        "Supports analytiques et données cliniques"
+      ],
+      "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&utm_campaign=pubmed-2&fc=20261104053520",
+      "illustration": "assets/img/illu-equipe-2"
+    },
+    {
+      "num": 3,
+      "titre": "Barrières hémato-encéphaliques : physiopathologie et thérapie",
+      "codirection": "Pr Xavier Declèves (PU-PH) et Pr Salvatore Cisternino (PU-PH)",
+      "resume": "Fonctions de la barrière hémato-encéphalique : homéostasie cérébrale et contrôle de l'exposition du cerveau aux médicaments psychotropes.",
+      "axes": [
+        "Bases moléculaires de la perméabilité cérébrale",
+        "Modulation physiologique, pathologique et pharmacologique de la BHE et de l’UNV"
+      ],
+      "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&utm_campaign=pubmed-2&fc=20261101110136",
+      "illustration": "assets/img/illu-equipe-3"
+    },
+    {
+      "num": 4,
+      "titre": "Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques",
+      "codirection": "Dr Benoît Ho-Tin-Noé (DR Inserm) et Pr Mikaël Mazighi (PU-PH)",
+      "resume": "Rôle de la cascade thrombo-inflammatoire (plaquettes, leucocytes, endothélium) dans l'AVC et les maladies cérébrovasculaires.",
+      "axes": [
+        "Physiopathologie de l’AVC ischémique",
+        "Nouvelles thérapies pour améliorer la prise en charge de l’AVC ischémique aigu",
+        "Physiopathologie du traumatisme crânien",
+        "Mécanismes régulant la différenciation des oligodendrocytes et la myélinisation cérébrale",
+        "Études pharmacocinétiques et pharmacodynamiques des traitements antithrombotiques",
+        "Nouvelles voies d’activation plaquettaire"
+      ],
+      "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&utm_campaign=pubmed-2&fc=20261104053230",
+      "illustration": "assets/img/illu-equipe-4"
+    },
+    {
+      "num": 5,
+      "titre": "Approche translationnelle des maladies neurodégénératives",
+      "codirection": null,
+      "resume": null,
+      "axes": [
+        "Maladie à corps de Lewy : de la physiopathologie aux biomarqueurs",
+        "Maladie d’Alzheimer et audition (IHU reConnect)",
+        "Nutricognition dans les maladies neurodégénératives : des modèles in vivo aux approches thérapeutiques",
+        "Biomarqueurs innovants dans les troubles neurocognitifs"
+      ],
+      "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1nGQFE-05Nk25i-6kMvhTqev0tLg4vozQY9cu9geXvEUxfpkOp/?limit=15&utm_campaign=pubmed-2&fc=20261101104918",
+      "illustration": "assets/img/illu-equipe-5"
+    }
+  ]
+}
