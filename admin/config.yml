@@ -100,6 +100,8 @@ collections:
         hint: "Utilisée par le bouton « Contacter ». Vide : le bouton mène à la page Contact de l'unité."
       - { name: photo, label: Photo, widget: image, required: false, hint: "Portrait vertical (format 4/5), au moins 600 px de haut. Uniquement avec l'accord de la personne." }
       - { name: presentation, label: "Présentation (page du membre)", widget: markdown, required: false }
+      - { name: direction_these, label: "Direction de thèse (doctorants)", widget: string, required: false }
+      - { name: these_url, label: "Fiche theses.fr (doctorants)", widget: string, required: false, hint: "Ex. https://theses.fr/s369184" }
 
   # ------------------------------------------------------------------ Équipes
   - name: equipes

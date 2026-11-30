@@ -72,6 +72,11 @@ dans les fichiers de données, pas dans la page.
 - **Liste Excel des membres** : `python scripts/import_membres.py "liste.xlsx"` (module `openpyxl`) fusionne
   la liste dans `content/membres/` sans rien supprimer ni écraser les fonctions saisies dans l'administration.
   Les adresses électroniques et les liens de la feuille ne sont pas importés (le dépôt est public).
+- **Doctorants et thèses (theses.fr)** : `scripts/fetch_theses.py` télécharge chaque jour, dans le workflow, les thèses de
+  l'unité depuis theses.fr (registre national, ABES) vers `assets/data/theses-unite.json` ; la page Thèses et soutenances
+  affiche automatiquement les thèses en cours et les thèses soutenues depuis 2019. Pour mettre l'annuaire à jour
+  (nouveaux doctorants, docteurs à retirer) : `python scripts/fetch_theses.py` puis
+  `python scripts/sync_doctorants.py` (aperçu) et `python scripts/sync_doctorants.py --appliquer`.
 - **Flux PubMed** : `scripts/fetch_feeds.py` télécharge les flux des cinq équipes (adresse dans la fiche
   de chaque équipe) dans `assets/data/pubmed-equipe-N.json`, à chaque publication et chaque jour ;
   si PubMed ne répond pas, la version précédente est conservée.

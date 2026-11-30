@@ -34,6 +34,9 @@ jobs:
       - name: Mettre à jour les flux PubMed des équipes
         run: python3 scripts/fetch_feeds.py
         continue-on-error: true
+      - name: Mettre à jour le registre des thèses (theses.fr)
+        run: python3 scripts/fetch_theses.py
+        continue-on-error: true
       # Régénère les pages à partir de content/ (modifications faites dans /admin).
       # Si un contenu est invalide, cette étape échoue : rien n'est publié et le site
       # en ligne reste dans son état précédent. Le message d'erreur est dans le journal.

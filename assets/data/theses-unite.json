@@ -1,0 +1,1476 @@
+{
+ "source": "theses.fr (ABES)",
+ "mis_a_jour": "2026-11-30T14:43Z",
+ "theses": [
+  {
+   "id": "s447038",
+   "prenom": "Chloe",
+   "nom": "Dugast",
+   "statut": "en cours",
+   "inscription": "2026-11-10",
+   "soutenance": "",
+   "titre": "Intelligence artificielle et robotique sociale dans les soins à domicile : co-conception, déploiement et évaluation multidimensionnelle de cas d'usage auprès des patients, des aidants et des professionnels",
+   "directeurs": [
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s447038"
+  },
+  {
+   "id": "s447025",
+   "prenom": "Jeremy",
+   "nom": "Neel",
+   "statut": "en cours",
+   "inscription": "2026-11-09",
+   "soutenance": "",
+   "titre": "Carbamylation de la fibrine et résistance à la thrombolyse dans les accidents vasculaires cérébraux ischémiques : évaluation d'une stratégie thérapeutique innovante",
+   "directeurs": [
+    {
+     "prenom": "Benoit",
+     "nom": "Ho tin noe"
+    },
+    {
+     "prenom": "Mikael",
+     "nom": "Mazighi"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s447025"
+  },
+  {
+   "id": "s447027",
+   "prenom": "Capucine",
+   "nom": "Habay",
+   "statut": "en cours",
+   "inscription": "2026-11-04",
+   "soutenance": "",
+   "titre": "Mécanismes physiopathologiques et biomarqueurs prédictifs de l'accident vasculaire cérébral ischémique lié au cancer",
+   "directeurs": [
+    {
+     "prenom": "Dorothée",
+     "nom": "Faille"
+    },
+    {
+     "prenom": "Mikael",
+     "nom": "Mazighi"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s447027"
+  },
+  {
+   "id": "s445464",
+   "prenom": "Laetitia",
+   "nom": "Gerbaka",
+   "statut": "en cours",
+   "inscription": "2026-11-01",
+   "soutenance": "",
+   "titre": "Marqueurs cliniques et biologiques du diagnostic et de la réponse thérapeutique dans le Trouble du Déficit de l’Attention / Hyperactivité de l’adulte associé aux addictions",
+   "directeurs": [
+    {
+     "prenom": "Romain",
+     "nom": "Icick"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s445464"
+  },
+  {
+   "id": "s445466",
+   "prenom": "Cedric",
+   "nom": "Mwamba",
+   "statut": "en cours",
+   "inscription": "2026-10-21",
+   "soutenance": "",
+   "titre": "Modulation physiopathologique et pharmacologique de la barrière hémato-encéphalique : étude multimodale de ses caractéristiques sur des modèles in vitro et in vivo par imagerie TEP",
+   "directeurs": [
+    {
+     "prenom": "Benoit",
+     "nom": "Hosten"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s445466"
+  },
+  {
+   "id": "s447074",
+   "prenom": "Charlotte",
+   "nom": "Burdon",
+   "statut": "en cours",
+   "inscription": "2026-10-09",
+   "soutenance": "",
+   "titre": "Lien entre hypoacousie, maladie d'Alzheimer, et maladie à corps de Lewy : caractérisation physiopathologique par une approche multimodale",
+   "directeurs": [
+    {
+     "prenom": "Claire",
+     "nom": "Paquet"
+    },
+    {
+     "prenom": "Luc",
+     "nom": "Arnal"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s447074"
+  },
+  {
+   "id": "s442483",
+   "prenom": "Astrid",
+   "nom": "Castellanos salinas",
+   "statut": "en cours",
+   "inscription": "2026-10-06",
+   "soutenance": "",
+   "titre": "Rôle de la sérotonylation dans les mécanismes physiopathologiques de la maladie d’Alzheimer",
+   "directeurs": [
+    {
+     "prenom": "Francois",
+     "nom": "Mouton-liger"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s442483"
+  },
+  {
+   "id": "s442485",
+   "prenom": "Jeremy",
+   "nom": "Maussibot-juany",
+   "statut": "en cours",
+   "inscription": "2026-10-05",
+   "soutenance": "",
+   "titre": "Déficits neurocognitifs liés à l'alcool : dépistage, réduction des risques et optimisations du parcours et de la prise en charge thérapeutique",
+   "directeurs": [
+    {
+     "prenom": "Vanessa",
+     "nom": "Bloch"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s442485"
+  },
+  {
+   "id": "s439980",
+   "prenom": "Clelia",
+   "nom": "Siefer gaillardin",
+   "statut": "en cours",
+   "inscription": "2026-09-16",
+   "soutenance": "",
+   "titre": "Caractérisation des effets épigénétiques et transcriptomiques des traitements pharmacologiques des troubles de l’humeur",
+   "directeurs": [
+    {
+     "prenom": "Cynthia",
+     "nom": "Marie-claire"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s439980"
+  },
+  {
+   "id": "2026UNIP5031",
+   "prenom": "Emmanuel",
+   "nom": "Bourdet",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2026-06-01",
+   "titre": "Expositions environnementales et risque de mort inattendue du nourrisson : étude des effets de la pollution de l'air, des températures ambiantes et des pesticides",
+   "directeurs": [
+    {
+     "prenom": "David",
+     "nom": "Boels"
+    },
+    {
+     "prenom": "Rémi",
+     "nom": "Béranger"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2026UNIP5031"
+  },
+  {
+   "id": "s357985",
+   "prenom": "Lauriane",
+   "nom": "Blavette",
+   "statut": "en cours",
+   "inscription": "2023-01-06",
+   "soutenance": "2026-05-06",
+   "titre": "Robots sociaux et d'assistance en hôpital gériatrique : étude multidimensionnelle de l'acceptabilité, de l'utilisabilité et des conditions organisationnelles, éthiques et sociales liées à leur implémentation",
+   "directeurs": [
+    {
+     "prenom": "Anne-sophie",
+     "nom": "Rigaud"
+    },
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s357985"
+  },
+  {
+   "id": "2026UNIP5016",
+   "prenom": "Isabelle",
+   "nom": "Malissin",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2026-01-15",
+   "titre": "Apport de l’électroencéphalographie dans la compréhension des encéphalopathies toxiques et de la variabilité clinique observée au cours des intoxications par psychotropes",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2026UNIP5016"
+  },
+  {
+   "id": "s432713",
+   "prenom": "",
+   "nom": "Choi siak leng",
+   "statut": "en cours",
+   "inscription": "2025-12-13",
+   "soutenance": "",
+   "titre": "Development of a Translational Receptor-Mediated Transcytosis PBPK/PD Model for an Anti-TfR Fusion Protein in Enzyme Replacement Therapy: Application to First-in-Human Dose Projection",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Decleves"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s432713"
+  },
+  {
+   "id": "2025UNIP5247",
+   "prenom": "Joséphine",
+   "nom": "Gasparri",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2025-12-09",
+   "titre": "Etude de la variabilité individuelle de la réponse à la cocaïne chez le rat femelle : approche comportementale, transcriptomique et du microbiote intestinal",
+   "directeurs": [
+    {
+     "prenom": "Nadia",
+     "nom": "Benturquia"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2025UNIP5247"
+  },
+  {
+   "id": "2025UNIP5206",
+   "prenom": "Astride",
+   "nom": "Perrot",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2025-12-09",
+   "titre": "Study of thromboinflammation during the acute phase of ischemic stroke : physiopathology and novel therapeutic strategies",
+   "directeurs": [
+    {
+     "prenom": "Nathalie",
+     "nom": "Kubis"
+    },
+    {
+     "prenom": "Benoît",
+     "nom": "Ho-Tin-Noé"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2025UNIP5206"
+  },
+  {
+   "id": "s430328",
+   "prenom": "Alexander",
+   "nom": "Balcerac-dagneau de richecour",
+   "statut": "en cours",
+   "inscription": "2025-12-08",
+   "soutenance": "",
+   "titre": "Etude de la toxicité neurorespiratoire combinée de la cocaïne et du fentanyl",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Megarbane"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s430328"
+  },
+  {
+   "id": "s430317",
+   "prenom": "Aymen",
+   "nom": "M'rad",
+   "statut": "en cours",
+   "inscription": "2025-11-15",
+   "soutenance": "",
+   "titre": "Protection pharmacologique cérébrale par Lévétiracétam et Lacosamide après arrêt cardiaque par fibrillation ventriculaire chez le rat",
+   "directeurs": [
+    {
+     "prenom": "Sebastian",
+     "nom": "Voicu"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s430317"
+  },
+  {
+   "id": "s423848",
+   "prenom": "Quentin",
+   "nom": "Pomorski",
+   "statut": "en cours",
+   "inscription": "2025-10-09",
+   "soutenance": "",
+   "titre": "BDNF : nouvel acteur en hémostase et pathologies neurovasculaires",
+   "directeurs": [
+    {
+     "prenom": "Georges",
+     "nom": "Jourdi"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s423848"
+  },
+  {
+   "id": "s424766",
+   "prenom": "Camelia",
+   "nom": "Behnia",
+   "statut": "en cours",
+   "inscription": "2025-09-18",
+   "soutenance": "",
+   "titre": "Investigation chez le rat des mécanismes de toxicité neuro-respiratoire des nitazènes seules et en association et de la meilleure stratégie de réversion",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Megarbane"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s424766"
+  },
+  {
+   "id": "s424364",
+   "prenom": "Theo",
+   "nom": "Aliotti",
+   "statut": "en cours",
+   "inscription": "2025-08-25",
+   "soutenance": "",
+   "titre": "Etudes moléculaires et comportementales de la variabilité de réponse aux drogues d'abus chez le rongeur",
+   "directeurs": [
+    {
+     "prenom": "Nadia",
+     "nom": "Benturquia"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s424364"
+  },
+  {
+   "id": "s417782",
+   "prenom": "Merywell",
+   "nom": "Hanna",
+   "statut": "en cours",
+   "inscription": "2025-07-11",
+   "soutenance": "",
+   "titre": "Exploration de l’impact des atteintes auditives dans l’apparition et l’évolution des processus neurodégénératifs dans la maladie d’Alzheimer",
+   "directeurs": [
+    {
+     "prenom": "François",
+     "nom": "Mouton-liger"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s417782"
+  },
+  {
+   "id": "2025UNIP5016",
+   "prenom": "Sinead",
+   "nom": "Gaubert",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2025-03-27",
+   "titre": "Developing novel diagnostic and prognostic biomarkers for dementia with Lewy bodies and Alzheimer’s disease using non-invasive electrophysiology",
+   "directeurs": [
+    {
+     "prenom": "Claire",
+     "nom": "Paquet"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2025UNIP5016"
+  },
+  {
+   "id": "s410770",
+   "prenom": "Sebastien",
+   "nom": "Da cunha",
+   "statut": "en cours",
+   "inscription": "2025-01-24",
+   "soutenance": "",
+   "titre": "Implémentation et évaluation multidimensionnelle de l’impact des robots Mirokaï en milieu hospitalier : impacts cliniques et enjeux éthiques",
+   "directeurs": [
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    },
+    {
+     "prenom": "Anne-sophie",
+     "nom": "Rigaud"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s410770"
+  },
+  {
+   "id": "s410264",
+   "prenom": "Diane",
+   "nom": "Guyot",
+   "statut": "en cours",
+   "inscription": "2025-01-22",
+   "soutenance": "",
+   "titre": "Fonctionnalisation biologique des stents retrievers pour l’amélioration de la thrombectomie mécanique dans le traitement des Accidents Vasculaires Cérébraux Ischémiques",
+   "directeurs": [
+    {
+     "prenom": "Benoit",
+     "nom": "Ho-tin-noe"
+    },
+    {
+     "prenom": "Guy",
+     "nom": "Deniau"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s410264"
+  },
+  {
+   "id": "2024UNIP5288",
+   "prenom": "Laetitia",
+   "nom": "Federici-De Botton",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2024-12-19",
+   "titre": "Rôle de la barrière hémato-encéphalique dans le transport cérébral et la variabilité pharmacocinétique des xénobiotiques",
+   "directeurs": [
+    {
+     "prenom": "Salvatore",
+     "nom": "Cisternino"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2024UNIP5288"
+  },
+  {
+   "id": "2024UNIP5298",
+   "prenom": "Sabrina",
+   "nom": "Mavouna",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2024-12-13",
+   "titre": "Implication des plaquettes dans le maintien de l'intégrité vasculaire et du remodelage cérébral post-AVC",
+   "directeurs": [
+    {
+     "prenom": "Benoît",
+     "nom": "Ho-Tin-Noé"
+    },
+    {
+     "prenom": "Nathalie",
+     "nom": "Kubis"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2024UNIP5298"
+  },
+  {
+   "id": "s406739",
+   "prenom": "Jeanne",
+   "nom": "Cattoni",
+   "statut": "en cours",
+   "inscription": "2024-11-27",
+   "soutenance": "",
+   "titre": "ANITA : Développement d’interfaces adaptatives pour des services numériques accessibles et inclusifs pour les personnes âgées",
+   "directeurs": [
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    },
+    {
+     "prenom": "Mohamed",
+     "nom": "Chetouani"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s406739"
+  },
+  {
+   "id": "2024UNIP5193",
+   "prenom": "Albert",
+   "nom": "Gómez Morillas",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2024-11-25",
+   "titre": "Étude du rôle du récepteur P2Y12 dans la neuro-inflammation d'origine microgliale et les lésions de la substance blanche après un traumatisme crânien chez la souris",
+   "directeurs": [
+    {
+     "prenom": "Valérie",
+     "nom": "Besson"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2024UNIP5193"
+  },
+  {
+   "id": "s405773",
+   "prenom": "Aurelien",
+   "nom": "Freiherr von seckendorff",
+   "statut": "en cours",
+   "inscription": "2024-11-08",
+   "soutenance": "",
+   "titre": "Etude de biomarqueurs sanguins pour prédire la nature ischémique ou hémorragique des accidents vasculaires cérébraux",
+   "directeurs": [
+    {
+     "prenom": "Jean-philippe",
+     "nom": "Desilles"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s405773"
+  },
+  {
+   "id": "s405796",
+   "prenom": "Karl",
+   "nom": "Gotze",
+   "statut": "en cours",
+   "inscription": "2024-11-06",
+   "soutenance": "",
+   "titre": "Dynamique de la composition corporelle dans les maladies neurodégénératives : aspects physiopathologiques et pronostics",
+   "directeurs": [
+    {
+     "prenom": "Matthieu",
+     "nom": "Lilamand"
+    },
+    {
+     "prenom": "Claire",
+     "nom": "Paquet"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s405796"
+  },
+  {
+   "id": "s409755",
+   "prenom": "Guitta",
+   "nom": "Badran",
+   "statut": "en cours",
+   "inscription": "2024-11-05",
+   "soutenance": "",
+   "titre": "Toxicité neuro-respiratoire du fentanyl seul ou en combinaison à d’autres psychotropes et analyse des consommations d’opioïdes illicites au Liban",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Megarbane"
+    },
+    {
+     "prenom": "Amal",
+     "nom": "Al hajje"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s409755"
+  },
+  {
+   "id": "s403853",
+   "prenom": "David",
+   "nom": "Weisenburger",
+   "statut": "en cours",
+   "inscription": "2024-10-23",
+   "soutenance": "",
+   "titre": "Caractérisation des mécanismes impliqués dans la thrombo-inflammation à la phase aiguͭ de l’ischémie cérébrale conduisant à l'œdème vasogénique et à la transformation hémorragique",
+   "directeurs": [
+    {
+     "prenom": "Jean-philippe",
+     "nom": "Desilles"
+    },
+    {
+     "prenom": "Benoit",
+     "nom": "Ho tin noe"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s403853"
+  },
+  {
+   "id": "s404258",
+   "prenom": "Demiana",
+   "nom": "Fanous",
+   "statut": "en cours",
+   "inscription": "2024-10-16",
+   "soutenance": "",
+   "titre": "Rôle des plaquettes sur la plasticité cérébrale et le déclin cognitif post-AVC",
+   "directeurs": [
+    {
+     "prenom": "Nathalie",
+     "nom": "Kubis"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s404258"
+  },
+  {
+   "id": "2024UNIP5269",
+   "prenom": "Blaise",
+   "nom": "Pasquiers",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2024-10-10",
+   "titre": "Apport de la modélisation PKPD dans l’extrapolation interespèce et dans l’adaptation de posologie en pratique clinique des anticorps monoclonaux thérapeutiques",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2024UNIP5269"
+  },
+  {
+   "id": "s398314",
+   "prenom": "Carine",
+   "nom": "Farkh",
+   "statut": "en cours",
+   "inscription": "2024-09-15",
+   "soutenance": "",
+   "titre": "Rôles des polynucléaires neutrophiles et de leur interaction avec les plaquettes dans les thromboses veineuses cérébrales associées aux néoplasies myéloprolifératives",
+   "directeurs": [
+    {
+     "prenom": "Nadine",
+     "nom": "Ajzenberg"
+    },
+    {
+     "prenom": "Mikhael",
+     "nom": "Mazighi"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s398314"
+  },
+  {
+   "id": "s398308",
+   "prenom": "Carla",
+   "nom": "Fournie",
+   "statut": "en cours",
+   "inscription": "2024-09-12",
+   "soutenance": "",
+   "titre": "Exploration métabolomique des intoxications aigües par les Nouveaux Produits de Synthèse chez l’Homme : du modèle expérimental à la clinique",
+   "directeurs": [
+    {
+     "prenom": "Pascal",
+     "nom": "Houze"
+    },
+    {
+     "prenom": "Laurence",
+     "nom": "Labat"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s398308"
+  },
+  {
+   "id": "2023UNIP5304",
+   "prenom": "Sader",
+   "nom": "Gaye",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-12-29",
+   "titre": "Optimisation de la surveillance du traitement de la substitution par méthadone des usagers de drogues au Centre de Prise en Charge Intégré des Addictions de Dakar (CEPIAD)",
+   "directeurs": [
+    {
+     "prenom": "Jacques",
+     "nom": "Callebert"
+    },
+    {
+     "prenom": "Mamadou Habib",
+     "nom": "Thiam"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5304"
+  },
+  {
+   "id": "2023UNIP5228",
+   "prenom": "Sébastien",
+   "nom": "Larréché",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-12-15",
+   "titre": "Physiopathologie, diagnostic et traitement des troubles de l'hémostase associés aux envenimations par Viperidae",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    },
+    {
+     "prenom": "Jean-Philippe",
+     "nom": "Chippaux"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5228"
+  },
+  {
+   "id": "2023UNIP5249",
+   "prenom": "Lucas",
+   "nom": "Lecorgne",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-12-13",
+   "titre": "La microfluidique appliquée à la purification des membranes plasmiques",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    },
+    {
+     "prenom": "Marie-Claude",
+     "nom": "Menet"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5249"
+  },
+  {
+   "id": "2023UNIP5203",
+   "prenom": "Margaux",
+   "nom": "Poireau",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-12-08",
+   "titre": "Identification de biomarqueurs de rechute après sevrage hospitalier dans le trouble lié à l'usage de cocaïne",
+   "directeurs": [
+    {
+     "prenom": "Florence",
+     "nom": "Vorspan"
+    },
+    {
+     "prenom": "Vanessa",
+     "nom": "Bloch"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5203"
+  },
+  {
+   "id": "2023UNIP5127",
+   "prenom": "Karam",
+   "nom": "Chamoun",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-12-05",
+   "titre": "Des facteurs de risque aux effets neurorespiratoires : une exploration préclinique, clinique et pharmacogénétique du trouble de l'usage des opioïdes",
+   "directeurs": [
+    {
+     "prenom": "Jacques",
+     "nom": "Callebert"
+    },
+    {
+     "prenom": "Aline",
+     "nom": "Hajj"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5127"
+  },
+  {
+   "id": "s381315",
+   "prenom": "Vincent",
+   "nom": "Hennion",
+   "statut": "en cours",
+   "inscription": "2023-11-30",
+   "soutenance": "",
+   "titre": "Etude des effets épigénétiques associés à l'exposition aux traitements régulateurs de l'humeur.",
+   "directeurs": [
+    {
+     "prenom": "Cynthia",
+     "nom": "Marie-claire"
+    },
+    {
+     "prenom": "Bruno",
+     "nom": "Etain"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s381315"
+  },
+  {
+   "id": "s381312",
+   "prenom": "Clement",
+   "nom": "Aveneau",
+   "statut": "en cours",
+   "inscription": "2023-11-28",
+   "soutenance": "",
+   "titre": "Conformations de l'alpha-synucléine et hétérogénéité clinique de la maladie à corps de Lewy.",
+   "directeurs": [
+    {
+     "prenom": "Claire",
+     "nom": "Paquet"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s381312"
+  },
+  {
+   "id": "2023UNIP5235",
+   "prenom": "Laurène",
+   "nom": "Dufayet",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-11-24",
+   "titre": "Étude des effets neurorespiratoires et neurocomportementaux de la prégabaline seule et en association chez le rongeur",
+   "directeurs": [
+    {
+     "prenom": "Nadia",
+     "nom": "Benturquia"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5235"
+  },
+  {
+   "id": "s378369",
+   "prenom": "Laurine",
+   "nom": "Duquesne",
+   "statut": "en cours",
+   "inscription": "2023-10-09",
+   "soutenance": "",
+   "titre": "Exploration du rôle de la voie GBA1 dans la maladie à corps de Lewy.",
+   "directeurs": [
+    {
+     "prenom": "François",
+     "nom": "Mouton-liger"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s378369"
+  },
+  {
+   "id": "s378368",
+   "prenom": "Clara",
+   "nom": "Eskenazi",
+   "statut": "en cours",
+   "inscription": "2023-09-29",
+   "soutenance": "",
+   "titre": "Signature moléculaire de la tolérance locomotrice aux drogues d'abus",
+   "directeurs": [
+    {
+     "prenom": "Nadia",
+     "nom": "Benturquia"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s378368"
+  },
+  {
+   "id": "s369184",
+   "prenom": "Perla",
+   "nom": "Sader",
+   "statut": "en cours",
+   "inscription": "2023-09-21",
+   "soutenance": "",
+   "titre": "Des neuropathies périphériques induites par les traitements anticancéreux à la sécurité des gabapentinoïdes : approches préclinique, clinique et épidémiologique.",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Megarbane"
+    },
+    {
+     "prenom": "Joseph",
+     "nom": "Kattan"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s369184"
+  },
+  {
+   "id": "s378363",
+   "prenom": "Johanna",
+   "nom": "Thurin",
+   "statut": "en cours",
+   "inscription": "2023-09-05",
+   "soutenance": "",
+   "titre": "Caractérisation des effets moléculaires des régulateurs de l’humeur sur l’homéostasie des télomères dans le trouble bipolaire",
+   "directeurs": [
+    {
+     "prenom": "Cynthia",
+     "nom": "Marie-claire"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s378363"
+  },
+  {
+   "id": "2023UNIP5064",
+   "prenom": "Luana",
+   "nom": "Spano",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-06-21",
+   "titre": "Vieillissement cellulaire accéléré chez les patients bipolaires : déterminants et conséquences thérapeutiques ?",
+   "directeurs": [
+    {
+     "prenom": "Cynthia",
+     "nom": "Marie-Claire"
+    },
+    {
+     "prenom": "Bruno",
+     "nom": "Etain"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5064"
+  },
+  {
+   "id": "2023UNIP5065",
+   "prenom": "Périne",
+   "nom": "Millot",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2023-06-12",
+   "titre": "Etude des altérations de la dynamique mitochondriale et ses liens avec la neuroinflammation dans la maladie d'Alzheimer et la maladie à corps de Lewy",
+   "directeurs": [
+    {
+     "prenom": "François",
+     "nom": "Mouton-Liger"
+    },
+    {
+     "prenom": "Claire",
+     "nom": "Paquet"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2023UNIP5065"
+  },
+  {
+   "id": "s360152",
+   "prenom": "Pauline",
+   "nom": "Girardot",
+   "statut": "en cours",
+   "inscription": "2023-01-27",
+   "soutenance": "",
+   "titre": "Identification des profils de consommation de cannabinoïdes par une approche toxicologique métabolomique.",
+   "directeurs": [
+    {
+     "prenom": "Laurence",
+     "nom": "Labat"
+    },
+    {
+     "prenom": "Pascal",
+     "nom": "Houze"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s360152"
+  },
+  {
+   "id": "s360264",
+   "prenom": "Margot",
+   "nom": "Chouchana",
+   "statut": "en cours",
+   "inscription": "2023-01-20",
+   "soutenance": "",
+   "titre": "Le cannabidiol comme traitement adjuvant dans la prise en charge hospitalière du sevrage d’alcool chez des patients souffrant de trouble de l’usage alcool d’intensité sévère.",
+   "directeurs": [
+    {
+     "prenom": "Vanessa",
+     "nom": "Bloch"
+    },
+    {
+     "prenom": "Florence",
+     "nom": "Vorspan"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s360264"
+  },
+  {
+   "id": "2022UNIP5137",
+   "prenom": "Thibaud",
+   "nom": "Derippe",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2022-12-06",
+   "titre": "Mechanistic modeling of allogeneic CAR-T cells and BH3-mimetics in oncology, supported by pharmacometrics software development",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2022UNIP5137"
+  },
+  {
+   "id": "2022UNIP5190",
+   "prenom": "Mathieu",
+   "nom": "Klein",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2022-12-05",
+   "titre": "Toxicités cérébrale, rénale et minérale après exposition au lithium : étude histopathologique et mécanistique chez le rat",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    },
+    {
+     "prenom": "Pascal",
+     "nom": "Houillier"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2022UNIP5190"
+  },
+  {
+   "id": "2022UNIP5222",
+   "prenom": "Agathe",
+   "nom": "Vrillon",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2022-11-23",
+   "titre": "Clinical study of novel fluid biomarkers in Alzheimer's disease and other neurodegenerative disorders",
+   "directeurs": [
+    {
+     "prenom": "Claire",
+     "nom": "Paquet"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2022UNIP5222"
+  },
+  {
+   "id": "2022UNIP5052",
+   "prenom": "Céline",
+   "nom": "Cegarra",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2022-07-06",
+   "titre": "Découverte de nouveaux récepteurs capables de médier la transcytose à travers la barrière hémato-encéphalique",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2022UNIP5052"
+  },
+  {
+   "id": "2022UNIP5053",
+   "prenom": "Virgile",
+   "nom": "Clergue-Duval",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2022-06-29",
+   "titre": "Variabilité interindividuelle de la survenue des complications médicales de la dépendance à l'alcool : facteurs cliniques et mise au point de biomarqueurs plasmatiques",
+   "directeurs": [
+    {
+     "prenom": "Florence",
+     "nom": "Vorspan"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2022UNIP5053"
+  },
+  {
+   "id": "2021UNIP5038",
+   "prenom": "Nina",
+   "nom": "Choublier",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2021-11-10",
+   "titre": "Optimisation des modèles humains de barrière hémato-encéphalique par le shear stress : exemple des cellules hCMEC/D3",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2021UNIP5038"
+  },
+  {
+   "id": "2021UNIP5032",
+   "prenom": "Diane",
+   "nom": "Grillault-Laroche",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2021-09-22",
+   "titre": "Association entre les traumatismes dans l'enfance et les rechutes thymiques dans les troubles bipolaires : médiateurs cliniques et moléculaires",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Etain"
+    },
+    {
+     "prenom": "Cynthia",
+     "nom": "Marie-Claire"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2021UNIP5032"
+  },
+  {
+   "id": "2021UNIP5025",
+   "prenom": "Luisa Alessandra",
+   "nom": "Atehortua Martinez",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2021-07-01",
+   "titre": "Étude moléculaire et comportementale de la variabilité de réponse à la cocaïne",
+   "directeurs": [
+    {
+     "prenom": "Nadia",
+     "nom": "Benturquia"
+    },
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2021UNIP5025"
+  },
+  {
+   "id": "s253535",
+   "prenom": "Matthieu",
+   "nom": "Piccoli",
+   "statut": "en cours",
+   "inscription": "2020-09-27",
+   "soutenance": "",
+   "titre": "Le syndrome de Diogène chez les personnes âgées de plus de 60 ans : problématiques éthiques et perspectives face à une séance unique d'une tâche de tri en réalité virtuelle",
+   "directeurs": [
+    {
+     "prenom": "Anne-sophie",
+     "nom": "Rigaud"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s253535"
+  },
+  {
+   "id": "2020UNIP5001",
+   "prenom": "Clément",
+   "nom": "Delage",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2020-01-31",
+   "titre": "Translocator protein comme marqueur de neuro-inflammation microgliale suite au traumatisme crânien : de l'imagerie en tomographie par émission de positons à l'analyse cellulaire",
+   "directeurs": [
+    {
+     "prenom": "Valérie",
+     "nom": "Besson"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2020UNIP5001"
+  },
+  {
+   "id": "2019UNIP5053",
+   "prenom": "Nicolas",
+   "nom": "Vignal",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2019-10-28",
+   "titre": "Optimisation de la radiosynthèse du [18F]FEPPA et étude de l'inflammation cérébrale par imagerie TEP dans deux modèles murins",
+   "directeurs": [
+    {
+     "prenom": "Salvatore",
+     "nom": "Cisternino"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/2019UNIP5053"
+  },
+  {
+   "id": "2018USPCC168",
+   "prenom": "Dominique",
+   "nom": "Vodovar",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2018-11-12",
+   "titre": "Etude multimodale in vivo des mécanismes de toxicité neurorespiratoire des opioïdes chez le rat",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    },
+    {
+     "prenom": "Nicolas",
+     "nom": "Tournier"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2018USPCC168"
+  },
+  {
+   "id": "2018USPCB048",
+   "prenom": "Mohamed El Hadi",
+   "nom": "Zerdazi",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2018-10-16",
+   "titre": "Interactions gène-environnement pour la modélisation des phénotypes d'addictions complexes",
+   "directeurs": [
+    {
+     "prenom": "Frank",
+     "nom": "Bellivier"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2018USPCB048"
+  },
+  {
+   "id": "2018USPCB013",
+   "prenom": "Camille",
+   "nom": "Taccola",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2018-03-16",
+   "titre": "Évaluation de l'intégrité physique et fonctionnelle de la barrière hémato-encéphalique dans un modèle murin de neurodégénérescence ; impact pharmacocinétique sur un exemple de candidat médicament",
+   "directeurs": [
+    {
+     "prenom": "Fanchon",
+     "nom": "Bourasset"
+    },
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2018USPCB013"
+  },
+  {
+   "id": "2018USPCB010",
+   "prenom": "Olivia",
+   "nom": "Campagne",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2018-01-26",
+   "titre": "Translational population pharmacokinetic and pharmacodynamic modeling of immunotherapeutic drugs",
+   "directeurs": [
+    {
+     "prenom": "Jean-Michel",
+     "nom": "Scherrmann"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2018USPCB010"
+  },
+  {
+   "id": "2018USPCC095",
+   "prenom": "Camille",
+   "nom": "Lagard",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2018-01-16",
+   "titre": "Douleur et tramadol : Mécanismes de toxicite et optimisation thérapeutique - Etude expérimentale chez le rat.",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    },
+    {
+     "prenom": "Lucie",
+     "nom": "Chevillard"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2018USPCC095"
+  },
+  {
+   "id": "2017USPCB156",
+   "prenom": "Romain",
+   "nom": "Icick",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2017-11-27",
+   "titre": "Facteurs de risque clinique et génétique des tentatives de suicide dans les addictions complexes",
+   "directeurs": [
+    {
+     "prenom": "Frank",
+     "nom": "Bellivier"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2017USPCB156"
+  },
+  {
+   "id": "2017USPCB145",
+   "prenom": "Betty",
+   "nom": "Gourdon",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2017-11-07",
+   "titre": "Conception d'un sytème d'administration pour la voie orale interagissant avec les cellules gastro-intestinales pour améliorer les performances biopharmaceutiques d'un principe actif",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2017USPCB145"
+  },
+  {
+   "id": "2017USPCC076",
+   "prenom": "Sebastian",
+   "nom": "Voicu",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2017-09-20",
+   "titre": "Arrêt cardiaque réfractaire aux traitements pharmacologiques : quelle solution proposer pour améliorer la circulation systémique et cérébrale.",
+   "directeurs": [
+    {
+     "prenom": "Jacques",
+     "nom": "Callebert"
+    },
+    {
+     "prenom": "Patrick",
+     "nom": "Henry"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2017USPCC076"
+  },
+  {
+   "id": "2017USPCB135",
+   "prenom": "Pierre-Alexis",
+   "nom": "Geoffroy",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2017-09-14",
+   "titre": "Signature moléculaire de la réponse au lithium dans le trouble bipolaire : étude de la régulation de l'expression des gènes circadiens",
+   "directeurs": [
+    {
+     "prenom": "Frank",
+     "nom": "Bellivier"
+    },
+    {
+     "prenom": "Cynthia",
+     "nom": "Marie-Claire"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2017USPCB135"
+  },
+  {
+   "id": "2017USPCB125",
+   "prenom": "Agnès",
+   "nom": "Dodacki",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2017-01-30",
+   "titre": "Expression et rôle des transporteurs ABCG4 et ABCA2 au niveau de la barrière hémato-encéphalique, chez la souris",
+   "directeurs": [
+    {
+     "prenom": "Jean-Michel",
+     "nom": "Scherrmann"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2017USPCB125"
+  },
+  {
+   "id": "2016USPCB256",
+   "prenom": "David",
+   "nom": "Gómez Zepeda",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2016-11-25",
+   "titre": "LC-MS/MS based analysis of membrane transporters in the blood-brain barrier : interest in neuropsychopharmacology",
+   "directeurs": [
+    {
+     "prenom": "Marie-Claude",
+     "nom": "Menet"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2016USPCB256"
+  },
+  {
+   "id": "2016USPCC142",
+   "prenom": "Anne-Sophie",
+   "nom": "Hanak",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2016-11-22",
+   "titre": "Pharmacocinétique et toxicité neurocomportementale du lithium chez le rat : étude de la variabilité en fonction du modèle d’intoxication",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    },
+    {
+     "prenom": "Lucie",
+     "nom": "Chevillard"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2016USPCC142"
+  },
+  {
+   "id": "2016USPCB148",
+   "prenom": "Camille",
+   "nom": "Cohier",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2016-10-26",
+   "titre": "Toxicité neuro-respiratoire de la buprénorphine associée au diazépam ou à l'éthanol en présence ou non de naloxone : étude expérimentale chez le rat des mécanismes d'interaction",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2016USPCB148"
+  },
+  {
+   "id": "2015USPCB162",
+   "prenom": "Catarina Alexandra da Silva",
+   "nom": "Chaves",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2015-11-30",
+   "titre": "Mechanisms of regulation of P-glycoprotein and breast cancer resistance protein at the blood-brain barrier : focus on the role of morphine, and P-glycoprotein activation",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Declèves"
+    },
+    {
+     "prenom": "Fernando",
+     "nom": "Remião"
+    }
+   ],
+   "etablissement": "Sorbonne Paris Cité",
+   "url": "https://theses.fr/2015USPCB162"
+  },
+  {
+   "id": "2014PA05P611",
+   "prenom": "Sébastien",
+   "nom": "Beaune",
+   "statut": "soutenue",
+   "inscription": "",
+   "soutenance": "2014-10-07",
+   "titre": "Toxicité sérotoninergique des inhibiteurs sélectifs de la recapture de la sérotonine : aspects cliniques et modèle expérimental : exemple du citalopram",
+   "directeurs": [
+    {
+     "prenom": "Bruno",
+     "nom": "Mégarbane"
+    }
+   ],
+   "etablissement": "Paris 5",
+   "url": "https://theses.fr/2014PA05P611"
+  }
+ ]
+}

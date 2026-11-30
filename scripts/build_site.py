@@ -276,7 +276,8 @@ def load_members():
         where = os.path.relpath(path, ROOT)
         need(m, "nom", where)
         m["id"] = os.path.splitext(os.path.basename(path))[0]
-        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation", "role_equipe"):
+        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation", "role_equipe",
+                  "direction_these", "these_url"):
             m[k] = str(m.get(k) or "").strip()
         if m["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", m["email"]):
             raise ContentError("%s : adresse électronique mal formée (%s)" % (where, m["email"]))
@@ -617,6 +618,49 @@ def intranet_block(data):
     return "\n".join(out)
 
 
+# ------------------------------------------------------------------ theses registry (assets/data/theses-unite.json)
+def supervisors_team(directeurs, members):
+    """Team of the first supervisor who is a staff member of the unit (same family name and initial)."""
+    toks = lambda x: norm(x).replace("-", " ").split()
+    for d in directeurs:
+        for m in members:
+            if m["categorie"] != "doctorant" and m["equipe"] and set(toks(d.get("nom"))) <= set(toks(m["nom"])) \
+                    and toks(d.get("prenom"))[:1] and toks(m["prenom"])[:1] and toks(d["prenom"])[0][0] == toks(m["prenom"])[0][0]:
+                return m["equipe"]
+    return ""
+
+
+def theses_registry(members):
+    path = os.path.join(ROOT, "assets", "data", "theses-unite.json")
+    if not os.path.exists(path):
+        return '<p class="note">Registre des thèses indisponible pour le moment.</p>'
+    data = load_json(path)
+    by_name = {(norm(m["prenom"]), norm(m["nom"])): m for m in members if m["categorie"] == "doctorant"}
+    fr = lambda d: "%s/%s/%s" % (d[8:10], d[5:7], d[:4]) if d else ""
+
+    def item(t, when):
+        m = by_name.get((norm(t["prenom"]), norm(t["nom"])))
+        team = (m["equipe"] if m else "") or supervisors_team(t["directeurs"], members)
+        name = esc(("%s %s" % (t["prenom"], t["nom"].upper())).strip())
+        name = '<a href="%s">%s</a>' % (member_url(m), name) if m else name
+        sup = ", ".join(("%s %s" % (d["prenom"], d["nom"])).strip() for d in t["directeurs"])
+        return ('<li>%s<div><p class="these-who">%s%s</p><p class="these-title">%s</p><p class="these-meta">%s%s · <a href="%s">theses.fr</a></p></div></li>'
+                % ('<span class="these-date">%s</span>' % when, name,
+                   ' <span class="team-chip t%s">Équipe %s</span>' % (team, team) if team else "", esc(t["titre"]),
+                   "Direction : %s" % esc(sup) if sup else "", "", esc(t["url"])))
+    ongoing = sorted([t for t in data["theses"] if t["statut"] == "en cours"], key=lambda t: t["inscription"], reverse=True)
+    defended = sorted([t for t in data["theses"] if t["statut"] == "soutenue" and t["soutenance"] >= "2019"],
+                      key=lambda t: t["soutenance"], reverse=True)
+    return ('<p class="note">D\'après <a href="https://theses.fr/">theses.fr</a>, le registre national des thèses (ABES), '
+            'mis à jour chaque jour (dernière mise à jour : %s).</p>\n'
+            '<h2 id="theses-en-cours" style="margin-top:1rem">Thèses en cours <span class="count">(%d)</span></h2>\n'
+            '<ul class="these-list">%s</ul>\n'
+            '<h2 id="theses-soutenues">Thèses soutenues depuis 2019 <span class="count">(%d)</span></h2>\n<ul class="these-list">%s</ul>'
+            % (fr(data.get("mis_a_jour", "")[:10]), len(ongoing),
+               "".join(item(t, "Depuis " + fr(t["inscription"])[3:] if t["inscription"] else "") for t in ongoing),
+               len(defended), "".join(item(t, fr(t["soutenance"])) for t in defended)))
+
+
 # ------------------------------------------------------------------ member pages (membres/<id>.html)
 def prefix_paths(s, pre="../"):
     """Make the relative links of a root page work from a sub-folder."""
@@ -671,12 +715,18 @@ def member_main(m, teams, members, feeds):
     buttons = [contact_button(m)]
     if m["orcid"]:
         buttons.append('<a class="btn btn-outline" href="https://orcid.org/%s">%sProfil ORCID</a>' % (m["orcid"], ORCID_ICON))
+    if m["these_url"]:
+        buttons.append('<a class="btn btn-outline" href="%s">%sFiche theses.fr</a>' % (esc(m["these_url"]), SVG % INTRANET_ICONS["livre"]))
     pubs = [a for a in feeds if any(is_author(m, au) for au in a.get("auteurs", []))][:6]
     body = []
     if m["presentation"]:
         body.append('<h2 style="margin-top:0">Présentation</h2>\n%s' % md(m["presentation"]))
     if m["fonction"].startswith("Thèse : "):
-        body.append('<h2%s>Sujet de thèse</h2>\n<p class="lead-p">%s</p>' % ("" if body else ' style="margin-top:0"', esc(m["fonction"][8:])))
+        body.append('<h2%s>Sujet de thèse</h2>\n<p class="lead-p">%s</p>%s' % (
+            "" if body else ' style="margin-top:0"', esc(m["fonction"][8:]),
+            '\n<p>Direction de thèse : %s.%s</p>' % (esc(m["direction_these"]),
+                                                    ' Source : <a href="%s">theses.fr</a>, registre national des thèses.' % esc(m["these_url"]) if m["these_url"] else "")
+            if m["direction_these"] else ""))
     body.append('<h2%s>Publications récentes</h2>' % ("" if body else ' style="margin-top:0"'))
     if pubs:
         body.append('<ul class="pubfeed-list">%s</ul>\n<p class="note">D\'après les flux PubMed des équipes de l\'unité (mise à jour quotidienne).%s</p>'
@@ -778,6 +828,7 @@ def build():
         "implantations": implantations(members),
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil": news_cards(news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
+        "theses:registre": theses_registry(members),
     }
     for t in teams:
         n = t["num"]
