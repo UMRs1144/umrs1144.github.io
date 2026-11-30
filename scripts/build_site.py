@@ -350,12 +350,26 @@ def illu(t):
     return t["illustration"].lstrip("/")
 
 
-def cards_home(teams):
-    out = ['<div class="team-grid">']
+def cards_home(teams, members=()):
+    """Home page team cards: illustration with the team number, title, summary (or keywords when there is
+    no summary), co-direction, member count and a call to action. 3 + 2 layout on wide screens."""
+    out = ['<div class="team-features">']
     for t in teams:
-        out.append('<a class="team-tile t%d" href="equipe-%d.html">%s<span class="team-tile-body">'
-                   '<span class="team-num">Équipe %d</span><span class="team-tile-title">%s</span></span></a>'
-                   % (t["num"], t["num"], picture(illu(t), "", "team-tile-img"), t["num"], esc(t["titre"])))
+        n = sum(1 for m in members if m["equipe"] == str(t["num"]))
+        if t.get("resume"):
+            about = '<span class="tf-resume">%s</span>' % esc(t["resume"])
+        elif t["axes"]:                              # no summary: the research axes (existing content)
+            about = '<span class="tf-axes">%s</span>' % "".join('<span>%s</span>' % esc(a["titre"]) for a in t["axes"][:4])
+        else:
+            about = '<span class="tf-tags">%s</span>' % "".join('<span>%s</span>' % esc(k) for k in t["mots_cles"][:4])
+        out.append('<a class="team-feature t%d" href="equipe-%d.html"><span class="tf-media">%s'
+                   '<span class="tf-badge" aria-hidden="true">%d</span></span><span class="tf-body">'
+                   '<span class="team-num">Équipe %d</span><span class="tf-title">%s</span>%s%s'
+                   '<span class="tf-foot"><span>%s</span><span class="tf-cta">Découvrir l\'équipe <span aria-hidden="true">→</span></span></span>'
+                   '</span></a>'
+                   % (t["num"], t["num"], picture(illu(t), "", "tf-img"), t["num"], t["num"], esc(t["titre"]), about,
+                      '<span class="tf-leads">%s</span>' % esc(t["codirection_texte"]) if t["codirection"] else "",
+                      "%d membres" % n if n else ""))
     out.append("</div>")
     return "\n".join(out)
 
@@ -1020,7 +1034,7 @@ def build():
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     blocks = {
-        "equipes:accueil": cards_home(teams), "equipes:unite": cards_unite(teams), "equipes:liste": cards_list(teams, members),
+        "equipes:accueil": cards_home(teams, members), "equipes:unite": cards_unite(teams), "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
