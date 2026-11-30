@@ -35,7 +35,19 @@ EVENT_HINT = "evenement"
 
 CATEGORIES = {   # member category -> label (directory filters use the keys)
     "permanent": "Personnel permanent", "non-permanent": "Personnel non permanent",
-    "doctorant": "Doctorat en cours", "postdoc": "Post-doctorat",
+    "doctorant": "Doctorat en cours", "postdoc": "Post-doctorat", "etudiant": "Étudiant ou étudiante",
+}
+# Groups of the team sidebar, in display order: key -> (singular label, plural label).
+# The group comes from the "role_equipe" field when it is set in /admin, otherwise from team_role().
+TEAM_ROLES = {
+    "chef": ("Chef d'équipe", "Chefs d'équipe"),
+    "chercheur": ("Chercheur", "Chercheurs"),
+    "enseignant-chercheur": ("Enseignant-chercheur", "Enseignants-chercheurs"),
+    "praticien": ("Praticien hospitalier", "Praticiens hospitaliers"),
+    "doctorant": ("Doctorant", "Doctorants"),
+    "etudiant": ("Étudiant", "Étudiants"),
+    "ingenieur-technicien": ("Technicien ou ingénieur", "Techniciens et ingénieurs"),
+    "autre": ("Autre membre", "Autres membres"),
 }
 GRADES = {
     "PUPH": "Professeur des universités - praticien hospitalier",
@@ -264,7 +276,7 @@ def load_members():
         where = os.path.relpath(path, ROOT)
         need(m, "nom", where)
         m["id"] = os.path.splitext(os.path.basename(path))[0]
-        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation"):
+        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation", "role_equipe"):
             m[k] = str(m.get(k) or "").strip()
         if m["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", m["email"]):
             raise ContentError("%s : adresse électronique mal formée (%s)" % (where, m["email"]))
@@ -274,6 +286,8 @@ def load_members():
             raise ContentError("%s : identifiant ORCID mal formé (%s)" % (where, m["orcid"]))
         if m["categorie"] and m["categorie"] not in CATEGORIES:
             raise ContentError("%s : catégorie inconnue (%s)" % (where, m["categorie"]))
+        if m["role_equipe"] and m["role_equipe"] not in TEAM_ROLES:
+            raise ContentError("%s : rôle dans l'équipe inconnu (%s)" % (where, m["role_equipe"]))
         m["permanent"] = m["categorie"] == "permanent"
         m["direction"] = m["fonction"].lower().startswith("direct")     # unit direction, not team co-direction
         m["doc"] = m["categorie"] in ("doctorant", "postdoc")
@@ -361,17 +375,43 @@ def team_hero(t):
                '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else "", picture(illu(t), lazy=False)))
 
 
+def team_role(m):
+    """Group of a member in the team sidebar: the /admin choice if any, otherwise deduced from
+    the role (team co-direction), the category and the grade code of the unit's member list."""
+    if m["role_equipe"]:
+        return m["role_equipe"]
+    if m["equipe"] and re.search(r"co-direction de l'équipe %s\b" % re.escape(m["equipe"]), m["fonction"], re.I):
+        return "chef"
+    if m["categorie"] in ("doctorant", "etudiant"):
+        return m["categorie"]
+    g = m["grade"].upper().replace(" ", "")
+    if g.startswith(("DR", "CR")) or g == "POSTDOC":
+        return "chercheur"
+    if g.startswith(("PU", "MCU", "MCF", "PR", "AHU", "CCA")):
+        return "enseignant-chercheur"
+    if g.startswith("PH"):
+        return "praticien"
+    if g.startswith(("IE", "IR", "AI", "TCH", "TECH", "ADJ")):
+        return "ingenieur-technicien"
+    return "autre"
+
+
 def team_aside(t, members):
     parts = []
     if t["codirection"]:
         parts.append("  <h3>Co-direction</h3>\n  <p>%s</p>" % "<br>".join(esc(c) for c in t["codirection"]))
     rows = [m for m in members if m["equipe"] == str(t["num"])]
-    for label, group in (("Membres", [m for m in rows if m["categorie"] != "doctorant"]),
-                         ("Doctorants", [m for m in rows if m["categorie"] == "doctorant"])):
-        if group:
-            parts.append('  <h3>%s <span class="count">(%d)</span></h3>\n  <ul class="aside-members">%s</ul>'
-                         % (label, len(group), "".join('<li><a href="%s">%s%s <span class="nom">%s</span></a></li>'
-                                                       % (member_url(m), avatar(m, "xs"), esc(m["prenom"]), esc(m["nom"])) for m in group)))
+    if rows:
+        groups = []
+        for key, (one, many) in TEAM_ROLES.items():
+            group = [m for m in rows if team_role(m) == key]
+            if group:
+                groups.append('    <h4>%s <span class="count">(%d)</span></h4>\n    <ul class="aside-members">%s</ul>'
+                              % (one if len(group) == 1 else many, len(group),
+                                 "".join('<li><a href="%s">%s%s <span class="nom">%s</span></a></li>'
+                                         % (member_url(m), avatar(m, "xs"), esc(m["prenom"]), esc(m["nom"])) for m in group)))
+        parts.append('  <h3>Membres de l\'équipe <span class="count">(%d)</span></h3>\n  <div class="aside-groups">\n%s\n  </div>'
+                     % (len(rows), "\n".join(groups)))
     if t["services"]:
         parts.append("  <h3>Services associés</h3>\n  <ul>%s</ul>" % "".join("<li>%s</li>" % esc(s) for s in t["services"]))
     if t["mots_cles"]:

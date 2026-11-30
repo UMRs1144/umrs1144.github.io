@@ -598,3 +598,9 @@ html:not(.js) .js-only { display: none; }
   .member-photo { width: 160px; }
   .member-initials { font-size: 3rem; }
 }
+
+/* Colonne de droite des pages d'équipe : membres regroupés par rôle */
+.aside-groups h4 { margin: .9rem 0 .3rem; font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--team, var(--muted)); }
+.aside-groups h4:first-child { margin-top: .2rem; }
+.aside-groups h4 .count { color: var(--muted); letter-spacing: 0; text-transform: none; }
+.aside-groups .aside-members { margin-bottom: .2rem; }

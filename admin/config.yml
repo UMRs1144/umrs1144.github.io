@@ -64,7 +64,22 @@ collections:
           - { label: "Personnel non permanent", value: "non-permanent" }
           - { label: "Doctorant ou doctorante", value: "doctorant" }
           - { label: "Post-doctorant ou post-doctorante", value: "postdoc" }
+          - { label: "Étudiant ou étudiante (master, stage)", value: "etudiant" }
         hint: "Sert aux filtres de l'annuaire (Permanents, Doctorants et post-doctorants)."
+      - name: role_equipe
+        label: "Rôle dans l'équipe (colonne de droite des pages d'équipe)"
+        widget: select
+        required: false
+        options:
+          - { label: "Chef d'équipe", value: "chef" }
+          - { label: "Chercheur ou chercheuse", value: "chercheur" }
+          - { label: "Enseignant-chercheur ou enseignante-chercheuse", value: "enseignant-chercheur" }
+          - { label: "Praticien ou praticienne hospitalier", value: "praticien" }
+          - { label: "Doctorant ou doctorante", value: "doctorant" }
+          - { label: "Étudiant ou étudiante", value: "etudiant" }
+          - { label: "Technicien, technicienne, ingénieur ou ingénieure", value: "ingenieur-technicien" }
+          - { label: "Autre", value: "autre" }
+        hint: "Laisser vide : rôle déduit automatiquement (co-direction de l'équipe, puis catégorie, puis grade)."
       - { name: grade, label: Grade, widget: string, required: false, hint: "Sigle tel qu'utilisé par l'unité : PUPH, MCF, DR2, IE, Postdoc…" }
       - name: fonction
         label: Fonction
