@@ -25,7 +25,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, "publications-equipe-2.html")
 TEMPLATE = os.path.join(ROOT, "equipe-2.html")
 ARCHIVE_URL = "https://web.archive.org/web/2026/https://www.umrs1144.com/196+publications-equipe-2-depuis-2018.html"
-CANONICAL = "https://www.umrs1144.com/publications-equipe-2.html"  # rewritten later by the SEO step
+CANONICAL = "https://andrianarivelo.github.io/umr1144-site/publications-equipe-2.html"  # change with the domain
 
 # Identifiers printed in the source that were checked (NCBI esummary, doi.org handle API,
 # 30/11/2026) and do NOT lead to the cited article. Their text is kept exactly as in the

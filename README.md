@@ -43,6 +43,19 @@ On peut les modifier directement sur GitHub (icône crayon) ; la publication sui
   (et, si besoin, une carte dans la section Actualités de `index.html`).
 - Ajouter une image : la déposer dans `assets/img/` et l'appeler avec `<img src="assets/img/nom.jpg" alt="description">`.
 
+## Outils de maintenance (facultatifs, Python 3 + Pillow)
+
+- Adresse actuelle du site : https://andrianarivelo.github.io/umr1144-site/.
+  Si l'adresse change (par exemple retour à www.umrs1144.com), mettre à jour les balises
+  `<link rel="canonical">` des pages, `sitemap.xml` et `robots.txt`.
+- Après l'ajout d'une image dans `assets/img/` :
+  `python scripts/optimize_images.py` (recompression et version WebP), puis
+  `python scripts/add_picture_tags.py` (balises `<picture>`, `width` et `height`).
+  Sans ces outils, une simple balise `<img>` fonctionne aussi.
+- `publications-equipe-2.html` est produite par `scripts/build_publications_equipe2.py`
+  à partir de la page archivée (mode d'emploi en tête du script). On peut aussi la modifier à la main.
+- Vérification du HTML : `npx html-validate *.html` (règles dans `.htmlvalidate.json`).
+
 ## Ce qui a changé par rapport à l'ancien site
 
 - Plus de publicité ni de scripts tiers, aucun cookie ; pages légères et adaptées au mobile.
