@@ -72,7 +72,7 @@ p { margin: 0 0 1em; }
   background: none; border: 0; font-family: inherit; cursor: pointer;
 }
 .main-nav a:hover, .main-nav button.sub-toggle:hover { background: var(--bg-soft); color: var(--navy); }
-.main-nav a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.main-nav a[aria-current="page"] { color: #0c737c; background: var(--accent-soft); } /* darker than --accent for contrast */
 .main-nav .lang { border: 1px solid var(--line); font-size: .82rem; font-weight: 700; margin-left: .35rem; }
 .has-sub { position: relative; }
 .submenu {
@@ -274,7 +274,7 @@ figure.fig figcaption { font-size: .86rem; color: var(--muted); margin-top: .55r
   details.fold { break-inside: avoid; }
 }
 .lead-p { font-size: 1.12rem; color: var(--ink); }
-.has-sub.is-current > .sub-toggle { color: var(--accent); background: var(--accent-soft); }
+.has-sub.is-current > .sub-toggle { color: #0c737c; background: var(--accent-soft); }
 .hero-figure { aspect-ratio: 4 / 3; background: rgba(255, 255, 255, .06); }
 .hero-figure picture { height: 100%; }
 .hero-figure img { width: 100%; height: 100%; object-fit: cover; }
