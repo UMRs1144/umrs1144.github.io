@@ -281,7 +281,8 @@ def main():
     teams, members = load_data()
     header, footer = read("partials/header.html"), read("partials/footer.html")
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
-    real = [p for p in pages if 'http-equiv="refresh"' not in read(p)]       # skip redirect stubs
+    # site pages only: skip redirect stubs and non-page files (e.g. the Google Search Console verification file)
+    real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     changed, index, sitemap = [], [], []
     for page in real:
         s = read(page)
