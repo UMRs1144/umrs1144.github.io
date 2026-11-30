@@ -396,6 +396,7 @@ def carousel(slides, label, first_eager=True):
     by main.js, no autoplay. A single slide is shown as a plain figure."""
     def fig(sl, i):
         cls = "carousel-slide fit-contain" if sl.get("ajustement") == "contenir" else "carousel-slide"
+        cls += {"haut": " focus-top", "bas": " focus-bottom"}.get(sl.get("point_focal", ""), "")
         cap = sl.get("legende") or ""
         style = (' style="background-image: url(&#39;%s&#39;)"' % esc(sl["image"])) if sl.get("ajustement") == "contenir" else ""
         return ('<figure class="%s"%s>%s%s</figure>'
@@ -428,16 +429,17 @@ def team_tabs(t, page_html):
 
 
 def team_hero(t):
-    return ('<section class="page-hero has-figure"><div class="container hero-split"><div>'
+    """Team page header: full-width banner slideshow, then breadcrumb, logo, team name and co-direction."""
+    banner = carousel(t["diaporama"], "Images de l'équipe %d" % t["num"]) if t["diaporama"] else ""
+    return ('<section class="team-hero">%s<div class="container team-hero-text">'
             '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Recherche / '
-            '<a href="equipes.html">Nos équipes</a> / Équipe %d</nav>'
-            '%s<p class="eyebrow team-eyebrow t%d">Équipe %d</p><h1>%s</h1>%s</div>'
-            '<div class="hero-media">%s</div></div></section>'
-            % (t["num"], '<div class="team-logo">%s</div>' % picture(t["logo"], "Logo de l'équipe %d" % t["num"], lazy=False) if t.get("logo") else "",
+            '<a href="equipes.html">Nos équipes</a> / Équipe %d</nav><div class="team-title">%s<div>'
+            '<p class="eyebrow team-eyebrow t%d">Équipe %d</p><h1>%s</h1>%s</div></div></div></section>'
+            % ('<div class="team-banner">%s</div>' % banner if banner else "", t["num"],
+               '<div class="team-logo">%s</div>' % picture(t["logo"], "Logo de l'équipe %d" % t["num"], lazy=False) if t.get("logo") else "",
                t["num"], t["num"], esc(t["titre"]),
-               '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else "",
-               carousel(t["diaporama"], "Images de l'équipe %d" % t["num"]) if t["diaporama"]
-               else '<figure class="hero-illu">%s<figcaption>Illustration conceptuelle</figcaption></figure>' % picture(illu(t), lazy=False)))
+               '<p class="leads">%s</p>' % esc(t["codirection_texte"]) if t["codirection"] else ""))
+
 
 
 def team_role(m):

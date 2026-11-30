@@ -88,22 +88,41 @@
   "logo": "assets/img/equipes/equipe-2-logo.jpg",
   "diaporama": [
     {
-      "image": "assets/img/plethysmographie.jpg",
-      "legende": "Pléthysmographie corps entier chez le rongeur, plateau d'exploration physiologique (responsables : L. Chevillard et N. Benturquia).",
+      "image": "assets/img/equipes/equipe-2/photo-groupe.jpg",
+      "legende": "Photo de groupe de l'équipe 2",
+      "conceptuelle": false,
       "ajustement": "couvrir",
-      "conceptuelle": false
+      "point_focal": "haut"
     },
     {
-      "image": "assets/img/equipes/equipe-2-theme-1.jpg",
-      "legende": "Illustration conceptuelle",
-      "conceptuelle": true,
+      "image": "assets/img/equipes/equipe-2/photo-laboratoire.jpg",
+      "legende": "L'équipe 2 au laboratoire",
+      "conceptuelle": false,
       "ajustement": "couvrir"
     },
     {
-      "image": "assets/img/equipes/equipe-2-theme-2.jpg",
-      "legende": "Illustration conceptuelle",
-      "conceptuelle": true,
-      "ajustement": "couvrir"
+      "image": "assets/img/equipes/equipe-2/photo-gateau.jpg",
+      "legende": "L'équipe 2 réunie autour d'un gâteau",
+      "conceptuelle": false,
+      "ajustement": "contenir"
+    },
+    {
+      "image": "assets/img/equipes/equipe-2/photo-blouses.jpg",
+      "legende": "L'équipe 2 en blouse au laboratoire",
+      "conceptuelle": false,
+      "ajustement": "contenir"
+    },
+    {
+      "image": "assets/img/equipes/equipe-2/photo-paillasses.jpg",
+      "legende": "L'équipe 2 en blouse entre les paillasses",
+      "conceptuelle": false,
+      "ajustement": "contenir"
+    },
+    {
+      "image": "assets/img/equipes/equipe-2/photo-balance.jpg",
+      "legende": "L'équipe 2 en reflet dans le plateau d'une balance de laboratoire",
+      "conceptuelle": false,
+      "ajustement": "contenir"
     }
   ],
   "publications_phares": []

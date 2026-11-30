@@ -707,3 +707,39 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--header-h, 73px) + 64px)
 }
 .person-card-links .orcid-link, .person-card-links a[href*='orcid.org'] { font-size: .74rem; }
 @media (max-width: 520px) { .people-groups { --card: 100px; --gap: .7rem; gap: .2rem 1.6rem; } }
+
+/* En-tête des pages d'équipe : bandeau défilant pleine largeur, puis le nom de l'équipe */
+.team-hero { background: var(--cream, #faf4f2); border-bottom: 1px solid var(--line); }
+.team-banner { position: relative; background: var(--brand-night); }
+.team-banner .carousel-track { border-radius: 0; box-shadow: none; background: var(--brand-night); }
+.team-banner .carousel-slide picture { aspect-ratio: auto; height: clamp(220px, 34vw, 460px); }
+.team-banner .carousel-slide img { object-position: center 35%; }
+.team-banner .carousel.single .carousel-slide { border-radius: 0; box-shadow: none; }
+.team-banner .carousel-slide { position: relative; }
+.team-banner .carousel-slide figcaption { position: absolute; left: 0; right: 0; bottom: 0; min-height: 0; padding: 2.4rem 1.2rem .8rem; border: 0; background: linear-gradient(to top, rgba(20, 6, 12, .72), rgba(20, 6, 12, 0)); color: #fff; font-size: .82rem; text-align: left; pointer-events: none; }
+.team-banner .carousel-slide figcaption { padding-right: 9rem; }
+.team-banner .carousel-controls { position: absolute; inset: 0; margin: 0; pointer-events: none; justify-content: space-between; padding: 0 1rem; }
+.team-banner .carousel-prev, .team-banner .carousel-next { pointer-events: auto; width: 44px; height: 44px; background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .45); backdrop-filter: blur(6px); }
+.team-banner .carousel-prev:hover, .team-banner .carousel-next:hover { background: rgba(255, 255, 255, .9); color: var(--brand-deep); }
+.team-banner .carousel-prev:disabled, .team-banner .carousel-next:disabled { opacity: .3; background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .45); }
+.team-banner .carousel-dots { position: absolute; right: 1.2rem; bottom: .9rem; pointer-events: auto; }
+.team-banner .carousel-dots button { background: rgba(255, 255, 255, .5); }
+.team-banner .carousel-dots button[aria-current="true"] { background: #fff; }
+.team-banner .carousel-controls button:focus-visible, .team-banner .carousel-track:focus-visible { outline-color: #fff; }
+.team-banner .carousel-track:focus-visible { outline-offset: -4px; }
+.team-hero-text { padding: 1.4rem 0 2rem; }
+.team-title { display: flex; align-items: center; gap: 1.4rem; margin-top: .9rem; }
+.team-title .team-logo { margin: 0; flex: none; }
+.team-title h1 { margin: 0 0 .3rem; }
+.team-hero .leads { margin: .5rem 0 0; font-weight: 600; color: var(--navy); }
+@media (max-width: 640px) {
+  .team-title { flex-direction: column; align-items: flex-start; gap: .8rem; }
+  .team-title .team-logo { width: 84px; height: 84px; }
+  .team-banner .carousel-prev, .team-banner .carousel-next { width: 36px; height: 36px; }
+  .team-banner .carousel-slide figcaption { padding-right: 1rem; padding-bottom: 2.2rem; }
+  .team-banner .carousel-dots { right: 50%; transform: translateX(50%); bottom: .7rem; }
+}
+.team-banner .carousel-slide.focus-top img { object-position: center 10%; }
+.team-banner .carousel-slide.focus-bottom img { object-position: center 85%; }
+.team-banner .carousel-slide.fit-contain picture::before { filter: blur(22px) brightness(.5) saturate(1.15); }
+.team-banner .carousel-slide.fit-contain img { filter: drop-shadow(0 6px 24px rgba(0, 0, 0, .45)); }

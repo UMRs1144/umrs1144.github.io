@@ -180,6 +180,15 @@ collections:
             options:
               - { label: "Remplir le cadre (photo)", value: couvrir }
               - { label: "Image entière (figure, schéma)", value: contenir }
+          - name: point_focal
+            label: "Partie à garder visible (photos recadrées)"
+            widget: select
+            required: false
+            default: centre
+            options:
+              - { label: Haut (visages en haut de la photo), value: haut }
+              - { label: Centre, value: centre }
+              - { label: Bas, value: bas }
 
   # ------------------------------------------------------------------ Actualités
   - name: actualites
