@@ -23,7 +23,9 @@ import openpyxl
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "data", "membres.csv")
-FIELDS = ["id", "prenom", "nom", "grade", "equipe", "type_emploi", "fonction", "orcid", "site", "remarque"]
+FIELDS = ["id", "prenom", "nom", "grade", "equipe", "permanent", "fonction", "orcid", "site"]
+# The CSV is public: no e-mail, no raw employment code, no internal note.
+# "permanent" = oui for the *_tit employment types of the spreadsheet, non for *_aut, empty if unknown.
 
 # ORCID corrections, verified on 30/11/2026 (registry name at pub.orcid.org, and PubMed feeds)
 CORRECTIONS = {
@@ -35,8 +37,8 @@ CORRECTIONS = {
 }
 # People shown on the previous site, absent from the spreadsheet
 EXTRA = [
-    dict(prenom="Ariane", nom="TERSAC", grade="", equipe="", type_emploi="", fonction="Gestion",
-         orcid="", site="", remarque="Absente de la liste 2026, reprise de l'ancien site (unite.html) : à confirmer"),
+    # absent from the 2026 spreadsheet, shown on the previous site (unite.html): to be confirmed by the unit
+    dict(prenom="Ariane", nom="TERSAC", grade="", equipe="", permanent="", fonction="Gestion", orcid="", site=""),
 ]
 # Roles from the previous site (unite.html, contact.html and team pages)
 FONCTIONS = {
@@ -91,9 +93,12 @@ def main():
         site = clean(r[i_site])
         if "confirmer" in site.lower():
             site = ""
+        t = clean(r[i_type])
+        permanent = "oui" if t.endswith("_tit") else ("non" if t.endswith("_aut") else "")
+        if remarque:
+            print("NOTE %s %s: %s" % (prenom, nom, remarque))   # shown to the person running the import only
         rows.append(dict(prenom=prenom, nom=nom, grade=clean(r[i_grade]), equipe=clean(r[i_eq]),
-                         type_emploi=clean(r[i_type]), fonction=FONCTIONS.get(key, ""), orcid=orcid,
-                         site=site, remarque=remarque))
+                         permanent=permanent, fonction=FONCTIONS.get(key, ""), orcid=orcid, site=site))
     rows += EXTRA
     for m in rows:
         m["id"] = slug(m["prenom"], m["nom"])

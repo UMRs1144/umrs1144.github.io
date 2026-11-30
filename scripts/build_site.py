@@ -114,8 +114,9 @@ def load_data():
     with open(os.path.join(ROOT, "data", "membres.csv"), encoding="utf-8") as fh:
         members = list(csv.DictReader(fh))
     for m in members:
-        m["permanent"] = m["type_emploi"].endswith("_tit")
-        m["direction"] = "direct" in m["fonction"].lower()
+        m["permanent"] = m.get("permanent", "") == "oui"
+        # unit direction only (Directeur, Directrice adjointe), not the team co-directions
+        m["direction"] = m["fonction"].lower().startswith("direct")
         m["doc"] = m["grade"].lower() in ("postdoc", "doctorant", "doctorante")
         m["nom_complet"] = "%s %s" % (m["prenom"], m["nom"])
     return teams, members
@@ -228,13 +229,21 @@ def team_members(members, num):
     return '<p class="count-line">%d membres</p>\n<ul class="team-members">%s</ul>' % (len(rows), lis)
 
 
+# how a work-site cell of the member list is counted in the "Autres implantations" list
+SITE_ALIASES = {"Fernand-Widal et Lariboisière (Paris 10e)": ["Hôpital Fernand-Widal (Paris 10e)", "Hôpital Lariboisière (Paris 10e)"]}
+MAIN_SITE = "Faculté de pharmacie, site Observatoire (Paris 6e)"
+
+
 def implantations(members):
     sites = {}
     for m in members:
         for s in [x.strip() for x in m["site"].split(" / ") if x.strip()]:
-            sites.setdefault(s, set()).add(m["equipe"])
+            s = s.replace(" (rattachement de recherche)", "")
+            for name in SITE_ALIASES.get(s, [s]):
+                if name != MAIN_SITE:
+                    sites.setdefault(name, set()).add(m["equipe"])
     lis = []
-    for s in sorted(sites, key=lambda x: (not x.startswith("Faculté"), norm(x))):
+    for s in sorted(sites, key=norm):
         teams = ", ".join(sorted(t for t in sites[s] if t))
         lis.append("<li><strong>%s</strong>%s</li>" % (esc(s), ' <span class="meta">équipe%s %s</span>' % ("s" if "," in teams else "", teams) if teams else ""))
     return '<ul class="sites-list">%s</ul>' % "".join(lis)
