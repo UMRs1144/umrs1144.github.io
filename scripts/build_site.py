@@ -412,8 +412,9 @@ def team_aside(t, members):
             if group:
                 groups.append('    <h4>%s <span class="count">(%d)</span></h4>\n    <ul class="aside-members">%s</ul>'
                               % (one if len(group) == 1 else many, len(group),
-                                 "".join('<li><a href="%s">%s%s <span class="nom">%s</span></a></li>'
-                                         % (member_url(m), avatar(m, "xs"), esc(m["prenom"]), esc(m["nom"])) for m in group)))
+                                 "".join('<li><a href="%s">%s<span class="aside-person"><span class="aside-first">%s</span>'
+                                         '<span class="nom">%s</span></span></a></li>'
+                                         % (member_url(m), avatar(m, "thumb"), esc(m["prenom"]), esc(m["nom"])) for m in group)))
         parts.append('  <h3>Membres de l\'équipe <span class="count">(%d)</span></h3>\n  <div class="aside-groups">\n%s\n  </div>'
                      % (len(rows), "\n".join(groups)))
     if t["services"]:
@@ -485,11 +486,34 @@ def member_url(m):
     return "membres/%s.html" % m["id"]
 
 
-def avatar(m, size=""):
-    """Photo when there is one, otherwise the initials on the team colour."""
-    cls = "avatar%s t%s" % (" avatar-" + size if size else "", m["equipe"] or "0")
+def theme_portraits():
+    """Portrait-format crops of each team's illustrations (assets/img/portraits/equipe-N-k.jpg)."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, "assets", "img", "portraits", "equipe-*-*.jpg"))):
+        team = os.path.basename(path).split("-")[1]
+        found.setdefault(team, []).append("assets/img/portraits/" + os.path.basename(path))
+    return found
+
+
+THEME_PORTRAITS = theme_portraits()
+
+
+def portrait_src(m):
+    """The member's photo, otherwise a theme image of their team (always the same one for a given person)."""
     if m["photo"]:
-        return '<span class="%s has-photo" aria-hidden="true">%s</span>' % (cls, picture(m["photo"]))
+        return m["photo"], False
+    pool = THEME_PORTRAITS.get(m["equipe"])
+    if pool:
+        return pool[sum(ord(c) * (i + 1) for i, c in enumerate(m["id"])) % len(pool)], True
+    return "", False
+
+
+def avatar(m, size=""):
+    """Small picture: photo, team theme image, or initials on a neutral colour (members without team)."""
+    cls = "avatar%s t%s" % (" avatar-" + size if size else "", m["equipe"] or "0")
+    src, theme = portrait_src(m)
+    if src:
+        return '<span class="%s has-photo%s" aria-hidden="true">%s</span>' % (cls, " is-theme" if theme else "", picture(src))
     return '<span class="%s" aria-hidden="true">%s</span>' % (cls, esc(initials(m)))
 
 
@@ -518,25 +542,43 @@ def directory(members, teams):
     return "\n".join(out)
 
 
+def mail_link(m, label="Contacter"):
+    """Envelope link whose address is assembled in the browser on click (data-courriel, reversed)."""
+    if not m["email"]:
+        return ""
+    return ('<a class="person-mail" href="contact.html" data-courriel="%s">%s<span>%s</span></a>'
+            % (esc(m["email"][::-1]), SVG % INTRANET_ICONS["courrier"], label))
+
+
+def role_line(m):
+    one = TEAM_ROLES[team_role(m)][0]
+    if team_role(m) == "doctorant":
+        return one
+    return "%s · %s" % (one, m["grade"]) if m["grade"] else one
+
+
 def team_members(members, num):
-    """Members of a team in the page body, grouped by role like the sidebar (team_role):
-    cards with photo or initials, linking to the member pages."""
+    """'Meet the team': portrait cards grouped by role (photo, or a theme image of the team)."""
     rows = [m for m in members if m["equipe"] == str(num)]
 
-    def cards(group):
-        return "".join('<li><a href="%s">%s<span class="person-text"><span class="person-name">%s <span class="nom">%s</span></span>'
-                       '<span class="person-meta">%s</span></span></a></li>'
-                       % (member_url(m), avatar(m, "sm"), esc(m["prenom"]), esc(m["nom"]),
-                          esc(m["fonction"].replace("Thèse : ", "")[:90] or "Doctorat en cours") if m["categorie"] == "doctorant"
-                          else grade_html(m))
-                       for m in group)
-    out = ['<p class="count-line">%d membres, dont %d doctorants</p>' % (len(rows), sum(team_role(m) == "doctorant" for m in rows))
-           if any(team_role(m) == "doctorant" for m in rows) else '<p class="count-line">%d membres</p>' % len(rows)]
+    def card(m):
+        src, theme = portrait_src(m)
+        pic = picture(src) if src else '<span class="person-initials">%s</span>' % esc(initials(m))
+        extra = ""
+        if m["categorie"] == "doctorant" and m["fonction"].startswith("Thèse : "):
+            extra = '<p class="person-card-topic">%s</p>' % esc(m["fonction"][8:])
+        return ('<li class="person-card">\n  <a class="person-photo%s" href="%s" tabindex="-1" aria-hidden="true">%s</a>\n'
+                '  <h4 class="person-card-name"><a href="%s">%s <span class="nom">%s</span></a></h4>\n'
+                '  <p class="person-card-role">%s</p>\n  %s<p class="person-card-links">%s%s</p>\n</li>'
+                % (" is-theme" if theme else "", member_url(m), pic, member_url(m), esc(m["prenom"]), esc(m["nom"]),
+                   esc(role_line(m)), extra, mail_link(m), orcid_link(m)))
+    n_doc = sum(team_role(m) == "doctorant" for m in rows)
+    out = ['<p class="count-line">%d membres%s</p>' % (len(rows), ", dont %d doctorants" % n_doc if n_doc else "")]
     for key, (one, many) in TEAM_ROLES.items():
         group = [m for m in rows if team_role(m) == key]
         if group:
-            out.append('<h3 class="team-members-sub">%s <span class="count">(%d)</span></h3>\n<ul class="team-people">%s</ul>'
-                       % (one if len(group) == 1 else many, len(group), cards(group)))
+            out.append('<h3 class="team-members-sub">%s <span class="count">(%d)</span></h3>\n<ul class="people-grid">%s</ul>'
+                       % (one if len(group) == 1 else many, len(group), "\n".join(card(m) for m in group)))
     return "\n".join(out)
 
 
@@ -734,8 +776,13 @@ def member_main(m, teams, members, feeds):
     eyebrow = ("Équipe %s" % m["equipe"]) if team else "UMR-S 1144"
     if m["categorie"] in CATEGORIES:
         eyebrow += " · " + CATEGORIES[m["categorie"]]
-    photo = (picture(m["photo"], "Photo de %s" % m["nom_complet"], lazy=False) if m["photo"]
-             else '<span class="member-initials" aria-hidden="true">%s</span>' % esc(initials(m)))
+    src, theme = portrait_src(m)
+    if m["photo"]:
+        photo = picture(m["photo"], "Photo de %s" % m["nom_complet"], lazy=False)
+    elif src:
+        photo = picture(src, lazy=False)          # theme image of the team (decorative)
+    else:
+        photo = '<span class="member-initials" aria-hidden="true">%s</span>' % esc(initials(m))
     buttons = [contact_button(m)]
     if m["orcid"]:
         buttons.append('<a class="btn btn-outline" href="https://orcid.org/%s">%sProfil ORCID</a>' % (m["orcid"], ORCID_ICON))

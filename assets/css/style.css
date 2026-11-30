@@ -620,3 +620,33 @@ html:not(.js) .js-only { display: none; }
 .team-logo picture, .team-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .axe-leads { margin: .45rem 0 0; font-size: .9rem; font-weight: 600; color: var(--team, var(--brand-deep)); }
 .axe-leads a { color: inherit; }
+
+/* « Membres de l'équipe » : cartes portrait (photo ou image du thème de l'équipe) */
+.people-grid { list-style: none; padding: 0; margin: 0 0 1.4rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 1.4rem 1.1rem; }
+.prose .people-grid { padding-left: 0; }
+.person-card { margin: 0; display: flex; flex-direction: column; }
+.person-photo { display: block; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--bg-soft); box-shadow: 0 6px 18px rgba(42, 12, 24, .10); transition: transform .2s ease, box-shadow .2s ease; }
+.person-photo picture, .person-photo img { width: 100%; height: 100%; display: block; }
+.person-photo img { object-fit: cover; transition: transform .4s ease; }
+.person-card:hover .person-photo { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(42, 12, 24, .18); }
+.person-card:hover .person-photo img { transform: scale(1.04); }
+.person-photo.is-theme { position: relative; }
+.person-photo.is-theme::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 -40px 40px -30px rgba(0, 0, 0, .25); }
+.person-initials { display: grid; place-items: center; width: 100%; height: 100%; font-family: var(--serif); font-size: 2.6rem; color: #fff; background: var(--team, var(--muted)); }
+.person-card-name { margin: .7rem 0 .1rem; font-family: var(--font); font-size: .98rem; font-weight: 650; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--navy); }
+.person-card-name a { color: inherit; text-decoration: none; }
+.person-card-name a:hover { color: var(--brand); text-decoration: underline; }
+.person-card-role { margin: 0; font-size: .8rem; color: var(--muted); }
+.person-card-topic { margin: .25rem 0 0; font-size: .78rem; line-height: 1.35; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.person-card-links { margin: .35rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center; }
+.person-mail { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 600; text-decoration: none; color: var(--brand); }
+.person-mail .icon { width: 16px; height: 16px; }
+.person-mail:hover span { text-decoration: underline; }
+
+/* Colonne de droite : vignettes et noms sur deux lignes */
+.avatar-thumb { width: 40px; height: 40px; border-radius: 10px; font-size: .72rem; grid-row: auto; flex: none; letter-spacing: 0; }
+.avatar.is-theme img { filter: saturate(1.05); }
+.aside-person { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.aside-first { font-size: .84rem; color: var(--ink-soft); }
+.aside-person .nom { font-weight: 650; font-size: .86rem; letter-spacing: .02em; overflow-wrap: anywhere; }
+.aside-members a { gap: .7rem; padding: .3rem .35rem; }
