@@ -30,37 +30,76 @@
       }
     });
   }
-  document.querySelectorAll(".sub-toggle").forEach(function (b) {
-    var li = b.closest(".has-sub");
-    // Après Échap, le sous-menu reste fermé jusqu'à ce que le focus ou la souris quitte l'élément
-    var reset = function (e) {
-      if (!e.relatedTarget || !li.contains(e.relatedTarget)) { li.classList.remove("esc-closed"); }
-    };
-    li.addEventListener("focusout", reset);
-    li.addEventListener("mouseleave", function () { li.classList.remove("esc-closed"); });
+  // ---------------------------------------------------------------------------
+  // Menus déroulants
+  // Bureau : ouverture au survol (fermeture avec un court délai pour traverser l'espace vers le panneau),
+  // au clic et au clavier (Entrée / Espace / flèche bas) ; une seule rubrique ouverte ; un clic sur une
+  // rubrique déjà ouverte par le survol ne la referme pas. Mobile : simple accordéon au toucher.
+  // ---------------------------------------------------------------------------
+  var desktop = window.matchMedia("(min-width: 1101px)");
+  var menus = Array.prototype.slice.call(document.querySelectorAll(".main-nav .has-sub"));
+  var closeTimer = null;
+  function setOpen(li, open) {
+    li.classList.toggle("open", open);
+    var b = li.querySelector(".sub-toggle");
+    if (b) { b.setAttribute("aria-expanded", open ? "true" : "false"); }
+    if (!open) { li.removeAttribute("data-via"); }
+  }
+  function openOnly(li, via) {
+    menus.forEach(function (o) { if (o !== li) { setOpen(o, false); } });
+    setOpen(li, true);
+    li.setAttribute("data-via", via);
+  }
+  menus.forEach(function (li) {
+    var b = li.querySelector(".sub-toggle");
+    var links = function () { return Array.prototype.slice.call(li.querySelectorAll(".submenu a")); };
+    li.addEventListener("mouseenter", function () {
+      if (!desktop.matches) { return; }
+      clearTimeout(closeTimer);
+      if (!li.classList.contains("open")) { openOnly(li, "hover"); }
+    });
+    li.addEventListener("mouseleave", function () {
+      if (!desktop.matches) { return; }
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(function () { setOpen(li, false); }, 220);
+    });
     b.addEventListener("click", function () {
-      li.classList.remove("esc-closed");
-      // une seule rubrique ouverte à la fois
-      document.querySelectorAll(".has-sub.open").forEach(function (other) {
-        if (other !== li) {
-          other.classList.remove("open");
-          var ob = other.querySelector(".sub-toggle");
-          if (ob) { ob.setAttribute("aria-expanded", "false"); }
-        }
-      });
-      var open = li.classList.toggle("open");
-      b.setAttribute("aria-expanded", open ? "true" : "false");
+      var isOpen = li.classList.contains("open");
+      if (isOpen && desktop.matches && li.getAttribute("data-via") === "hover") {
+        li.setAttribute("data-via", "click");          // déjà ouvert par le survol : on le garde ouvert
+        return;
+      }
+      if (isOpen) { setOpen(li, false); } else { openOnly(li, "click"); }
+    });
+    b.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        e.stopPropagation();
+        openOnly(li, "key");
+        var l = links();
+        if (l[0]) { l[0].focus(); }
+      }
+    });
+    li.addEventListener("keydown", function (e) {          // flèches haut / bas dans le panneau
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") { return; }
+      var l = links();
+      var k = l.indexOf(document.activeElement);
+      if (k < 0) { return; }
+      e.preventDefault();
+      l[(k + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus();
+    });
+    li.addEventListener("focusout", function (e) {        // le focus quitte la rubrique : on la ferme
+      if (desktop.matches && (!e.relatedTarget || !li.contains(e.relatedTarget)) && li.getAttribute("data-via") !== "hover") {
+        setOpen(li, false);
+      }
     });
   });
   document.addEventListener("click", function (e) {
-    document.querySelectorAll(".has-sub.open").forEach(function (li) {
-      if (!li.contains(e.target)) { li.classList.remove("open"); }
-    });
+    menus.forEach(function (li) { if (!li.contains(e.target)) { setOpen(li, false); } });
   });
-  // Clavier : Échap ferme le sous-menu « Équipes » ou le menu mobile et rend le focus au bouton
+  // Clavier : Échap ferme le menu mobile, ou la rubrique ouverte, et rend le focus au bouton
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") { return; }
-    // Menu mobile ouvert : on le ferme entièrement
     if (nav && nav.classList.contains("open")) {
       nav.classList.remove("open");
       toggle.setAttribute("aria-expanded", "false");
@@ -68,14 +107,13 @@
       toggle.focus();
       return;
     }
-    // Bureau : on ferme le sous-menu dans lequel se trouve le focus
-    var li = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".has-sub") : null;
-    if (li) {
-      var b = li.querySelector(".sub-toggle");
-      li.classList.remove("open");
-      li.classList.add("esc-closed"); // masque le sous-menu malgré :focus-within (voir style.css)
-      if (b) { b.setAttribute("aria-expanded", "false"); b.focus(); }
-    }
+    menus.forEach(function (li) {
+      if (li.classList.contains("open")) {
+        var hadFocus = li.contains(document.activeElement);
+        setOpen(li, false);
+        if (hadFocus) { li.querySelector(".sub-toggle").focus(); }
+      }
+    });
   });
 
   // Images : si le fichier local n'a pas encore été récupéré, on affiche la copie archivée.
