@@ -652,7 +652,7 @@ def theses_registry(members):
     defended = sorted([t for t in data["theses"] if t["statut"] == "soutenue" and t["soutenance"] >= "2019"],
                       key=lambda t: t["soutenance"], reverse=True)
     return ('<p class="note">D\'après <a href="https://theses.fr/">theses.fr</a>, le registre national des thèses (ABES), '
-            'mis à jour chaque jour (dernière mise à jour : %s).</p>\n'
+            'dernière mise à jour : %s.</p>\n'
             '<h2 id="theses-en-cours" style="margin-top:1rem">Thèses en cours <span class="count">(%d)</span></h2>\n'
             '<ul class="these-list">%s</ul>\n'
             '<h2 id="theses-soutenues">Thèses soutenues depuis 2019 <span class="count">(%d)</span></h2>\n<ul class="these-list">%s</ul>'

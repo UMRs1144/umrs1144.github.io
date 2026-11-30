@@ -42,9 +42,9 @@ le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
 | **Actualités** | Page Actualités et les trois cartes de l'accueil. Case *Événement* : la page Colloques et séminaires. Catégorie *Annonce* : la page Rejoindre l'unité. |
 | **Intranet** | Lien vers l'espace de dépôt de documents (Fichiers, La Suite numérique) et raccourcis de la page Intranet. |
 
-Doctorants : la liste suit theses.fr (registre national des thèses). Les nouveaux doctorants inscrits
-apparaissent chaque jour dans la page Thèses et soutenances ; pour leur créer une fiche dans l'annuaire,
-lancer `scripts/sync_doctorants.py` (voir le README) ou créer la fiche ici (catégorie *Doctorant*).
+Doctorants : la liste suit theses.fr (registre national des thèses). Le registre se met à jour depuis un
+ordinateur (`scripts/fetch_theses.py` puis `scripts/sync_doctorants.py`, voir le README), par exemple une fois
+par mois ; on peut aussi créer une fiche ici (catégorie *Doctorant*).
 
 Le texte des actualités et des présentations s'écrit en Markdown simple :
 `**gras**`, `*italique*`, `[lien](https://…)`, listes avec `- `, intertitres avec `## `.
