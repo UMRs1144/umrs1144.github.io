@@ -200,6 +200,14 @@ details.fold li .name { font-weight: 650; }
 details.fold li .date { color: var(--muted); white-space: nowrap; }
 details.fold h3, details.fold h4 { margin: 1rem 0 .2rem; font-size: .9rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 
+/* Liste de publications (publications-equipe-2.html) */
+.year-nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1.2rem 0 .4rem; }
+.year-nav a { padding: .2rem .75rem; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 600; font-size: .9rem; background: #fff; }
+.year-nav a:hover { background: var(--accent-soft); }
+.pubs h2 { scroll-margin-top: 90px; }
+.pub-list { padding-left: 1.6rem; }
+.pub-list li { margin-bottom: .75rem; font-size: .94rem; line-height: 1.55; overflow-wrap: anywhere; }
+
 /* Figures */
 figure.fig { margin: 1.6rem 0; }
 figure.fig img { border-radius: 12px; border: 1px solid var(--line); }
