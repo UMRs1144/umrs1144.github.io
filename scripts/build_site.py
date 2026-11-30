@@ -464,8 +464,46 @@ def team_role(m):
 
 
 def featured(t):
-    """Featured publications band (filled in step 5); nothing when the team has none."""
-    return ""
+    """'Publications phares': dark band with the key figure (open-access licence, credited) on the left and the
+    title, authors, journal and verbatim abstract on the right. Several entries form a carousel; none, nothing."""
+    pubs = [p for p in t["publications_phares"] if p.get("titre") and p.get("lien")]
+    if not pubs:
+        return ""
+
+    def slide(p, i):
+        lang = p.get("langue") or "en"
+        fig = ""
+        if p.get("figure"):
+            credit = "%s%s, %s, %s. %s" % (
+                esc(p.get("figure_label") or "Figure") + " · " if p.get("figure_label") else "",
+                esc(p.get("auteurs_courts") or ""), esc(p.get("revue") or ""), esc(str(p.get("annee") or "")),
+                '<a href="%s" rel="license">%s</a>' % (esc(p["licence_url"]), esc(p.get("licence") or "Licence"))
+                if p.get("licence_url") else esc(p.get("licence") or ""))
+            fig = ('<figure class="featured-figure"><a href="%s" title="Agrandir la figure">%s</a>'
+                   '<figcaption>%s</figcaption></figure>'
+                   % (esc(p["figure"]), picture(p["figure"], p.get("figure_alt") or "Figure clé de l'article", lazy=i > 0), credit))
+        meta = " · ".join(x for x in (esc(p.get("revue") or ""), esc(str(p.get("annee") or ""))) if x)
+        return ('<article class="carousel-slide featured-slide">%s<div class="featured-text">'
+                '<p class="featured-meta">%s</p><h3 lang="%s">%s</h3><p class="featured-authors">%s</p>'
+                '<div class="featured-abstract" lang="%s"><p class="featured-abstract-title">Abstract</p>%s</div>'
+                '<p class="featured-actions"><a class="btn btn-light" href="%s">Lire l\'article</a>%s</p></div></article>'
+                % (fig, meta, lang, esc(p["titre"]), esc(p.get("auteurs") or ""), lang, md(esc(p.get("resume") or "")),   # external text: escaped, only **bold** kept
+                   esc(p["lien"]), ' <a class="featured-pubmed" href="https://pubmed.ncbi.nlm.nih.gov/%s/">PubMed</a>' % esc(p["pmid"]) if p.get("pmid") else ""))
+
+    slides = "".join(slide(p, i) for i, p in enumerate(pubs))
+    if len(pubs) > 1:
+        body = ('<section class="carousel featured-carousel" data-carousel aria-roledescription="carrousel" aria-label="Publications phares de l\'équipe %d">'
+                '<div class="carousel-track" tabindex="0">%s</div>'
+                '<div class="carousel-controls js-only"><button type="button" class="carousel-prev" aria-label="Publication précédente">'
+                '<span aria-hidden="true">&#8249;</span></button><div class="carousel-dots"></div>'
+                '<button type="button" class="carousel-next" aria-label="Publication suivante"><span aria-hidden="true">&#8250;</span></button></div>'
+                '<p class="visually-hidden carousel-status" aria-live="polite"></p></section>' % (t["num"], slides))
+    else:
+        body = '<div class="carousel featured-carousel single"><div class="carousel-track">%s</div></div>' % slides
+    return ('<section class="featured-band t%d" aria-labelledby="publications-phares"><div class="container">'
+            '<h2 id="publications-phares">Publications phares</h2>'
+            '<p class="featured-note">Articles en accès ouvert dont un membre de l\'équipe est premier ou dernier auteur.</p>%s</div></section>'
+            % (t["num"], body))
 
 
 def team_aside(t, members):

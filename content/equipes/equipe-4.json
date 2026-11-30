@@ -68,5 +68,54 @@
       "ajustement": "couvrir"
     }
   ],
-  "publications_phares": []
+  "publications_phares": [
+    {
+      "titre": "The localization, origin, and impact of platelets in the tumor microenvironment are tumor type-dependent",
+      "auteurs": "Le Chapelain O, Jadoui S, Gros A, Barbaria S, Benmeziane K, Ollivier V, Dupont S, Solo Nomenjanahary M, Mavouna S, Rogozarski J, Mawhin MA, Caligiuri G, Delbosc S, Porteu F, Nieswandt B, Mangin PH, Boulaftali Y, Ho-Tin-Noé B",
+      "auteurs_courts": "Le Chapelain et al.",
+      "revue": "Journal of experimental & clinical cancer research : CR",
+      "annee": 2024,
+      "lien": "https://doi.org/10.1186/s13046-024-03001-2",
+      "pmid": "38493157",
+      "langue": "en",
+      "resume": "**Background** How platelets interact with and influence the tumor microenvironment (TME) remains poorly characterized.\n\n**Methods** We compared the presence and participation of platelets in the TME of two tumors characterized by highly different TME, PyMT AT-3 mammary tumors and B16F1 melanoma.\n\n**Results** We show that whereas firmly adherent platelets continuously line tumor vessels of both AT-3 and B16F1 tumors, abundant extravascular stromal clusters of platelets from thrombopoietin-independent origin were present only in AT-3 mammary tumors. We further show that platelets influence the angiogenic and inflammatory profiles of AT-3 and B16F1 tumors, though with very different outcomes according to tumor type. Whereas thrombocytopenia increased bleeding in both tumor types, it further caused severe endothelial degeneration associated with massive vascular leakage, tumor swelling, and increased infiltration of cytotoxic cells, only in AT-3 tumors.\n\n**Conclusions** These results indicate that while platelets are integral components of solid tumors, their localization and origin in the TME, as well as their impact on its shaping, are tumor type-dependent.\n\n**Supplementary Information** The online version contains supplementary material available at 10.1186/s13046-024-03001-2.",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "figure": "assets/img/publications/equipe-4-pmc10944607.jpg",
+      "figure_label": "Fig. 1",
+      "figure_alt": "Fig. 1 de l'article : Inflammatory profiles of AT-3 mammary tumors and B16F1 melanoma. AT-3 and B16F1 tumors were grown in C57BL/6 mice for 21 days and 14 days, respectively. (A) Comparative heatmap showing cytokines and chemokines expressed"
+    },
+    {
+      "titre": "Traumatic Brain Injury: An Age-Dependent View of Post-Traumatic Neuroinflammation and Its Treatment",
+      "auteurs": "Delage C, Taib T, Mamma C, Lerouet D, Besson VC",
+      "auteurs_courts": "Delage et al.",
+      "revue": "Pharmaceutics",
+      "annee": 2021,
+      "lien": "https://doi.org/10.3390/pharmaceutics13101624",
+      "pmid": "34683918",
+      "langue": "en",
+      "resume": "Traumatic brain injury (TBI) is a leading cause of death and disability all over the world. TBI leads to (1) an inflammatory response, (2) white matter injuries and (3) neurodegenerative pathologies in the long term. In humans, TBI occurs most often in children and adolescents or in the elderly, and it is well known that immune responses and the neuroregenerative capacities of the brain, among other factors, vary over a lifetime. Thus, age-at-injury can influence the consequences of TBI. Furthermore, age-at-injury also influences the pharmacological effects of drugs. However, the post-TBI inflammatory, neuronal and functional consequences have been mostly studied in experimental young adult animal models. The specificity and the mechanisms underlying the consequences of TBI and pharmacological responses are poorly understood in extreme ages. In this review, we detail the variations of these age-dependent inflammatory responses and consequences after TBI, from an experimental point of view. We investigate the evolution of microglial, astrocyte and other immune cells responses, and the consequences in terms of neuronal death and functional deficits in neonates, juvenile, adolescent and aged male animals, following a single TBI. We also describe the pharmacological responses to anti-inflammatory or neuroprotective agents, highlighting the need for an age-specific approach to the development of therapies of TBI.",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "figure": "assets/img/publications/equipe-4-pmc8537402.jpg",
+      "figure_label": "Figure 1",
+      "figure_alt": "Figure 1 de l'article : Rats’ and mice’ age correspondence with humans, based on brain and metabolism development, and sexual maturation. The brain developmental period occurs during the first three post-natal weeks, with the main brain growth-"
+    },
+    {
+      "titre": "Microglia and Neuroinflammation: What Place for P2RY12?",
+      "auteurs": "Gómez Morillas A, Besson VC, Lerouet D",
+      "auteurs_courts": "Gómez Morillas et al.",
+      "revue": "International journal of molecular sciences",
+      "annee": 2021,
+      "lien": "https://doi.org/10.3390/ijms22041636",
+      "pmid": "33561958",
+      "langue": "en",
+      "resume": "Microglia are immune brain cells involved in neuroinflammation. They express a lot of proteins on their surface such as receptors that can be activated by mediators released in the microglial environment. Among these receptors, purinergic receptor expression could be modified depending on the activation status of microglia. In this review, we focus on P2Y receptors and more specifically on P2RY12 that is involved in microglial motility and migration, the first step of neuroinflammation process. We describe the purinergic receptor families, P2RY12 structure, expression and physiological functions. The pharmacological and genetic tools for studying this receptor are detailed thereafter. Last but not least, we report the contribution of microglial P2RY12 to neuroinflammation in acute and chronic brain pathologies in order to better understand P2RY12 microglial role.",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "figure": "assets/img/publications/equipe-4-pmc7915979.jpg",
+      "figure_label": "Figure 1",
+      "figure_alt": "Figure 1 de l'article : Schematic secondary structure of P2RY12. P2RY12 is composed of seven α-transmembrane domains connected by three extra- and intracellular loops. There are four extracellular cysteines (Cys) at positions 17, 97, 175, and 2"
+    }
+  ]
 }

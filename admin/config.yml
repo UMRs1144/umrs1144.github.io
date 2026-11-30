@@ -162,6 +162,28 @@ collections:
       - { name: flux, label: "Flux RSS PubMed de l'équipe", widget: string, required: false }
       - { name: illustration, label: Illustration, widget: image, hint: "Image horizontale (16/9), 720 px de large environ." }
       - { name: logo, label: "Logo de l'équipe", widget: image, required: false, hint: "Image carrée, 480 px environ." }
+      - name: publications_phares
+        label: Publications phares
+        label_singular: Publication
+        widget: list
+        required: false
+        summary: "{{fields.annee}} · {{fields.titre}}"
+        hint: "Figure : uniquement si la licence de l'article le permet (Creative Commons), avec le crédit. Résumé : copié tel quel, sans traduction."
+        fields:
+          - { name: titre, label: Titre (langue d'origine), widget: string }
+          - { name: auteurs, label: Auteurs, widget: text }
+          - { name: auteurs_courts, label: "Auteurs, forme courte (crédit de la figure)", widget: string, required: false }
+          - { name: revue, label: Revue, widget: string }
+          - { name: annee, label: Année, widget: number, value_type: int }
+          - { name: lien, label: "Lien (DOI)", widget: string }
+          - { name: pmid, label: PMID, widget: string, required: false }
+          - { name: langue, label: "Langue du titre et du résumé (en, fr)", widget: string, default: en, required: false }
+          - { name: resume, label: Résumé (verbatim), widget: markdown }
+          - { name: figure, label: Figure clé, widget: image, required: false }
+          - { name: figure_label, label: "Numéro de la figure (ex. Figure 1)", widget: string, required: false }
+          - { name: figure_alt, label: "Description de la figure (accessibilité)", widget: string, required: false }
+          - { name: licence, label: "Licence (ex. CC BY 4.0)", widget: string, required: false }
+          - { name: licence_url, label: Lien de la licence, widget: string, required: false }
       - name: diaporama
         label: "Diaporama (haut de la page d'équipe)"
         label_singular: Image
@@ -170,7 +192,7 @@ collections:
         summary: "{{fields.legende}}"
         fields:
           - { name: image, label: Image, widget: image }
-          - { name: legende, label: Légende, widget: string, required: false }
+          - { name: legende, label: "Légende (affichée sur l'image)", widget: string, required: false, hint: "Texte affiché en bas de l'image et lu par les lecteurs d'écran. Laisser vide pour ne rien afficher." }
           - { name: conceptuelle, label: "Illustration conceptuelle (image générée, pas une photo)", widget: boolean, default: false, required: false }
           - name: ajustement
             label: Cadrage
