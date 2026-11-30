@@ -98,31 +98,36 @@
       "image": "assets/img/equipes/equipe-2/photo-laboratoire.jpg",
       "legende": "L'équipe 2 au laboratoire",
       "conceptuelle": false,
-      "ajustement": "couvrir"
+      "ajustement": "couvrir",
+      "point_focal": "centre"
     },
     {
       "image": "assets/img/equipes/equipe-2/photo-gateau.jpg",
-      "legende": "L'équipe 2 réunie autour d'un gâteau",
+      "legende": "Anniversaire de Camélia et Guitta :)",
       "conceptuelle": false,
-      "ajustement": "contenir"
+      "ajustement": "contenir",
+      "point_focal": "centre"
     },
     {
       "image": "assets/img/equipes/equipe-2/photo-blouses.jpg",
-      "legende": "L'équipe 2 en blouse au laboratoire",
+      "legende": "L'équipe 2 à la paillasse !",
       "conceptuelle": false,
-      "ajustement": "contenir"
+      "ajustement": "contenir",
+      "point_focal": "centre"
     },
     {
       "image": "assets/img/equipes/equipe-2/photo-paillasses.jpg",
-      "legende": "L'équipe 2 en blouse entre les paillasses",
+      "legende": "L'équipe 2 au frais !",
       "conceptuelle": false,
-      "ajustement": "contenir"
+      "ajustement": "contenir",
+      "point_focal": "centre"
     },
     {
       "image": "assets/img/equipes/equipe-2/photo-balance.jpg",
-      "legende": "L'équipe 2 en reflet dans le plateau d'une balance de laboratoire",
+      "legende": "L'équipe 2 ça balance !",
       "conceptuelle": false,
-      "ajustement": "contenir"
+      "ajustement": "contenir",
+      "point_focal": "centre"
     }
   ],
   "publications_phares": []
