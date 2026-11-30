@@ -1,5 +1,7 @@
 # Publie le site sur GitHub Pages à chaque modification de la branche main.
 # Avant la publication, les images et PDF manquants sont récupérés depuis archive.org.
+# Deux étapes séparées (préparation puis publication), comme dans le modèle officiel de GitHub :
+# la publication attend que l'archive du site soit bien enregistrée.
 name: Publier le site
 
 on:
@@ -14,14 +16,11 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Récupérer les images et documents archivés
@@ -31,5 +30,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
