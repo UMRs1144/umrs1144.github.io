@@ -2,6 +2,24 @@
 (function () {
   // Signale que JavaScript est actif (les filtres et la recherche ne s'affichent qu'alors)
   document.documentElement.classList.add("js");
+  // Light is the default. Keep the visible theme and the toggle state in sync.
+  var themeButton = document.querySelector(".theme-toggle");
+  if (themeButton) {
+    var root = document.documentElement;
+    function applyTheme(dark) {
+      root.dataset.theme = dark ? "dark" : "light";
+      themeButton.setAttribute("aria-pressed", String(dark));
+    }
+    applyTheme(root.dataset.theme === "dark");
+    themeButton.hidden = false;
+    themeButton.addEventListener("click", function () {
+      applyTheme(root.dataset.theme !== "dark");
+      try { localStorage.setItem("umrs1144-theme", root.dataset.theme); } catch {}
+    });
+    window.addEventListener("storage", function (event) {
+      if (event.key === "umrs1144-theme" || event.key === null) applyTheme(event.newValue === "dark");
+    });
+  }
   var ARCHIVE = "https://web.archive.org/web/2026";
   var ORIGIN = "https://www.umrs1144.com/uploaded/";
 

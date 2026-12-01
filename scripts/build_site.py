@@ -137,6 +137,10 @@ def stamp_assets(text):
 def write(rel, text):
     path = os.path.join(ROOT, rel)
     if rel.endswith(".html"):
+        # Apply the saved theme before CSS paints, including on nested member pages.
+        if 'assets/css/style.css' in text and 'data-theme-init' not in text:
+            init = '<script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>'
+            text = text.replace('<link rel="stylesheet"', init + '\n<link rel="stylesheet"', 1)
         text = stamp_assets(text)
     old = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else None
     if old != text:
