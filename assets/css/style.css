@@ -1043,3 +1043,30 @@ details.fold { background: var(--surface); }
 
 }
 }
+
+/* The homepage team portraits share a dark editorial palette in both themes. */
+.team-features {
+  --t1: #deb5ee;
+  --t2: #90ddd5;
+  --t3: #ffc48d;
+  --t4: #ffa9aa;
+  --t5: #a7cefa;
+}
+.team-features .team-feature {
+  --navy: #fff6ed;
+  --ink-soft: #e5d8db;
+  --muted: #cebcc2;
+  --line: #604750;
+  background: linear-gradient(145deg, #432431, #261b22 70%);
+  color: var(--ink-soft);
+  border-color: #583a48;
+  box-shadow: 0 8px 22px rgb(42 12 24 / 14%);
+}
+.team-features .tf-badge {
+  color: #281c24;
+  border-color: #38252f;
+}
+.team-features .team-feature:is(:hover, :focus-visible) {
+  border-color: var(--team);
+  box-shadow: 0 14px 32px rgb(42 12 24 / 22%);
+}
