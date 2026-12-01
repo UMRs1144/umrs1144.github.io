@@ -15,6 +15,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=c00fef9ff6">
+<link rel="stylesheet" href="assets/css/agenda.css">
+<script type="module" src="assets/js/agenda.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -149,6 +151,24 @@
 <section class="block">
   <div class="container">
     <div class="section-head"><div><p class="eyebrow">Vie de l'unité</p><h2>Actualités</h2></div><a href="actualites.html">Toutes les actualités →</a></div>
+    <section class="defense-agenda" hidden aria-label="Agenda des soutenances">
+      <div class="agenda-calendar" aria-hidden="true">
+        <div class="agenda-month" data-agenda="month"></div>
+        <div class="agenda-grid agenda-week"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="agenda-grid" data-agenda="days"></div>
+      </div>
+      <div>
+        <article class="agenda-bubble" data-agenda="bubble">
+          <time data-agenda="when"></time><h3 data-agenda="name"></h3>
+          <p data-agenda="topic"></p><small class="agenda-room" data-agenda="room"></small>
+        </article>
+        <div class="agenda-controls" data-agenda="controls">
+          <small data-agenda="count"></small><button type="button" data-agenda="prev" aria-label="Soutenance précédente">←</button>
+          <button type="button" data-agenda="pause">Pause</button>
+          <button type="button" data-agenda="next" aria-label="Soutenance suivante">→</button>
+        </div>
+      </div>
+    </section>
     <!-- actualites:accueil:debut -->
 <div class="grid grid-3"><a class="card news-card" href="actualites.html#seminaire-equipe-1-2026" style="text-decoration:none;color:inherit">
   <div class="thumb"><picture><source srcset="assets/img/news-224.webp" type="image/webp"><img src="assets/img/news-224.jpg" width="800" height="600" loading="lazy" alt="Séminaire de l&#x27;équipe 1"></picture></div>
