@@ -447,9 +447,12 @@
   // Publications phares : un résumé long est replié (fondu) avec un bouton « Lire la suite ».
   // Sans JavaScript, le résumé reste dans une zone défilante.
   // ---------------------------------------------------------------------------
-  document.querySelectorAll(".featured-abstract").forEach(function (box) {
-    box.classList.add("is-clamped");
-    if (box.scrollHeight <= box.clientHeight + 4) {     // texte court : rien à replier
+  // Toutes les classes d'abord, puis toutes les mesures : un seul calcul de mise en page pour la page.
+  var abstracts = Array.prototype.slice.call(document.querySelectorAll(".featured-abstract"));
+  abstracts.forEach(function (box) { box.classList.add("is-clamped"); });
+  var tall = abstracts.map(function (box) { return box.scrollHeight > box.clientHeight + 4; });
+  abstracts.forEach(function (box, k) {
+    if (!tall[k]) {                                     // texte court : rien à replier
       box.classList.remove("is-clamped");
       return;
     }
@@ -477,7 +480,8 @@
   // Bouton « retour en haut » : seulement sur les pages longues (plus de trois écrans),
   // visible après un écran et demi de défilement.
   // ---------------------------------------------------------------------------
-  (function () {
+  // Mis en place après le chargement complet : la hauteur de la page n'est lue qu'une fois, hors du démarrage.
+  window.addEventListener("load", function () {
     if (document.documentElement.scrollHeight < window.innerHeight * 3) { return; }
     var en = (document.documentElement.lang || "fr").slice(0, 2) === "en";
     var btn = document.createElement("button");
@@ -501,7 +505,7 @@
       if (home) { home.focus({ preventScroll: true }); }
     });
     update();
-  })();
+  });
 
   var y = document.getElementById("year");
   if (y) { y.textContent = new Date().getFullYear(); }
