@@ -420,9 +420,10 @@ def hero_planet():
     )
     return "".join((
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 440 400" width="440" height="400">',
-        '<defs><radialGradient id="ha-glow">',
-        '<stop stop-color="#f2c4cf" stop-opacity=".36"/>',
-        '<stop offset=".58" stop-color="#f2c4cf" stop-opacity=".20"/>',
+        '<defs><radialGradient id="ha-glow" fx="36%" fy="42%">',
+        '<stop stop-color="#f2c4cf" stop-opacity=".47"/>',
+        '<stop offset=".32" stop-color="#f2c4cf" stop-opacity=".33"/>',
+        '<stop offset=".72" stop-color="#f2c4cf" stop-opacity=".065"/>',
         '<stop offset="1" stop-color="#f2c4cf" stop-opacity="0"/></radialGradient></defs>',
         "<style>%s%s</style>" % (ring_css(), motion),
         '<ellipse cx="220" cy="220" rx="217" ry="196" fill="url(#ha-glow)"/>',
