@@ -962,7 +962,38 @@ def contact_button(m):
     return '<a class="btn btn-outline" href="contact.html">%sContacter l\'unité</a>' % (SVG % INTRANET_ICONS["courrier"])
 
 
-def member_main(m, teams, members, feeds):
+def orcid_bibliography(identifier, record):
+    """Render the complete bibliography as native year disclosures, usable without JavaScript."""
+    works = record["works"]
+    source = f'<a href="https://orcid.org/{identifier}">ORCID</a>'
+    checked = "/".join(reversed(record["checked"].split("-")))
+    years = {}
+    for work in works:
+        years.setdefault(work["date"][:4] or "Sans date", []).append(work)
+    if not years:
+        return (f'<section class="orcid-works"><h2>Publications sur ORCID</h2>'
+                f'<p>Aucune publication publique recensée sur {source} au {checked}.</p></section>')
+    total = len(works)
+    label = "référence" if total == 1 else "références"
+    parts = [f'<section class="orcid-works"><h2>Publications</h2>'
+             f'<p class="works-source">{total} {label} sur {source} · Relevé du {checked}</p>']
+    if total > 10:
+        parts.append('<div class="works-filter" hidden><label for="work-query">Rechercher dans les publications</label>'
+                     '<input id="work-query" type="search" placeholder="Titre, revue ou année">'
+                     '<span role="status" class="filter-count"></span></div>')
+    for i, (year, entries) in enumerate(years.items()):
+        opened = " open" if i == 0 else ""
+        count = len(entries)
+        parts.append(f'<details class="works-year"{opened}><summary>{esc(year)}'
+                     f'<small>{count} {"référence" if count == 1 else "références"}</small></summary><ul>')
+        for work in entries:
+            journal = f'<cite>{esc(work["journal"])}</cite>' if work["journal"] else ""
+            parts.append(f'<li><a href="{esc(work["url"])}">{esc(work["title"])}</a>{journal}</li>')
+        parts.append("</ul></details>")
+    return "".join(parts) + "</section>"
+
+
+def member_main(m, teams, members, feeds, orcid_records):
     team = next((t for t in teams if str(t["num"]) == m["equipe"]), None)
     grade_title = GRADES.get(m["grade"], "")
     grade_line = ("%s (%s)" % (grade_title, m["grade"]) if grade_title else m["grade"]) or CATEGORIES.get(m["categorie"], "")
@@ -991,18 +1022,22 @@ def member_main(m, teams, members, feeds):
             '\n<p>Direction de thèse : %s.%s</p>' % (esc(m["direction_these"]),
                                                     ' Source : <a href="%s">theses.fr</a>, registre national des thèses.' % esc(m["these_url"]) if m["these_url"] else "")
             if m["direction_these"] else ""))
-    body.append('<h2%s>Publications récentes</h2>' % ("" if body else ' style="margin-top:0"'))
-    if pubs:
-        body.append('<ul class="pubfeed-list">%s</ul>\n<p class="note">D\'après les flux PubMed des équipes de l\'unité (mise à jour quotidienne).%s</p>'
-                    % ("".join('<li class="t%s"><a class="pub-title" href="%s">%s</a><span class="pub-authors">%s%s</span>'
-                               '<span class="pub-meta">%s · %s</span></li>'
-                               % (m["equipe"] or "0", esc(a["lien"]), esc(a["titre"]), esc(", ".join(a.get("auteurs", []))),
-                                  " et al." if a.get("et_al") else "", esc(a.get("revue", "")), esc(a.get("date", "")[8:10] + "/" + a.get("date", "")[5:7] + "/" + a.get("date", "")[:4]))
-                               for a in pubs),
-                       " Liste complète sur le profil ORCID." if m["orcid"] else ""))
-    else:
-        body.append('<p class="note">Aucune publication récente trouvée dans les flux PubMed de l\'unité.%s</p>'
-                    % (' Voir le <a href="https://orcid.org/%s">profil ORCID</a>.' % m["orcid"] if m["orcid"] else ""))
+    record = orcid_records.get(m["orcid"])
+    if record is not None:
+        body.append(orcid_bibliography(m["orcid"], record))
+    if not record or not record["works"]:
+        body.append('<h2%s>Publications récentes</h2>' % ("" if body else ' style="margin-top:0"'))
+        if pubs:
+            body.append('<ul class="pubfeed-list">%s</ul>\n<p class="note">D\'après les flux PubMed des équipes de l\'unité (mise à jour quotidienne).%s</p>'
+                        % ("".join('<li class="t%s"><a class="pub-title" href="%s">%s</a><span class="pub-authors">%s%s</span>'
+                                   '<span class="pub-meta">%s · %s</span></li>'
+                                   % (m["equipe"] or "0", esc(a["lien"]), esc(a["titre"]), esc(", ".join(a.get("auteurs", []))),
+                                      " et al." if a.get("et_al") else "", esc(a.get("revue", "")), esc(a.get("date", "")[8:10] + "/" + a.get("date", "")[5:7] + "/" + a.get("date", "")[:4]))
+                                   for a in pubs),
+                           " Consulter également le profil ORCID." if m["orcid"] and record is None else ""))
+        else:
+            body.append('<p class="note">Aucune publication récente trouvée dans les flux PubMed de l\'unité.%s</p>'
+                        % (' Voir le <a href="https://orcid.org/%s">profil ORCID</a>.' % m["orcid"] if m["orcid"] and record is None else ""))
     aside = ['  <h3>Informations</h3>\n  <dl class="facts">%s%s%s%s</dl>' % (
         '<dt>Équipe</dt><dd><a href="equipe-%s.html">Équipe %s</a><br><span class="meta">%s</span></dd>' % (m["equipe"], m["equipe"], esc(team["titre"])) if team else "",
         "<dt>Statut</dt><dd>%s</dd>" % esc(grade_line) if grade_line else "",
@@ -1027,7 +1062,7 @@ def member_main(m, teams, members, feeds):
                "".join(buttons), m["equipe"] or "0", "\n".join(body), "\n".join(aside)))
 
 
-def member_page(m, teams, members, feeds, header, footer):
+def member_page(m, teams, members, feeds, header, footer, orcid_records):
     desc = ", ".join(filter(None, [m["grade"] or CATEGORIES.get(m["categorie"], ""), "équipe %s" % m["equipe"] if m["equipe"] else "", "UMR-S 1144"]))
     head = ('<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#8a1538">\n'
@@ -1040,7 +1075,10 @@ def member_page(m, teams, members, feeds, header, footer):
     h = header.replace('<li class="has-sub" data-section="laboratoire">', '<li class="has-sub is-current" data-section="laboratoire">')
     body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
             '<script src="assets/js/main.js"></script>\n</body>\n</html>\n'
-            % (h.rstrip("\n"), member_main(m, teams, members, feeds), footer.rstrip("\n")))
+            % (h.rstrip("\n"), member_main(m, teams, members, feeds, orcid_records), footer.rstrip("\n")))
+    if m["orcid"] in orcid_records:
+        head = head.replace("</head>", '<link rel="stylesheet" href="../assets/css/orcid.css">\n'
+                            '<script defer src="../assets/js/orcid.js"></script>\n</head>')
     return head + prefix_paths(body)
 
 
@@ -1108,11 +1146,12 @@ def build():
         blocks["equipe-%d:phares" % n] = featured(t)
     changed, index, sitemap, used = [], [], [], set()
     feeds = load_feeds()
+    orcid_records = load_json(os.path.join(ROOT, "assets/data/orcid.json"))
     os.makedirs(os.path.join(ROOT, "membres"), exist_ok=True)
     wanted = set()
     for m in members:
         wanted.add(m["id"] + ".html")
-        if write(member_url(m), member_page(m, teams, members, feeds, header, footer)):
+        if write(member_url(m), member_page(m, teams, members, feeds, header, footer, orcid_records)):
             changed.append(member_url(m))
     for stale in sorted(set(os.listdir(os.path.join(ROOT, "membres"))) - wanted):
         if stale.endswith(".html"):

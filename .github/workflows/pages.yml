@@ -34,6 +34,9 @@ jobs:
       - name: Mettre à jour les flux PubMed des équipes
         run: python3 scripts/fetch_feeds.py
         continue-on-error: true
+      - name: Actualiser les bibliographies publiques ORCID
+        run: python3 scripts/fetch_orcid.py
+        continue-on-error: true
       # theses.fr ne répond pas aux serveurs de GitHub (constaté le 30/11/2026) : l'étape échoue sans gravité
       # et le fichier assets/data/theses-unite.json du dépôt est conservé (mise à jour depuis un ordinateur).
       - name: Mettre à jour le registre des thèses (theses.fr)
