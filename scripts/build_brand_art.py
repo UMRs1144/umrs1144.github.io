@@ -39,12 +39,13 @@ PALETTE = {
 RING = {
     "period_s": 13.0,        # one cycle = rest + one full turn
     "rest_share": 0.46,      # share of the cycle spent still, in the logo's pose
+    "first_spin_s": 1.2,     # the first turn starts this long after the page opens
     "back_opacity": 0.26,    # the ring is paler while it passes behind the brain
     "axis_deg": -49.1,       # tilt of the spin axis (line from the swoosh tail to its tip)
     "pivot": (67.514, 147.165),   # a point of that axis, emblem source units
     # where the swoosh is cut from the right hemisphere (both are one outline in the source)
     "subpath": 1,            # index of that outline in the dark path
-    "top": 54,               # anchor where the swoosh meets the hemisphere, upper side
+    "top": 55,               # anchor where the swoosh meets the hemisphere, upper side
     "bottom": 106,           # same, lower side
     # points the cut goes through, top to bottom: it stays clear of the hemisphere's furrows
     "cut": ((112.004, 139.622), (102.305, 154.554), (86.295, 171.950)),
@@ -57,7 +58,7 @@ WINDOWS = {
     "halo_width": 4.5,       # soft outline around a lit window (courtyard source units)
     "halo_opacity": 0.3,
     "dark_share": 0.2,       # share of windows that never light up
-    "backdrop_opacity": 0.5, # strength of the lights in the large drawing behind the hero text
+    "backdrop_opacity": 0.4, # strength of the lights in the large drawing behind the hero text
     "period_s": (11.0, 29.0),   # each window gets its own cycle length in this range
     # courtyard-source.svg paths holding window shapes: index -> minimum height kept
     "layers": {9: 0.0, 14: 0.0, 23: 25.0},   # roof dormers, central pavilion, arcade arches
@@ -173,12 +174,12 @@ def ring_css():
     step = "animation-timing-function:step-end"
     swap_back, swap_front = rest + half / 2, rest + 1.5 * half      # ring seen edge-on
     return (
-        ".ring{animation:%gs linear infinite}"
+        ".ring{animation:%gs linear %.2fs infinite}"
         ".ring-front{animation-name:ha-spin,ha-front}.ring-back{opacity:0;animation-name:ha-spin,ha-back}"
         "@keyframes ha-spin{0%%{%s}%.2f%%{%s;%s}%.2f%%{%s;%s}100%%{%s}}"
         "@keyframes ha-front{0%%{opacity:1;%s}%.2f%%{opacity:0;%s}%.2f%%,100%%{opacity:1}}"
         "@keyframes ha-back{0%%{opacity:0;%s}%.2f%%{opacity:%g;%s}%.2f%%,100%%{opacity:0}}"
-        % (RING["period_s"],
+        % (RING["period_s"], RING["first_spin_s"] - RING["rest_share"] * RING["period_s"],
            pose % 1, rest, pose % 1, ease, rest + half, pose % -1, ease, pose % 1,
            step, swap_back, step, swap_front,
            step, swap_back, RING["back_opacity"], step, swap_front))
