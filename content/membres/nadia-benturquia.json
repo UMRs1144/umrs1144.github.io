@@ -1,7 +1,8 @@
 {
   "prenom": "Nadia",
   "nom": "BENTURQUIA",
-  "grade": "MCFHC",
+  "grade": "PR",
+  "libelle_grade": "Professeure des universités",
   "equipe": "2",
   "categorie": "permanent",
   "fonction": "Co-direction de l'équipe 2",

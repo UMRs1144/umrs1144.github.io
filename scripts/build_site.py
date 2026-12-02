@@ -656,7 +656,7 @@ def grade_html(m):
     g = m["grade"]
     if not g:
         return esc(CATEGORIES.get(m["categorie"], "")) if m["categorie"] in ("doctorant",) else ""
-    title = GRADES.get(g)
+    title = m.get("libelle_grade") or GRADES.get(g)
     return '<abbr title="%s">%s</abbr>' % (esc(title), esc(g)) if title else esc(g)
 
 
@@ -995,7 +995,7 @@ def orcid_bibliography(identifier, record):
 
 def member_main(m, teams, members, feeds, orcid_records):
     team = next((t for t in teams if str(t["num"]) == m["equipe"]), None)
-    grade_title = GRADES.get(m["grade"], "")
+    grade_title = m.get("libelle_grade") or GRADES.get(m["grade"], "")
     grade_line = ("%s (%s)" % (grade_title, m["grade"]) if grade_title else m["grade"]) or CATEGORIES.get(m["categorie"], "")
     eyebrow = ("Équipe %s" % m["equipe"]) if team else "UMR-S 1144"
     if m["categorie"] in CATEGORIES:
@@ -1177,7 +1177,7 @@ def build():
         index.append({"u": page, "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
     for m in members:
         index.append({"u": member_url(m), "t": m["nom_complet"], "h": ["Membres"],
-                      "x": " ".join(filter(None, [m["grade"], GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
+                      "x": " ".join(filter(None, [m["grade"], m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
     if write(os.path.join("assets", "data", "recherche.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":"))):
