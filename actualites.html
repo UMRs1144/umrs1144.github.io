@@ -16,7 +16,7 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=c00fef9ff6">
 <link rel="stylesheet" href="assets/css/agenda.css?v=2">
-<script type="module" src="assets/js/agenda.js?v=2"></script>
+<script type="module" src="assets/js/agenda.js?v=3"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -100,11 +100,11 @@
 <section class="block" style="padding-top:1rem">
   <div class="container">
     <!-- actualites:filtres:debut -->
-<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités"><button type="button" class="chip" aria-pressed="true" data-cat="">Toutes</button><button type="button" class="chip" aria-pressed="false" data-events>Événements</button><button type="button" class="chip" aria-pressed="false" data-cat="Congrès scientifiques">Congrès scientifiques</button><button type="button" class="chip" aria-pressed="false" data-cat="Publications et médias">Publications et médias</button><button type="button" class="chip" aria-pressed="false" data-cat="Annonce">Annonce</button><button type="button" class="chip" aria-pressed="false" data-cat="Hommage">Hommage</button><button type="button" class="chip" aria-pressed="false" data-eq="1">Équipe 1</button><button type="button" class="chip" aria-pressed="false" data-eq="2">Équipe 2</button></div>
+<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités"><button type="button" class="chip" aria-pressed="true" data-cat="">Toutes</button><button type="button" class="chip" aria-pressed="false" data-events>Événements</button><button type="button" class="chip" aria-pressed="false" data-cat="Vie de l’unité">Vie de l’unité</button><button type="button" class="chip" aria-pressed="false" data-cat="Congrès scientifiques">Congrès scientifiques</button><button type="button" class="chip" aria-pressed="false" data-cat="Publications et médias">Publications et médias</button><button type="button" class="chip" aria-pressed="false" data-cat="Annonce">Annonce</button><button type="button" class="chip" aria-pressed="false" data-cat="Hommage">Hommage</button><button type="button" class="chip" aria-pressed="false" data-eq="1">Équipe 1</button><button type="button" class="chip" aria-pressed="false" data-eq="2">Équipe 2</button></div>
 <!-- actualites:filtres:fin -->
 <div id="agenda-actualites">
 <!-- agenda:debut -->
-<section class="defense-agenda" hidden aria-label="Agenda des soutenances">
+<section class="defense-agenda" hidden aria-label="Agenda scientifique">
       <div class="agenda-calendar" aria-hidden="true">
         <div class="agenda-month" data-agenda="month"></div>
         <div class="agenda-grid agenda-week"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
@@ -117,9 +117,9 @@
           <p data-agenda="topic"></p><small class="agenda-room" data-agenda="room"></small>
         </article>
         <div class="agenda-controls" data-agenda="controls">
-          <small data-agenda="count"></small><button type="button" data-agenda="prev" aria-label="Soutenance précédente">←</button>
+          <small data-agenda="count"></small><button type="button" data-agenda="prev" aria-label="Événement précédent">←</button>
           <button type="button" data-agenda="pause">Pause</button>
-          <button type="button" data-agenda="next" aria-label="Soutenance suivante">→</button>
+          <button type="button" data-agenda="next" aria-label="Événement suivant">→</button>
         </div>
       </div>
     </section>
@@ -127,8 +127,15 @@
 </div>
     <p class="tool-count" id="news-count" aria-live="polite"></p>
     <!-- actualites:liste:debut -->
-<article class="news" id="seminaire-equipe-1-2026" data-categorie="Congrès scientifiques" data-equipe="1" data-event>
-  <figure><picture><source srcset="assets/img/news-224.webp" type="image/webp"><img src="assets/img/news-224.jpg" width="800" height="600" alt="Séminaire de l&#x27;équipe 1"></picture></figure>
+<article class="news" id="reunion-unite-novembre-2026" data-categorie="Vie de l’unité" data-equipe="" data-event>
+  <figure><div class="thumb placeholder" style="aspect-ratio:16/10;display:grid;place-items:center;background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">Vie de l’unité</div></figure>
+  <div>
+    <div class="meta"><span class="badge">Vie de l’unité</span><time datetime="2026-11-05">05/11/2026</time></div>
+    <h2>Réunion d’unité du 5 novembre 2026</h2>
+<p>Les membres de l’UMR-S 1144 se sont réunis le jeudi 5 novembre à 14 h. Les équipes 2 et 4 ont présenté un projet lauréat de l’appel à projets interne 2026.</p>
+  </div>
+</article><article class="news" id="seminaire-equipe-1-2026" data-categorie="Congrès scientifiques" data-equipe="1" data-event>
+  <figure><picture><source srcset="assets/img/news-224.webp" type="image/webp"><img src="assets/img/news-224.jpg" width="800" height="600" loading="lazy" alt="Séminaire de l&#x27;équipe 1"></picture></figure>
   <div>
     <div class="meta"><span class="badge">Congrès scientifiques</span><time datetime="2026-06-19">19/06/2026</time> · Équipe 1</div>
     <h2>Séminaire de l&#x27;équipe 1</h2>
