@@ -170,6 +170,10 @@ section.block.soft { background: var(--bg-soft); }
 .prose .who { color: var(--muted); font-style: italic; }
 
 .layout-aside { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 3rem; align-items: start; }
+@media (min-width: 981px) {
+  .platform-collaborations { grid-template-columns: minmax(0, 1fr) 260px; }
+}
+
 .aside-card { position: sticky; top: 96px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; font-size: .93rem; }
 .aside-card h3 { margin-top: 0; font-size: 1rem; }
 .aside-card ul { list-style: none; padding: 0; margin: 0 0 1rem; }
@@ -289,6 +293,8 @@ figure.fig figcaption { font-size: .86rem; color: var(--muted); margin-top: .55r
 @media (max-width: 980px) {
   .hero-figure { width: min(50%, 280px); margin: 0 0 max(1rem, calc(25vw - 5rem)); }
   .hero-grid, .layout-aside { grid-template-columns: 1fr; }
+  .platform-collaborations { gap: 1rem; }
+  .platform-collaborations .fig { width: min(100%, 20rem); margin: 0 auto; }
   .aside-card { position: static; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3, .info-strip { grid-template-columns: 1fr 1fr; }
