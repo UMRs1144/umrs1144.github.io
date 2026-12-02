@@ -34,21 +34,26 @@ PALETTE = {
 }
 
 # ------------------------------------------------------------------ animation
-# Ring: the black swoosh is treated as the near half of a tilted ring that spins around
-# the brain. It rests in the logo's pose, then makes one full turn.
+# Ring: the black swoosh is the visible part of a ring that circles the brain through the
+# gap between the two hemispheres. It rests in the logo's pose, slides away along its own
+# path (upwards, then out of sight behind the brain) and comes back in from the bottom.
 RING = {
-    "period_s": 13.0,        # one cycle = rest + one full turn
-    "rest_share": 0.46,      # share of the cycle spent still, in the logo's pose
+    "period_s": 9.0,         # one cycle = rest + exit + hidden + return
+    "rest_share": 0.42,      # share of the cycle spent still, in the logo's pose
+    "exit_share": 0.20,      # share spent sliding out
+    "hidden_share": 0.06,    # share spent out of sight, behind the brain
     "first_spin_s": 1.2,     # the first turn starts this long after the page opens
-    "back_opacity": 0.26,    # the ring is paler while it passes behind the brain
-    "axis_deg": -49.1,       # tilt of the spin axis (line from the swoosh tail to its tip)
-    "pivot": (67.514, 147.165),   # a point of that axis, emblem source units
+    # path the ring travels along, from its tail to the tip of its horn (emblem source units)
+    "track": ((15.79, 206.89), (32.72, 205.82), (54.27, 195.81), (75.83, 179.65), (94.30, 159.63),
+              (108.15, 138.85), (118.93, 117.30), (119.70, 102.67), (111.23, 96.06), (94.30, 100.67),
+              (77.37, 107.29)),
+    "track_width": 32,       # wide enough to cover the ring at its thickest
     # where the swoosh is cut from the right hemisphere (both are one outline in the source)
     "subpath": 1,            # index of that outline in the dark path
     "top": 55,               # anchor where the swoosh meets the hemisphere, upper side
     "bottom": 106,           # same, lower side
     # points the cut goes through, top to bottom: it stays clear of the hemisphere's furrows
-    "cut": ((112.004, 139.622), (102.305, 154.554), (86.295, 171.950)),
+    "cut": ((119.24, 132.08), (115.24, 134.39), (112.004, 139.622), (102.305, 154.554), (86.295, 171.950)),
     "tuck": (-1.1, -0.8),    # shift of the hemisphere's new edge, to sit slightly under the swoosh
 }
 # Windows: warm lights fading in and out behind the courtyard's line drawing.
@@ -148,41 +153,40 @@ def split_ring():
 
 
 def spinning_emblem(left, right):
-    """Emblem whose ring spins: back copy of the ring, brain, front copy of the ring."""
+    """Emblem whose ring travels: brain, then the ring seen through a moving mask.
+
+    The mask is a thick line drawn along the ring (RING track). Its dash is as long as the
+    line itself (pathLength="1"), so shifting the dash uncovers or hides the ring
+    progressively from one end to the other, like ink flowing along it.
+    """
     wrap = re.search(r'<g transform="[^"]*">', EMB).group(0)
     d_left = re.search(r'd="([^"]*)" fill="#C22D29"', EMB).group(1)
     ring, rest = split_ring()
-    return ('%s<g class="ring ring-back"><path d="%s" fill="%s"/></g>'
-            '<path d="%s" fill="%s" fill-rule="evenodd"/><path d="%s" fill="%s" fill-rule="evenodd"/>'
-            '<g class="ring ring-front"><path d="%s" fill="%s"/></g></g>'
-            % (wrap, ring, right, d_left, left, rest, right, ring, right))
+    track = RING["track"]
+    mask = ('<mask id="ha-ring" maskUnits="userSpaceOnUse" x="0" y="80" width="170" height="160">'
+            '<path class="ring" d="M%s%s" fill="none" stroke="#fff" stroke-width="%g" pathLength="1" '
+            'stroke-dasharray="1 1"/></mask>' % (_fmt(track[:1]), smooth_curve(track), RING["track_width"]))
+    return ('%s%s<path d="%s" fill="%s" fill-rule="evenodd"/><path d="%s" fill="%s" fill-rule="evenodd"/>'
+            '<path d="%s" fill="%s" mask="url(#ha-ring)"/></g>'
+            % (wrap, mask, d_left, left, rest, right, ring, right))
 
 
 def ring_css():
-    """CSS of the spin.
+    """CSS of the ring's journey, as shifts of the mask's dash (see spinning_emblem).
 
-    Seen from the front, a ring turning around one of its diameters is squeezed along the
-    other one by cos(angle): a scale going 1 -> -1 -> 1 with a sine easing. The front copy
-    shows while the scale is positive, the back copy (paler, under the brain) otherwise.
+    0 = ring fully shown (logo pose); -1 = it has slid out by the top; 1 = not yet back in.
+    The jump from -1 to 1 happens while nothing is visible.
     """
-    (px, py), axis = RING["pivot"], RING["axis_deg"]
     rest = 100 * RING["rest_share"]
-    half = (100 - rest) / 2
-    pose = "transform:translate(%gpx,%gpx) rotate(%gdeg) scaleY(%%s) rotate(%gdeg) translate(%gpx,%gpx)" % (
-        px, py, axis, -axis, -px, -py)
-    ease = "animation-timing-function:cubic-bezier(.37,0,.63,1)"
-    step = "animation-timing-function:step-end"
-    swap_back, swap_front = rest + half / 2, rest + 1.5 * half      # ring seen edge-on
+    out = rest + 100 * RING["exit_share"]
+    back = out + 100 * RING["hidden_share"]
     return (
-        ".ring{animation:%gs linear %.2fs infinite}"
-        ".ring-front{animation-name:ha-spin,ha-front}.ring-back{opacity:0;animation-name:ha-spin,ha-back}"
-        "@keyframes ha-spin{0%%{%s}%.2f%%{%s;%s}%.2f%%{%s;%s}100%%{%s}}"
-        "@keyframes ha-front{0%%{opacity:1;%s}%.2f%%{opacity:0;%s}%.2f%%,100%%{opacity:1}}"
-        "@keyframes ha-back{0%%{opacity:0;%s}%.2f%%{opacity:%g;%s}%.2f%%,100%%{opacity:0}}"
-        % (RING["period_s"], RING["first_spin_s"] - RING["rest_share"] * RING["period_s"],
-           pose % 1, rest, pose % 1, ease, rest + half, pose % -1, ease, pose % 1,
-           step, swap_back, step, swap_front,
-           step, swap_back, RING["back_opacity"], step, swap_front))
+        ".ring{animation:ha-orbit %gs linear %.2fs infinite}"
+        "@keyframes ha-orbit{0%%,%.2f%%{stroke-dashoffset:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}"
+        "%.2f%%{stroke-dashoffset:-1;animation-timing-function:step-end}"
+        "%.2f%%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.1,.4,.4,1)}"
+        "100%%{stroke-dashoffset:0}}"
+        % (RING["period_s"], RING["first_spin_s"] - RING["rest_share"] * RING["period_s"], rest, out, back))
 
 
 def emblem_svg(left, right, title):
