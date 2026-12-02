@@ -29,15 +29,20 @@ function render(step = 0) {
     selected = event;
     const [date, name, topic, room] = event;
     const day = new Date(date.slice(0, 10) + "T12:00:00Z");
+    field("folio").textContent = String(day.getUTCDate()).padStart(2, "0");
+    field("shortmonth").textContent = day.toLocaleDateString("fr-FR", {month:"short", timeZone:"UTC"});
     field("month").textContent = day.toLocaleDateString("fr-FR", {month:"long", year:"numeric", timeZone:"UTC"});
     const first = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1));
     const total = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth()+1, 0)).getUTCDate();
+    const marked = new Set(upcoming.filter(([start]) => start.startsWith(date.slice(0, 7)))
+      .map(([start]) => Number(start.slice(8, 10))));
     field("days").replaceChildren();
     for (let n = 1; n <= total; n++) {
       const cell = document.createElement("span");
       cell.textContent = n;
       if (n === 1) cell.style.gridColumnStart = (first.getUTCDay()+6)%7+1;
-      if (n === day.getUTCDate()) cell.className = "selected";
+      cell.classList.toggle("marked", marked.has(n));
+      cell.classList.toggle("selected", n === day.getUTCDate());
       field("days").append(cell);
     }
     field("when").textContent = day.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"}) + " · " + date.slice(11,16).replace(":", " h ");
@@ -46,7 +51,18 @@ function render(step = 0) {
     field("topic").textContent = topic;
     field("room").textContent = room + ", Faculté de pharmacie de Paris";
     field("count").textContent = (index+1) + " / " + upcoming.length;
-    if (!reduced.matches) field("bubble").animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}], {duration:350});
+    if (!reduced.matches) {
+      // Move the card in the direction of travel and turn the printed date into view.
+      field("bubble").getAnimations().forEach(animation => animation.cancel());
+      field("bubble").animate([
+        {opacity:0.65, transform:`translateX(${step < 0 ? -16 : 16}px)`},
+        {opacity:1, transform:"translateX(0)"}
+      ], {duration:460, easing:"cubic-bezier(.2,.8,.2,1)"});
+      field("folio").animate([
+        {transform:"perspective(240px) rotateX(-65deg)"},
+        {transform:"perspective(240px) rotateX(0)"}
+      ], {duration:550, easing:"ease-out"});
+    }
   }
   field("controls").hidden = upcoming.length < 2;
   field("pause").textContent = paused ? "Reprendre" : "Pause";
