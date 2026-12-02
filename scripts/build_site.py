@@ -366,8 +366,8 @@ def illu(t):
     return t["illustration"].lstrip("/")
 
 
-def cards_home(teams, members=()):
-    """Home page team cards: illustration with the team number, title, summary (or keywords when there is
+def team_features(teams, members=()):
+    """Shared team cards: illustration with the team number, title, summary (or keywords when there is
     no summary), co-direction, member count and a call to action. 3 + 2 layout on wide screens."""
     out = ['<div class="team-features">']
     for t in teams:
@@ -386,17 +386,6 @@ def cards_home(teams, members=()):
                    % (t["num"], t["num"], picture(illu(t), "", "tf-img"), t["num"], t["num"], esc(t["titre"]), about,
                       '<span class="tf-leads">%s</span>' % esc(t["codirection_texte"]) if t["codirection"] else "",
                       "%d membres" % n if n else ""))
-    out.append("</div>")
-    return "\n".join(out)
-
-
-def cards_unite(teams):
-    out = ['<div class="grid grid-5">']
-    for t in teams:
-        out.append('<a class="card team-card t%d" href="equipe-%d.html">\n  <span class="team-ico" aria-hidden="true">%s</span>\n'
-                   '  <span class="team-num">Équipe %d</span>\n  <h3>%s</h3>\n%s  <span class="more">Découvrir l\'équipe</span>\n</a>'
-                   % (t["num"], t["num"], TEAM_ICONS.get(t["num"], ""), t["num"], esc(t["titre"]),
-                      '  <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else ""))
     out.append("</div>")
     return "\n".join(out)
 
@@ -1050,8 +1039,9 @@ def build():
     header, footer = read("partials/header.html"), read("partials/footer.html")
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
+    features = team_features(teams, members)
     blocks = {
-        "equipes:accueil": cards_home(teams, members), "equipes:unite": cards_unite(teams), "equipes:liste": cards_list(teams, members),
+        "equipes:accueil": features, "equipes:unite": features, "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
