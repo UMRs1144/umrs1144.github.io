@@ -1052,19 +1052,24 @@ details.fold { background: var(--surface); }
   --t4: #ffa9aa;
   --t5: #a7cefa;
 }
+.team-features .t1 { --card-top: #50335e; --card-base: #2b1d34; }
+.team-features .t2 { --card-top: #174b4b; --card-base: #102c30; }
+.team-features .t3 { --card-top: #593919; --card-base: #322418; }
+.team-features .t4 { --card-top: #602f39; --card-base: #341d25; }
+.team-features .t5 { --card-top: #254666; --card-base: #182b40; }
 .team-features .team-feature {
   --navy: #fff6ed;
   --ink-soft: #e5d8db;
   --muted: #cebcc2;
-  --line: #604750;
-  background: linear-gradient(145deg, #432431, #261b22 70%);
+  --line: color-mix(in srgb, var(--team) 26%, var(--card-base));
+  background: linear-gradient(145deg, var(--card-top), var(--card-base) 85%);
   color: var(--ink-soft);
-  border-color: #583a48;
+  border-color: var(--line);
   box-shadow: 0 8px 22px rgb(42 12 24 / 14%);
 }
 .team-features .tf-badge {
   color: #281c24;
-  border-color: #38252f;
+  border-color: var(--card-base);
 }
 .team-features .team-feature:is(:hover, :focus-visible) {
   border-color: var(--team);
