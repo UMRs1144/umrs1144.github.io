@@ -257,12 +257,14 @@ def courtyard_svg(colour, opacity, lights=False):
     """Stand-alone courtyard drawing. lights=True: windows light up over the whole facade."""
     x, y, w, h = COUR_VB
     lamps = ""
+    relief = ""
     if lights:
         lamps, count = window_lights(x, x + w, seed_shift=1, strength=WINDOWS["backdrop_opacity"])
         lamps = "<style>%s%s</style>%s" % (lights_css(), STILL_CSS, lamps)
+        relief = inner(read("courtyard-relief.svg"))
         print("%-22s %6d windows" % ("courtyard lights", count))
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%g %g %g %g" width="%d" height="%d" aria-hidden="true">%s%s</svg>\n'
-            % (x, y, w, h, round(w), round(h), lamps, courtyard_fragment(colour, 1.0, opacity)))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%g %g %g %g" width="%d" height="%d" aria-hidden="true">%s%s%s</svg>\n'
+            % (x, y, w, h, round(w), round(h), lamps, courtyard_fragment(colour, 1.0, opacity), relief))
 
 
 _PATH_ARGS = dict(m=2, l=2, h=1, v=1, c=6, s=4, q=4, t=2, z=0)

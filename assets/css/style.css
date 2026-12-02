@@ -118,7 +118,7 @@ html:not(.js) .main-nav .has-sub:focus-within > .submenu { opacity: 1; visibilit
 /* Bandeau d'accueil */
 .hero {
   /* la cour de la faculté en filigrane, sur un dégradé bordeaux */
-  background: url(../img/brand/courtyard-light.svg?v=2) center bottom -4px / min(1500px, 150%) auto no-repeat,
+  background: url(../img/brand/courtyard-light.svg?v=3) center bottom -4px / min(1500px, 150%) auto no-repeat,
               radial-gradient(900px 480px at 82% -5%, rgba(230, 68, 21, .14), transparent 62%),
               linear-gradient(155deg, var(--brand-night) 0%, var(--brand-deep) 52%, var(--brand) 100%);
   color: #fff; padding: clamp(3rem, 8vw, 6rem) 0 clamp(3rem, 7vw, 5rem);
