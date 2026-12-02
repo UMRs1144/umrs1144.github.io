@@ -8,8 +8,9 @@ Outputs (assets/img/brand/ and assets/img/):
   courtyard-light.svg   courtyard line drawing in pale lines, for the dark hero background,
                         animated: windows light up
   courtyard-brand.svg   courtyard line drawing in burgundy lines, for light backgrounds
-  hero-art.svg          arched window: orbits, emblem and the courtyard (home page hero),
+  hero-art.svg          arched window: orbits, emblem and the courtyard (social preview artwork),
                         animated: the emblem's ring spins and courtyard windows light up
+  hero-planet.svg       floating animated emblem for the homepage
   ../favicon.svg        browser tab icon
 The UPC and Inserm signatures (upc.svg, inserm.svg) are NOT touched by this script.
 All colours are set in the PALETTE block below, all motion in the ANIMATION block.
@@ -407,6 +408,38 @@ def hero_art():
     return "".join(parts)
 
 
+def hero_planet():
+    """Transparent homepage illustration above the independently lit courtyard."""
+    P = PALETTE
+    motion = (
+        ".planet{animation:ha-float 12s ease-in-out infinite alternate}"
+        "@keyframes ha-float{from{transform:translateY(3px)}to{transform:translateY(-4px)}}"
+        ".mote{animation:ha-drift 17s ease-in-out infinite alternate}"
+        "@keyframes ha-drift{to{transform:translate(4px,-6px);opacity:.28}}"
+        "@media (prefers-reduced-motion:reduce){.flow,.planet,.mote{animation:none}}"
+    )
+    return "".join((
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 440 400" width="440" height="400">',
+        '<defs><radialGradient id="ha-glow">',
+        '<stop stop-color="#f2c4cf" stop-opacity=".36"/>',
+        '<stop offset=".58" stop-color="#f2c4cf" stop-opacity=".20"/>',
+        '<stop offset="1" stop-color="#f2c4cf" stop-opacity="0"/></radialGradient></defs>',
+        "<style>%s%s</style>" % (ring_css(), motion),
+        '<ellipse cx="220" cy="220" rx="217" ry="196" fill="url(#ha-glow)"/>',
+        '<g fill="#fbf6ef" opacity=".66">',
+        '<circle class="mote" cx="73" cy="168" r="1.3"/>',
+        '<circle class="mote" style="animation-delay:-11s" cx="339" cy="99" r="1"/>',
+        '<circle class="mote" style="animation-delay:-5s" cx="383" cy="266" r="1.5"/>',
+        '<circle class="mote" style="animation-delay:-8s" cx="111" cy="333" r="1"/></g>',
+        '<g class="planet">',
+        '<ellipse cx="220" cy="240" rx="190" ry="58" transform="rotate(-28 220 240)" '
+        'fill="none" stroke="#f2c4cf" stroke-opacity=".46" stroke-width=".85"/>',
+        orbit_dust(220, 240, 190, 58, -28),
+        place_emblem(220, 226, 300, P["burgundy"], P["ink"], spin=True),
+        "</g></svg>\n",
+    ))
+
+
 # --- favicon -----------------------------------------------------------------
 def favicon():
     """Light emblem on UPC burgundy: chosen after rendering 4 variants at 16/32/64 px."""
@@ -423,6 +456,7 @@ def main():
     write(os.path.join(BRAND, "courtyard-light.svg"), courtyard_svg("#ffffff", 0.13, lights=True))
     write(os.path.join(BRAND, "courtyard-brand.svg"), courtyard_svg(P["burgundy"], 0.13))
     write(os.path.join(BRAND, "hero-art.svg"), hero_art())
+    write(os.path.join(BRAND, "hero-planet.svg"), hero_planet())
     write(os.path.join(ROOT, "assets", "img", "favicon.svg"), favicon())
     return 0
 
