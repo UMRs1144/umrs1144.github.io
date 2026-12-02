@@ -272,13 +272,16 @@
   var newsChips = document.querySelectorAll(".news-filters .chip");
   if (newsChips.length) {
     var articles = document.querySelectorAll("article.news");
+    var agenda = document.getElementById("agenda-actualites");
     var newsCount = document.getElementById("news-count");
     newsChips.forEach(function (c) {
       c.addEventListener("click", function () {
         newsChips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
         var cat = c.getAttribute("data-cat"), eq = c.getAttribute("data-eq"), shown = 0;
+        var eventsOnly = c.hasAttribute("data-events");
+        if (agenda) { agenda.hidden = Boolean(cat || eq); }
         articles.forEach(function (a) {
-          var ok = eq ? a.getAttribute("data-equipe") === eq : (!cat || a.getAttribute("data-categorie") === cat);
+          var ok = eventsOnly ? a.hasAttribute("data-event") : eq ? a.getAttribute("data-equipe") === eq : (!cat || a.getAttribute("data-categorie") === cat);
           a.classList.toggle("is-hidden", !ok);
           if (ok) { shown++; }
         });

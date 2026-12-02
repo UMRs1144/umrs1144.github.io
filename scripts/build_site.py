@@ -805,16 +805,17 @@ def news_figure(n, lazy=True):
 def news_list(news):
     out = []
     for i, n in enumerate(news):
-        out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s">\n  %s\n  <div>\n'
+        out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s"%s>\n  %s\n  <div>\n'
                    '    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time>%s</div>\n'
                    '    <h2>%s</h2>\n%s\n  </div>\n</article>'
-                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), news_figure(n, lazy=i > 0), esc(n["categorie"]), n["date"], n["date_fr"],
+                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n, lazy=i > 0), esc(n["categorie"]), n["date"], n["date_fr"],
                       " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), n["corps_html"]))
     return "".join(out)
 
 
 def news_filters(news):
     chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">Toutes</button>']
+    chips.append('<button type="button" class="chip" aria-pressed="false" data-events>Événements</button>')
     for c in dict.fromkeys(n["categorie"] for n in news):
         chips.append('<button type="button" class="chip" aria-pressed="false" data-cat="%s">%s</button>' % (esc(c), esc(c)))
     for e in sorted({n["equipe"] for n in news if n["equipe"]}):
@@ -1125,6 +1126,7 @@ def build():
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
     blocks = {
+        "agenda": read("partials/agenda.html").strip(),
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
         "equipes:accueil": team_features(teams, members), "equipes:unite": team_features(teams, members, link_profiles=True), "equipes:liste": cards_list(teams, members),
