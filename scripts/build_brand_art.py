@@ -34,20 +34,32 @@ PALETTE = {
 }
 
 # ------------------------------------------------------------------ animation
-# Ring: the black swoosh is the visible part of a ring that circles the brain through the
-# gap between the two hemispheres. It rests in the logo's pose, slides away along its own
-# path (upwards, then out of sight behind the brain) and comes back in from the bottom.
+# Ring: the black swoosh never moves or disappears. Its rotation is shown by what travels
+# along it, always in the same direction: soft coloured sheens, a bright reflection and
+# star dust, like the arm of a galaxy. More dust circles the brain on the thin orbit line.
 RING = {
-    "period_s": 9.0,         # one cycle = rest + exit + hidden + return
-    "rest_share": 0.42,      # share of the cycle spent still, in the logo's pose
-    "exit_share": 0.20,      # share spent sliding out
-    "hidden_share": 0.06,    # share spent out of sight, behind the brain
-    "first_spin_s": 1.2,     # the first turn starts this long after the page opens
-    # path the ring travels along, from its tail to the tip of its horn (emblem source units)
+    # path the light travels along, from the ring's tail to the tip of its horn (emblem source units)
     "track": ((15.79, 206.89), (32.72, 205.82), (54.27, 195.81), (75.83, 179.65), (94.30, 159.63),
               (108.15, 138.85), (118.93, 117.30), (119.70, 102.67), (111.23, 96.06), (94.30, 100.67),
               (77.37, 107.29)),
-    "track_width": 32,       # wide enough to cover the ring at its thickest
+    # sheens: (colour, width, opacity, lit share of the path, number per lap, seconds per lap)
+    "sheens": (("#b8325f", 34, 0.66, 0.20, 2, 9.0),     # burgundy-rose glow
+               ("#5a54c4", 34, 0.40, 0.16, 1, 14.0),    # a hint of night-sky blue
+               ("#e9a15b", 34, 0.30, 0.10, 1, 21.0)),   # warm amber
+    "sheen_blur": 6.5,       # softness of the sheens
+    # bright reflection running along the ring: (colour, width, opacity, lit share, number, seconds)
+    "glint": ("#fff3e6", 1.0, 0.80, 0.15, 2, 9.0),
+    "glint_blur": 0.9,
+    # star dust inside the ring: (colour, dot size, opacity, number of stars, sideways shift, seconds per lap)
+    "stars": (("#fff3e6", 0.75, 0.95, 26, 0.0, 17.0),
+              ("#ffd9a0", 0.50, 0.85, 34, 3.2, 23.0),
+              ("#f4b3c3", 0.55, 0.80, 30, -3.0, 29.0),
+              ("#ffffff", 1.05, 0.90, 9, 1.4, 13.0)),
+    # star dust on the orbit line around the brain: (colour, dot size, opacity, number, seconds per lap)
+    "orbit_dust": (("#8a1538", 2.0, 0.55, 30, 46.0),
+                   ("#e64415", 2.4, 0.70, 5, 46.0),
+                   ("#24141b", 1.2, 0.45, 44, 61.0)),
+    "seed": 7,               # same seed = same star positions at every build
     # where the swoosh is cut from the right hemisphere (both are one outline in the source)
     "subpath": 1,            # index of that outline in the dark path
     "top": 55,               # anchor where the swoosh meets the hemisphere, upper side
@@ -152,41 +164,65 @@ def split_ring():
     return ring, hemi + others
 
 
-def spinning_emblem(left, right):
-    """Emblem whose ring travels: brain, then the ring seen through a moving mask.
+def scattered_dots(rng, count):
+    """Dash pattern of `count` dots at irregular intervals along a path of length 1.
 
-    The mask is a thick line drawn along the ring (RING track). Its dash is as long as the
-    line itself (pathLength="1"), so shifting the dash uncovers or hides the ring
-    progressively from one end to the other, like ink flowing along it.
+    A zero-length dash with round caps is drawn as a dot; the gaps add up to 1, so the
+    pattern closes on itself and can slide forever without a visible jump.
+    """
+    gaps = [rng.uniform(0.25, 1.75) for _ in range(count)]
+    total = sum(gaps)
+    return " ".join("0 %.4f" % (g / total) for g in gaps)
+
+
+def flowing(d, colour, width, opacity, dash, seconds, extra=""):
+    """A line of length 1 whose dash pattern slides along it, one lap every `seconds`."""
+    return ('<path class="flow" style="animation-duration:%gs" d="%s" fill="none" stroke="%s" stroke-width="%g" '
+            'stroke-opacity="%g" pathLength="1" stroke-dasharray="%s"%s/>'
+            % (seconds, d, colour, width, opacity, dash, extra))
+
+
+def spinning_emblem(left, right):
+    """Emblem with a living ring: the logo as it is, plus light flowing inside the ring.
+
+    The moving layers are clipped to the ring's outline (split_ring), so nothing spills on
+    the brain: wide blurred sheens, a thin bright reflection, then sharp star dots.
     """
     wrap = re.search(r'<g transform="[^"]*">', EMB).group(0)
-    d_left = re.search(r'd="([^"]*)" fill="#C22D29"', EMB).group(1)
-    ring, rest = split_ring()
-    track = RING["track"]
-    mask = ('<mask id="ha-ring" maskUnits="userSpaceOnUse" x="0" y="80" width="170" height="160">'
-            '<path class="ring" d="M%s%s" fill="none" stroke="#fff" stroke-width="%g" pathLength="1" '
-            'stroke-dasharray="1 1"/></mask>' % (_fmt(track[:1]), smooth_curve(track), RING["track_width"]))
-    return ('%s%s<path d="%s" fill="%s" fill-rule="evenodd"/><path d="%s" fill="%s" fill-rule="evenodd"/>'
-            '<path d="%s" fill="%s" mask="url(#ha-ring)"/></g>'
-            % (wrap, mask, d_left, left, rest, right, ring, right))
+    ring, _ = split_ring()
+    rng = random.Random(RING["seed"])
+    track = "M%s%s" % (_fmt(RING["track"][:1]), smooth_curve(RING["track"]))
+    even = lambda lit, n: " ".join("%.4f %.4f" % (lit / n, (1 - lit) / n) for _ in range(n))
+    sheens = "".join(flowing(track, c, w, o, even(lit, n), sec) for c, w, o, lit, n, sec in RING["sheens"])
+    c, w, o, lit, n, sec = RING["glint"]
+    glint = flowing(track, c, w, o, even(lit, n), sec, ' transform="translate(1.6 1.4)"')
+    stars = "".join(
+        flowing(track, c, size, o, scattered_dots(rng, count), sec,
+                ' stroke-linecap="round" transform="translate(%g %g)"' % (0.76 * shift, 0.65 * shift))
+        for c, size, o, count, shift, sec in RING["stars"])
+    defs = ('<clipPath id="ha-ring"><path d="%s"/></clipPath>'
+            '<filter id="ha-soft" x="-20%%" y="-20%%" width="140%%" height="140%%"><feGaussianBlur stdDeviation="%g"/></filter>'
+            '<filter id="ha-fine" x="-20%%" y="-20%%" width="140%%" height="140%%"><feGaussianBlur stdDeviation="%g"/></filter>'
+            % (ring, RING["sheen_blur"], RING["glint_blur"]))
+    inner = EMB[EMB.index(wrap) + len(wrap):EMB.rindex("</g>")]      # the two original paths
+    inner = inner.replace('fill="#C22D29"', 'fill="%s"' % left).replace('fill="#100F0F"', 'fill="%s"' % right)
+    return ('%s%s%s<g clip-path="url(#ha-ring)"><g filter="url(#ha-soft)">%s</g>'
+            '<g filter="url(#ha-fine)">%s</g>%s</g></g>' % (wrap, defs, inner, sheens, glint, stars))
+
+
+def orbit_dust(cx, cy, rx, ry, tilt):
+    """Star dust travelling on the thin orbit line drawn around the emblem."""
+    rng = random.Random(RING["seed"] + 1)
+    return "".join(
+        '<ellipse class="flow" style="animation-duration:%gs" cx="%g" cy="%g" rx="%g" ry="%g" fill="none" stroke="%s" '
+        'stroke-width="%g" stroke-opacity="%g" stroke-linecap="round" pathLength="1" stroke-dasharray="%s" '
+        'transform="rotate(%g %g %g)"/>' % (sec, cx, cy, rx, ry, c, size, o, scattered_dots(rng, count), tilt, cx, cy)
+        for c, size, o, count, sec in RING["orbit_dust"])
 
 
 def ring_css():
-    """CSS of the ring's journey, as shifts of the mask's dash (see spinning_emblem).
-
-    0 = ring fully shown (logo pose); -1 = it has slid out by the top; 1 = not yet back in.
-    The jump from -1 to 1 happens while nothing is visible.
-    """
-    rest = 100 * RING["rest_share"]
-    out = rest + 100 * RING["exit_share"]
-    back = out + 100 * RING["hidden_share"]
-    return (
-        ".ring{animation:ha-orbit %gs linear %.2fs infinite}"
-        "@keyframes ha-orbit{0%%,%.2f%%{stroke-dashoffset:0;animation-timing-function:cubic-bezier(.5,0,.9,.6)}"
-        "%.2f%%{stroke-dashoffset:-1;animation-timing-function:step-end}"
-        "%.2f%%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.1,.4,.4,1)}"
-        "100%%{stroke-dashoffset:0}}"
-        % (RING["period_s"], RING["first_spin_s"] - RING["rest_share"] * RING["period_s"], rest, out, back))
+    """CSS shared by everything that flows: the dash pattern slides by one full lap."""
+    return ".flow{animation:ha-flow 10s linear infinite}@keyframes ha-flow{to{stroke-dashoffset:-1}}"
 
 
 def emblem_svg(left, right, title):
@@ -313,7 +349,7 @@ def lights_css():
 
 
 # shown instead of the animation to visitors who ask their device for reduced motion
-STILL_CSS = "@media (prefers-reduced-motion:reduce){.ring,.lamp{animation:none!important}.lamp.still{opacity:.9}}"
+STILL_CSS = "@media (prefers-reduced-motion:reduce){.flow,.lamp{animation:none!important}.lamp.still{opacity:.9}}"
 
 
 def place_courtyard(x0, y0, width, colour, width_factor, opacity, lights=None):
@@ -357,6 +393,7 @@ def hero_art():
         # tilted orbit echoing the emblem's swoosh
         '<ellipse cx="%g" cy="%g" rx="190" ry="58" fill="none" stroke="%s" stroke-opacity=".35" stroke-width="1.4" '
         'transform="rotate(-28 %g %g)"/>' % (cx, top + r + 20, P["burgundy"], cx, top + r + 20),
+        orbit_dust(cx, top + r + 20, 190, 58, -28),
         place_emblem(cx, top + r + 6, 300, P["burgundy"], P["ink"], spin=True),
         # burgundy ground with the courtyard drawn in pale lines
         '<rect x="0" y="%g" width="%d" height="%d" fill="%s"/>' % (band_y, W, H - band_y, P["burgundy"]),
