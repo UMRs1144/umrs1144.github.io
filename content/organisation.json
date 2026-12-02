@@ -1,0 +1,60 @@
+{
+  "direction": [
+    {
+      "membre": "xavier-decleves",
+      "nom": "Pr Xavier Declèves",
+      "role": "Directeur",
+      "qualification": "PU-PH"
+    },
+    {
+      "membre": "cynthia-marie-claire",
+      "nom": "Dr Cynthia Marie-Claire",
+      "role": "Directrice adjointe",
+      "qualification": "DR CNRS"
+    },
+    {
+      "membre": "ariane-tersac",
+      "nom": "Ariane Tersac",
+      "role": "Gestion",
+      "qualification": "Gestionnaire"
+    },
+    {
+      "membre": "meryam-taghi",
+      "nom": "Méryam Taghi",
+      "role": "Gestion",
+      "qualification": "Gestionnaire"
+    }
+  ],
+  "missions": [
+    {
+      "membre": "veronique-cochois-guegan",
+      "nom": "Véronique Cochois-Guégan",
+      "role": "Prévention et assurance qualité",
+      "qualification": "IE, Université Paris Cité"
+    },
+    {
+      "membre": "bruno-palmier",
+      "nom": "Bruno Palmier",
+      "role": "Prévention et assurance qualité",
+      "qualification": "IE, Université Paris Cité"
+    },
+    {
+      "membre": "sylvain-auvity",
+      "nom": "Dr Sylvain Auvity",
+      "role": "Radioprotection (PCR)",
+      "qualification": "MCU-PH, Université Paris Cité"
+    },
+    {
+      "membre": "stephanie-chasseigneaux",
+      "nom": "Dr Stéphanie Chasseigneaux",
+      "role": "Responsable du laboratoire L2",
+      "qualification": "MCF, Université Paris Cité"
+    },
+    {
+      "membre": "nathalie-prince",
+      "nom": "Nathalie Prince",
+      "role": "Correspondante formation",
+      "qualification": "TCH, Université Paris Cité"
+    }
+  ]
+}

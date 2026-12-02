@@ -366,7 +366,43 @@ def illu(t):
     return t["illustration"].lstrip("/")
 
 
-def team_features(teams, members=()):
+def profile_link(member, name, detail=""):
+    """Keep the frame and the name in one keyboard-accessible link."""
+    face = picture(member["photo"], "", mini=True) if member["photo"] else esc(initials(member))
+    return (f'<a class="profile-link" href="{member_url(member)}">'
+            f'<span class="portrait-frame" aria-hidden="true">{face}</span>'
+            f'<span class="profile-copy"><span class="profile-name">{esc(name)}</span>'
+            f'<span class="profile-detail">{esc(detail)}</span></span></a>')
+
+
+def organisation_profiles(entries, members):
+    """Render the unit appointments in editorial order, using the directory's portraits."""
+    by_id = {m["id"]: m for m in members}
+    links = []
+    for entry in entries:
+        member = by_id.get(entry["membre"])
+        if member is None:
+            raise ContentError("Membre inconnu dans organisation.json : " + entry["membre"])
+        detail = entry["role"] + " · " + entry["qualification"]
+        links.append(profile_link(member, entry["nom"], detail))
+    return '<div class="profile-list">' + "\n".join(links) + '</div>'
+
+
+def lead_profiles(labels, members):
+    """Match editorial names with directory entries while preserving ranks and accents."""
+    links = []
+    for label in labels:
+        name, _, grade = label.partition(" (")
+        key = norm(re.sub(r"^(Pr|Dr) ", "", name)).replace("-", " ")
+        matches = [m for m in members if norm(m["nom_complet"]).replace("-", " ") == key]
+        if len(matches) == 1:
+            links.append(profile_link(matches[0], name, grade.rstrip(")")))
+        else:
+            links.append('<span class="tf-leads">' + esc(label) + '</span>')
+    return "".join(links)
+
+
+def team_features(teams, members=(), link_profiles=False):
     """Shared team cards: illustration with the team number, title, summary (or keywords when there is
     no summary), co-direction, member count and a call to action. 3 + 2 layout on wide screens."""
     out = ['<div class="team-features">']
@@ -378,14 +414,24 @@ def team_features(teams, members=()):
             about = '<span class="tf-axes">%s</span>' % "".join('<span>%s</span>' % esc(a["titre"]) for a in t["axes"][:4])
         else:
             about = '<span class="tf-tags">%s</span>' % "".join('<span>%s</span>' % esc(k) for k in t["mots_cles"][:4])
-        out.append('<a class="team-feature t%d" href="equipe-%d.html"><span class="tf-media">%s'
-                   '<span class="tf-badge" aria-hidden="true">%d</span></span><span class="tf-body">'
-                   '<span class="team-num">Équipe %d</span><span class="tf-title">%s</span>%s%s'
-                   '<span class="tf-foot"><span>%s</span><span class="tf-cta">Découvrir l\'équipe <span aria-hidden="true">→</span></span></span>'
-                   '</span></a>'
-                   % (t["num"], t["num"], picture(illu(t), "", "tf-img"), t["num"], t["num"], esc(t["titre"]), about,
-                      '<span class="tf-leads">%s</span>' % esc(t["codirection_texte"]) if t["codirection"] else "",
-                      "%d membres" % n if n else ""))
+        url = f'equipe-{t["num"]}.html'
+        cta = "Découvrir l'équipe <span aria-hidden=\"true\">→</span>"
+        if link_profiles:
+            # The team and its leaders have independent destinations.
+            opening = f'<article class="team-feature t{t["num"]}">'
+            closing = "</article>"
+            leads = lead_profiles(t["codirection"], members)
+            action = f'<a class="tf-cta" href="{url}">{cta}</a>'
+        else:
+            opening = f'<a class="team-feature t{t["num"]}" href="{url}">'
+            closing = "</a>"
+            leads = '<span class="tf-leads">%s</span>' % esc(t["codirection_texte"]) if t["codirection"] else ""
+            action = f'<span class="tf-cta">{cta}</span>'
+        out.append('%s<span class="tf-media">%s<span class="tf-badge" aria-hidden="true">%d</span></span>'
+                   '<span class="tf-body"><span class="team-num">Équipe %d</span><span class="tf-title">%s</span>%s%s'
+                   '<span class="tf-foot"><span>%s</span>%s</span></span>%s'
+                   % (opening, picture(illu(t), "", "tf-img"), t["num"], t["num"], esc(t["titre"]), about,
+                      leads, "%d membres" % n if n else "", action, closing))
     out.append("</div>")
     return "\n".join(out)
 
@@ -1039,9 +1085,11 @@ def build():
     header, footer = read("partials/header.html"), read("partials/footer.html")
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
-    features = team_features(teams, members)
+    organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
     blocks = {
-        "equipes:accueil": features, "equipes:unite": features, "equipes:liste": cards_list(teams, members),
+        "unite:direction": organisation_profiles(organisation["direction"], members),
+        "unite:missions": organisation_profiles(organisation["missions"], members),
+        "equipes:accueil": team_features(teams, members), "equipes:unite": team_features(teams, members, link_profiles=True), "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
