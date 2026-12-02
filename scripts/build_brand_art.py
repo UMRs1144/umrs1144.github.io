@@ -5,14 +5,20 @@ Inputs  (assets/img/brand/):  emblem-source.svg, courtyard-source.svg
 Outputs (assets/img/brand/ and assets/img/):
   emblem.svg            unit emblem (brain + orbit) in the theme colours, for light backgrounds
   emblem-light.svg      same emblem for dark backgrounds
-  courtyard-light.svg   courtyard line drawing in pale lines, for the dark hero background
+  courtyard-light.svg   courtyard line drawing in pale lines, for the dark hero background,
+                        animated: windows light up
   courtyard-brand.svg   courtyard line drawing in burgundy lines, for light backgrounds
-  hero-art.svg          arched window: orbits, emblem and the courtyard (home page hero)
+  hero-art.svg          arched window: orbits, emblem and the courtyard (home page hero),
+                        animated: the emblem's ring spins and courtyard windows light up
   ../favicon.svg        browser tab icon
 The UPC and Inserm signatures (upc.svg, inserm.svg) are NOT touched by this script.
-All colours are set in the PALETTE block below.
+All colours are set in the PALETTE block below, all motion in the ANIMATION block.
+
+The animation is plain CSS written inside hero-art.svg, so it runs when the file is shown
+through an <img> tag (no JavaScript) and stops for visitors who ask for reduced motion.
 """
 import os
+import random
 import re
 import sys
 
@@ -26,6 +32,37 @@ PALETTE = {
     "rose": "#f2c4cf",       # light burgundy tint, emblem on dark backgrounds
     "orange": "#e64415",     # Inserm dot, used as a tiny accent only
 }
+
+# ------------------------------------------------------------------ animation
+# Ring: the black swoosh is treated as the near half of a tilted ring that spins around
+# the brain. It rests in the logo's pose, then makes one full turn.
+RING = {
+    "period_s": 13.0,        # one cycle = rest + one full turn
+    "rest_share": 0.46,      # share of the cycle spent still, in the logo's pose
+    "back_opacity": 0.26,    # the ring is paler while it passes behind the brain
+    "axis_deg": -49.1,       # tilt of the spin axis (line from the swoosh tail to its tip)
+    "pivot": (67.514, 147.165),   # a point of that axis, emblem source units
+    # where the swoosh is cut from the right hemisphere (both are one outline in the source)
+    "subpath": 1,            # index of that outline in the dark path
+    "top": 54,               # anchor where the swoosh meets the hemisphere, upper side
+    "bottom": 106,           # same, lower side
+    # points the cut goes through, top to bottom: it stays clear of the hemisphere's furrows
+    "cut": ((112.004, 139.622), (102.305, 154.554), (86.295, 171.950)),
+    "tuck": (-1.1, -0.8),    # shift of the hemisphere's new edge, to sit slightly under the swoosh
+}
+# Windows: warm lights fading in and out behind the courtyard's line drawing.
+WINDOWS = {
+    "seed": 1144,            # same seed = same "random" sequence at every build
+    "colour": "#ffd27a",     # warm lamp light
+    "halo_width": 4.5,       # soft outline around a lit window (courtyard source units)
+    "halo_opacity": 0.3,
+    "dark_share": 0.2,       # share of windows that never light up
+    "backdrop_opacity": 0.5, # strength of the lights in the large drawing behind the hero text
+    "period_s": (11.0, 29.0),   # each window gets its own cycle length in this range
+    # courtyard-source.svg paths holding window shapes: index -> minimum height kept
+    "layers": {9: 0.0, 14: 0.0, 23: 25.0},   # roof dormers, central pavilion, arcade arches
+}
+# ---------------------------------------------------------------------------
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BRAND = os.path.join(ROOT, "assets", "img", "brand")
 # ---------------------------------------------------------------------------
@@ -66,18 +103,100 @@ def emblem_fragment(left, right):
     return EMB.replace('fill="#C22D29"', 'fill="%s"' % left).replace('fill="#100F0F"', 'fill="%s"' % right)
 
 
+def _fmt(points):
+    return " ".join("%g %g" % p for p in points)
+
+
+def smooth_curve(points):
+    """Cubic Bezier segments (Catmull-Rom spline) through points, from the first to the last."""
+    ext = [points[0]] + list(points) + [points[-1]]
+    out = ""
+    for i in range(1, len(ext) - 2):
+        a, b, c, d = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        out += "C" + _fmt([(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6),
+                           (c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6), c])
+    return out
+
+
+def split_ring():
+    """Cut the dark path into (ring, rest): the swoosh alone, and everything else.
+
+    In the source, the swoosh and the right hemisphere are a single outline made of cubic
+    Bezier segments. It is cut at two anchors (RING top / bottom) and each side is closed
+    with a new smooth curve through the RING cut points. The hemisphere's new edge sits a little under the swoosh, so that the
+    two pieces drawn together look exactly like the original, without a seam.
+    """
+    d = re.search(r'd="([^"]*)" fill="#100F0F"', EMB).group(1)
+    subs = re.findall(r"M[^M]*", d)
+    nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", subs[RING["subpath"]])]
+    pts = list(zip(nums[0::2], nums[1::2]))      # anchor i is pts[3 * i]
+    last = (len(pts) - 1) // 3
+
+    def run(a, b):                               # segments from anchor a to anchor b
+        return "".join("C" + _fmt(pts[3 * i + 1:3 * i + 4]) for i in range(a, b))
+
+    top, bottom = RING["top"], RING["bottom"]
+    a, b = pts[3 * top], pts[3 * bottom]
+    via = list(RING["cut"])
+    dx, dy = RING["tuck"]
+    tucked = [(x + dx, y + dy) for x, y in via]
+    ring = "M%s%s%s%sZ" % (_fmt(pts[:1]), run(0, top), smooth_curve([a] + via + [b]), run(bottom, last))
+    hemi = "M%s%s%sZ" % (_fmt([a]), run(top, bottom), smooth_curve([b] + tucked[::-1] + [a]))
+    others = "".join(sub for i, sub in enumerate(subs) if i != RING["subpath"])
+    return ring, hemi + others
+
+
+def spinning_emblem(left, right):
+    """Emblem whose ring spins: back copy of the ring, brain, front copy of the ring."""
+    wrap = re.search(r'<g transform="[^"]*">', EMB).group(0)
+    d_left = re.search(r'd="([^"]*)" fill="#C22D29"', EMB).group(1)
+    ring, rest = split_ring()
+    return ('%s<g class="ring ring-back"><path d="%s" fill="%s"/></g>'
+            '<path d="%s" fill="%s" fill-rule="evenodd"/><path d="%s" fill="%s" fill-rule="evenodd"/>'
+            '<g class="ring ring-front"><path d="%s" fill="%s"/></g></g>'
+            % (wrap, ring, right, d_left, left, rest, right, ring, right))
+
+
+def ring_css():
+    """CSS of the spin.
+
+    Seen from the front, a ring turning around one of its diameters is squeezed along the
+    other one by cos(angle): a scale going 1 -> -1 -> 1 with a sine easing. The front copy
+    shows while the scale is positive, the back copy (paler, under the brain) otherwise.
+    """
+    (px, py), axis = RING["pivot"], RING["axis_deg"]
+    rest = 100 * RING["rest_share"]
+    half = (100 - rest) / 2
+    pose = "transform:translate(%gpx,%gpx) rotate(%gdeg) scaleY(%%s) rotate(%gdeg) translate(%gpx,%gpx)" % (
+        px, py, axis, -axis, -px, -py)
+    ease = "animation-timing-function:cubic-bezier(.37,0,.63,1)"
+    step = "animation-timing-function:step-end"
+    swap_back, swap_front = rest + half / 2, rest + 1.5 * half      # ring seen edge-on
+    return (
+        ".ring{animation:%gs linear infinite}"
+        ".ring-front{animation-name:ha-spin,ha-front}.ring-back{opacity:0;animation-name:ha-spin,ha-back}"
+        "@keyframes ha-spin{0%%{%s}%.2f%%{%s;%s}%.2f%%{%s;%s}100%%{%s}}"
+        "@keyframes ha-front{0%%{opacity:1;%s}%.2f%%{opacity:0;%s}%.2f%%,100%%{opacity:1}}"
+        "@keyframes ha-back{0%%{opacity:0;%s}%.2f%%{opacity:%g;%s}%.2f%%,100%%{opacity:0}}"
+        % (RING["period_s"],
+           pose % 1, rest, pose % 1, ease, rest + half, pose % -1, ease, pose % 1,
+           step, swap_back, step, swap_front,
+           step, swap_back, RING["back_opacity"], step, swap_front))
+
+
 def emblem_svg(left, right, title):
     x, y, w, h = EMB_VB
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%g %g %g %g" width="%d" height="%d" role="img">'
             "<title>%s</title>%s</svg>\n" % (x, y, w, h, round(w), round(h), title, emblem_fragment(left, right)))
 
 
-def place_emblem(cx, cy, size, left, right):
-    """Emblem centred on (cx, cy), longest side = size."""
+def place_emblem(cx, cy, size, left, right, spin=False):
+    """Emblem centred on (cx, cy), longest side = size. spin=True: the ring is animated."""
     x, y, w, h = EMB_VB
     s = size / max(w, h)
     return '<g transform="translate(%g %g) scale(%g) translate(%g %g)">%s</g>' % (
-        cx - w * s / 2, cy - h * s / 2, s, -x, -y, emblem_fragment(left, right))
+        cx - w * s / 2, cy - h * s / 2, s, -x, -y,
+        spinning_emblem(left, right) if spin else emblem_fragment(left, right))
 
 
 # --- courtyard ---------------------------------------------------------------
@@ -92,17 +211,120 @@ def courtyard_fragment(colour, width_factor=1.0, opacity=1.0):
     return '<g stroke-opacity="%g">%s</g>' % (opacity, frag)
 
 
-def courtyard_svg(colour, opacity):
+def courtyard_svg(colour, opacity, lights=False):
+    """Stand-alone courtyard drawing. lights=True: windows light up over the whole facade."""
     x, y, w, h = COUR_VB
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%g %g %g %g" width="%d" height="%d" aria-hidden="true">%s</svg>\n'
-            % (x, y, w, h, round(w), round(h), courtyard_fragment(colour, 1.0, opacity)))
+    lamps = ""
+    if lights:
+        lamps, count = window_lights(x, x + w, seed_shift=1, strength=WINDOWS["backdrop_opacity"])
+        lamps = "<style>%s%s</style>%s" % (lights_css(), STILL_CSS, lamps)
+        print("%-22s %6d windows" % ("courtyard lights", count))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="%g %g %g %g" width="%d" height="%d" aria-hidden="true">%s%s</svg>\n'
+            % (x, y, w, h, round(w), round(h), lamps, courtyard_fragment(colour, 1.0, opacity)))
 
 
-def place_courtyard(x0, y0, width, colour, width_factor, opacity):
+_PATH_ARGS = dict(m=2, l=2, h=1, v=1, c=6, s=4, q=4, t=2, z=0)
+
+
+def subpaths(d):
+    """Split path data into subpaths: [[d starting with an absolute M, xs, ys]].
+
+    The courtyard chains its shapes with relative "m" commands, so the pen position has to
+    be followed through every command to know where each shape really starts.
+    xs / ys are the positions the pen stops at (enough for a bounding box).
+    """
+    out, cur, start = [], (0.0, 0.0), (0.0, 0.0)
+    for cmd, args in re.findall(r"([MmLlHhVvCcSsQqTtZz])([^MmLlHhVvCcSsQqTtZz]*)", d):
+        low, rel = cmd.lower(), cmd.islower()
+        nums = [float(v) for v in re.findall(r"-?(?:\d+\.?\d*|\.\d+)", args)]
+        if low == "m":
+            cur = start = (cur[0] + nums[0], cur[1] + nums[1]) if rel else (nums[0], nums[1])
+            out.append(["M%g %g" % cur, [cur[0]], [cur[1]]])
+            nums = nums[2:]
+            if not nums:
+                continue
+            cmd, low = ("l" if rel else "L"), "l"      # extra pairs after a move are lines
+        out[-1][0] += cmd + " ".join("%g" % v for v in nums)
+        if low == "z":
+            cur = start
+            continue
+        step = _PATH_ARGS[low]
+        for i in range(0, len(nums), step):
+            g = nums[i:i + step]
+            if low == "h":
+                cur = (cur[0] + g[0] if rel else g[0], cur[1])
+            elif low == "v":
+                cur = (cur[0], cur[1] + g[0] if rel else g[0])
+            else:
+                cur = (cur[0] + g[-2], cur[1] + g[-1]) if rel else (g[-2], g[-1])
+            out[-1][1].append(cur[0])
+            out[-1][2].append(cur[1])
+    return out
+
+
+# Three ways for a window to live through its cycle: (name, share of windows, keyframes).
+# The quick dip just after switching on imitates a lamp that flickers before settling.
+LIGHT_PATTERNS = [
+    ("ha-w1", 0.45, "0%,44%,100%{opacity:0}2%{opacity:.85}3%{opacity:.35}5%,37%{opacity:1}"),
+    ("ha-w2", 0.30, "0%,20%,54%,87%,100%{opacity:0}3%,14%{opacity:.95}57%{opacity:.9}58%{opacity:.4}60%,80%{opacity:1}"),
+    ("ha-w3", 0.25, "0%,71%,100%{opacity:0}4%,62%{opacity:1}"),
+]
+
+
+def window_lights(x_min, x_max, seed_shift=0, strength=1.0):
+    """Lamp-coloured shapes for the windows lying between x_min and x_max (source units).
+
+    Each window gets, from a seeded generator, a pattern, a cycle length and a starting
+    point in that cycle: the facade keeps changing, yet the file is identical at every
+    build. seed_shift gives another drawing its own sequence, strength dims all its lamps.
+    Returns (svg fragment, number of windows found).
+    """
+    rng = random.Random(WINDOWS["seed"] + seed_shift)
+    data = re.findall(r' d="([^"]*)"', COUR_SRC)
+    shapes = []
+    for index, min_height in sorted(WINDOWS["layers"].items()):
+        for d, xs, ys in subpaths(data[index]):
+            if min(xs) >= x_min and max(xs) <= x_max and max(ys) - min(ys) >= min_height:
+                shapes.append(d)
+    names = [p[0] for p in LIGHT_PATTERNS]
+    weights = [p[1] for p in LIGHT_PATTERNS]
+    lo, hi = WINDOWS["period_s"]
+    parts = []
+    for d in shapes:
+        if rng.random() < WINDOWS["dark_share"]:
+            continue                                    # this window stays dark
+        name = rng.choices(names, weights)[0]
+        period = rng.uniform(lo, hi)
+        still = " still" if rng.random() < 0.3 else ""   # lit in the motionless version
+        parts.append('<path class="lamp%s" style="animation:%s %.1fs -%.1fs infinite" d="%s"/>'
+                     % (still, name, period, rng.uniform(0, period), d))
+    return ('<g opacity="%g" fill="%s" stroke="%s" stroke-width="%g" stroke-opacity="%g" stroke-linejoin="round">%s</g>'
+            % (strength, WINDOWS["colour"], WINDOWS["colour"], WINDOWS["halo_width"], WINDOWS["halo_opacity"], "".join(parts)),
+            len(shapes))
+
+
+def lights_css():
+    return ".lamp{opacity:0}" + "".join("@keyframes %s{%s}" % (n, k) for n, _, k in LIGHT_PATTERNS)
+
+
+# shown instead of the animation to visitors who ask their device for reduced motion
+STILL_CSS = "@media (prefers-reduced-motion:reduce){.ring,.lamp{animation:none!important}.lamp.still{opacity:.9}}"
+
+
+def place_courtyard(x0, y0, width, colour, width_factor, opacity, lights=None):
+    """Courtyard drawing, `width` wide, top-left corner at (x0, y0).
+
+    lights=(left, right): also light the windows seen between these two x positions of the
+    final picture; the lamps are drawn under the lines.
+    """
     x, y, w, h = COUR_VB
     s = width / w
-    return '<g transform="translate(%g %g) scale(%g) translate(%g %g)">%s</g>' % (
-        x0, y0, s, -x, -y, courtyard_fragment(colour, width_factor, opacity))
+    lamps = ""
+    if lights:
+        lamps, count = window_lights(x + (lights[0] - x0) / s, x + (lights[1] - x0) / s)
+        print("%-22s %6d windows in view" % ("hero-art lights", count))
+    return '<g transform="translate(%g %g) scale(%g) translate(%g %g)">%s%s</g>' % (
+        x0, y0, s, -x, -y, lamps, courtyard_fragment(colour, width_factor, opacity))
 
 
 # --- hero art: an arched window ------------------------------------------------
@@ -120,6 +342,8 @@ def hero_art():
         '<stop offset=".62" stop-color="#f6e4e0"/><stop offset="1" stop-color="#ecc9cc"/></linearGradient>' % P["cream"],
         '<clipPath id="ha-clip"><path d="%s"/></clipPath>' % arch,
         "</defs>",
+        # motion: ring spin + window lights; visitors who prefer less motion get a still picture
+        "<style>%s%s%s</style>" % (ring_css(), lights_css(), STILL_CSS),
         # soft shadow ring behind the window
         '<path d="%s" fill="%s" opacity=".35" transform="translate(10 12)"/>' % (arch, P["night"]),
         '<g clip-path="url(#ha-clip)">',
@@ -128,10 +352,10 @@ def hero_art():
         # tilted orbit echoing the emblem's swoosh
         '<ellipse cx="%g" cy="%g" rx="190" ry="58" fill="none" stroke="%s" stroke-opacity=".35" stroke-width="1.4" '
         'transform="rotate(-28 %g %g)"/>' % (cx, top + r + 20, P["burgundy"], cx, top + r + 20),
-        place_emblem(cx, top + r + 6, 300, P["burgundy"], P["ink"]),
+        place_emblem(cx, top + r + 6, 300, P["burgundy"], P["ink"], spin=True),
         # burgundy ground with the courtyard drawn in pale lines
         '<rect x="0" y="%g" width="%d" height="%d" fill="%s"/>' % (band_y, W, H - band_y, P["burgundy"]),
-        place_courtyard(-170, band_y - 30, 780, P["cream"], 2.2, 0.55),
+        place_courtyard(-170, band_y - 30, 780, P["cream"], 2.2, 0.55, lights=(30, W - 30)),
         "</g>",
         '<path d="%s" fill="none" stroke="%s" stroke-opacity=".5" stroke-width="1.5"/>' % (arch, P["cream"]),
         # the orange dot, as at the end of "Neuropharmacologie" in the unit's logotype
@@ -154,7 +378,7 @@ def main():
     P = PALETTE
     write(os.path.join(BRAND, "emblem.svg"), emblem_svg(P["burgundy"], P["ink"], "Emblème de l'UMR-S 1144"))
     write(os.path.join(BRAND, "emblem-light.svg"), emblem_svg(P["rose"], P["cream"], "Emblème de l'UMR-S 1144"))
-    write(os.path.join(BRAND, "courtyard-light.svg"), courtyard_svg("#ffffff", 0.13))
+    write(os.path.join(BRAND, "courtyard-light.svg"), courtyard_svg("#ffffff", 0.13, lights=True))
     write(os.path.join(BRAND, "courtyard-brand.svg"), courtyard_svg(P["burgundy"], 0.13))
     write(os.path.join(BRAND, "hero-art.svg"), hero_art())
     write(os.path.join(ROOT, "assets", "img", "favicon.svg"), favicon())
