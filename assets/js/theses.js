@@ -29,8 +29,6 @@ const CONFIG = {
   },
   thesisYears: [1, 2, 3, 4],        // "4" stands for 4th year and beyond
   defenceHours: 3,                  // indicative length written in the calendar file (.ics)
-  dot: 11,                          // diameter of a dot of the timeline, px
-  dotGap: 3,                        // space between two dots, px
   months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
   monthsLong: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
   days: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
@@ -252,108 +250,220 @@ function renderFigures(theses, defences) {
 // THE TIMELINE: one lane per team, a dot per thesis (filled = defended, ring = in progress)
 // ---------------------------------------------------------------------------
 function Frise(theses, now, onPick) {
-  const plot = document.querySelector(".thx-frise-plot");
-  const tip = document.querySelector(".thx-tip");
-  const lanes = CONFIG.teams.concat([0]).filter((n) => theses.some((t) => t.equipe === n && t.date));
-  const dated = theses.filter((t) => t.date);
-  const years = dated.map((t) => Number(t.date.slice(0, 4)));
-  const y0 = Math.min.apply(null, years), y1 = Math.max(Math.max.apply(null, years), now.getFullYear()) + 1;
-  const t0 = Date.UTC(y0, 0, 1), t1 = Date.UTC(y1, 0, 1);
+  const figure = document.querySelector(".thx-frise");
+  const plot = figure.querySelector(".thx-frise-plot");
+  const scroller = plot.parentElement;
+  const tip = figure.querySelector(".thx-tip");
+  const dated = theses.filter((t) => t.date).sort((a, b) => a.date.localeCompare(b.date));
+  if (!dated.length) {
+    figure.hidden = true;
+    return { draw() {}, highlight() {} };
+  }
+
+  const today = parisToday(now);
+  const firstYear = Number([dated[0].date, today].sort()[0].slice(0, 4));
+  const lastYear = Number([dated[dated.length - 1].date, today].sort()[1].slice(0, 4));
+  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+  const start = Date.UTC(firstYear, 0), end = Date.UTC(lastYear + 1, 0);
+  const teams = CONFIG.teams.concat([0]).map((n) => {
+    const items = dated.filter((t) => t.equipe === n);
+    const counts = years.map((y) => items.filter((t) => Number(t.date.slice(0, 4)) === y).length);
+    return { n, items, counts };
+  }).filter((team) => team.items.length);
+  const peak = Math.max(...teams.flatMap((team) => team.counts));
+  const icons = ["network", "wave", "capsule", "barrier", "vessel", "neuron"];
   const dots = new Map();
-  let width = 0;
+  const nav = figure.querySelector(".thx-scroll-nav");
+  const earlier = nav.querySelector(".thx-earlier"), later = nav.querySelector(".thx-later");
+  let previousWidth = 0, labelWidth = 0, tickPositions = [], last = null;
+
+  function svg(tag, attributes) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
+    return node;
+  }
+
+  function laneLabel(team) {
+    const label = el("div", "thx-lane-label");
+    const icon = svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", class: "thx-team-icon" });
+    icon.appendChild(svg("use", { href: "assets/img/navigation.svg#" + icons[team.n] }));
+    label.appendChild(icon);
+    const text = el("span", "thx-team-text");
+    text.appendChild(el("strong", "", team.n ? "Équipe " + team.n : "Équipe non précisée"));
+    text.appendChild(el("small", "", plural(team.items.length, "thèse", "thèses")));
+    label.appendChild(text);
+    return label;
+  }
+
+  // The ridge reaches the recorded annual count at midyear. Smooth horizontal
+  // tangents keep every transition between its two neighbouring counts.
+  function drawLane(team, x, yearStart, width, top) {
+    const mid = years.map((_, i) => (yearStart[i] + yearStart[i + 1]) / 2);
+    const scale = 48 / peak;
+    const heights = team.counts.map((count) => count * scale);
+    const placed = [];
+    const step = 24;
+    for (const t of team.items) {
+      const px = x(Date.parse(t.date + "T12:00:00Z"));
+      let i = mid.findIndex((center) => center >= px);
+      if (i === -1) { i = mid.length; }
+      let height = heights[Math.min(i, mid.length - 1)];
+      if (i > 0 && i < mid.length) {
+        const f = (px - mid[i - 1]) / (mid[i] - mid[i - 1]);
+        height = heights[i - 1] + f * f * (3 - 2 * f) * (heights[i] - heights[i - 1]);
+      }
+      const ridgeY = -height;
+      const nearby = placed.filter((p) => Math.abs(p.x - px) < step);
+      const candidates = [ridgeY, ...nearby.flatMap((p) => [p.y - step, p.y + step])];
+      const y = candidates.filter((slot) => nearby.every((p) => Math.abs(p.y - slot) >= step - .001))
+        .sort((a, b) => Math.abs(a - ridgeY) - Math.abs(b - ridgeY))[0];
+      placed.push({ t, x: px, y, ridgeY });
+    }
+    const base = 17 + Math.max(...heights, ...placed.map((p) => -p.y));
+    const h = Math.max(66, base + 17 + Math.max(0, ...placed.map((p) => p.y)));
+    const lane = el("div", "thx-lane" + (team.n ? " t" + team.n : ""));
+    lane.style.top = top + "px";
+    lane.style.height = h + "px";
+    const landscape = svg("svg", { width, height: h, "aria-hidden": "true", class: "thx-landscape" });
+    const first = yearStart[0], lastX = yearStart[yearStart.length - 1];
+    function profile(fraction) {
+      const levels = heights.map((height) => base - height * fraction);
+      let path = `M${first} ${levels[0]} H${mid[0]}`;
+      for (let i = 1; i < mid.length; i++) {
+        const third = (mid[i] - mid[i - 1]) / 3;
+        path += ` C${mid[i - 1] + third} ${levels[i - 1]} ${mid[i] - third} ${levels[i]} ${mid[i]} ${levels[i]}`;
+      }
+      return path + " H" + lastX;
+    }
+    const crest = profile(1);
+    landscape.appendChild(svg("path", { d: crest + ` V${base} H${first} Z`, class: "thx-relief" }));
+    landscape.appendChild(svg("path", { d: profile(.48), class: "thx-contour" }));
+    landscape.appendChild(svg("path", { d: crest, class: "thx-crest" }));
+    landscape.appendChild(svg("path", { d: `M${first} ${base} H${lastX}`, class: "thx-baseline" }));
+    lane.appendChild(landscape);
+    placed.forEach((p) => {
+      if (p.y !== p.ridgeY) {
+        landscape.appendChild(svg("line", { x1: p.x, x2: p.x, y1: base + p.ridgeY, y2: base + p.y, class: "thx-stem" }));
+      }
+      const done = p.t.statut === "soutenue";
+      const b = button("thx-dot" + (done ? " is-done" : " is-open"));
+      b.style.left = p.x + "px";
+      b.style.top = base + p.y + "px";
+      b.setAttribute("aria-label", p.t.nomComplet + ", " + (done ? "thèse soutenue le " + frDate(p.t.soutenance)
+        : "thèse en cours depuis " + monthYear(p.t.inscription)) + (team.n ? ", équipe " + team.n : ""));
+      b.addEventListener("click", () => { hideTip(); onPick(p.t); });
+      b.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { showTip(b, p.t); } });
+      b.addEventListener("focus", () => {
+        const bounds = scroller.getBoundingClientRect(), rect = b.getBoundingClientRect();
+        if (rect.left < bounds.left + labelWidth || rect.right > bounds.right) {
+          scroller.scrollLeft += rect.left - bounds.left - (scroller.clientWidth + labelWidth) / 2;
+        }
+        showTip(b, p.t);
+      });
+      b.addEventListener("pointerleave", hideTip);
+      b.addEventListener("blur", hideTip);
+      b.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTip(); } });
+      lane.appendChild(b);
+      dots.set(p.t.id, b);
+    });
+    lane.appendChild(laneLabel(team));
+    plot.appendChild(lane);
+    return h;
+  }
 
   function draw() {
-    const w = plot.clientWidth;
-    if (!w || w === width) { return; }
-    width = w;
-    plot.textContent = "";
-    const LABEL = w < 640 ? 74 : 112, PAD = 14;
-    const x = (iso) => LABEL + PAD + (Date.parse(iso + "T12:00:00Z") - t0) / (t1 - t0) * (w - LABEL - 2 * PAD);
-    const D = CONFIG.dot, STEP = D + CONFIG.dotGap;
-    let top = 0;
+    const width = plot.clientWidth;
+    if (!width || width === previousWidth) { updateNav(); return; }
+    const firstDraw = !previousWidth;
+    previousWidth = width;
+    hideTip();
+    dots.clear();
+    plot.replaceChildren();
+    labelWidth = parseFloat(getComputedStyle(plot).getPropertyValue("--thx-label"));
+    const left = labelWidth + 12, right = width - 18;
+    const x = (time) => left + (time - start) / (end - start) * (right - left);
+    tickPositions = years.map((year) => x(Date.UTC(year, 0)));
+    const boundaries = tickPositions.concat(right);
     const axis = el("div", "thx-axis");
-    lanes.forEach((n) => {
-      // beeswarm: each dot takes the free slot closest to the lane's middle line
-      const items = dated.filter((t) => t.equipe === n).sort((a, b) => a.date.localeCompare(b.date));
-      const placed = [];
-      items.forEach((t) => {
-        const cx = x(t.date);
-        for (let k = 0; ; k++) {
-          const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * STEP;
-          if (!placed.some((p) => Math.abs(p.cx - cx) < STEP && Math.abs(p.off - off) < STEP)) { placed.push({ t, cx, off }); break; }
-        }
-      });
-      const span = placed.length ? Math.max.apply(null, placed.map((p) => Math.abs(p.off))) : 0;
-      const h = Math.max(46, 2 * span + D + 22);
-      const lane = el("div", "thx-lane" + (n ? " t" + n : " thx-lane--none"));
-      lane.style.top = top + "px";
-      lane.style.height = h + "px";
-      const label = el("span", "thx-lane-label");
-      label.style.width = LABEL + "px";
-      label.appendChild(el("span", "thx-lane-swatch"));
-      label.appendChild(el("span", "", n ? "Équipe " + n : "Sans équipe"));
-      lane.appendChild(label);
-      plot.appendChild(lane);
-      placed.forEach((p) => {
-        const b = button("thx-dot" + (p.t.statut === "soutenue" ? " is-done" : " is-open") + (p.t.equipe ? " t" + p.t.equipe : ""));
-        b.style.left = p.cx + "px";
-        b.style.top = top + h / 2 + p.off + "px";
-        b.setAttribute("aria-label", p.t.nomComplet + ", " + (p.t.statut === "soutenue" ? "thèse soutenue le " + frDate(p.t.soutenance)
-          : "thèse en cours depuis " + monthYear(p.t.inscription)) + (n ? ", équipe " + n : ""));
-        b.addEventListener("click", () => onPick(p.t));
-        b.addEventListener("mouseenter", () => showTip(b, p.t));
-        b.addEventListener("focus", () => showTip(b, p.t));
-        b.addEventListener("mouseleave", hideTip);
-        b.addEventListener("blur", hideTip);
-        plot.appendChild(b);
-        dots.set(p.t.id, b);
-      });
-      top += h;
-    });
-    plot.style.height = top + 28 + "px";
-    // on a narrow screen the timeline scrolls: start at its recent end, where "today" is
-    const scroller = plot.parentElement;
-    scroller.scrollLeft = scroller.scrollWidth;
-    // years, and today
-    for (let y = y0; y <= y1; y++) {
-      const tick = el("span", "thx-tick" + (y === y1 ? " thx-tick--end" : ""));
-      const label = el("span", "", y % 2 === 0 || w >= 900 ? String(y) : "");
-      label.style.left = (x((y + 1) + "-01-01") - x(y + "-01-01")) / 2 + "px";     // the year's label sits in the middle of the year
-      tick.appendChild(label);
-      tick.style.left = x(y + "-01-01") + "px";
-      tick.style.height = top + "px";
+    axis.setAttribute("aria-hidden", "true");
+    let lastLabelX = -Infinity;
+    years.forEach((year, i) => {
+      const tick = el("span", "thx-tick");
+      tick.style.left = tickPositions[i] + "px";
+      const center = (boundaries[i] + boundaries[i + 1]) / 2;
+      if (center - lastLabelX >= 40) {
+        const label = el("span", "", String(year));
+        label.style.left = center - tickPositions[i] + "px";
+        tick.appendChild(label);
+        lastLabelX = center;
+      }
       axis.appendChild(tick);
-    }
-    const today = el("span", "thx-today");
-    today.appendChild(el("span", "", "aujourd'hui"));
-    today.style.left = x(now.toISOString().slice(0, 10)) + "px";
-    today.style.height = top + "px";
-    axis.appendChild(today);
-    plot.prepend(axis);
+    });
+    const nowLine = el("span", "thx-today");
+    nowLine.style.left = x(Date.parse(today + "T12:00:00Z")) + "px";
+    nowLine.appendChild(el("span", "", "Aujourd’hui"));
+    axis.appendChild(nowLine);
+    plot.appendChild(axis);
+
+    let top = 29;
+    teams.forEach((team) => { top += drawLane(team, x, boundaries, width, top); });
+    plot.style.height = top + 27 + "px";
+    if (firstDraw) { scroller.scrollLeft = scroller.scrollWidth; }
+    updateNav();
     if (last) { highlight(last); }
   }
 
+  function updateNav() {
+    if (!tickPositions.length) { return; }
+    const limit = scroller.scrollWidth - scroller.clientWidth;
+    nav.hidden = limit < 2;
+    if (nav.hidden) { return; }
+    earlier.disabled = scroller.scrollLeft < 2;
+    later.disabled = scroller.scrollLeft >= limit - 2;
+    const at = (coord) => years[Math.max(0, tickPositions.filter((pos) => pos <= coord).length - 1)];
+    nav.querySelector(".thx-visible-years").textContent = at(scroller.scrollLeft + labelWidth) + " — " + at(scroller.scrollLeft + scroller.clientWidth);
+  }
+
   function showTip(b, t) {
-    tip.textContent = "";
+    tip.replaceChildren();
     tip.appendChild(el("strong", "", t.nomComplet));
     tip.appendChild(el("span", "thx-tip-when", t.statut === "soutenue" ? "Soutenue le " + frDate(t.soutenance)
       : "En " + ordinal(t.anneeThese) + " année" + (t.anneeThese === 4 ? " ou plus" : "") + " · inscription " + monthYear(t.inscription)));
     tip.appendChild(el("span", "thx-tip-title", t.titre));
     tip.hidden = false;
-    const fig = tip.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
-    const left = Math.min(Math.max(r.left + r.width / 2 - fig.left, 150), fig.width - 150);
-    tip.style.left = left + "px";
-    tip.style.top = r.top - fig.top - 10 + "px";
+    positionTip(b);
+  }
+  function positionTip(b) {
+    const fig = figure.getBoundingClientRect(), r = b.getBoundingClientRect();
+    const half = tip.offsetWidth / 2;
+    tip.style.left = Math.min(Math.max(r.left + r.width / 2 - fig.left, half), fig.width - half) + "px";
+    tip.style.top = r.top - fig.top - 4 + "px";
   }
   function hideTip() { tip.hidden = true; }
 
-  let last = null;
   function highlight(match) {
     last = match;
     dots.forEach((b, id) => b.classList.toggle("is-out", !match(id)));
   }
 
-  if (window.ResizeObserver) { new ResizeObserver(() => draw()).observe(plot); }
+  figure.querySelector(".thx-period").textContent = firstYear === lastYear ? String(firstYear) : firstYear + " — " + lastYear;
+  const scroll = (direction) => scroller.scrollBy({ left: direction * (scroller.clientWidth - labelWidth) * .85, behavior: reduced() ? "instant" : "smooth" });
+  earlier.addEventListener("click", () => scroll(-1));
+  later.addEventListener("click", () => scroll(1));
+  scroller.addEventListener("scroll", () => {
+    const focused = document.activeElement;
+    if (focused && focused.matches(".thx-dot") && !tip.hidden) {
+      const rect = focused.getBoundingClientRect(), bounds = scroller.getBoundingClientRect();
+      if (rect.left < bounds.left + labelWidth || rect.right > bounds.right) { hideTip(); }
+      else { positionTip(focused); }
+    } else { hideTip(); }
+    updateNav();
+  }, { passive: true });
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(draw);
+    observer.observe(scroller);
+    observer.observe(plot);
+  } else { window.addEventListener("resize", draw); }
   return { draw, highlight };
 }
 

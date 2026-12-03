@@ -16,8 +16,8 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=63eacb22bb">
 <link rel="stylesheet" href="assets/css/publications.css?v=4">
-<link rel="stylesheet" href="assets/css/theses.css?v=2">
-<script type="module" src="assets/js/theses.js?v=2"></script>
+<link rel="stylesheet" href="assets/css/theses.css?v=8758529ee8">
+<script type="module" src="assets/js/theses.js?v=f6ce1bdfca"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -116,19 +116,26 @@
 
 <section class="thx-overview" aria-labelledby="thx-frise-titre" hidden>
   <div class="thx-figures"></div>
-  <figure class="thx-frise">
+  <figure class="thx-frise" id="frise">
     <figcaption class="thx-frise-cap">
       <div>
-        <p class="thx-kicker">Vue d'ensemble</p>
+        <p class="thx-period"></p>
         <h2 id="thx-frise-titre">La frise des thèses</h2>
-        <p>Chaque point est une thèse, sur la ligne de son équipe. Les points s'estompent quand ils ne répondent pas aux filtres de la liste ; un clic sur un point affiche la thèse.</p>
+        <p class="thx-frise-intro">Le relief indique le nombre de thèses représentées chaque année. Sélectionnez un repère pour ouvrir la fiche.</p>
       </div>
       <ul class="thx-legend">
-        <li><span class="thx-key thx-key--done" aria-hidden="true"></span>Thèse soutenue, à la date de soutenance</li>
-        <li><span class="thx-key thx-key--open" aria-hidden="true"></span>Thèse en cours, à la date de première inscription</li>
+        <li><span class="thx-key thx-key--done" aria-hidden="true"></span><span><strong>Thèse soutenue</strong>Jour de soutenance</span></li>
+        <li><span class="thx-key thx-key--open" aria-hidden="true"></span><span><strong>Thèse en cours</strong>Première inscription</span></li>
       </ul>
     </figcaption>
-    <div class="thx-frise-scroll"><div class="thx-frise-plot" role="group" aria-label="Frise des thèses par équipe et par date"></div></div>
+    <div class="thx-frise-scroll" id="thx-chronologie" tabindex="0" role="region" aria-label="Chronologie des thèses par équipe">
+      <div class="thx-frise-plot"></div>
+    </div>
+    <div class="thx-scroll-nav" hidden>
+      <button type="button" class="thx-earlier" aria-controls="thx-chronologie" aria-label="Voir les années précédentes">←</button>
+      <span class="thx-visible-years"></span>
+      <button type="button" class="thx-later" aria-controls="thx-chronologie" aria-label="Voir les années suivantes">→</button>
+    </div>
     <div class="thx-tip" role="tooltip" hidden></div>
   </figure>
 </section>
