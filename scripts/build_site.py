@@ -780,6 +780,25 @@ SITE_ALIASES = {"Fernand-Widal et Lariboisière (Paris 10e)": ["Hôpital Fernand
 MAIN_SITE = "Faculté de pharmacie, site Observatoire (Paris 6e)"
 
 
+def site_id(name):
+    return "site-" + re.sub(r"[^a-z0-9]+", "-", norm(name)).strip("-")
+
+
+def site_team_link(number):
+    return '<a class="site-team t%s" href="equipe-%s.html">Équipe %s</a>' % (number, number, number)
+
+
+def site_profile(m):
+    return '<a href="%s">%s</a>' % (member_url(m), esc(m["nom_complet"]))
+
+
+def named_site_member(m):
+    grade = m["grade"].upper().replace(" ", "")
+    return (m["permanent"] or grade == "PH" or grade.startswith(("PUPH", "MCUPH"))
+            or team_role(m) == "praticien"
+            or re.search(r"\bmédecin\b", m["fonction"] + " " + (m.get("libelle_grade") or ""), re.I))
+
+
 def paris_sites_map(sites):
     """Reuse the city plan's districts, ordered 1–20, for the current member sites."""
     districts = {int(m[1]) for site in sites if (m := re.search(r"\(Paris (\d+)e\)", site))}
@@ -791,7 +810,7 @@ def paris_sites_map(sites):
     for number, path in enumerate(root.findall("s:g[@class='map__arr']/s:path", ns), 1):
         d = path.attrib["d"]
         active = number in districts
-        outlines.append('<path class="%s" d="%s"/>' % ("site-zone" if active else "district", d))
+        outlines.append('<path %s d="%s"/>' % ('class="site-zone" data-zone="%d"' % number if active else 'class="district"', d))
         if active:
             # The source contains straight-sided polygons in projected SVG coordinates.
             points = [tuple(map(float, xy.split())) for xy in re.findall(r"[ML]([\d.]+ [\d.]+)", d)]
@@ -799,10 +818,30 @@ def paris_sites_map(sites):
             labels.append('<text x="%.1f" y="%.1f">%de</text>' % (x, y, number))
     river = "".join('<path d="%s"/>' % path.attrib["d"] for path in root.findall("s:g[@class='map__seine']/s:path", ns))
     names = ", ".join("%de" % n for n in sorted(districts))
+    entries = []
+    options = []
+    for name in sorted(sites, key=norm):
+        match = re.search(r"\(Paris (\d+)e\)", name)
+        if not match:
+            continue
+        district = match[1]
+        people = list(sites[name].values())
+        teams = sorted({m["equipe"] for m in people if m["equipe"]})
+        named = [m for m in people if named_site_member(m)]
+        excerpt = ", ".join(site_profile(m) for m in named[:2])
+        more = "Tous les membres du site" if len(named) > 2 else "Voir la fiche du site"
+        entries.append('<div class="map-note" data-district="%s"><span class="eyebrow">Paris %se</span>'
+                       '<h3>%s</h3><div class="map-teams">%s</div><p>%s</p><a href="#%s">%s</a></div>'
+                       % (district, district, esc(name.split(" (Paris")[0]), " ".join(map(site_team_link, teams)),
+                          excerpt, site_id(name), more))
+        options.append('<option value="%d">%s</option>' % (len(entries) - 1, esc(name)))
     return ('<figure class="sites-map"><svg viewBox="0 0 1000 620" role="img" aria-label="Arrondissements des implantations parisiennes : %s">'
-            '%s<g class="sites-river">%s</g>%s</svg><figcaption>Implantations à Paris par arrondissement. '
+            '%s<g class="sites-river">%s</g>%s</svg>'
+            '<div class="map-explorer" hidden><div class="map-controls"><label>Établissement parisien'
+            '<select>%s</select></label><button type="button" class="map-play">Lecture</button></div>'
+            '<div class="map-notes">%s</div></div><figcaption>Implantations à Paris par arrondissement. '
             'Les établissements hors de Paris figurent dans la liste ci-dessous. Fond : <a href="https://opendata.paris.fr/">Ville de Paris</a>.</figcaption></figure>'
-            % (names, "".join(outlines), river, "".join(labels)))
+            % (names, "".join(outlines), river, "".join(labels), "".join(options), "".join(entries)))
 
 
 def implantations(members):
@@ -812,12 +851,19 @@ def implantations(members):
             s = s.replace(" (rattachement de recherche)", "")
             for name in SITE_ALIASES.get(s, [s]):
                 if name != MAIN_SITE:
-                    sites.setdefault(name, set()).add(m["equipe"])
-    lis = []
-    for s in sorted(sites, key=norm):
-        teams = ", ".join(sorted(t for t in sites[s] if t))
-        lis.append("<li><strong>%s</strong>%s</li>" % (esc(s), ' <span class="meta">équipe%s %s</span>' % ("s" if "," in teams else "", teams) if teams else ""))
-    return paris_sites_map(sites) + '\n<ul class="sites-list">%s</ul>' % "".join(lis)
+                    sites.setdefault(name, {})[m["id"]] = m
+    cards = []
+    for name in sorted(sites, key=norm):
+        people = sites[name].values()
+        teams = sorted({m["equipe"] for m in people if m["equipe"]})
+        rows = ['<li>%s%s</li>' % (site_profile(m), site_team_link(m["equipe"]) if m["equipe"] else "")
+                for m in people if named_site_member(m)]
+        roster = ('<ul class="site-roster">%s</ul>' % "".join(rows) if rows else
+                  '<p>Aucun titulaire ou praticien renseigné pour ce site.</p>')
+        cards.append('<article class="site-record" id="%s"><h3>%s</h3>%s%s</article>'
+                     % (site_id(name), esc(name), roster,
+                        "" if rows else " ".join(map(site_team_link, teams))))
+    return paris_sites_map(sites) + '\n<div class="site-directory">%s</div>' % "\n".join(cards)
 
 
 # ------------------------------------------------------------------ news, events, offers

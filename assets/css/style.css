@@ -1177,13 +1177,34 @@ details.fold { background: var(--surface); }
 .sites-map .sites-river path { fill: none; stroke: #72999e; stroke-width: 5; }
 .sites-map text { font: bold 32px Georgia, serif; fill: #fffaf1; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #79223e; stroke-width: 4; }
 .sites-map figcaption { margin-top: .55rem; font-size: .85rem; color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .sites-map.in-view .site-zone { animation: locate-site 1.8s ease-out both; }
-  .sites-map.in-view .site-zone:nth-child(2n) { animation-delay: .35s; }
-  .sites-map.in-view .site-zone:nth-child(3n) { animation-delay: .7s; }
-  @keyframes locate-site { from { fill: #e9dacc; } to { fill: #922f50; } }
-}
 #autres-implantations { scroll-margin-top: 6rem; }
 
 .visit-atlas .atlas-streets { display: none; margin: .55rem 0 0; font-size: .9rem; }
 #plan-quartier:checked ~ .atlas-streets { display: block; }
+
+/* Implantations : carte et fiches issues du même annuaire. */
+.sites-map:has(.map-explorer:not([hidden])) .site-zone { cursor: pointer; fill: #b98594; }
+.sites-map:has(.map-explorer:not([hidden])) .site-zone:is(.selected,:hover) { fill: #812044; }
+.sites-map text, .sites-river { pointer-events: none; }
+.map-explorer { border: 1px solid var(--line); padding: 1rem; border-radius: 12px; margin-top: .55rem; background: var(--bg-soft); }
+.map-controls { display: flex; gap: .6rem; align-items: end; }
+.map-controls label { flex: 1; min-width: 0; font-size: .85rem; font-weight: 650; color: var(--ink-soft); }
+.map-controls select, .map-controls button { display: block; min-height: 44px; margin-top: .3rem; padding: .5rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.map-controls select { width: 100%; }
+.map-controls button { min-width: 5rem; cursor: pointer; }
+.map-note { margin-top: .9rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.map-note h3, .site-record h3 { font: 600 1.24rem/1.3 var(--serif); color: var(--navy); margin: .2rem 0 .65rem; }
+.map-note p { margin: .6rem 0; }
+.map-teams { display: flex; flex-wrap: wrap; gap: .35rem; }
+.site-team { display: inline-block; font-size: .82rem; font-weight: 650; padding: .25rem .55rem; color: var(--team); background: var(--bg); border: 1px solid var(--line); border-radius: 2rem; white-space: nowrap; text-decoration: none; }
+.site-team:hover { text-decoration: underline; }
+.site-directory { display: grid; gap: .9rem; }
+.site-record { scroll-margin-top: 6rem; border: 1px solid var(--line); padding: 1rem; border-radius: 12px; }
+.site-record:target { border-color: var(--accent); }
+.prose .site-roster { list-style: none; padding: 0; margin: 0; }
+.site-roster li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem .75rem; border-top: 1px solid var(--line); padding: .45rem 0; margin: 0; }
+@media (prefers-reduced-motion:no-preference) {
+  .map-note:not([hidden]) { animation: note-arrives .45s ease-out; }
+  .sites-map .site-zone { transition: fill .4s; }
+  @keyframes note-arrives { from { opacity: .2; transform: translateY(5px); } }
+}
