@@ -1075,7 +1075,7 @@ def members_data(members, teams, theses):
     ids = {m["id"] for m in members}
 
     # ---- publications: per member, number of articles; per pair of members, number of shared articles
-    pubs, pairs, cosigned, signed, pubs_date = {}, {}, 0, 0, ""
+    pubs, pairs, references, signed, pubs_date = {}, {}, [], 0, ""
     try:
         with open(os.path.join(ROOT, "assets", "data", "publications.json"), encoding="utf-8") as fh:
             pdata = json.load(fh)
@@ -1085,12 +1085,13 @@ def members_data(members, teams, theses):
             for i in authors:
                 pubs[i] = pubs.get(i, 0) + 1
             signed += 1 if authors else 0
-            cosigned += 1 if len(authors) >= 2 else 0
+            if len(authors) >= 2:
+                references.append({key: a[key] for key in ("pmid", "titre", "revue_abr", "date", "membres")})
             for x in range(len(authors)):
                 for y in range(x + 1, len(authors)):
                     pairs[(authors[x], authors[y])] = pairs.get((authors[x], authors[y]), 0) + 1
     except (OSError, ValueError, AttributeError, TypeError):
-        pubs, pairs, cosigned, signed, pubs_date = {}, {}, 0, 0, ""
+        pubs, pairs, references, signed, pubs_date = {}, {}, [], 0, ""
     coauthors = {}
     for (a, b), n in pairs.items():
         coauthors.setdefault(a, {})[b] = n
@@ -1138,9 +1139,10 @@ def members_data(members, teams, theses):
         "mis_a_jour": {"publications": pubs_date, "theses": str((theses or {}).get("mis_a_jour", ""))[:10]},
         "totaux": {"membres": len(out), "doctorants": sum(m["categorie"] == "doctorant" for m in members),
                    "equipes": len({e["equipe"] for e in out if e["equipe"]}),
-                   "sites": len({s for e in out for s in e["sites"]}), "articles_cosignes": cosigned,
+                   "sites": len({s for e in out for s in e["sites"]}), "articles_cosignes": len(references),
                    "articles_membres": signed},
         "membres": out,
+        "references": references,
     }
 
 

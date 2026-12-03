@@ -15,25 +15,21 @@
 // ---------------------------------------------------------------------------
 const CONFIG = {
   searchDelay: 180,                 // ms of calm typing before the list is filtered
-  minShared: 2,                     // a co-author line needs at least this many shared articles
   siteFoldBelow: 2,                 // work sites with fewer members than this are folded under "autres lieux"
   pickedMs: 4000,                   // how long a card reached by its address (#m-<id>) stays highlighted
   teams: [1, 2, 3, 4, 5],
   // ---- the constellation: everything is in the units of the SVG viewBox, so the picture is the same on every screen
-  view: { w: 1100, h: 640 },
-  seed: 1144,                       // seed of the pseudo-random generator: same layout on every load
-  // centres of the team regions (0 = members without a team), placed so that the most linked teams are neighbours
-  // (teams 1, 3 and 4 around team 2, which shares the most articles with the others)
-  regions: { 1: [325, 238], 2: [548, 384], 3: [778, 222], 4: [818, 486], 5: [140, 452], 0: [1010, 92] },
-  spread: 17,                       // region radius = spread * sqrt(members) + regionPad
-  regionPad: 16,
-  nodeR: 6,                         // radius of a star (all the same: the size ranks nobody)
-  hitR: 13,                         // radius of the invisible target around a star
-  minGap: 25,                       // smallest distance between two stars
+  seed: 1144,
+  regions: { 1: [292, 108], 2: [341, 317], 3: [562, 108], 4: [585, 325], 5: [98, 167], 0: [96, 357] },
+  mobileRegions: { 1: [247, 91], 2: [105, 300], 3: [307, 271], 4: [275, 501], 5: [81, 102], 0: [77, 504] },
+  spread: 12.5,
+  regionPad: 14,
+  nodeR: 4.7,
+  hitR: 10,
+  minGap: 19,
   iterations: 320,                  // steps of the layout simulation (run once, synchronously)
   linkLength: 46,
   dust: 140,                        // decorative specks of the night sky
-  phoneMinWidth: 760,               // below this width (px) the constellation scrolls sideways instead of shrinking
 };
 
 const root = document.getElementById("explorateur");
@@ -106,7 +102,7 @@ async function start() {
 
 /**
  * Fields used by the filters, the list and the constellation, plus the graph:
- *   nb  member id -> Set of the ids it is linked to (co-authors at the threshold, thesis supervision),
+ *   nb  member id -> Set of the ids it is linked to (co-authors, thesis supervision),
  *   co  co-author lines [a, b, shared articles], sup  supervision lines [director, doctoral student].
  * The same neighbours serve the tooltip, the highlight, the click, the "Réseau d'un membre" list and the tests.
  */
@@ -131,7 +127,7 @@ function prepare(data) {
   const nb = new Map(members.map((m) => [m.id, new Set()]));
   const co = [], sup = [], seen = new Set();
   members.forEach((m) => Object.entries(m.coauteurs || {}).forEach(([other, n]) => {
-    if (n >= CONFIG.minShared && byId.has(other) && m.id < other) {
+    if (n >= 1 && byId.has(other) && m.id < other) {
       co.push([m.id, other, n]);
       nb.get(m.id).add(other);
       nb.get(other).add(m.id);
@@ -170,7 +166,6 @@ function renderFigures(ctx) {
     if (note) { f.appendChild(el("span", "mbx-figure-note", note)); }
     box.appendChild(f);
   });
-  document.querySelectorAll(".mbx-seuil").forEach((s) => { s.textContent = "au moins " + CONFIG.minShared; });
 }
 
 // ---------------------------------------------------------------------------
@@ -178,24 +173,102 @@ function renderFigures(ctx) {
 // and thesis supervision (dashed). The region carries the team (labelled), the shape the position: colour is never
 // the only cue (the colours of teams 3 and 4 are hard to tell apart for some visitors).
 // ---------------------------------------------------------------------------
+function PublicationPanel(ctx, figure, changeScope) {
+  const panel = figure.querySelector(".mbx-evidence");
+  const select = panel.querySelector("select");
+  const paper = panel.querySelector(".mbx-paper");
+  const paging = panel.querySelector(".mbx-paging");
+  const previous = panel.querySelector(".mbx-prev"), next = panel.querySelector(".mbx-next");
+  const refs = ctx.data.references || [];
+  const teamPair = (a, b) => [a, b].sort((x, y) => x - y).join("-");
+  const pairs = new Set(ctx.co.map(([a, b]) => [ctx.byId.get(a).equipe, ctx.byId.get(b).equipe])
+    .filter(([a, b]) => a && b && a !== b).map(([a, b]) => teamPair(a, b)));
+  let member, teamScope = pairs.has("1-5") ? "1-5" : "", articles = [], index = 0;
+
+  function showPaper() {
+    paper.replaceChildren();
+    paging.hidden = articles.length < 2;
+    const ref = articles[index];
+    if (!ref) {
+      paper.appendChild(el("p", "", "Aucune publication commune recensée pour cette sélection."));
+      return;
+    }
+    const meta = [ref.date.slice(0, 4), ref.revue_abr].filter(Boolean).join(" · ");
+    paper.appendChild(el("p", "mbx-paper-meta", meta));
+    paper.appendChild(el("h4", "mbx-paper-title", ref.titre));
+    const authors = el("details", "mbx-byline");
+    authors.appendChild(el("summary", "", "Membres signataires (" + ref.membres.length + ")"));
+    authors.appendChild(el("p", "", ref.membres.map((id) => ctx.byId.get(id)?.nomComplet).filter(Boolean).join(", ")));
+    paper.appendChild(authors);
+    const source = el("a", "mbx-paper-source", "Lire la notice PubMed");
+    source.href = "https://pubmed.ncbi.nlm.nih.gov/" + ref.pmid + "/";
+    source.setAttribute("aria-label", "Lire la notice PubMed " + ref.pmid);
+    paper.appendChild(source);
+    previous.disabled = index === 0;
+    next.disabled = index === articles.length - 1;
+    panel.querySelector(".mbx-page").textContent = (index + 1) + " / " + articles.length;
+  }
+
+  function applyScope() {
+    const value = select.value;
+    let highlights;
+    if (member) {
+      articles = refs.filter((ref) => ref.membres.includes(member) && (!value || ref.membres.includes(value)));
+      highlights = (a, b) => (a === member && (!value || b === value)) || (b === member && (!value || a === value));
+    } else {
+      teamScope = value;
+      const teams = value.split("-").map(Number);
+      articles = refs.filter((ref) => !value || teams.every((t) => ref.membres.some((id) => ctx.byId.get(id)?.equipe === t)));
+      highlights = (a, b) => !!value && teamPair(ctx.byId.get(a).equipe, ctx.byId.get(b).equipe) === value;
+    }
+    panel.querySelector(".mbx-paper-count").textContent = plural(articles.length, "publication", "publications");
+    index = 0;
+    changeScope(highlights);
+    showPaper();
+  }
+
+  function setMember(id) {
+    if (member === id) { return; }
+    member = id;
+    select.replaceChildren();
+    panel.querySelector("label").textContent = id ? "Coauteur de " + ctx.byId.get(id).nomComplet : "Collaboration entre équipes";
+    select.add(new Option(id ? "Tous les coauteurs" : "Toutes les équipes", ""));
+    if (id) {
+      Object.keys(ctx.byId.get(id).coauteurs || {}).map((key) => ctx.byId.get(key)).filter(Boolean)
+        .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
+        .forEach((m) => select.add(new Option(m.nomComplet, m.id)));
+    } else {
+      Array.from(pairs).sort().forEach((key) => select.add(new Option("Équipes " + key.replace("-", " et "), key)));
+      select.value = teamScope;
+    }
+    applyScope();
+  }
+  select.addEventListener("change", applyScope);
+  previous.addEventListener("click", () => { index--; showPaper(); });
+  next.addEventListener("click", () => { index++; showPaper(); });
+  return { setMember };
+}
+
 function Constellation(ctx, onPick) {
   const figure = document.querySelector(".mbx-const");
   const box = figure.querySelector(".mbx-const-svg");
-  const scroller = figure.querySelector(".mbx-const-scroll");
+  const narrow = matchMedia("(max-width: 580px)");
   const tip = figure.querySelector(".mbx-tip");
   const statusLine = figure.querySelector(".mbx-const-status");
-  const { w: W, h: H } = CONFIG.view;
+  let W;
   const nodes = new Map();                        // id -> { m, x, y, g (svg group) }
   const lines = [];                               // { a, b, e (svg line) }
   let hover = null, picked = "", match = () => true, nameLayer = null;
 
-  /** Region of each team: centre from CONFIG, radius from the number of members. */
+  let highlighted = () => false;
+  const panel = PublicationPanel(ctx, figure, (matches) => { highlighted = matches; paint(); });
+
+  /** Team sizes come from the current roster. Centres adapt to the viewport. */
   const regions = [];
   CONFIG.teams.concat([0]).forEach((n) => {
     const people = ctx.members.filter((m) => m.equipe === n);
     if (!people.length) { return; }
-    const [cx, cy] = CONFIG.regions[n];
-    regions.push({ n, cx, cy, people, r: CONFIG.spread * Math.sqrt(people.length) + CONFIG.regionPad });
+    regions.push({ n, people, r: CONFIG.spread * Math.sqrt(people.length) + CONFIG.regionPad });
   });
 
   /**
@@ -216,11 +289,15 @@ function Constellation(ctx, onPick) {
     const at = new Map(pts.map((p) => [p.m.id, p]));
     const springs = ctx.co.map(([a, b, n]) => [at.get(a), at.get(b), Math.min(1, 0.35 + n * 0.08)])
       .concat(ctx.sup.map(([a, b]) => [at.get(a), at.get(b), 0.6]));
+    // Cross-team springs span the distance between the regions. Short springs here
+    // would pull prolific co-authors into a single knot at the edge of each disc.
+    const restLengths = springs.map(([p, q]) => p.reg === q.reg ? CONFIG.linkLength :
+      Math.hypot(p.reg.cx - q.reg.cx, p.reg.cy - q.reg.cy) * 0.88);
     for (let k = 0; k < CONFIG.iterations; k++) {
       const alpha = 1 - k / CONFIG.iterations;
-      springs.forEach(([p, q, s]) => {
+      springs.forEach(([p, q, s], i) => {
         const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
-        const f = (d - CONFIG.linkLength) / d * 0.03 * s * alpha;
+        const f = (d - restLengths[i]) / d * 0.03 * s * alpha;
         p.x += dx * f; p.y += dy * f; q.x -= dx * f; q.y -= dy * f;
       });
       pts.forEach((p) => { p.x += (p.reg.cx - p.x) * 0.012 * alpha; p.y += (p.reg.cy - p.y) * 0.012 * alpha; });
@@ -243,6 +320,14 @@ function Constellation(ctx, onPick) {
   }
 
   function draw() {
+    const H = narrow.matches ? 626 : 470;
+    W = narrow.matches ? 408 : 720;
+    const centres = narrow.matches ? CONFIG.mobileRegions : CONFIG.regions;
+    regions.forEach((reg) => { [reg.cx, reg.cy] = centres[reg.n]; });
+    nodes.clear();
+    lines.length = 0;
+    hover = null;
+    tip.hidden = true;
     box.textContent = "";
     box.setAttribute("viewBox", "0 0 " + W + " " + H);
     // decorative night sky
@@ -253,21 +338,19 @@ function Constellation(ctx, onPick) {
     }
     box.appendChild(dust);
 
-    // regions: a soft disc, a large faint number, and the label written along the top of the circle
+    // Team regions and their roster counts.
+    const labels = svg("g", { "aria-hidden": "true" });
     const regLayer = svg("g", { "aria-hidden": "true" }, "mbx-regions");
     regions.forEach((reg) => {
       const g = svg("g", {}, "mbx-region t" + reg.n);
       g.appendChild(svg("circle", { cx: reg.cx, cy: reg.cy, r: reg.r.toFixed(1) }, "mbx-region-disc"));
-      const num = svg("text", { x: reg.cx, y: reg.cy, "font-size": (reg.r * 1.15).toFixed(0) }, "mbx-region-num");
-      num.textContent = reg.n ? String(reg.n) : "∅";
-      g.appendChild(num);
-      const R = reg.r + 9, id = "mbx-arc-" + reg.n;
-      g.appendChild(svg("path", { id, d: "M " + (reg.cx - R) + " " + reg.cy + " A " + R + " " + R + " 0 0 1 " + (reg.cx + R) + " " + reg.cy, fill: "none" }));
-      const label = svg("text", {}, "mbx-region-label");
-      const path = svg("textPath", { href: "#" + id, startOffset: "50%" });
-      path.textContent = (reg.n ? "Équipe " + reg.n : "Sans équipe") + " · " + reg.people.length;
-      label.appendChild(path);
-      g.appendChild(label);
+      g.appendChild(svg("circle", { cx: reg.cx, cy: reg.cy, r: reg.r + 5 }, "mbx-region-orbit"));
+      const label = svg("text", { x: reg.cx, y: reg.cy + reg.r + 25 }, "mbx-region-label t" + reg.n);
+      label.textContent = reg.n ? "Équipe " + reg.n : "Sans équipe";
+      const count = svg("tspan", { dx: 5 }, "mbx-region-count");
+      count.textContent = "· " + reg.people.length;
+      label.appendChild(count);
+      labels.appendChild(label);
       regLayer.appendChild(g);
     });
     box.appendChild(regLayer);
@@ -279,10 +362,14 @@ function Constellation(ctx, onPick) {
     const lineLayer = svg("g", { "aria-hidden": "true" }, "mbx-lines");
     ctx.co.forEach(([a, b, n]) => {
       const p = nodes.get(a), q = nodes.get(b);
-      const e = svg("line", { x1: p.x.toFixed(1), y1: p.y.toFixed(1), x2: q.x.toFixed(1), y2: q.y.toFixed(1) }, "mbx-edge mbx-edge--co");
-      e.style.setProperty("--w", Math.min(1, 0.3 + (n - CONFIG.minShared) * 0.12).toFixed(2));
+      const dx = q.x - p.x, dy = q.y - p.y;
+      // Bend inter-team paths in a consistent direction even if author IDs sort in reverse.
+      const bend = p.m.equipe === q.m.equipe ? 0 : (p.m.equipe < q.m.equipe ? 0.13 : -0.13);
+      const cx = (p.x + q.x) / 2 - dy * bend, cy = (p.y + q.y) / 2 + dx * bend;
+      const e = svg("path", { d: `M ${p.x} ${p.y} Q ${cx} ${cy} ${q.x} ${q.y}` }, "mbx-edge mbx-edge--co");
+      e.style.setProperty("--w", Math.min(0.52, 0.16 + n * 0.035).toFixed(2));
       lineLayer.appendChild(e);
-      lines.push({ a, b, e });
+      lines.push({ a, b, e, co: true });
     });
     ctx.sup.forEach(([a, b]) => {
       const p = nodes.get(a), q = nodes.get(b);
@@ -291,6 +378,7 @@ function Constellation(ctx, onPick) {
       lines.push({ a, b, e });
     });
     box.appendChild(lineLayer);
+    box.appendChild(labels);
 
     // stars: filled for a member, a halo for a team co-director, a ring for a doctoral student; roving focus
     const starLayer = svg("g", {}, "mbx-stars");
@@ -326,8 +414,6 @@ function Constellation(ctx, onPick) {
       if (touch) { setHover(null); }
     });
     starLayer.addEventListener("keydown", keys);
-    // on a narrow screen the picture scrolls sideways: start in the middle
-    if (scroller.scrollWidth > scroller.clientWidth) { scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2; }
     paint();
   }
 
@@ -371,7 +457,7 @@ function Constellation(ctx, onPick) {
     const sups = ctx.sup.filter(([a, b]) => a === id || b === id).length;
     tip.appendChild(el("span", "mbx-tip-links", m.links
       ? plural(m.links, "lien", "liens") + " dans la constellation" + (sups ? " (dont " + plural(sups, "direction de thèse", "directions de thèse") + ")" : "")
-      : "Aucun lien à ce seuil"));
+      : "Aucun lien recensé"));
     tip.hidden = false;
     const fig = figure.getBoundingClientRect(), r = n.g.getBoundingClientRect();
     const half = Math.min(150, fig.width / 2 - 8);
@@ -392,6 +478,7 @@ function Constellation(ctx, onPick) {
       n.g.classList.toggle("is-picked", id === picked);
     });
     lines.forEach((l) => {
+      l.e.classList.toggle("is-scope", !!l.co && highlighted(l.a, l.b));
       l.e.classList.toggle("is-out", !match(l.a) || !match(l.b));
       l.e.classList.toggle("is-hot", !!focus && (l.a === focus || l.b === focus));
     });
@@ -409,6 +496,7 @@ function Constellation(ctx, onPick) {
   function update(m, p) {
     match = m;
     picked = p || "";
+    panel.setMember(picked);
     paint();
     statusLine.textContent = "";
     statusLine.hidden = !picked;
@@ -425,8 +513,7 @@ function Constellation(ctx, onPick) {
     }
   }
 
-  // a phone: the picture keeps a readable size and scrolls sideways
-  box.style.minWidth = CONFIG.phoneMinWidth + "px";
+  narrow.addEventListener("change", draw);
   return { draw, update };
 }
 
@@ -929,7 +1016,8 @@ function Explorer(ctx) {
       const line = el("p", "pubfeed-updated pubx-updated", "Sources : annuaire de l'unité ; PubMed, mis à jour le " + frDate(up.publications) +
         " ; theses.fr, mis à jour le " + frDate(up.theses) + ".");
       root.querySelector(".pubx-main").insertBefore(line, root.querySelector(".pubx-method"));
-      keepHash = !!hash;
+      const constellationAnchor = location.hash === "#constellation";
+      keepHash = !!hash || constellationAnchor;
       render(false);
       keepHash = false;
       followRail();
@@ -941,6 +1029,8 @@ function Explorer(ctx) {
           target.classList.add("is-picked");
           setTimeout(() => target.classList.remove("is-picked"), CONFIG.pickedMs);
         });
+      } else if (constellationAnchor) {
+        scrollToEl(document.getElementById("constellation"), "start", true);
       } else if (new URLSearchParams(location.search).has("equipe") || new URLSearchParams(location.search).has("eq")) {
         scrollToEl(root, "start", true);
       }
