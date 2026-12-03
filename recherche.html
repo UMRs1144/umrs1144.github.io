@@ -15,7 +15,7 @@
 <link rel="canonical" href="https://umrs1144.github.io/recherche.html">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=c00fef9ff6">
+<link rel="stylesheet" href="assets/css/style.css?v=6a9725731b">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -99,7 +99,7 @@
 <section class="block"><div class="container">
 <form class="search-form" action="recherche.html" method="get" role="search">
   <label for="q">Rechercher dans le site</label>
-  <div class="search-row"><input type="search" id="q" name="q" autocomplete="off"><button class="btn btn-accent" type="submit">Rechercher</button></div>
+  <div class="search-row"><input type="search" id="q" name="q" autocomplete="off"><select name="dans" id="search-scope" aria-label="Périmètre de recherche"><option value="">Tout le site</option><option value="membres">Fiches membres</option><option value="pages">Autres pages</option></select><button class="btn btn-accent" type="submit">Rechercher</button></div>
 </form>
 <p class="tool-count" id="search-count" aria-live="polite"></p>
 <ol class="search-results" id="search-results"></ol>
@@ -153,6 +153,6 @@
   </div>
 </footer>
 <!-- pied:fin -->
-<script src="assets/js/main.js?v=9df52c653f"></script>
+<script src="assets/js/main.js?v=eabbb46286"></script>
 </body>
 </html>

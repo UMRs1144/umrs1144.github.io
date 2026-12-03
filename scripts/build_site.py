@@ -403,9 +403,8 @@ def lead_profiles(labels, members):
 
 
 def team_features(teams, members=(), link_profiles=False):
-    """Shared team cards: illustration with the team number, title, summary (or keywords when there is
-    no summary), co-direction, member count and a call to action. 3 + 2 layout on wide screens."""
-    out = ['<div class="team-features">']
+    """Render the homepage team directory or the unit page cards with linked leaders."""
+    out = ['<div class="team-features">' if link_profiles else '<div class="team-directory">']
     for t in teams:
         n = sum(1 for m in members if m["equipe"] == str(t["num"]))
         if t.get("resume"):
@@ -416,17 +415,20 @@ def team_features(teams, members=(), link_profiles=False):
             about = '<span class="tf-tags">%s</span>' % "".join('<span>%s</span>' % esc(k) for k in t["mots_cles"][:4])
         url = f'equipe-{t["num"]}.html'
         cta = "Découvrir l'équipe <span aria-hidden=\"true\">→</span>"
-        if link_profiles:
-            # The team and its leaders have independent destinations.
-            opening = f'<article class="team-feature t{t["num"]}">'
-            closing = "</article>"
-            leads = lead_profiles(t["codirection"], members)
-            action = f'<a class="tf-cta" href="{url}">{cta}</a>'
-        else:
-            opening = f'<a class="team-feature t{t["num"]}" href="{url}">'
-            closing = "</a>"
+        if not link_profiles:
             leads = '<span class="tf-leads">%s</span>' % esc(t["codirection_texte"]) if t["codirection"] else ""
-            action = f'<span class="tf-cta">{cta}</span>'
+            out.append(
+                '<details class="team-entry t%d" name="home-teams"%s><summary>'
+                '<span class="team-num">Équipe %d</span><span class="entry-title">%s</span></summary>'
+                '<div class="entry-panel">%s<div class="entry-copy">%s%s'
+                '<div class="entry-foot"><span>%s</span><a href="%s">%s</a></div></div></div></details>'
+                % (t["num"], " open" if len(out) == 1 else "", t["num"], esc(t["titre"]),
+                   picture(illu(t), "", "tf-img"), about, leads, "%d membres" % n if n else "", url, cta))
+            continue
+        opening = f'<article class="team-feature t{t["num"]}">'
+        closing = "</article>"
+        leads = lead_profiles(t["codirection"], members)
+        action = f'<a class="tf-cta" href="{url}">{cta}</a>'
         out.append('%s<span class="tf-media">%s<span class="tf-badge" aria-hidden="true">%d</span></span>'
                    '<span class="tf-body"><span class="team-num">Équipe %d</span><span class="tf-title">%s</span>%s%s'
                    '<span class="tf-foot"><span>%s</span>%s</span></span>%s'

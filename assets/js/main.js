@@ -295,7 +295,12 @@
   // ---------------------------------------------------------------------------
   var results = document.getElementById("search-results");
   if (results && window.fetch) {
-    var q = new URLSearchParams(location.search).get("q") || "";
+    var searchParams = new URLSearchParams(location.search);
+    var q = searchParams.get("q") || "";
+    var scope = document.getElementById("search-scope");
+    if (scope && ["membres", "pages"].indexOf(searchParams.get("dans")) !== -1) {
+      scope.value = searchParams.get("dans");
+    }
     var input = document.getElementById("q");
     var info = document.getElementById("search-count");
     if (input) { input.value = q; input.focus(); }
@@ -304,6 +309,8 @@
       getJSON("assets/data/recherche.json").then(function (index) {
         var found = [];
         index.forEach(function (e) {
+          var member = e.u.indexOf("membres/") === 0;
+          if (scope && ((scope.value === "membres" && !member) || (scope.value === "pages" && member))) { return; }
           var t = plain(e.t), h = plain(e.h.join(" ")), x = plain(e.x), score = 0;
           var all = terms.every(function (term) {
             var s = 0;
@@ -322,7 +329,7 @@
           var li = el("li"), a = el("a", "", r.e.t);
           a.href = r.e.u;
           li.appendChild(a);
-          li.appendChild(el("span", "url", " " + r.e.u.split("#")[0]));
+          if (r.e.u.indexOf("membres/") === 0) { li.appendChild(el("span", "result-kind", "Fiche membre")); }
           // extrait autour du premier terme trouvé, termes surlignés
           var px = plain(r.e.x), pos = -1;
           terms.some(function (term) { pos = px.indexOf(term); return pos >= 0; });
