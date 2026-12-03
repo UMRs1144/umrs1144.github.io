@@ -993,6 +993,65 @@ def theses_registry(members):
                len(defended), "".join(item(t, fr(t["soutenance"])) for t in defended)))
 
 
+def supervisor_member(d, members):
+    """The staff member a thesis supervisor is (same family name and same first initial, as supervisors_team)."""
+    toks = lambda x: norm(x).replace("-", " ").split()
+    for m in members:
+        if m["categorie"] != "doctorant" and set(toks(d.get("nom"))) <= set(toks(m["nom"]))                 and toks(d.get("prenom"))[:1] and toks(m["prenom"])[:1] and toks(d["prenom"])[0][0] == toks(m["prenom"])[0][0]:
+            return m
+    return None
+
+
+def theses_data(members):
+    """assets/data/theses.json for the explorer of theses.html: the registry of theses.fr plus what the directory
+    knows (team, page of the doctoral student, supervisors who are members). Spellings of a supervisor that differ
+    only by accents or case ("Mégarbane", "Megarbane") share one key and the most frequent spelling."""
+    path = os.path.join(ROOT, "assets", "data", "theses-unite.json")
+    if not os.path.exists(path):
+        return None
+    data = load_json(path)
+    by_name = {(norm(m["prenom"]), norm(m["nom"])): m for m in members if m["categorie"] == "doctorant"}
+    staff = {}                                     # supervisor -> member of the unit, looked up once
+
+    def key(d):
+        """A supervisor who is a member is keyed by the member (merges "Mikael" and "Mikhael"); others by name."""
+        k = (d.get("prenom", ""), d.get("nom", ""))
+        if k not in staff:
+            staff[k] = supervisor_member(d, members)
+        return "m:" + staff[k]["id"] if staff[k] else norm("%s %s" % k).replace("-", " ")
+
+    def first_name(s):                             # "jean-philippe" -> "Jean-Philippe"
+        return " ".join("-".join(w[:1].upper() + w[1:] for w in part.split("-")) for part in s.split(" "))
+
+    spellings = {}
+    for t in data["theses"]:
+        for d in t["directeurs"]:
+            spelled = (d["prenom"].strip(), d["nom"].strip())
+            spellings.setdefault(key(d), {}).setdefault(spelled, 0)
+            spellings[key(d)][spelled] += 1
+    # most frequent spelling, accented one first on a tie; shown as "Prénom NOM" like the doctoral students
+    best = {}
+    for k, v in spellings.items():
+        first, family = max(v.items(), key=lambda kv: (kv[1], " ".join(kv[0]) != norm(" ".join(kv[0]))))[0]
+        if k.startswith("m:"):                     # a member: as in the directory
+            m = next(x for x in members if x["id"] == k[2:])
+            first, family = m["prenom"], m["nom"]
+        best[k] = ("%s %s" % (first_name(first), family.upper())).strip()
+    out = []
+    for t in data["theses"]:
+        m = by_name.get((norm(t["prenom"]), norm(t["nom"])))
+        team = (m["equipe"] if m else "") or supervisors_team(t["directeurs"], members)
+        directors = []
+        for d in t["directeurs"]:
+            k = key(d)
+            directors.append([best[k], k[2:] if k.startswith("m:") else "", k])
+        out.append({"id": t["id"], "prenom": t["prenom"], "nom": t["nom"], "statut": t["statut"],
+                    "inscription": t["inscription"], "soutenance": t["soutenance"], "titre": t["titre"],
+                    "etablissement": t["etablissement"], "url": t["url"], "equipe": int(team) if team else 0,
+                    "membre": m["id"] if m else "", "directeurs": directors})
+    return {"source": data.get("source", ""), "mis_a_jour": data.get("mis_a_jour", ""), "theses": out}
+
+
 # ------------------------------------------------------------------ member pages (membres/<id>.html)
 def prefix_paths(s, pre="../"):
     """Make the relative links of a root page work from a sub-folder."""
@@ -1256,6 +1315,9 @@ def build():
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
     if write(os.path.join("assets", "data", "recherche.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/recherche.json")
+    theses = theses_data(members)                  # read by the explorer of theses.html
+    if theses and write(os.path.join("assets", "data", "theses.json"), json.dumps(theses, ensure_ascii=False, separators=(",", ":"))):
+        changed.append("assets/data/theses.json")
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, "" if p == "index.html" else p) for p in sorted(sitemap, key=lambda p: (p != "index.html", p))]
     xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, member_url(m)) for m in members]

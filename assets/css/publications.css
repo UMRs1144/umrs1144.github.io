@@ -199,6 +199,7 @@ html[data-theme=dark] .pubx-team[aria-pressed="true"] .pubx-team-sub { color: #6
 
 /* "Filtres" button: narrow screens only */
 .pubx-more-toggle { display: none; }
+.pubx-more-n[hidden] { display: none; }   /* no empty badge when no filter is set */
 
 /* ---- feeds and archives per team ---------------------------------------------------------------------- */
 .pubx-sources-block { margin-top: 3rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
