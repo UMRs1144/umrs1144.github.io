@@ -102,6 +102,19 @@
   <p><strong>Faculté de Pharmacie de Paris</strong><br>4, avenue de l'Observatoire<br>75006 Paris</p>
   <a class="address-map" href="https://www.openstreetmap.org/search?query=4%20avenue%20de%20l%27Observatoire%2075006%20Paris">Voir sur la carte</a>
 </div>
+<section class="visit-atlas" id="plan-paris" aria-labelledby="plan-titre">
+  <h2 id="plan-titre">De Paris à la Faculté</h2>
+  <fieldset>
+    <legend>Échelle du plan</legend>
+    <input type="radio" name="plan" id="plan-ville" checked><label for="plan-ville">Paris</label>
+    <input type="radio" name="plan" id="plan-quartier"><label for="plan-quartier">Le quartier</label>
+    <div class="atlas-sheet">
+      <div class="atlas-city"><img src="assets/img/plan-paris.svg" width="1000" height="620" alt="Paris et ses vingt arrondissements. La Faculté se trouve dans le sixième, sur la rive gauche de la Seine."></div>
+      <div class="atlas-local"><img src="assets/img/plan-observatoire.svg" width="1000" height="620" alt="La Faculté borde l’avenue de l’Observatoire, au sud du jardin du Luxembourg, entre les stations Luxembourg et Port-Royal du RER B."><img class="atlas-emblem" src="assets/img/brand/hero-planet.svg" width="440" height="400" alt=""></div>
+    </div>
+  </fieldset>
+  <p class="atlas-credit">Cartographie : <a href="https://opendata.paris.fr/">Ville de Paris</a> et © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. D’après le <a href="https://andrianarivelo.github.io/#paris">plan d’Andry Andrianarivelo</a>.</p>
+</section>
 <h2>Autres implantations</h2>
 <p>Autres lieux de travail des membres de l'unité, d'après la liste des membres.</p>
 <!-- implantations:debut -->
@@ -162,5 +175,6 @@
 </footer>
 <!-- pied:fin -->
 <script src="assets/js/main.js?v=9df52c653f"></script>
+<script src="assets/js/visit-atlas.js"></script>
 </body>
 </html>
