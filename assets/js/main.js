@@ -36,6 +36,12 @@
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("main-nav");
   if (toggle && nav) {
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest('a[href^="#"]') && nav.classList.contains("open")) {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+      }
+    });
     toggle.addEventListener("click", function () {
       var open = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
@@ -189,6 +195,7 @@
   // ---------------------------------------------------------------------------
   document.querySelectorAll(".pubfeed").forEach(function (box) {
     if (!window.fetch) { return; }
+    var english = document.documentElement.lang === "en";
     var which = box.getAttribute("data-equipe");
     var limit = parseInt(box.getAttribute("data-limit"), 10) || 5;
     var teams = which === "toutes" ? [1, 2, 3, 4, 5] : [parseInt(which, 10)];
@@ -217,14 +224,14 @@
         if (a.auteurs && a.auteurs.length) {
           li.appendChild(el("span", "pub-authors", a.auteurs.join(", ") + (a.et_al ? " et al." : "")));
         }
-        var meta = [a.revue, frDate(a.date)];
-        if (teams.length > 1) { meta.push("Équipe" + (a.equipes.length > 1 ? "s " : " ") + a.equipes.sort().join(", ")); }
+        var meta = [a.revue, english ? a.date : frDate(a.date)];
+        if (teams.length > 1) { meta.push((english ? "Team" : "Équipe") + (a.equipes.length > 1 ? "s " : " ") + a.equipes.sort().join(", ")); }
         li.appendChild(el("span", "pub-meta", meta.filter(Boolean).join(" · ")));
         ul.appendChild(li);
       });
       box.textContent = "";
       box.appendChild(ul);
-      if (updated) { box.appendChild(el("p", "pubfeed-updated", "Source : PubMed, mis à jour le " + frDate(updated) + ".")); }
+      if (updated) { box.appendChild(el("p", "pubfeed-updated", (english ? "Source: PubMed, updated " + updated.split("T")[0] : "Source : PubMed, mis à jour le " + frDate(updated)) + ".")); }
     });
   });
 
