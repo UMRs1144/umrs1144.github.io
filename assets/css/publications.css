@@ -97,7 +97,9 @@
 .pubx-method { max-width: 75ch; }
 
 /* ---- the ribbon --------------------------------------------------------------------------------------- */
-.pubx-rail { position: sticky; top: calc(var(--header-h, 73px) + 1rem); min-width: 0;
+/* sticky; its "top" is moved by publications.js (followRail) so that a ribbon taller than the window scrolls with
+   the page until its end shows, and back until its start shows: no inner scrollbar, every filter reachable */
+.pubx-rail { position: sticky; top: var(--rail-top, calc(var(--header-h, 73px) + 1rem)); min-width: 0;
   /* light tints of the team colours, readable on burgundy */
   --t1: #dbaee8; --t2: #92d8cc; --t3: #f2bd88; --t4: #ffa8a1; --t5: #a8cbed;
   --rib-ink: #fbf1ec; --rib-soft: rgba(251, 241, 236, .72); --rib-line: rgba(255, 255, 255, .14); --rib-fill: rgba(255, 255, 255, .07);
@@ -107,8 +109,7 @@
     radial-gradient(120% 60% at 100% 0%, rgba(242, 196, 207, .16), transparent 60%),
     linear-gradient(170deg, #7a1734 0%, var(--brand-deep) 48%, var(--brand-night) 100%);
   border-radius: 18px 18px 0 0; box-shadow: 0 18px 40px -18px rgba(42, 12, 24, .55);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1.15rem), 0 100%);   /* swallowtail of a ribbon */
-  max-height: calc(100vh - var(--header-h, 73px) - 2rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 1.15rem), 0 100%);   /* swallowtail of a ribbon */ }
 .pubx-rail-inner::before { content: ""; position: absolute; inset: .45rem .45rem auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(242,196,207,.5), transparent); }
 .pubx-rail-head { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; }
 .pubx-rail-head h3 { margin: 0; font: 600 1.45rem/1.1 var(--serif); color: #fff; }
@@ -222,7 +223,7 @@ html[data-theme=dark] .pubx-team[aria-pressed="true"] .pubx-team-sub { color: #6
   .pubx-more-toggle::after { content: ""; width: .55rem; height: .55rem; margin-left: auto; border: solid currentColor;
     border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform .2s; }
   .pubx-more-toggle[aria-expanded="true"]::after { transform: translateY(25%) rotate(-135deg); }
-  .pubx-rail-inner { max-height: none; overflow: visible; margin-top: .5rem; }
+  .pubx-rail-inner { margin-top: .5rem; }
   .js .pubx-rail:not(.is-open) .pubx-rail-inner { display: none; }
   .pubx-rail-head { justify-content: flex-end; }
   .pubx-rail-head h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

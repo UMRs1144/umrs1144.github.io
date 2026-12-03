@@ -614,6 +614,36 @@
   }
 
   // ---------------------------------------------------------------------------
+  // THE RIBBON FOLLOWS THE PAGE
+  // A ribbon shorter than the window stays under the header. A taller one has its sticky "top" moved by the
+  // scroll: going down, it scrolls with the page until its end is in view, then stays; going up, it scrolls back
+  // until its start is in view. Narrow screens (ribbon above the list, not sticky) are not concerned.
+  // ---------------------------------------------------------------------------
+  function followRail() {
+    var GAP = 16, topNow = null, lastY = window.scrollY, queued = false;
+    function bounds() {
+      var header = document.querySelector(".site-header");
+      var high = (header ? header.offsetHeight : 73) + GAP;                 // top of the ribbon just under the header
+      var low = Math.min(high, window.innerHeight - rail.offsetHeight - GAP); // bottom of the ribbon at the window bottom
+      return [low, high];
+    }
+    function update() {
+      queued = false;
+      if (getComputedStyle(rail).position !== "sticky") { rail.style.removeProperty("--rail-top"); topNow = null; return; }
+      var b = bounds(), y = window.scrollY;
+      topNow = topNow === null ? b[1] : topNow - (y - lastY);
+      topNow = Math.max(b[0], Math.min(b[1], topNow));
+      lastY = y;
+      rail.style.setProperty("--rail-top", Math.round(topNow) + "px");
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    if (window.ResizeObserver) { new ResizeObserver(queue).observe(rail); }
+    update();
+  }
+
+  // ---------------------------------------------------------------------------
   // START
   // ---------------------------------------------------------------------------
   status.setAttribute("tabindex", "-1");
@@ -631,6 +661,7 @@
       "Source : PubMed" + (data.partiel ? " (flux récents des équipes seulement)" : "") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
     root.querySelector(".pubx-main").insertBefore(updated, root.querySelector(".pubx-method"));
     render(false);
+    followRail();
     if (/^#equipe-[1-5]$/.test(startHash)) {     // a team page link: show its list, not the archives below
       root.scrollIntoView({ block: "start" });
     }
