@@ -37,13 +37,18 @@ async function attachment(file, name) {
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname !== "/") return reply(404, "Adresse inconnue.");
-    const configured = Boolean(env.BREVO_API_KEY && emailPattern.test(env.BREVO_SENDER_EMAIL || "") && env.LIMITER);
+    const missing = [];
+    if (!env.BREVO_API_KEY) missing.push("BREVO_API_KEY");
+    if (!emailPattern.test(env.BREVO_SENDER_EMAIL || "")) missing.push("BREVO_SENDER_EMAIL");
+    if (!env.LIMITER) missing.push("LIMITER");
     if (request.method === "GET") {
-      return reply(configured ? 200 : 503, configured ? "Relais de candidatures configuré." : "Configuration du relais incomplète.");
+      return missing.length
+        ? reply(503, "Configuration à vérifier : " + missing.join(", ") + ".")
+        : reply(200, "Relais de candidatures configuré.");
     }
     if (request.method !== "POST") return reply(405, "Utilisez le formulaire de candidature.");
     if (request.headers.get("Origin") !== origin) return reply(403, "Origine non autorisée.");
-    if (!configured) return reply(503, "Relais indisponible.");
+    if (missing.length) return reply(503, "Envoi direct indisponible. Vous pouvez préparer un courriel depuis le formulaire.");
     const length = Number(request.headers.get("Content-Length"));
     if (length > maxRequestBytes) return reply(413, "Dossier trop volumineux.");
     if (!request.headers.get("Content-Type")?.startsWith("multipart/form-data;")) return reply(415, "Format non accepté.");
