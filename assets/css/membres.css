@@ -1,0 +1,206 @@
+/* membres.css - membres.html: key figures, the constellation of the unit, the explorer of the directory, "join" box.
+   The explorer reuses publications.css (search band, list, burgundy ribbon); only what differs is here.
+   The constellation is drawn on a night-sky panel with its own palette (light tints of the team colours, as in the
+   ribbon), the same in light and dark themes. A team is given by its labelled region, a position by the shape of the
+   star (filled, haloed, ring): colour is never the only cue. */
+
+.mbx-block { padding-top: clamp(1.6rem, 3vw, 2.6rem); }
+.mbx-kicker { margin: 0 0 .3rem; font-size: .74rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.mbx-section-head { margin: 0 0 1.1rem; }
+.mbx-section-head h2 { margin: 0; font: 600 clamp(1.6rem, 2.6vw, 2.15rem)/1.1 var(--serif); color: var(--navy); }
+[hidden].mbx-overview, .mbx .pubx-top[hidden], .mbx .pubx-active[hidden], .mbx-tip[hidden], .mbx-const-status[hidden], .mbx-jump[hidden], .mbx-more-sites[hidden] { display: none; }
+
+/* ---- key figures ---------------------------------------------------------------------------------------- */
+.mbx-overview { margin-bottom: clamp(2.4rem, 4.5vw, 3.6rem); }
+.mbx-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .8rem; margin-bottom: 1.4rem; }
+.mbx-figure { display: grid; align-content: start; gap: .1rem; padding: 1rem 1.15rem; background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 14px; }
+.mbx-figure-n { font: 600 2.4rem/1 var(--serif); color: var(--navy); font-variant-numeric: lining-nums tabular-nums; }
+.mbx-figure-what { font-weight: 700; color: var(--ink); }
+.mbx-figure-note { font-size: .82rem; line-height: 1.4; color: var(--muted); }
+
+/* ---- the constellation ------------------------------------------------------------------------------------- */
+.mbx-const { position: relative; margin: 0; padding: clamp(1.1rem, 2.2vw, 1.7rem) clamp(1rem, 2.2vw, 1.7rem) 1rem; color: #fbf1ec; border-radius: 22px;
+  --t1: #dbaee8; --t2: #92d8cc; --t3: #f2bd88; --t4: #ffa8a1; --t5: #a8cbed; --t0: #d8c8ce; --night: #1d0911;
+  background:
+    radial-gradient(70% 60% at 85% 0%, rgba(242, 196, 207, .14), transparent 60%),
+    radial-gradient(60% 70% at 0% 100%, rgba(122, 23, 52, .55), transparent 65%),
+    linear-gradient(165deg, #3a0f20 0%, var(--brand-night) 45%, #14060c 100%);
+  box-shadow: 0 22px 50px -24px rgba(42, 12, 24, .6); }
+.mbx-const .t0 { --team: var(--t0); }
+.mbx-const-cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .8rem 2.2rem; }
+.mbx-const-cap .mbx-kicker { color: var(--brand-rose, #f2c4cf); }
+.mbx-const-cap h2 { margin: 0 0 .4rem; font: 600 clamp(1.5rem, 2.6vw, 2.1rem)/1.1 var(--serif); color: #fff; }
+.mbx-const-cap p { margin: 0 0 .4rem; max-width: 74ch; font-size: .92rem; line-height: 1.55; color: rgba(251, 241, 236, .82); }
+.mbx-const-cap strong { color: #fff; }
+.mbx-const-how { font-size: .84rem !important; color: rgba(251, 241, 236, .66) !important; }
+.mbx-legend { list-style: none; padding: 0; margin: 0 0 .4rem; display: grid; grid-template-columns: repeat(2, auto); gap: .3rem 1.2rem; font-size: .84rem; color: rgba(251, 241, 236, .82); }
+.mbx-legend li { display: flex; align-items: center; gap: .45rem; }
+.mbx-key { width: 22px; height: 22px; flex: none; }
+.mbx-key--line { width: 32px; }
+.mbx-key-fill { fill: #fbf1ec; }
+.mbx-key-halo { fill: none; stroke: #fbf1ec; stroke-width: 1.4; opacity: .7; }
+.mbx-key-ring { fill: var(--night); stroke: #fbf1ec; stroke-width: 2.2; }
+.mbx-key-co { stroke: #fbf1ec; stroke-width: 1.6; opacity: .8; }
+.mbx-key-sup { stroke: #f2c4cf; stroke-width: 1.6; stroke-dasharray: 4 4; }
+
+.mbx-const-scroll { margin-top: .6rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(242, 196, 207, .4) transparent; }
+.mbx-const-svg { display: block; width: 100%; height: auto; aspect-ratio: 1100 / 640; font-family: var(--font); user-select: none; }
+.mbx-dust circle { fill: #fbf1ec; }
+.mbx-region-disc { fill: var(--team); fill-opacity: .06; stroke: var(--team); stroke-opacity: .42; stroke-width: 1.2; stroke-dasharray: 2 5; }
+.mbx-region-num { fill: var(--team); fill-opacity: .07; font-family: var(--serif); font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.mbx-region-label { fill: var(--team); font-size: 15px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; text-anchor: middle;
+  paint-order: stroke; stroke: var(--night); stroke-width: 5px; stroke-linejoin: round; }
+.mbx-edge { stroke: #fbf1ec; stroke-width: 1; stroke-opacity: var(--w, .4); transition: stroke-opacity .2s; }
+.mbx-edge--sup { stroke: #f2c4cf; stroke-width: 1.2; stroke-opacity: .6; stroke-dasharray: 3 4; }
+.mbx-node { cursor: pointer; transition: opacity .2s; }
+.mbx-node:focus { outline: none; }
+.mbx-hit { fill: transparent; }
+.mbx-star { fill: var(--team); stroke: var(--night); stroke-width: 1.5; transition: transform .15s; }
+.mbx-node.is-doc .mbx-star { fill: var(--night); stroke: var(--team); stroke-width: 2.3; }
+.mbx-halo { fill: none; stroke: var(--team); stroke-width: 1.3; stroke-opacity: .75; }
+.mbx-node:hover .mbx-star, .mbx-node.is-hot .mbx-star { transform: scale(1.35); }
+.mbx-node:focus-visible .mbx-hit { fill: rgba(255, 255, 255, .1); stroke: #f2c4cf; stroke-width: 2; }
+.mbx-node.is-picked .mbx-hit { fill: rgba(255, 255, 255, .08); stroke: #fff; stroke-width: 1.5; stroke-dasharray: 3 3; }
+/* filters of the list: stars and lines that do not match fade */
+.mbx-node.is-out { opacity: .16; }
+.mbx-edge.is-out { stroke-opacity: .04; }
+/* a hovered or picked star: its links stay bright, the rest of the sky dims */
+.mbx-const-svg.is-focus .mbx-node:not(.is-hot):not(.is-near) { opacity: .2; }
+.mbx-const-svg.is-focus .mbx-edge:not(.is-hot) { stroke-opacity: .05; }
+.mbx-const-svg.is-focus .mbx-edge.is-hot { stroke-opacity: .95; stroke-width: 1.7; }
+.mbx-star-name { fill: #fff; font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--night); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.mbx-tip { position: absolute; z-index: 5; width: min(300px, 80vw); transform: translate(-50%, -100%); display: grid; gap: .15rem; padding: .65rem .85rem;
+  font-size: .84rem; line-height: 1.4; color: var(--ink); background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .45); pointer-events: none; }
+.mbx-tip strong { color: var(--navy); font-size: .95rem; }
+.mbx-tip-role { font-size: .76rem; font-weight: 650; color: var(--accent); }
+.mbx-tip-links { color: var(--muted); }
+.mbx-const-status { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: .7rem 0 0; padding: .55rem .85rem; font-size: .9rem;
+  color: rgba(251, 241, 236, .85); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; }
+.mbx-const-status strong { color: #fff; }
+.mbx-linkbtn { min-height: 34px; padding: .15rem .85rem; font: inherit; font-size: .82rem; font-weight: 700; color: var(--brand-deep);
+  background: #fbf6ef; border: 1px solid #fbf6ef; border-radius: 999px; cursor: pointer; }
+.mbx-linkbtn:hover { background: #fff; }
+.mbx-linkbtn--ghost { color: #fbf6ef; background: transparent; border-color: rgba(251, 246, 239, .5); }
+.mbx-linkbtn--ghost:hover { background: rgba(255, 255, 255, .1); }
+.mbx-linkbtn:focus-visible { outline: 2px solid #f2c4cf; outline-offset: 2px; }
+
+/* ---- the list ------------------------------------------------------------------------------------------- */
+.mbx-jump { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0 0 1.2rem; }
+.mbx-jump-btn { min-width: 36px; min-height: 36px; padding: 0 .55rem; font: inherit; font-size: .88rem; font-weight: 700; color: var(--accent);
+  background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
+.mbx-jump-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.mbx-jump-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mbx-jump[data-tri="nom"] .mbx-jump-btn { font-family: var(--serif); font-size: 1rem; }
+.mbx-group + .mbx-group { margin-top: 1.6rem; }
+.mbx-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; margin: 0 0 .8rem; padding-bottom: .35rem;
+  border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--header-h, 73px) + 1rem); }
+.mbx-group-label { font: 600 1.55rem/1.1 var(--serif); color: var(--navy); }
+.mbx-group-sub { flex: 1 1 18rem; font-family: var(--font); font-size: .84rem; font-weight: 500; color: var(--muted); }
+.mbx-group-n { margin-left: auto; font-family: var(--font); font-size: .78rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mbx-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .8rem; }
+.mbx-card { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .9rem; padding: 1rem 1.1rem 1rem 1.15rem;
+  background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 14px; scroll-margin-top: calc(var(--header-h, 73px) + 1rem);
+  transition: box-shadow .2s, border-color .2s; }
+.mbx-card::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 4px; border-radius: 14px 0 0 14px; background: var(--team, var(--line)); }
+.mbx-card:hover { box-shadow: var(--shadow); }
+.mbx-card.is-picked { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+/* initials on a disc of the team colour: filled; a ring for a doctoral student; a second ring for a team co-director */
+.mbx-disc { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; font: 600 1.02rem/1 var(--serif); letter-spacing: .04em;
+  color: #fff; background: var(--team, var(--muted)); }
+.mbx-card.is-doc .mbx-disc { color: var(--team, var(--muted)); background: var(--surface, #fff); border: 2.5px solid var(--team, var(--muted)); }
+.mbx-card.is-chef .mbx-disc { box-shadow: 0 0 0 3px var(--surface, #fff), 0 0 0 4.5px var(--team, var(--muted)); }
+.mbx-card.t0 .mbx-disc { border: 2px dashed color-mix(in srgb, var(--muted) 70%, transparent); background: var(--bg-soft); color: var(--ink-soft); }
+.mbx-card-body { min-width: 0; display: grid; align-content: start; gap: .3rem; }
+.mbx-card-body > * { margin: 0; }
+.mbx-role { font-size: .7rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.mbx-role abbr { text-decoration: none; border-bottom: 1px dotted currentColor; cursor: help; }
+.mbx-name { font: 600 1.14rem/1.25 var(--serif); color: var(--navy); }
+.mbx-name a { color: inherit; text-decoration: none; border-bottom: 1.5px solid color-mix(in srgb, var(--team, var(--accent)) 50%, transparent); }
+.mbx-name a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.mbx-nom { letter-spacing: .02em; }
+.mbx-where { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .84rem; color: var(--ink-soft); }
+.mbx-where .pubx-tag { text-decoration: none; }
+.mbx-where a.pubx-tag:hover { text-decoration: underline; }
+.mbx-tag--none { color: var(--muted); background: var(--bg-soft); border: 1px dashed var(--line); }
+.mbx-site { line-height: 1.4; }
+.mbx-site::before { content: "⌖ "; color: var(--accent); }
+.mbx-resp { justify-self: start; padding: .2rem .6rem; font-size: .84rem; font-weight: 600; line-height: 1.4; color: var(--brand); background: var(--accent-soft); border-radius: 8px; }
+.mbx-thesis, .mbx-dir { font-size: .86rem; line-height: 1.5; color: var(--ink-soft); }
+.mbx-label { font-size: .68rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mbx-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .25rem !important; }
+.mbx-link, .mbx-orcid, .mbx-netbtn { display: inline-flex; align-items: center; gap: .3rem; min-height: 30px; padding: .1rem .65rem; font: inherit; font-size: .78rem;
+  font-weight: 700; color: var(--accent); text-decoration: none; background: none; border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: 999px; cursor: pointer; transition: background .15s, border-color .15s; }
+.mbx-link:hover, .mbx-orcid:hover, .mbx-netbtn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.mbx-link:focus-visible, .mbx-orcid:focus-visible, .mbx-netbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mbx-orcid::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: #a6ce39; }
+.mbx-orcid::after { content: "↗"; font-weight: 400; }
+/* the "network" button: three linked stars, drawn by a mask so that it takes the colour of the text */
+.mbx-netbtn::before { content: ""; width: .85rem; height: .85rem; flex: none; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 12 8 4l5 7z' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='3' cy='12' r='2.2'/%3E%3Ccircle cx='8' cy='4' r='2.2'/%3E%3Ccircle cx='13' cy='11' r='2.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 12 8 4l5 7z' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='3' cy='12' r='2.2'/%3E%3Ccircle cx='8' cy='4' r='2.2'/%3E%3Ccircle cx='13' cy='11' r='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* ---- ribbon: status and site rows, "no team" card ---------------------------------------------------------- */
+.mbx-roles, .mbx-sites { gap: .15rem; }
+.mbx-type-name { min-width: 0; line-height: 1.3; }
+.mbx-sites .pubx-type { font-size: .84rem; min-height: 34px; }
+.mbx-type--all { border-style: dashed; border-color: var(--rib-line); }
+.mbx-type--nr .mbx-type-name { font-style: italic; color: var(--rib-soft); }
+.mbx-type--nr[aria-pressed="true"] .mbx-type-name { color: #1f1418; }
+.mbx-sites:not(.is-open) .mbx-site--rare { display: none; }
+.mbx-more-sites { justify-self: start; min-height: 32px; padding: .2rem .75rem; font: inherit; font-size: .8rem; font-weight: 600; color: var(--rib-rose);
+  background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; text-decoration-color: rgba(242, 196, 207, .45); }
+.mbx-more-sites:hover { color: #fff; }
+.mbx-more-sites:focus-visible { outline: 2px solid var(--rib-rose); outline-offset: 1px; }
+.mbx-team--none { --team: rgba(255, 255, 255, .35); }
+.mbx-team--none .pubx-team-swatch { color: var(--rib-ink); }
+.mbx-switch-n { color: var(--rib-soft); font-variant-numeric: tabular-nums; }
+.mbx .pubx-switch + .pubx-switch { margin-top: -.3rem; }
+.mbx-fallback .member-tools { margin-top: 0; }
+html:not(.js) .mbx .pubx-status { display: none; }   /* without script, no "loading" message: the directory is there */
+.mbx .pubx-layout:has(> .pubx-rail[hidden]) { grid-template-columns: minmax(0, 1fr); }   /* no ribbon: the directory takes the width */
+
+/* ---- join the unit -------------------------------------------------------------------------------------- */
+.mbx-join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin: clamp(2.2rem, 4vw, 3.2rem) 0 clamp(1.4rem, 3vw, 2.4rem);
+  padding: clamp(1.3rem, 2.6vw, 2rem); color: #fbf1ec; border-radius: 22px;
+  background: radial-gradient(90% 80% at 100% 0%, rgba(242, 196, 207, .18), transparent 60%), linear-gradient(160deg, #7a1734, var(--brand-deep) 55%, var(--brand-night)); }
+.mbx-join .mbx-kicker { color: #f2c4cf; }
+.mbx-join h2 { margin: 0 0 .4rem; font: 600 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--serif); color: #fff; }
+.mbx-join p { margin: 0; color: rgba(251, 241, 236, .85); }
+.mbx-join-links { display: flex; flex-wrap: wrap; gap: .6rem; }
+.mbx-btn { display: inline-flex; align-items: center; min-height: 44px; padding: .4rem 1.2rem; font-weight: 650; font-size: .95rem; color: var(--brand-deep);
+  background: #fbf6ef; border: 1px solid #fbf6ef; border-radius: 999px; text-decoration: none; }
+.mbx-btn:hover { background: #fff; color: var(--brand-deep); }
+.mbx-btn--ghost { color: #fbf6ef; background: transparent; border-color: rgba(251, 246, 239, .55); }
+.mbx-btn--ghost:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.mbx-btn:focus-visible { outline: 2px solid #f2c4cf; outline-offset: 2px; }
+
+/* ---- dark theme ----------------------------------------------------------------------------------------- */
+html[data-theme=dark] .mbx-disc { color: var(--brand-night); }
+html[data-theme=dark] .mbx-card.is-doc .mbx-disc, html[data-theme=dark] .mbx-card.t0 .mbx-disc { color: var(--team, var(--ink-soft)); }
+html[data-theme=dark] .mbx-card.t0 .mbx-disc { color: var(--ink-soft); }
+html[data-theme=dark] .mbx-resp { color: var(--accent); }
+html[data-theme=dark] .mbx-const { box-shadow: 0 0 0 1px var(--line); }
+
+/* ---- narrow screens ------------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .mbx-figures { grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .mbx-figure { padding: .8rem .9rem; }
+  .mbx-figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .mbx-figure-n { font-size: 2rem; }
+  .mbx-const { margin-inline: -.6rem; padding-inline: .9rem; border-radius: 18px; }
+  .mbx-legend { grid-template-columns: 1fr 1fr; }
+  .mbx-card { grid-template-columns: 2.6rem minmax(0, 1fr); gap: .75rem; padding: .9rem .95rem; }
+  .mbx-disc { width: 2.6rem; height: 2.6rem; font-size: .92rem; }
+  .mbx-group-label { font-size: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mbx-node, .mbx-star, .mbx-edge, .mbx-card, .mbx-jump-btn { transition: none; }
+  .mbx-node:hover .mbx-star, .mbx-node.is-hot .mbx-star { transform: none; }
+}
+@media (forced-colors: active) {
+  .mbx-star { forced-color-adjust: none; fill: CanvasText; }
+  .mbx-node.is-doc .mbx-star { fill: Canvas; stroke: CanvasText; }
+  .mbx-edge { stroke: CanvasText; }
+}

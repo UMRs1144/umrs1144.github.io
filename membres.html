@@ -15,6 +15,9 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=4b4f1042cf">
+<link rel="stylesheet" href="assets/css/publications.css?v=4">
+<link rel="stylesheet" href="assets/css/membres.css?v=1">
+<script type="module" src="assets/js/membres.js?v=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -101,7 +104,64 @@
 <!-- annuaire:total:fin --> personnes de la liste des membres de l'unité, avec leur équipe, leur lieu de travail et leur identifiant ORCID. Les <!-- annuaire:doctorants:debut -->
 36
 <!-- annuaire:doctorants:fin --> doctorants sont ceux dont la thèse est en cours dans l'unité d'après theses.fr, le registre national des thèses.</p></div></section>
-<section class="block"><div class="container">
+<section class="block mbx-block"><div class="container container-wide">
+
+<section class="mbx-overview" aria-labelledby="mbx-const-titre" hidden>
+  <div class="mbx-figures"></div>
+  <figure class="mbx-const">
+    <figcaption class="mbx-const-cap">
+      <div>
+        <p class="mbx-kicker">Vue d'ensemble</p>
+        <h2 id="mbx-const-titre">La constellation de l'unité</h2>
+        <p class="mbx-const-lead">Chaque étoile est un membre, placé dans la région de son équipe. Un trait relie deux membres qui cosignent <strong class="mbx-seuil">au moins 2</strong> articles de la liste PubMed de l'unité : ce seuil écarte les rencontres isolées et limite l'effet des homonymes. Un pointillé relie un doctorant à sa direction de thèse. La taille d'une étoile ne mesure rien : elle est la même pour tous.</p>
+        <p class="mbx-const-how">Survoler ou parcourir au clavier (flèches) une étoile montre ses liens ; un clic affiche dans la liste la personne et les membres auxquels elle est reliée. Les étoiles s'estompent quand elles ne répondent pas aux filtres de la liste.</p>
+      </div>
+      <ul class="mbx-legend">
+        <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" class="mbx-key-fill"/></svg>Membre</li>
+        <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" class="mbx-key-fill"/><circle cx="12" cy="12" r="9.5" class="mbx-key-halo"/></svg>Co-direction d'équipe</li>
+        <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" class="mbx-key-ring"/></svg>Doctorant</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-co"/></svg>Articles cosignés</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-sup"/></svg>Direction de thèse</li>
+      </ul>
+    </figcaption>
+    <div class="mbx-const-scroll">
+      <svg class="mbx-const-svg" viewBox="0 0 1100 640" role="group" aria-labelledby="mbx-const-titre" aria-describedby="mbx-const-aide"></svg>
+    </div>
+    <p class="visually-hidden" id="mbx-const-aide">Flèches : passer d'une étoile à la plus proche dans cette direction ; Entrée : afficher son réseau dans la liste ; Échap : effacer la sélection. La liste « Réseau d'un membre », dans les filtres, donne le même résultat.</p>
+    <p class="mbx-const-status" aria-live="polite" hidden></p>
+    <div class="mbx-tip" role="tooltip" hidden></div>
+  </figure>
+</section>
+
+<section class="pubx mbx" id="explorateur" data-src="assets/data/membres.json" aria-labelledby="mbx-liste-titre">
+<div class="mbx-section-head">
+  <p class="mbx-kicker">Annuaire</p>
+  <h2 id="mbx-liste-titre">Tous les membres de l'unité</h2>
+</div>
+<form class="pubx-top" role="search" aria-label="Rechercher dans l'annuaire" hidden>
+  <div class="pubx-search">
+    <label for="pubx-q" class="visually-hidden">Rechercher</label>
+    <input type="search" id="pubx-q" name="q" autocomplete="off" placeholder="Nom, grade, sujet de thèse, lieu, responsabilité">
+    <button type="submit" class="visually-hidden">Rechercher</button>
+  </div>
+  <div class="pubx-sort">
+    <label for="pubx-tri">Trier</label>
+    <select id="pubx-tri" name="tri">
+      <option value="nom">Nom (A à Z)</option>
+      <option value="equipe">Équipe</option>
+      <option value="statut">Statut</option>
+    </select>
+  </div>
+</form>
+<div class="pubx-layout">
+  <div class="pubx-main">
+    <div class="pubx-status-row">
+      <p class="pubx-status" aria-live="polite" tabindex="-1">Chargement de l'annuaire…</p>
+    </div>
+    <ul class="pubx-active" aria-label="Filtres actifs" hidden></ul>
+    <nav class="mbx-jump" aria-label="Aller à un groupe de la liste" hidden></nav>
+    <div class="mbx-list"></div>
+    <div class="mbx-fallback">
 <div class="member-tools js-only">
   <div class="filter-group" role="group" aria-label="Filtrer par statut"><button type="button" class="chip" aria-pressed="true" data-filtre="">Tous</button><button type="button" class="chip" aria-pressed="false" data-filtre="permanent">Permanents</button><button type="button" class="chip" aria-pressed="false" data-filtre="direction">Direction</button><button type="button" class="chip" aria-pressed="false" data-filtre="doc">Doctorants et post-doctorants</button></div>
   <div class="tool-fields"><label>Équipe <select id="f-equipe"><option value="">Toutes</option><option value="1">Équipe 1</option><option value="2">Équipe 2</option><option value="3">Équipe 3</option><option value="4">Équipe 4</option><option value="5">Équipe 5</option></select></label>
@@ -1017,7 +1077,54 @@
 </li>
 </ul>
 <!-- annuaire:fin -->
+    </div>
+    <p class="pubx-method note">Statut et équipe d'après l'annuaire de l'unité ; un membre qui travaille sur plusieurs sites compte dans chacun d'eux.
+Les publications sont celles de la <a href="publications.html">liste PubMed de l'unité</a>, rattachées à un membre par son identifiant ORCID ou, à défaut, par son nom : un homonyme peut s'y glisser, et les articles signés sans ORCID par un membre qui n'en a pas peuvent manquer.
+Les directions de thèse viennent de <a href="https://theses.fr/">theses.fr</a> (<a href="theses.html">thèses de l'unité</a>).</p>
+  </div>
+  <aside class="pubx-rail" aria-labelledby="pubx-filtres-titre" hidden>
+    <button type="button" class="pubx-more-toggle" aria-expanded="false" aria-controls="pubx-plus">Filtres <span class="pubx-more-n" hidden></span></button>
+    <div class="pubx-rail-inner" id="pubx-plus">
+      <div class="pubx-rail-head">
+        <h3 id="pubx-filtres-titre">Filtres</h3>
+        <button type="button" class="pubx-reset">Tout effacer</button>
+      </div>
+      <fieldset class="pubx-group">
+        <legend>Statut</legend>
+        <div class="pubx-types mbx-roles"></div>
+      </fieldset>
+      <fieldset class="pubx-group">
+        <legend>Équipes</legend>
+        <div class="pubx-teams"></div>
+      </fieldset>
+      <fieldset class="pubx-group">
+        <legend>Lieu de travail</legend>
+        <div class="pubx-types mbx-sites"></div>
+      </fieldset>
+      <div class="pubx-group">
+        <label class="pubx-switch"><input type="checkbox" id="mbx-orcid"> <span>Avec un identifiant ORCID <span class="mbx-switch-n"></span></span></label>
+        <label class="pubx-switch"><input type="checkbox" id="mbx-resp"> <span>Responsabilités dans l'unité <span class="mbx-switch-n"></span></span></label>
+      </div>
+      <div class="pubx-group">
+        <label class="pubx-legend" for="mbx-reseau">Réseau d'un membre</label>
+        <select id="mbx-reseau" name="reseau"><option value="">Tous les membres</option></select>
+      </div>
+      <button type="button" class="pubx-csv">Exporter la sélection (CSV)</button>
+    </div>
+  </aside>
+</div>
+</section>
+
 <p class="note">Liste des membres de l'unité, novembre 2026. Les grades sont indiqués tels qu'ils figurent dans cette liste ; survoler un sigle affiche son intitulé. Pour toute correction, écrire au secrétariat (<a href="contact.html">Contact</a>).</p>
+
+<section class="mbx-join" aria-labelledby="mbx-join-titre">
+  <div>
+    <p class="mbx-kicker">Rejoindre l'unité</p>
+    <h2 id="mbx-join-titre">Travailler avec nous</h2>
+    <p>Stages de Master, thèses, post-doctorats et postes : les offres de l'unité et la manière de candidater.</p>
+  </div>
+  <p class="mbx-join-links"><a class="mbx-btn" href="rejoindre.html">Offres et candidatures</a><a class="mbx-btn mbx-btn--ghost" href="theses.html">Thèses de l'unité</a><a class="mbx-btn mbx-btn--ghost" href="acces.html">Venir à l'unité</a></p>
+</section>
 </div></section>
 </main>
 <!-- pied:debut -->

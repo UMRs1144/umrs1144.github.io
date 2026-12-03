@@ -1052,6 +1052,98 @@ def theses_data(members):
     return {"source": data.get("source", ""), "mis_a_jour": data.get("mis_a_jour", ""), "theses": out}
 
 
+# ------------------------------------------------------------------ members explorer (assets/data/membres.json)
+def member_sites(m):
+    """Work sites of a member as separate names, spelled as on the map of the sites (implantations()):
+    "A / B" gives two sites, the "(rattachement de recherche)" mention is dropped, aliases are split."""
+    out = []
+    for s in [x.strip() for x in m["site"].split(" / ") if x.strip()]:
+        s = s.replace(" (rattachement de recherche)", "")
+        for name in SITE_ALIASES.get(s, [s]):
+            if name not in out:
+                out.append(name)
+    return out
+
+
+def members_data(members, teams, theses):
+    """assets/data/membres.json for the explorer of membres.html (script assets/js/membres.js).
+
+    Only listed fields are copied (never the e-mail address). Co-authorships come from assets/data/publications.json
+    (articles of the PubMed list whose authors were matched to members, by ORCID or by name); supervisions from the
+    theses.json built just before (theses.fr registry, supervisors matched to members). Every source is optional:
+    a missing or unreadable file leaves the matching fields empty instead of stopping the publication of the site."""
+    ids = {m["id"] for m in members}
+
+    # ---- publications: per member, number of articles; per pair of members, number of shared articles
+    pubs, pairs, cosigned, signed, pubs_date = {}, {}, 0, 0, ""
+    try:
+        with open(os.path.join(ROOT, "assets", "data", "publications.json"), encoding="utf-8") as fh:
+            pdata = json.load(fh)
+        pubs_date = str(pdata.get("mis_a_jour", ""))[:10]
+        for a in pdata.get("articles", []):
+            authors = sorted(set(a.get("membres") or []) & ids)
+            for i in authors:
+                pubs[i] = pubs.get(i, 0) + 1
+            signed += 1 if authors else 0
+            cosigned += 1 if len(authors) >= 2 else 0
+            for x in range(len(authors)):
+                for y in range(x + 1, len(authors)):
+                    pairs[(authors[x], authors[y])] = pairs.get((authors[x], authors[y]), 0) + 1
+    except (OSError, ValueError, AttributeError, TypeError):
+        pubs, pairs, cosigned, signed, pubs_date = {}, {}, 0, 0, ""
+    coauthors = {}
+    for (a, b), n in pairs.items():
+        coauthors.setdefault(a, {})[b] = n
+        coauthors.setdefault(b, {})[a] = n
+
+    # ---- theses: theses supervised by each member (distinct theses), supervisors of each doctoral student
+    supervised, directors_of = {}, {}
+    for t in (theses or {}).get("theses", []):
+        for name, member, key in t.get("directeurs", []):
+            if member in ids:
+                s = supervised.setdefault(member, {"en_cours": set(), "soutenues": set()})
+                s["en_cours" if t.get("statut") == "en cours" else "soutenues"].add(t["id"])
+        if t.get("membre") in ids and t.get("statut") == "en cours":
+            directors_of[t["membre"]] = [[name, member if member in ids else ""] for name, member, key in t.get("directeurs", [])]
+
+    out = []
+    for m in members:
+        role = team_role(m)
+        if role == "autre" and not (m["categorie"] or m["grade"] or m["role_equipe"]):
+            role = ""                                 # nothing known about the position: "Non renseigné"
+        thesis = m["fonction"][len("Thèse :"):].strip() if m["fonction"].startswith("Thèse :") else ""
+        entry = {
+            "id": m["id"], "prenom": m["prenom"], "nom": m["nom"], "url": member_url(m),
+            "equipe": int(m["equipe"]) if m["equipe"].isdigit() else 0,
+            "categorie": m["categorie"], "role": role, "role_label": TEAM_ROLES[role][0] if role else "",
+            "grade": m["grade"], "grade_label": m.get("libelle_grade") or GRADES.get(m["grade"], ""),
+            "fonction": "" if thesis else m["fonction"], "these": thesis,
+            "site": m["site"], "sites": member_sites(m), "orcid": m["orcid"], "initiales": initials(m),
+            "publications": pubs.get(m["id"], 0),
+            "coauteurs": dict(sorted(coauthors.get(m["id"], {}).items())),
+        }
+        if m["id"] in supervised:
+            s = supervised[m["id"]]
+            entry["encadrement"] = {"en_cours": len(s["en_cours"]), "soutenues": len(s["soutenues"])}
+        if m["categorie"] == "doctorant":
+            if m["id"] in directors_of:
+                entry["direction"] = directors_of[m["id"]]
+            elif m["direction_these"]:              # registry not matched: the names written in the directory
+                entry["direction"] = [[x.strip(), ""] for x in re.split(r",| et ", m["direction_these"]) if x.strip()]
+        out.append(entry)
+    return {
+        # labels shared with the rest of the site: team titles (content/equipes) and the groups of TEAM_ROLES, in order
+        "equipes": {str(t["num"]): t["titre"] for t in teams},
+        "roles": [[k, one, many] for k, (one, many) in TEAM_ROLES.items()],
+        "mis_a_jour": {"publications": pubs_date, "theses": str((theses or {}).get("mis_a_jour", ""))[:10]},
+        "totaux": {"membres": len(out), "doctorants": sum(m["categorie"] == "doctorant" for m in members),
+                   "equipes": len({e["equipe"] for e in out if e["equipe"]}),
+                   "sites": len({s for e in out for s in e["sites"]}), "articles_cosignes": cosigned,
+                   "articles_membres": signed},
+        "membres": out,
+    }
+
+
 # ------------------------------------------------------------------ member pages (membres/<id>.html)
 def prefix_paths(s, pre="../"):
     """Make the relative links of a root page work from a sub-folder."""
@@ -1318,6 +1410,9 @@ def build():
     theses = theses_data(members)                  # read by the explorer of theses.html
     if theses and write(os.path.join("assets", "data", "theses.json"), json.dumps(theses, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/theses.json")
+    # read by the explorer of membres.html (reuses the theses computed above for the supervisions)
+    if write(os.path.join("assets", "data", "membres.json"), json.dumps(members_data(members, teams, theses), ensure_ascii=False, separators=(",", ":"))):
+        changed.append("assets/data/membres.json")
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, "" if p == "index.html" else p) for p in sorted(sitemap, key=lambda p: (p != "index.html", p))]
     xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, member_url(m)) for m in members]
