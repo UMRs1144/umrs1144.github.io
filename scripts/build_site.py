@@ -838,7 +838,7 @@ def paris_sites_map(sites):
     return ('<figure class="sites-map"><svg viewBox="0 0 1000 620" role="img" aria-label="Arrondissements des implantations parisiennes : %s">'
             '%s<g class="sites-river">%s</g>%s</svg>'
             '<div class="map-explorer" hidden><div class="map-controls"><label>Établissement parisien'
-            '<select>%s</select></label><button type="button" class="map-play">Lecture</button></div>'
+            '<select>%s</select></label></div>'
             '<div class="map-notes">%s</div></div><figcaption>Implantations à Paris par arrondissement. '
             'Les établissements hors de Paris figurent dans la liste ci-dessous. Fond : <a href="https://opendata.paris.fr/">Ville de Paris</a>.</figcaption></figure>'
             % (names, "".join(outlines), river, "".join(labels), "".join(options), "".join(entries)))
