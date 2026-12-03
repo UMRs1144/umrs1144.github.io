@@ -24,7 +24,7 @@
 .thx-defenses .thx-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1.2rem; margin-bottom: 1.1rem; }
 .thx-defenses .thx-kicker { flex-basis: 100%; }
 .thx-def-next { margin: 0; color: var(--ink-soft); }
-.thx-def-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1rem; }
+.thx-def-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
 .thx-def { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr); gap: 1.1rem; padding: 1.1rem; background: var(--surface, #fff);
   border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
 .thx-def-date { position: relative; display: grid; justify-items: center; align-content: start; padding: 1.05rem .3rem .65rem; text-align: center;
@@ -214,7 +214,7 @@
 .thx-archive > h2 { margin-bottom: .3rem; }
 .thx-archive-lead { margin: 0 0 .8rem; max-width: 75ch; color: var(--ink-soft); }
 .thx-archive .theses-team h2 { font-size: 1.5rem; }
-.thx-archive .theses-team h2 .h-sub { display: block; margin-top: .2rem; font-size: .82rem; }
+.thx-archive .theses-team h2 .h-sub { display: block; min-height: 2.7em; margin-top: .2rem; font-size: .82rem; }   /* the folds line up across columns */
 
 /* ---- narrow screens ------------------------------------------------------------------------------------- */
 @media (max-width: 980px) {

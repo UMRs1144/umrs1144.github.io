@@ -83,7 +83,9 @@ async function start() {
     if (!r.ok) { throw new Error(r.status); }
     data = await r.json();
   } catch (e) {
-    return;                                  // the registry list written by build_site.py stays visible
+    // the registry list written by build_site.py stays visible
+    root.querySelector(".pubx-status").textContent = "La liste interactive n'a pas pu être chargée ; voici le registre des thèses.";
+    return;
   }
   const theses = data.theses.map((t) => prepare(t, now));
   const defences = upcomingDefences(theses, now);
@@ -125,13 +127,26 @@ function upcomingDefences(theses, now) {
     });
 }
 
-/** "aujourd'hui à 14 h", "demain à 9 h 30", "dans 5 jours" */
+/**
+ * Day, hour and weekday of an event as written in the agenda ("2026-12-04T14:00:00+01:00"), i.e. in Paris time,
+ * whatever the visitor's time zone.
+ */
+function parts(iso) {
+  const y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7)), d = Number(iso.slice(8, 10));
+  const h = Number(iso.slice(11, 13)), min = Number(iso.slice(14, 16));
+  return { y, m, d, wd: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), hour: h + " h" + (min ? " " + String(min).padStart(2, "0") : "") };
+}
+/** Today's date in Paris, "YYYY-MM-DD". */
+function parisToday(now) {
+  try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(now); } catch (e) { return now.toISOString().slice(0, 10); }
+}
+
+/** "aujourd'hui à 14 h", "demain à 9 h 30", "dans 5 jours" (days counted in Paris) */
 function countdown(iso, now) {
-  const d = new Date(iso);
-  const day = (x) => Math.floor((Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())) / 864e5);
-  const n = day(d) - day(now);
-  const hour = d.getHours() + " h" + (d.getMinutes() ? " " + String(d.getMinutes()).padStart(2, "0") : "");
-  if (d < now) { return "en cours"; }
+  const p = parts(iso), today = parisToday(now);
+  const n = Math.round((Date.UTC(p.y, p.m - 1, p.d) - Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))) / 864e5);
+  const hour = p.hour;
+  if (new Date(iso) < now) { return "en cours"; }
   if (n === 0) { return "aujourd'hui à " + hour; }
   if (n === 1) { return "demain à " + hour; }
   if (n < 14) { return "dans " + n + " jours"; }
@@ -165,13 +180,13 @@ function renderDefences(defences, now) {
   if (!box || !defences.length) { return; }
   const list = box.querySelector(".thx-def-list");
   defences.forEach((def) => {
-    const d = new Date(def.date);
+    const d = parts(def.date);
     const li = el("li", "thx-def" + (def.thesis && def.thesis.equipe ? " t" + def.thesis.equipe : "") + (list.children.length ? "" : " is-next"));
     const tile = el("div", "thx-def-date");
-    tile.appendChild(el("span", "thx-def-wd", CONFIG.days[d.getDay()]));
-    tile.appendChild(el("span", "thx-def-day", String(d.getDate())));
-    tile.appendChild(el("span", "thx-def-month", CONFIG.monthsLong[d.getMonth()]));
-    tile.appendChild(el("span", "thx-def-hour", d.getHours() + " h" + (d.getMinutes() ? " " + String(d.getMinutes()).padStart(2, "0") : "")));
+    tile.appendChild(el("span", "thx-def-wd", CONFIG.days[d.wd]));
+    tile.appendChild(el("span", "thx-def-day", String(d.d)));
+    tile.appendChild(el("span", "thx-def-month", CONFIG.monthsLong[d.m - 1]));
+    tile.appendChild(el("span", "thx-def-hour", d.hour));
     li.appendChild(tile);
 
     const body = el("div", "thx-def-body");
@@ -296,6 +311,9 @@ function Frise(theses, now, onPick) {
       top += h;
     });
     plot.style.height = top + 28 + "px";
+    // on a narrow screen the timeline scrolls: start at its recent end, where "today" is
+    const scroller = plot.parentElement;
+    scroller.scrollLeft = scroller.scrollWidth;
     // years, and today
     for (let y = y0; y <= y1; y++) {
       const tick = el("span", "thx-tick" + (y === y1 ? " thx-tick--end" : ""));
@@ -698,11 +716,10 @@ function Explorer(theses, defences, now, updated) {
 
     const def = defenceOf.get(t.id);
     if (def) {
-      const d = new Date(def.date);
+      const d = parts(def.date);
       const box = el("p", "thx-soon");
       box.appendChild(el("strong", "", "Soutenance " + countdown(def.date, now)));
-      box.appendChild(document.createTextNode(" · " + CONFIG.days[d.getDay()] + " " + d.getDate() + " " + CONFIG.monthsLong[d.getMonth()] +
-        " à " + d.getHours() + " h" + (d.getMinutes() ? " " + String(d.getMinutes()).padStart(2, "0") : "") + " · " + def.room));
+      box.appendChild(document.createTextNode(" · " + CONFIG.days[d.wd] + " " + d.d + " " + CONFIG.monthsLong[d.m - 1] + " à " + d.hour + " · " + def.room));
       const add = button("thx-linkbtn", "Ajouter à mon agenda");
       add.addEventListener("click", () => download("soutenance-" + fold(def.who).replace(/[^a-z]+/g, "-") + ".ics", ics(def), "text/calendar;charset=utf-8"));
       box.appendChild(add);
