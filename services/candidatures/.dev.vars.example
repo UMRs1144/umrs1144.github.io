@@ -1,0 +1,4 @@
+# Clé API créée pour le formulaire dans Brevo.
+BREVO_API_KEY=
+# Adresse d’expédition vérifiée dans Brevo.
+BREVO_SENDER_EMAIL=

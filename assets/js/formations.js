@@ -40,6 +40,51 @@ function clearDraft() {
 
 form.addEventListener("input", clearDraft);
 
+const sendButton = document.querySelector("#dossier-send");
+const relay = form.dataset.relay;
+let submissionId;
+let sending = false;
+if (relay) {
+  sendButton.hidden = false;
+  document.querySelector("#dossier-instructions").textContent =
+    "Choisissez votre destinataire et joignez vos deux PDF. Vous pouvez envoyer votre candidature depuis cette page ou préparer un courriel pour votre messagerie.";
+}
+
+form.addEventListener("input", () => {
+  submissionId = null;
+  sendButton.disabled = false;
+});
+
+async function sendApplication() {
+  if (sending || sendButton.disabled) return;
+  const data = new FormData(form);
+  data.set("destination", teamSelect.selectedOptions[0].dataset.route);
+  submissionId ||= crypto.randomUUID();
+  data.set("reference", submissionId);
+  sending = true;
+  sendButton.disabled = true;
+  const draftButton = form.querySelector('button[type="submit"]:not(#dossier-send)');
+  draftButton.disabled = true;
+  form.querySelector(".dossier-fields").inert = true;
+  statusLine.textContent = "Envoi de la candidature…";
+  try {
+    const response = await fetch(relay, { method: "POST", body: data, credentials: "omit", referrerPolicy: "no-referrer" });
+    const body = await response.json();
+    if (response.ok && typeof body.message === "string") {
+      statusLine.textContent = body.message;
+      return;
+    }
+    statusLine.textContent = body.message || "L’envoi n’a pas pu être confirmé.";
+  } catch {
+    statusLine.textContent = "L’envoi n’a pas pu être confirmé. Vous pouvez réessayer ou préparer un courriel.";
+  } finally {
+    form.querySelector(".dossier-fields").inert = false;
+    draftButton.disabled = false;
+    sending = false;
+  }
+  sendButton.disabled = false;
+}
+
 function base64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -55,7 +100,12 @@ function mimeLines(encoded) {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (sending) return;
   clearDraft();
+  if (relay && event.submitter === sendButton) {
+    await sendApplication();
+    return;
+  }
   const version = revision;
   const recipient = teamSelect.selectedOptions[0].dataset.to;
   if (!recipient) {
