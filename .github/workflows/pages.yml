@@ -34,6 +34,11 @@ jobs:
       - name: Mettre à jour les flux PubMed des équipes
         run: python3 scripts/fetch_feeds.py
         continue-on-error: true
+      # Liste complète des publications (page publications.html) : recherche PubMed sur les ORCID des membres.
+      # En cas d'échec, le fichier assets/data/publications.json du dépôt est conservé.
+      - name: Mettre à jour la liste complète des publications
+        run: python3 scripts/fetch_publications.py
+        continue-on-error: true
       - name: Actualiser les bibliographies publiques ORCID
         run: python3 scripts/fetch_orcid.py
         continue-on-error: true
