@@ -8,8 +8,7 @@
   position: sticky;
   top: 6rem;
   padding: 1.15rem 1.3rem;
-  border-inline-start: .2rem solid var(--accent);
-  border-radius: 0 .75rem .75rem 0;
+  border-radius: .5rem;
   background: var(--bg-soft);
 }
 .guide-index ul { list-style: none; padding: 0; margin: .65rem 0 0; }

@@ -142,9 +142,9 @@
 
 /* ---- the list ------------------------------------------------------------------------------------------- */
 .thx-item { scroll-margin-top: calc(var(--header-h, 73px) + 1rem); }
-.thx-item.is-picked { box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); border-color: var(--accent); }
-.thx-item--none::before { background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 10px); }
-.thx-when { display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: 1.1rem .4rem; border-right: 1px dashed var(--line); text-align: center; }
+.thx-item.is-picked { background: var(--accent-soft); }
+
+.thx-when { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; padding: 1.2rem .25rem; }
 .thx-when-label { font-size: .66rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .thx-when-y { font: 600 1.5rem/1 var(--serif); color: var(--team, var(--navy)); font-variant-numeric: lining-nums; }
 .thx-when-d { font-size: .72rem; font-weight: 650; letter-spacing: .03em; color: var(--muted); white-space: nowrap; }
@@ -155,7 +155,7 @@
   -webkit-mask-composite: source-over; mask: radial-gradient(circle, #000 64%, transparent 65%), repeating-conic-gradient(#000 0 10deg, transparent 10deg 20deg);
   mask-composite: add; }
 .thx-seal::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: .95rem; color: var(--team, var(--brand)); }
-.thx-body { min-width: 0; padding: 1rem 1.25rem 1rem 1.15rem; }
+.thx-body { min-width: 0; padding: 1.2rem .25rem 1.2rem .8rem; }
 .thx-who { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: 0 0 .25rem; font: 600 1.12rem/1.25 var(--serif); color: var(--navy); }
 .thx-who a { color: inherit; text-decoration: none; border-bottom: 1.5px solid color-mix(in srgb, var(--team, var(--accent)) 55%, transparent); }
 .thx-who a:hover { color: var(--accent); border-bottom-color: var(--accent); }
@@ -264,11 +264,11 @@
   .thx-team-text strong { font-size: .86rem; }
   .thx-team-text small { font-size: .66rem; }
   .thx-legend { gap: .65rem 1.25rem; }
-  .thx-when { flex-direction: row; justify-content: flex-start; align-items: center; gap: .45rem; padding: .8rem 1.1rem 0; border-right: 0; }
+  .thx-when { flex-direction: row; justify-content: flex-start; align-items: center; gap: .45rem; padding: 1rem .25rem 0; }
   .thx-seal { width: 1.6rem; height: 1.6rem; margin: 0; }
   .thx-seal::after { font-size: .75rem; }
   .thx-when-y { font-size: 1.05rem; }
-  .thx-body { padding: .35rem 1.1rem 1rem; }
+  .thx-body { padding: .4rem .25rem 1.05rem; }
   .thx-linkbtn { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

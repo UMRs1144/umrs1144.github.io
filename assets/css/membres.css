@@ -133,13 +133,12 @@
 .mbx-group-label { font: 600 1.55rem/1.1 var(--serif); color: var(--navy); }
 .mbx-group-sub { flex: 1 1 18rem; font-family: var(--font); font-size: .84rem; font-weight: 500; color: var(--muted); }
 .mbx-group-n { margin-left: auto; font-family: var(--font); font-size: .78rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.mbx-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .8rem; }
-.mbx-card { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .9rem; padding: 1rem 1.1rem 1rem 1.15rem;
-  background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 14px; scroll-margin-top: calc(var(--header-h, 73px) + 1rem);
-  transition: box-shadow .2s, border-color .2s; }
-.mbx-card::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 4px; border-radius: 14px 0 0 14px; background: var(--team, var(--line)); }
-.mbx-card:hover { box-shadow: var(--shadow); }
-.mbx-card.is-picked { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+.mbx-cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: .75rem 1.4rem; }
+.mbx-card { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .85rem; align-content: start; padding: 1rem .7rem;
+  border-block-end: 1px solid var(--line); scroll-margin-top: calc(var(--header-h, 73px) + 1rem); }
+
+
+.mbx-card.is-picked { background: var(--accent-soft); }
 /* initials on a disc of the team colour: filled; a ring for a doctoral student; a second ring for a team co-director */
 .mbx-disc { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; font: 600 1.02rem/1 var(--serif); letter-spacing: .04em;
   color: #fff; background: var(--team, var(--muted)); }

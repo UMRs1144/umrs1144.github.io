@@ -414,10 +414,6 @@
   /** One paper: a date column (day and month, year in large figures) and the reference. */
   function item(a, words) {
     var li = el("li", "pubx-item t" + a.equipes[0]);
-    if (a.equipes.length > 1) {
-      li.style.setProperty("--team-2", "var(--t" + a.equipes[1] + ")");
-      li.classList.add("pubx-multi");
-    }
     var when = el("div", "pubx-when");
     var month = Number((a.date || "").slice(5, 7));
     when.appendChild(el("span", "pubx-when-d", month ? Number(a.date.slice(8, 10)) + " " + CONFIG.months[month - 1] : ""));

@@ -71,7 +71,7 @@
 .don-rate { float: left; margin: .65rem 1rem .1rem 0; font: 500 3.8rem/1 var(--serif); color: #eac7a5; letter-spacing: -.05em; }
 .don-rate span { font-size: .52em; }
 .don-practical a { font-size: .92rem; text-underline-offset: .22em; }
-.don-practical .don-reference { border-left: 2px solid var(--accent); padding-left: .85rem; margin: 1rem 0; font-weight: 600; }
+.don-practical .don-reference { border-block: 1px solid var(--line); padding-block: .8rem; margin: 1rem 0; color: var(--navy); font: 600 1.08rem/1.45 var(--serif); }
 .don-copy { background: var(--surface); color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: .45rem .85rem; font: 600 .83rem var(--font); cursor: pointer; }
 .don-copy-status { margin-left: .5rem; font-size: .82rem; }
 .don-contacts { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; }
