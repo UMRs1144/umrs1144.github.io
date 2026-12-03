@@ -15,6 +15,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=c00fef9ff6">
+<link rel="stylesheet" href="assets/css/plateaux.css">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -132,18 +133,143 @@
       </div>
     </div>
 
-    <h2>Collaborations avec des plateformes</h2>
-    <div class="layout-aside platform-collaborations">
-      <div class="prose">
+    <section class="platform-directory" id="collaborations" aria-labelledby="titre-plateformes">
+      <h2 id="titre-plateformes">Plateformes partenaires et ressources universitaires</h2>
+      <nav aria-label="Domaines des plateformes">
+        <a href="#analyses-moleculaires">Analyses moléculaires</a>
+        <a href="#imagerie-preclinique">Imagerie préclinique</a>
+        <a href="#ressources-upcite">Ressources universitaires</a>
+      </nav>
+      <section class="platform-group" id="analyses-moleculaires" aria-labelledby="analyses-moleculaires-titre">
+        <h3 id="analyses-moleculaires-titre">Génomique, bioinformatique et protéomique</h3>
+        <p>L’unité s’appuie sur Cochin et Imagine pour ses études génomiques et épigénétiques dans les cohortes de patients présentant un trouble bipolaire ou une addiction. Elle fait appel à 3P5 pour ses travaux de protéomique quantitative.</p>
+        <div class="platform-cards">
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/plateformes/genomic.webp" width="555" height="740" loading="lazy" decoding="async" alt="Instrument d’analyse de la plateforme GENOM’IC">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-genomic.webp" width="239" height="116" loading="lazy" alt="GENOM’IC"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">Institut Cochin · Paris 14<sup>e</sup></p>
+              <h4>GENOM’IC</h4>
+              <p class="platform-description">Du tissu à la cellule unique, GENOM’IC mesure l’expression des gènes par séquençage. L’équipe conseille les chercheurs sur le choix de la méthode et les accompagne jusqu’à l’analyse statistique des données.</p>
+              <a class="platform-action" href="https://institutcochin.fr/plateformes-technologiques/genomic">Voir les prestations GENOM’IC</a>
+            </div>
+          </article>
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/plateformes/imagine.webp" width="980" height="515" loading="lazy" decoding="async" alt="Façade vitrée de l’Institut Imagine">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-imagine.webp" width="244" height="120" loading="lazy" alt="Institut Imagine"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">Campus Necker · Paris 15<sup>e</sup></p>
+              <h4>Bioinformatique de l’Institut Imagine</h4>
+              <p class="platform-description">La plateforme développe des outils qui aident les médecins et les chercheurs à interpréter les données génétiques des patients. Ils permettent notamment de repérer, parmi les variants observés, ceux qui pourraient expliquer une maladie.</p>
+              <a class="platform-action" href="https://www.institutimagine.org/fr/fair-2-la-data-dans-tous-ses-etats#:~:text=La%20plateforme%20de%20bio-informatique">Explorer les outils d’Imagine</a>
+            </div>
+          </article>
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/plateformes/proteomic.webp" width="980" height="316" loading="lazy" decoding="async" alt="Salle de spectrométrie de masse de la plateforme 3P5">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-proteomic.webp" width="284" height="116" loading="lazy" alt="Protéom’IC"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">Institut Cochin · Paris 14<sup>e</sup></p>
+              <h4>3P5 · Protéom’IC</h4>
+              <p class="platform-description">Quels changements observe-t-on dans les protéines d’un tissu ? La plateforme les identifie et les quantifie par spectrométrie de masse. Elle étudie aussi leurs interactions et leurs modifications, et accompagne l’interprétation des résultats.</p>
+              <a class="platform-action" href="https://3p5.u-paris.fr/">Préparer une analyse avec 3P5</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="platform-group" id="imagerie-preclinique" aria-labelledby="imagerie-preclinique-titre">
+        <h3 id="imagerie-preclinique-titre">Imagerie TEP préclinique</h3>
+        <p>La tomographie par émission de positons (TEP) permet à l’unité d’explorer, chez le petit animal, les modifications de la barrière hémato-encéphalique sous traitement psychotrope ou en condition pathologique.</p>
+        <div class="platform-cards">
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/microtep.webp" width="450" height="600" loading="lazy" decoding="async" alt="Caméra de tomographie par émission de positons pour le petit animal">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-joliot.webp" width="300" height="120" loading="lazy" alt="CEA – Institut Frédéric-Joliot"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">CEA · Orsay</p>
+              <h4>Service hospitalier Frédéric Joliot</h4>
+              <p class="platform-description">Le <a href="https://www.biomaps.universite-paris-saclay.fr/index.php/plateau-micro-tep/">plateau micro-TEP de BioMaps</a>, installé au SHFJ, suit la distribution de radiotraceurs dans l’organisme. Le couplage de la TEP au scanner permet de situer le signal dans les organes.</p>
+              <a class="platform-action" href="https://www.cea.fr/drf/joliot/Pages/Entites_de_recherche/SHFJ.aspx">Consulter la fiche du SHFJ</a>
+            </div>
+          </article>
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/plateformes/saint-louis.webp" width="980" height="551" loading="lazy" decoding="async" alt="Entrée de l’hôpital Saint-Louis, site de l’unité Claude Kellershohn">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-aphp.webp" width="203" height="40" loading="lazy" alt="Assistance publique – Hôpitaux de Paris"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">Hôpital Saint-Louis · Paris 10<sup>e</sup></p>
+              <h4>Unité Claude Kellershohn</h4>
+              <p class="platform-description">L’unité réunit une radiopharmacie et un plateau d’imagerie préclinique. Elle développe des radiopharmaceutiques au fluor-18 et au gallium-68. Le <a href="membres/benoit-hosten.html">Dr Benoît Hosten</a>, radiopharmacien de l’UMR-S 1144, participe à ses activités.</p>
+              <a class="platform-action" href="https://www.canceropole-idf.fr/medecine_nucleaire/unite-claude-kellershohn/">Voir les activités et les contacts</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="platform-group" id="ressources-upcite" aria-labelledby="ressources-upcite-titre">
+        <h3 id="ressources-upcite-titre">Autres ressources d’Université Paris Cité</h3>
+        <p>Pour fabriquer un prototype, observer un échantillon ou en caractériser la composition, ces trois structures présentent leurs équipements et leurs modalités d’accès.</p>
+        <div class="platform-cards">
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/plateformes/millab.webp" width="980" height="449" loading="lazy" decoding="async" alt="Établis, outils et machines de l’atelier du FabLab">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-millab.webp" width="222" height="120" loading="lazy" alt="MILLab – Faculté des Sciences"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">Halle aux Farines et Saints-Pères · Paris</p>
+              <h4>MILLab · FabLab</h4>
+              <p class="platform-description">Impression 3D, découpe laser et fraisage numérique permettent de fabriquer une pièce sur mesure ou un support expérimental. L’utilisation des machines passe par une <a href="https://u-paris.fr/sciences/fablab/">initiation à la sécurité et une formation sur l’équipement choisi</a>.</p>
+              <a class="platform-action" href="https://fablab.u-paris.fr/#!/machines">Parcourir le catalogue des machines</a>
+            </div>
+          </article>
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/plateformes/scm.webp" width="900" height="675" loading="lazy" decoding="async" alt="Microscope confocal et poste d’acquisition au SCM">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-scm.webp" width="310" height="98" loading="lazy" alt="Service commun de microscopie"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">Bâtiment des Saints-Pères · Paris 6<sup>e</sup></p>
+              <h4>Service commun de microscopie</h4>
+              <p class="platform-description">Microscopie en champ large, confocale, Airyscan ou numérisation de lames : le SCM accompagne le choix de l’instrument, l’acquisition et l’analyse des images. Installé au 4<sup>e</sup> étage, il accueille aussi les équipes extérieures.</p>
+              <a class="platform-action" href="https://biomedicale.u-paris.fr/biomedtech-facilities/scm/">Voir les microscopes et les conditions d’accès</a>
+            </div>
+          </article>
+          <article class="platform-entry">
+            <div class="platform-media">
+              <img class="platform-photo" src="assets/img/plateformes/rmn.webp" width="980" height="735" loading="lazy" decoding="async" alt="Spectromètre de résonance magnétique nucléaire de la plateforme">
+              <span class="platform-mark"><img src="assets/img/plateformes/logo-biomedtech.webp" width="310" height="118" loading="lazy" alt="BioMedTech Facilities"></span>
+            </div>
+            <div class="platform-copy">
+              <p class="platform-location">Campus Saint-Germain-des-Prés · Paris 6<sup>e</sup></p>
+              <h4>MétaboParis-Santé</h4>
+              <p class="platform-description">La résonance magnétique nucléaire (RMN) permet d’étudier la structure des molécules et de dresser le profil des métabolites d’un échantillon. La plateforme propose des analyses ciblées ou non ciblées, notamment sur des fluides biologiques.</p>
+              <a class="platform-action" href="https://biomedicale.u-paris.fr/biomedtech-facilities/nmr-for-structural-and-metabolomics-studies/">Consulter les analyses RMN</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <p class="notice">Membres de l'unité : les salles et appareils communs se réservent sur le <a href="https://umr1144.mygrr.net/">site de réservation GRR de l'UMR 1144</a>.</p>
+      <details class="platform-credits">
+        <summary>Sources des photographies et des logos</summary>
         <ul>
-          <li><strong>Génomique et épigénétique</strong> sur les cohortes de patients bipolaires ou présentant une addiction, avec la <a href="https://institutcochin.fr/plateformes-technologiques/genomic">plateforme de séquençage de l'Institut Cochin</a> et la <a href="https://www.institutimagine.org/fr/fair-2-la-data-dans-tous-ses-etats#:~:text=La%20plateforme%20de%20bio-informatique">plateforme de bioinformatique de l'Institut Imagine</a>.</li>
-          <li><strong>Imagerie TEP préclinique</strong> du petit animal, pour explorer les modifications de la BHE sous traitement psychotrope ou en condition pathologique, avec le <a href="https://www.cea.fr/drf/joliot/Pages/Entites_de_recherche/SHFJ.aspx">Service hospitalier Frédéric Joliot</a> (Orsay) et la <a href="https://www.canceropole-idf.fr/medecine_nucleaire/unite-claude-kellershohn/">plateforme technologique Claude Kellershohn</a> (Hôpital Saint-Louis), à laquelle participe un radiopharmacien de l'unité (Dr Benoît Hosten).</li>
-          <li><strong>Protéomique quantitative</strong> sur la <a href="https://3p5.u-paris.fr/">plateforme protéomique 3P5</a> (Université Paris Cité).</li>
+          <li><a href="https://institutcochin.fr/plateformes-technologiques/genomic">GENOM’IC</a> — Institut Cochin</li>
+          <li>Institut Imagine — <a href="https://www.institutimagine.org/sites/default/files/2026-10/374876-journees-du-patrimoine-2018-a-l-institut-imagine-2.jpg">photographie du bâtiment</a> et <a href="https://www.institutimagine.org/fr">logo de l’institut</a></li>
+          <li><a href="https://3p5.u-paris.fr/">3P5</a> — photographie de 3P5</li>
+          <li><a href="https://institutcochin.fr/plateformes/proteomic">Protéom’IC</a> — logo de l’Institut Cochin</li>
+          <li><a href="https://www.cea.fr/drf/joliot/Pages/Entites_de_recherche/SHFJ.aspx">SHFJ</a> — logo du CEA – Institut Frédéric-Joliot, photographie micro-TEP des archives de l’UMR-S 1144</li>
+          <li><a href="https://www.aphp.fr/hopitaux/saint-louis">Saint-Louis</a> — photographie et logo de l’AP-HP</li>
+          <li><a href="https://u-paris.fr/sciences/fablab/">MILLab</a> — photographie de la Faculté des Sciences, logo du catalogue MILLab</li>
+          <li><a href="https://biomedicale.u-paris.fr/biomedtech-facilities/scm/">SCM</a> — Service commun de microscopie</li>
+          <li><a href="https://biomedicale.u-paris.fr/biomedtech-facilities/nmr-for-structural-and-metabolomics-studies/">MétaboParis-Santé</a> — photographie de MétaboParis-Santé, logo de BioMedTech Facilities</li>
         </ul>
-        <p class="notice">Membres de l'unité : les salles et appareils communs se réservent sur le <a href="https://umr1144.mygrr.net/">site de réservation GRR de l'UMR 1144</a>.</p>
-      </div>
-      <figure class="fig"><picture><source srcset="assets/img/microtep.webp" type="image/webp"><img src="assets/img/microtep.jpg" width="450" height="600" data-archive="microtep-scan.jpg" loading="lazy" alt="Imagerie microTEP chez le petit animal"></picture><figcaption>Imagerie TEP du petit animal</figcaption></figure>
-    </div>
+      </details>
+    </section>
   </div>
 </section>
 

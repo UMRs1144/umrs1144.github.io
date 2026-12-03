@@ -1,0 +1,83 @@
+.platform-directory {
+  --directory-gap: clamp(1rem, 2.2vw, 1.65rem);
+  margin-block-start: clamp(3rem, 7vw, 5rem);
+}
+.platform-directory nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-block: 1.3rem 2.2rem;
+}
+.platform-directory nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .45rem .95rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.platform-directory nav a:hover { background: var(--accent-soft); }
+.platform-group {
+  padding-block: 1.6rem .65rem;
+  border-top: 1px solid var(--line);
+  margin-block-start: 1.5rem;
+  scroll-margin-top: 7rem;
+}
+.platform-group h3 {
+  font: 600 clamp(1.35rem, 2.4vw, 1.7rem)/1.2 var(--serif);
+  margin: 0 0 .45rem;
+}
+.platform-group > p { max-width: 80ch; color: var(--ink-soft); }
+.platform-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: var(--directory-gap);
+  margin-top: 1.2rem;
+}
+.platform-entry {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface, var(--bg));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.platform-media { position: relative; }
+.platform-photo {
+  width: 100%;
+  height: clamp(10rem, 16vw, 12.5rem);
+  object-fit: cover;
+}
+.platform-mark {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  left: 1.15rem;
+  bottom: -1.05rem;
+  width: 7rem;
+  height: 3.3rem;
+  padding: .42rem .6rem;
+  background: white;
+  border-radius: .4rem;
+  box-shadow: 0 2px 6px #20141b20;
+}
+.platform-mark img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+.platform-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.95rem 1.15rem 1rem;
+}
+.platform-copy .platform-location { font-size: .83rem; color: var(--muted); margin: 0 0 .3rem; }
+.platform-copy h4 { font: 600 1.3rem/1.18 var(--serif); margin: 0 0 .65rem; }
+.platform-description { color: var(--ink-soft); line-height: 1.55; margin: 0 0 1rem; }
+.platform-action { margin-top: auto; padding-block: .45rem; color: var(--accent); font-weight: 600; }
+.platform-credits { margin-block: 1.75rem; color: var(--ink-soft); font-size: .88rem; }
+.platform-credits summary { cursor: pointer; color: var(--accent); }
+.platform-credits ul { padding-inline-start: 1.4rem; }
+.platform-directory .notice { margin-top: 1.7rem; }
