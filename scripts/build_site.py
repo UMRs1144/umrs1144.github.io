@@ -25,6 +25,7 @@ import re
 import struct
 import sys
 import unicodedata
+import xml.etree.ElementTree as ET
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BASE_URL = "https://umrs1144.github.io/"
@@ -779,6 +780,31 @@ SITE_ALIASES = {"Fernand-Widal et Lariboisière (Paris 10e)": ["Hôpital Fernand
 MAIN_SITE = "Faculté de pharmacie, site Observatoire (Paris 6e)"
 
 
+def paris_sites_map(sites):
+    """Reuse the city plan's districts, ordered 1–20, for the current member sites."""
+    districts = {int(m[1]) for site in sites if (m := re.search(r"\(Paris (\d+)e\)", site))}
+    if not districts:
+        return ""
+    root = ET.fromstring(read("assets/img/plan-paris.svg"))
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    outlines, labels = [], []
+    for number, path in enumerate(root.findall("s:g[@class='map__arr']/s:path", ns), 1):
+        d = path.attrib["d"]
+        active = number in districts
+        outlines.append('<path class="%s" d="%s"/>' % ("site-zone" if active else "district", d))
+        if active:
+            # The source contains straight-sided polygons in projected SVG coordinates.
+            points = [tuple(map(float, xy.split())) for xy in re.findall(r"[ML]([\d.]+ [\d.]+)", d)]
+            x, y = (sum(coords) / len(points) for coords in zip(*points))
+            labels.append('<text x="%.1f" y="%.1f">%de</text>' % (x, y, number))
+    river = "".join('<path d="%s"/>' % path.attrib["d"] for path in root.findall("s:g[@class='map__seine']/s:path", ns))
+    names = ", ".join("%de" % n for n in sorted(districts))
+    return ('<figure class="sites-map"><svg viewBox="0 0 1000 620" role="img" aria-label="Arrondissements des implantations parisiennes : %s">'
+            '%s<g class="sites-river">%s</g>%s</svg><figcaption>Implantations à Paris par arrondissement. '
+            'Les établissements hors de Paris figurent dans la liste ci-dessous. Fond : <a href="https://opendata.paris.fr/">Ville de Paris</a>.</figcaption></figure>'
+            % (names, "".join(outlines), river, "".join(labels)))
+
+
 def implantations(members):
     sites = {}
     for m in members:
@@ -791,7 +817,7 @@ def implantations(members):
     for s in sorted(sites, key=norm):
         teams = ", ".join(sorted(t for t in sites[s] if t))
         lis.append("<li><strong>%s</strong>%s</li>" % (esc(s), ' <span class="meta">équipe%s %s</span>' % ("s" if "," in teams else "", teams) if teams else ""))
-    return '<ul class="sites-list">%s</ul>' % "".join(lis)
+    return paris_sites_map(sites) + '\n<ul class="sites-list">%s</ul>' % "".join(lis)
 
 
 # ------------------------------------------------------------------ news, events, offers

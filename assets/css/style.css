@@ -1165,3 +1165,25 @@ details.fold { background: var(--surface); }
 .atlas-sheet .atlas-emblem { position: absolute; width: 12%; left: 42.5%; bottom: 51%; }
 .visit-atlas .atlas-credit { font-size: .78rem; color: var(--muted); line-height: 1.5; margin-top: .5rem; }
 @media (prefers-reduced-motion: reduce) { .atlas-sheet > div { transition: none; } }
+.atlas-garden { visibility: hidden; opacity: 0; transform: scale(.86); }
+#plan-jardin:checked ~ .atlas-sheet .atlas-city,
+#plan-jardin:checked ~ .atlas-sheet .atlas-local { visibility: hidden; opacity: 0; transform: scale(2); }
+#plan-jardin:checked ~ .atlas-sheet .atlas-garden { visibility: visible; opacity: 1; transform: none; }
+@media (max-width: 400px) { .visit-atlas label { padding-inline: .8rem; } }
+.sites-map { margin: 1rem 0 1.5rem; }
+.sites-map svg { display: block; width: 100%; background: #faf4ea; border: 1px solid #dfcfbf; border-radius: 12px; }
+.sites-map path { fill: #e9dacc; stroke: #bca699; stroke-width: 1.4; }
+.sites-map .site-zone { fill: #922f50; stroke: #fbefe4; }
+.sites-map .sites-river path { fill: none; stroke: #72999e; stroke-width: 5; }
+.sites-map text { font: bold 32px Georgia, serif; fill: #fffaf1; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #79223e; stroke-width: 4; }
+.sites-map figcaption { margin-top: .55rem; font-size: .85rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .sites-map.in-view .site-zone { animation: locate-site 1.8s ease-out both; }
+  .sites-map.in-view .site-zone:nth-child(2n) { animation-delay: .35s; }
+  .sites-map.in-view .site-zone:nth-child(3n) { animation-delay: .7s; }
+  @keyframes locate-site { from { fill: #e9dacc; } to { fill: #922f50; } }
+}
+#autres-implantations { scroll-margin-top: 6rem; }
+
+.visit-atlas .atlas-streets { display: none; margin: .55rem 0 0; font-size: .9rem; }
+#plan-quartier:checked ~ .atlas-streets { display: block; }
