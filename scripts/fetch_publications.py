@@ -5,19 +5,20 @@ Usage:  python scripts/fetch_publications.py
 Runs in GitHub Actions before each publication and once a day (.github/workflows/pages.yml).
 Standard library only.
 
-Method (same definition as the team PubMed RSS feeds, but without their 15 / 100 item cap):
+Method:
   1. for each team, a PubMed search on the ORCID identifiers of its current members
      (content/membres/*.json, fields "equipe" and "orcid"): "<orcid>[auid] OR ...";
      checked on 2026-12-03: every item of the five team feeds is in these searches;
-  2. every record found is downloaded once (E-utilities efetch, XML) and reduced to what the page shows:
+  2. include curated PubMed IDs of verified collaborations missed by the ORCID search;
+  3. every record found is downloaded once (E-utilities efetch, XML) and reduced to what the page shows:
      title, journal, date, authors, DOI, publication type, unit members among the authors,
      and whether an author affiliation mentions the unit (UMR-S 1144).
 
 Unit members among the authors: by ORCID when PubMed has one on the author, otherwise by name (same family name
 and same first name as in the unit directory; a family name of 3 letters or less needs the full first name).
-This only links names to member pages and feeds the "member" filter: the teams of a paper come from step 1 alone.
+These matches link member pages and feed the member filter. Curated records also list the teams of their matched authors.
 
-Known limits, stated on the page: a paper is listed only if a member's ORCID is attached to it in PubMed,
+Known limits, stated on the page: the ORCID searches and curated supplement have incomplete coverage,
 and a member's papers from before joining the unit are included (the affiliation switch removes them).
 
 Safety: if PubMed cannot be reached, returns an error, or the new list is less than half the previous one,
@@ -49,6 +50,20 @@ BATCH = 200                       # records per efetch request
 MAX_AUTHORS = 10                  # authors stored per paper (plus the last one); members are always kept
 MIN_KEEP_RATIO = 0.5              # refuse a new list shorter than half the previous one
 TEAMS = ["1", "2", "3", "4", "5"]
+
+# Team 1 × team 5: PubMed bylines checked against the current directory and author affiliations.
+VERIFIED_PMIDS = {
+    "27357952", "29966201", "31203140", "31428832", "32370984", "33486797",
+    "34785043", "34867507", "35846663", "36301211", "39053904", "42070965",
+}
+# Exact published names, including a reversed surname and two directory spelling variants.
+# PMID 42070965 gives all three bylines and their U1144 affiliations.
+BYLINE_ALIASES = {
+    ("elodie", "bouaziz amar"): "elodie-amar-bouaziz",
+    ("frank", "questel"): "franck-questel",
+    ("alexandra", "dereux"): "alexandra-derreux",
+}
+SOURCE = "PubMed (NCBI E-utilities), recherches ORCID et notices complémentaires vérifiées"
 
 # An affiliation that names the unit: "UMR-S 1144", "UMRS1144", "U1144", "Inserm 1144", "Unité 1144"...
 UNIT_RE = re.compile(r"(?:\bU|UMR|UMRS|UMR[\s_-]*S|Unit|Unité|Unite|Inserm|INSERM)[\s_\-]*(?:S[\s_\-]*)?1144(?!\d)", re.I)
@@ -142,7 +157,7 @@ def fold(s):
 
 
 def load_members():
-    """Every member of a team: ({orcid: member}, {family name token: [member, ...]})."""
+    """Index team members by ORCID, family-name token, and verified byline alias."""
     by_orcid, by_name = {}, {}
     for name in sorted(os.listdir(MEMBERS_DIR)):
         if not name.endswith(".json"):
@@ -159,16 +174,20 @@ def load_members():
         for token in set(member["famille"]):
             if len(token) > 1:
                 by_name.setdefault(token, []).append(member)
-    return by_orcid, by_name
+    by_id = {m["id"]: m for rows in by_name.values() for m in rows}
+    aliases = {name: by_id[member_id] for name, member_id in BYLINE_ALIASES.items() if member_id in by_id}
+    return by_orcid, by_name, aliases
 
 
-def by_name_match(fore, last, by_name):
+def by_name_match(fore, last, by_name, aliases):
     """The member an author is, by name, or None. Family name: the author's last name is the member's family name
     or one part of it (Labat in Labat-Deveaux). First name: the same first word, or the same initial when PubMed
     gives initials only and the family name is longer than 3 letters."""
     last_f, fore_f = fold(last), fold(fore)
     if not last_f or not fore_f:
         return None
+    if (fore_f, last_f) in aliases:
+        return aliases[(fore_f, last_f)]
     found = []
     for m in by_name.get(last_f.split(" ")[-1], []):
         if last_f not in (" ".join(m["famille"]),) and last_f not in m["famille"]:
@@ -192,7 +211,7 @@ def search(term):
     return ids
 
 
-def parse(article, members, by_name):
+def parse(article, members, by_name, aliases):
     """One <PubmedArticle> -> the dict stored in publications.json."""
     cit = article.find("MedlineCitation")
     art = cit.find("Article")
@@ -200,7 +219,7 @@ def parse(article, members, by_name):
     for a in art.findall("AuthorList/Author"):
         name = text(a.find("CollectiveName")) or " ".join(filter(None, [a.findtext("ForeName"), a.findtext("LastName")]))
         orcid = next((orcid_norm(i.text) for i in a.findall("Identifier") if i.get("Source") == "ORCID"), "")
-        member = members.get(orcid) if orcid else by_name_match(a.findtext("ForeName"), a.findtext("LastName"), by_name)
+        member = members.get(orcid) if orcid else by_name_match(a.findtext("ForeName"), a.findtext("LastName"), by_name, aliases)
         if member and member["id"] not in member_ids:
             member_ids.append(member["id"])
         unit = unit or any(UNIT_RE.search(text(f)) for f in a.findall("AffiliationInfo/Affiliation"))
@@ -226,14 +245,14 @@ def parse(article, members, by_name):
     }
 
 
-def fetch(pmids, members, by_name):
+def fetch(pmids, members, by_name, aliases):
     """Download and parse every PMID, BATCH at a time."""
     out = {}
     for start in range(0, len(pmids), BATCH):
         chunk = pmids[start:start + BATCH]
         xml = request("efetch.fcgi", {"db": "pubmed", "retmode": "xml", "id": ",".join(chunk)}, post=True)
         for article in ET.fromstring(xml).findall("PubmedArticle"):
-            item = parse(article, members, by_name)
+            item = parse(article, members, by_name, aliases)
             out[item["pmid"]] = item
         print("  fetched %d / %d" % (min(start + BATCH, len(pmids)), len(pmids)))
     missing = set(pmids) - set(out)
@@ -251,7 +270,7 @@ def previous_count():
 
 
 def main():
-    members, by_name = load_members()
+    members, by_name, aliases = load_members()
     teams, queries = {}, {}
     try:
         for n in TEAMS:
@@ -262,7 +281,7 @@ def main():
             for pmid in search(queries[n]):
                 teams.setdefault(pmid, []).append(int(n))
             print("team %s: %d ORCID, %d papers so far in total" % (n, len(orcids), len(teams)))
-        records = fetch(sorted(teams, key=int), members, by_name)
+        records = fetch(sorted(set(teams) | VERIFIED_PMIDS, key=int), members, by_name, aliases)
     except Exception as e:  # keep the previous file
         print("publications NOT updated (%s); previous file kept" % e)
         return 0
@@ -271,15 +290,18 @@ def main():
         print("publications NOT updated: %d papers now against %d before; previous file kept" % (len(records), old))
         return 0
     articles = []
+    everyone = {m["id"]: m for ms in by_name.values() for m in ms}
     for pmid, item in records.items():
-        item["equipes"] = sorted(teams[pmid])
+        team_ids = set(teams.get(pmid, []))
+        if pmid in VERIFIED_PMIDS:
+            team_ids.update(int(everyone[mid]["equipe"]) for mid in item["membres"])
+        item["equipes"] = sorted(team_ids)
         articles.append(item)
     articles.sort(key=lambda a: (a["date"], a["pmid"]), reverse=True)
     used = {m for a in articles for m in a["membres"]}
-    everyone = {m["id"]: m for ms in by_name.values() for m in ms}
     data = {
         "mis_a_jour": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-        "source": "PubMed (NCBI E-utilities), recherche sur les ORCID des membres actuels de chaque équipe",
+        "source": SOURCE,
         "requetes": queries,
         # spelled as in the unit directory (family name in capitals there), sorted by family name
         "membres": {m["id"]: {"nom": m["nom_dir"], "prenom": m["prenom_dir"], "equipe": int(m["equipe"])}

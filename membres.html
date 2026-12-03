@@ -16,8 +16,8 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=4b4f1042cf">
 <link rel="stylesheet" href="assets/css/publications.css?v=4">
-<link rel="stylesheet" href="assets/css/membres.css?v=1">
-<script type="module" src="assets/js/membres.js?v=1"></script>
+<link rel="stylesheet" href="assets/css/membres.css?v=2">
+<script type="module" src="assets/js/membres.js?v=2"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -108,24 +108,40 @@
 
 <section class="mbx-overview" aria-labelledby="mbx-const-titre" hidden>
   <div class="mbx-figures"></div>
-  <figure class="mbx-const">
+  <figure class="mbx-const" id="constellation">
     <figcaption class="mbx-const-cap">
       <div>
-        <p class="mbx-kicker">Vue d'ensemble</p>
-        <h2 id="mbx-const-titre">La constellation de l'unité</h2>
-        <p class="mbx-const-lead">Chaque étoile est un membre, placé dans la région de son équipe. Un trait relie deux membres qui cosignent <strong class="mbx-seuil">au moins 2</strong> articles de la liste PubMed de l'unité : ce seuil écarte les rencontres isolées et limite l'effet des homonymes. Un pointillé relie un doctorant à sa direction de thèse. La taille d'une étoile ne mesure rien : elle est la même pour tous.</p>
-        <p class="mbx-const-how">Survoler ou parcourir au clavier (flèches) une étoile montre ses liens ; un clic affiche dans la liste la personne et les membres auxquels elle est reliée. Les étoiles s'estompent quand elles ne répondent pas aux filtres de la liste.</p>
+        <h2 id="mbx-const-titre">La constellation de l’unité</h2>
+        <p class="mbx-const-lead">Une étoile par membre, un trait dès le premier article cosigné. Les étoiles sont regroupées par équipe actuelle.</p>
       </div>
+    </figcaption>
+    <div class="mbx-atlas">
+      <div class="mbx-chart">
+        <svg class="mbx-const-svg" viewBox="0 0 720 470" role="group" aria-labelledby="mbx-const-titre" aria-describedby="mbx-const-aide"></svg>
+      </div>
+      <aside class="mbx-evidence" aria-labelledby="mbx-evidence-title">
+        <h3 id="mbx-evidence-title">Publications communes</h3>
+        <label for="mbx-scope">Collaboration entre équipes</label>
+        <select id="mbx-scope"></select>
+        <p class="mbx-paper-count"></p>
+        <div class="mbx-paper" aria-live="polite"></div>
+        <div class="mbx-paging" hidden>
+          <button type="button" class="mbx-prev" aria-label="Publication précédente">←</button>
+          <span class="mbx-page"></span>
+          <button type="button" class="mbx-next" aria-label="Publication suivante">→</button>
+        </div>
+      </aside>
+    </div>
+    <div class="mbx-atlas-foot">
       <ul class="mbx-legend">
         <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" class="mbx-key-fill"/></svg>Membre</li>
         <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" class="mbx-key-fill"/><circle cx="12" cy="12" r="9.5" class="mbx-key-halo"/></svg>Co-direction d'équipe</li>
         <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" class="mbx-key-ring"/></svg>Doctorant</li>
-        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-co"/></svg>Articles cosignés</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-co"/></svg>Co-publication</li>
         <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-sup"/></svg>Direction de thèse</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-scope"/></svg>Collaboration sélectionnée</li>
       </ul>
-    </figcaption>
-    <div class="mbx-const-scroll">
-      <svg class="mbx-const-svg" viewBox="0 0 1100 640" role="group" aria-labelledby="mbx-const-titre" aria-describedby="mbx-const-aide"></svg>
+      <p class="mbx-const-how">Survolez une étoile pour lire son nom. Sélectionnez-la pour explorer ses coauteurs et leurs articles.</p>
     </div>
     <p class="visually-hidden" id="mbx-const-aide">Flèches : passer d'une étoile à la plus proche dans cette direction ; Entrée : afficher son réseau dans la liste ; Échap : effacer la sélection. La liste « Réseau d'un membre », dans les filtres, donne le même résultat.</p>
     <p class="mbx-const-status" aria-live="polite" hidden></p>
@@ -408,7 +424,7 @@
     <p class="member-name"><a href="membres/margot-chouchana.html">Margot <span class="nom">CHOUCHANA</span></a></p>
     <p class="member-meta">Doctorat en cours · Thèse : Le cannabidiol comme traitement adjuvant dans la prise en charge hospitalière du sevrage d’alcool chez des patients souffrant de trouble de l’usage alcool d’intensité sévère.</p>
   </div>
-  <div class="member-links"><a class="team-chip t1" href="equipe-1.html" title="Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques">Équipe 1</a></div>
+  <div class="member-links"><a class="team-chip t1" href="equipe-1.html" title="Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques">Équipe 1</a><a class="orcid" href="https://orcid.org/0009-0001-5363-4838" aria-label="Profil ORCID de Margot CHOUCHANA"><svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/><path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" d="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg><span>ORCID</span></a></div>
 </li>
 <li class="member" id="m-salvatore-cisternino" data-equipe="3" data-tags="permanent" data-search="salvatore cisternino puph2 co-direction de l&#x27;equipe 3 hopital necker enfants malades (paris 15e) / faculte de pharmacie, site observatoire (paris 6e) personnel permanent equipe 3">
   <span class="avatar t3 has-photo is-theme" aria-hidden="true"><picture><source srcset="assets/img/portraits/equipe-3-5-mini.webp" type="image/webp"><img src="assets/img/portraits/equipe-3-5.jpg" width="420" height="560" loading="lazy" alt=""></picture></span>
