@@ -505,7 +505,39 @@ html:not(.js) .js-only { display: none; }
 .wide-illu { margin: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 21 / 7; }
 .wide-illu picture { height: 100%; }
 .wide-illu img { width: 100%; height: 100%; object-fit: cover; }
-.address-block { font-size: 1.05rem; padding: 1rem 1.2rem; border-left: 4px solid var(--brand); background: var(--bg-soft); border-radius: 0 10px 10px 0; }
+.address-block p { margin: 0 0 .75rem; }
+.address-block strong { font: 600 clamp(1.25rem, 2vw, 1.65rem)/1.25 var(--serif); }
+@media screen {
+  .address-block {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 12px;
+    background: linear-gradient(90deg, #391322 24%, transparent 85%),
+                url(../img/brand/courtyard-light.svg?v=3) right -60px bottom / 560px auto no-repeat,
+                linear-gradient(120deg, #391322, var(--brand-deep));
+    color: #fff;
+  }
+  .address-block .address-map {
+    display: inline-block; padding-block: .45rem; color: var(--brand-rose);
+    font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: .25em;
+  }
+  .address-map:hover { text-decoration-thickness: 2px; }
+  .address-map:focus-visible { outline-color: #fff; }
+  .site-footer .footer-grid::after {
+    content: ""; grid-column: 1 / -1;
+    width: min(100%, 36rem); aspect-ratio: 1528 / 290; justify-self: center;
+    background: url(../img/brand/courtyard-source.svg) center / contain no-repeat;
+    opacity: .44;
+    mask-image: linear-gradient(90deg, transparent, black 16% 84%, transparent);
+  }
+  .site-footer .footer-bottom { margin-top: 0; }
+}
+@media screen and (max-width: 620px) {
+  .address-block {
+    padding-bottom: 5rem;
+    background: url(../img/brand/courtyard-light.svg?v=3) center bottom / 390px auto no-repeat,
+                linear-gradient(120deg, #391322, var(--brand-deep));
+  }
+}
 .sites-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .5rem 1.2rem; }
 .sites-list li { padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: .93rem; }
 .sites-list .meta { display: block; margin: 0; }
