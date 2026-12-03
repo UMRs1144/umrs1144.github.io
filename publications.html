@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=c00fef9ff6">
-<link rel="stylesheet" href="assets/css/publications.css?v=1">
-<script defer src="assets/js/publications.js?v=1"></script>
+<link rel="stylesheet" href="assets/css/publications.css?v=2">
+<script defer src="assets/js/publications.js?v=2"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -97,70 +97,75 @@
 <!-- en-tete:fin -->
 <main id="contenu">
 <section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Activités scientifiques / Publications</nav><h1>Publications</h1><p>Toutes les publications des cinq équipes indexées dans PubMed, mises à jour chaque jour. Recherchez, filtrez par équipe, année, type ou membre, et triez.</p></div></section>
-<section class="block"><div class="container">
+<section class="block pubx-block"><div class="container container-wide">
 <section class="pubx" id="explorateur" data-src="assets/data/publications.json" aria-labelledby="pubx-titre">
 <h2 id="pubx-titre" class="visually-hidden">Toutes les publications</h2>
-<form class="pubx-controls" role="search" aria-label="Filtrer les publications" hidden>
-  <div class="pubx-row pubx-row--main">
-    <div class="pubx-field pubx-field--q">
-      <label for="pubx-q">Rechercher</label>
-      <input type="search" id="pubx-q" name="q" autocomplete="off" placeholder="Titre, auteur, revue, PMID ou DOI">
-      <button type="submit" class="visually-hidden">Rechercher</button>
-    </div>
-    <div class="pubx-field">
-      <label for="pubx-tri">Trier par</label>
-      <select id="pubx-tri" name="tri">
-        <option value="recent">Plus récentes</option>
-        <option value="ancien">Plus anciennes</option>
-        <option value="titre">Titre (A à Z)</option>
-        <option value="revue">Revue (A à Z)</option>
-      </select>
-    </div>
+<form class="pubx-top" role="search" aria-label="Rechercher dans les publications" hidden>
+  <div class="pubx-search">
+    <label for="pubx-q" class="visually-hidden">Rechercher</label>
+    <input type="search" id="pubx-q" name="q" autocomplete="off" placeholder="Titre, auteur, revue, PMID ou DOI">
+    <button type="submit" class="visually-hidden">Rechercher</button>
   </div>
-  <div class="pubx-teams" role="group" aria-label="Équipes"></div>
-  <button type="button" class="pubx-more-toggle" aria-expanded="false" aria-controls="pubx-plus">Filtres <span class="pubx-more-n"></span></button>
-  <div class="pubx-plus" id="pubx-plus">
-  <div class="pubx-years">
-    <div class="pubx-years-head">
-      <span class="pubx-label" id="pubx-annees-label">Années</span>
-      <label class="visually-hidden" for="pubx-de">De</label><select id="pubx-de" name="de"></select>
-      <span aria-hidden="true">à</span>
-      <label class="visually-hidden" for="pubx-a">À</label><select id="pubx-a" name="a"></select>
-    </div>
-    <div class="pubx-hist" role="group" aria-labelledby="pubx-annees-label"></div>
-  </div>
-  <div class="pubx-row pubx-row--more">
-    <div class="pubx-field">
-      <label for="pubx-type">Type</label>
-      <select id="pubx-type" name="type">
-        <option value="">Tous les types</option>
-        <option value="article">Articles originaux</option>
-        <option value="synthese">Revues et méta-analyses</option>
-        <option value="autre">Éditoriaux, lettres, autres</option>
-      </select>
-    </div>
-    <div class="pubx-field">
-      <label for="pubx-membre">Membre de l'unité</label>
-      <select id="pubx-membre" name="membre"><option value="">Tous les membres</option></select>
-    </div>
-    <label class="pubx-switch"><input type="checkbox" id="pubx-unite" name="unite"><span>Affiliation UMR-S 1144 mentionnée</span></label>
-  </div>
+  <div class="pubx-sort">
+    <label for="pubx-tri">Trier</label>
+    <select id="pubx-tri" name="tri">
+      <option value="recent">Plus récentes</option>
+      <option value="ancien">Plus anciennes</option>
+      <option value="titre">Titre (A à Z)</option>
+      <option value="revue">Revue (A à Z)</option>
+    </select>
   </div>
 </form>
-<div class="pubx-status-row">
-  <p class="pubx-status" aria-live="polite">Chargement des publications…</p>
-  <div class="pubx-tools" hidden>
-    <label for="pubx-n">Par page</label>
-    <select id="pubx-n" name="n"><option>10</option><option selected>20</option><option>50</option><option>100</option></select>
-    <button type="button" class="pubx-reset">Réinitialiser</button>
-    <button type="button" class="pubx-csv">Exporter (CSV)</button>
-  </div>
-</div>
-<ol class="pubfeed-list pubx-list"></ol>
-<nav class="pubx-pages" aria-label="Pages des résultats" hidden></nav>
-<p class="pubx-method note">Liste établie chaque jour par une recherche PubMed sur les identifiants ORCID des membres actuels de chaque équipe.
+<div class="pubx-layout">
+  <div class="pubx-main">
+    <div class="pubx-status-row">
+      <p class="pubx-status" aria-live="polite">Chargement des publications…</p>
+      <div class="pubx-perpage" hidden>
+        <label for="pubx-n">Par page</label>
+        <select id="pubx-n" name="n"><option>10</option><option selected>20</option><option>50</option><option>100</option></select>
+      </div>
+    </div>
+    <ul class="pubx-active" aria-label="Filtres actifs" hidden></ul>
+    <ol class="pubx-list"></ol>
+    <nav class="pubx-pages" aria-label="Pages des résultats" hidden></nav>
+    <p class="pubx-method note">Liste établie chaque jour par une recherche PubMed sur les identifiants ORCID des membres actuels de chaque équipe.
 Elle contient donc aussi les travaux antérieurs à leur arrivée dans l'unité (l'option « Affiliation UMR-S 1144 mentionnée » les écarte),
 et elle omet les articles auxquels aucun ORCID de membre n'est rattaché dans PubMed. La date est la première date de mise en ligne.</p>
+  </div>
+  <aside class="pubx-rail" aria-labelledby="pubx-filtres-titre" hidden>
+    <button type="button" class="pubx-more-toggle" aria-expanded="false" aria-controls="pubx-plus">Filtres <span class="pubx-more-n"></span></button>
+    <div class="pubx-rail-inner" id="pubx-plus">
+      <div class="pubx-rail-head">
+        <h3 id="pubx-filtres-titre">Filtres</h3>
+        <button type="button" class="pubx-reset">Tout effacer</button>
+      </div>
+      <fieldset class="pubx-group">
+        <legend>Équipes</legend>
+        <div class="pubx-teams"></div>
+      </fieldset>
+      <fieldset class="pubx-group">
+        <legend id="pubx-annees-label">Années</legend>
+        <div class="pubx-hist" role="group" aria-labelledby="pubx-annees-label"></div>
+        <div class="pubx-range">
+          <label for="pubx-de">De</label><select id="pubx-de" name="de"></select>
+          <label for="pubx-a">à</label><select id="pubx-a" name="a"></select>
+        </div>
+      </fieldset>
+      <fieldset class="pubx-group">
+        <legend>Type de publication</legend>
+        <div class="pubx-types"></div>
+      </fieldset>
+      <div class="pubx-group">
+        <label class="pubx-legend" for="pubx-membre">Membre de l'unité</label>
+        <select id="pubx-membre" name="membre"><option value="">Tous les membres</option></select>
+      </div>
+      <div class="pubx-group">
+        <label class="pubx-switch"><input type="checkbox" id="pubx-unite" name="unite"><span>Affiliation UMR-S 1144 mentionnée</span></label>
+      </div>
+      <button type="button" class="pubx-csv">Exporter la sélection (CSV)</button>
+    </div>
+  </aside>
+</div>
 </section>
 <section class="pubx-sources-block" aria-labelledby="pubx-sources-titre">
 <h2 id="pubx-sources-titre">Flux et archives par équipe</h2>

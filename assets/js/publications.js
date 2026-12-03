@@ -1,14 +1,14 @@
 /*
- * publications.js - explorer of every team publication (publications.html).
+ * publications.js - explorer of every team publication (publications.html), version 2.
+ *
+ * Layout: a search band on top; the list and its pages on the left; a filter ribbon on the right (teams as large
+ * cards with their count and share, years as a clickable bar chart and two selects, type with counts, unit member,
+ * "UMR-S 1144 affiliation" switch, CSV export). Above the list, every active filter is a pill that removes it.
  *
  * Data: assets/data/publications.json (scripts/fetch_publications.py, refreshed daily). If that file is missing,
  * the five short team feeds (assets/data/pubmed-equipe-N.json) are merged instead, so the page never stays empty.
- *
- * Features: free-text search (accent-insensitive, every word must match), team chips with counts, year range
- * (two selects + a clickable bar chart of papers per year), type, unit member, "UMR-S 1144 affiliation" switch,
- * four sort orders, 10/20/50/100 per page, numbered pagination, CSV export of the current selection.
- * The state lives in the address (?q=...&eq=1,3&de=2020&a=2024&page=2), so a filtered view can be shared and the
- * back button works. publications.html#equipe-2 (links from the team pages) opens with team 2 selected.
+ * The state lives in the address (?q=...&eq=1,3&de=2020&a=2024&type=synthese&page=2): a filtered view can be shared
+ * and the back button works. publications.html#equipe-2 (links from the team pages) opens with team 2 selected.
  * Every text from the data is inserted with textContent, never as HTML.
  */
 (function () {
@@ -20,11 +20,14 @@
   var CONFIG = {
     perPageDefault: 20,
     perPageChoices: [10, 20, 50, 100],
-    pagesAround: 1,            // numbered buttons shown on each side of the current page
+    pagesAround: 1,            // numbered buttons on each side of the current page
     authorsShown: 10,          // authors written before the last one (members are always written)
     searchDelay: 180,          // ms of quiet typing before the list is filtered
     teams: [1, 2, 3, 4, 5],
-    typeLabels: { synthese: "Revue ou méta-analyse", autre: "Éditorial, lettre ou autre" }
+    types: [["", "Tous les types"], ["article", "Articles originaux"], ["synthese", "Revues et méta-analyses"],
+            ["autre", "Éditoriaux, lettres, autres"]],
+    typeTags: { synthese: "Revue ou méta-analyse", autre: "Éditorial, lettre ou autre" },
+    months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
   };
 
   var root = document.getElementById("explorateur");
@@ -32,16 +35,19 @@
 
   // ---- elements ---------------------------------------------------------------
   function $(selector) { return root.querySelector(selector); }
-  var form = $(".pubx-controls"), q = $("#pubx-q"), sortSel = $("#pubx-tri"), teamBox = $(".pubx-teams");
-  var fromSel = $("#pubx-de"), toSel = $("#pubx-a"), hist = $(".pubx-hist"), typeSel = $("#pubx-type");
-  var memberSel = $("#pubx-membre"), unitBox = $("#pubx-unite"), status = $(".pubx-status"), tools = $(".pubx-tools");
-  var perPageSel = $("#pubx-n"), list = $(".pubx-list"), pager = $(".pubx-pages");
+  var top = $(".pubx-top"), q = $("#pubx-q"), sortSel = $("#pubx-tri"), rail = $(".pubx-rail");
+  var teamBox = $(".pubx-teams"), hist = $(".pubx-hist"), fromSel = $("#pubx-de"), toSel = $("#pubx-a");
+  var typeBox = $(".pubx-types"), memberSel = $("#pubx-membre"), unitBox = $("#pubx-unite");
+  var status = $(".pubx-status"), perPage = $(".pubx-perpage"), perPageSel = $("#pubx-n");
+  var active = $(".pubx-active"), list = $(".pubx-list"), pager = $(".pubx-pages");
   var moreBtn = $(".pubx-more-toggle"), moreN = $(".pubx-more-n");
 
   // ---- state ------------------------------------------------------------------
   var data = null;           // { articles: [...], membres: {...}, mis_a_jour: "" }
   var years = [];            // every year present, ascending
+  var teamNames = {};        // full team titles, read from the "feeds and archives" cards of the page
   var state = defaults();
+  var current = [];          // filtered and sorted selection (CSV export)
 
   function defaults() {
     return { q: "", eq: [], de: "", a: "", type: "", membre: "", unite: false, tri: "recent", page: 1, n: CONFIG.perPageDefault };
@@ -57,6 +63,12 @@
     return e;
   }
 
+  function button(cls, text) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    return b;
+  }
+
   /** Lower case, accents removed: "Déclèves" -> "decleves". */
   function fold(s) {
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -67,6 +79,11 @@
   }
 
   function plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
+
+  function memberName(id) {
+    var m = data.membres && data.membres[id];
+    return m ? m.prenom + " " + m.nom : id;
+  }
 
   // ---------------------------------------------------------------------------
   // DATA
@@ -104,14 +121,14 @@
 
   /** Precomputed fields used by the filters: folded search text, year. */
   function prepare(d) {
+    var seen = {};
     d.articles.forEach(function (a) {
       a.annee = (a.date || "").slice(0, 4);
       a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi].concat(a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
       a._titre = fold(a.titre);
       a._revue = fold(a.revue);
+      if (a.annee) { seen[a.annee] = true; }
     });
-    var seen = {};
-    d.articles.forEach(function (a) { if (a.annee) { seen[a.annee] = true; } });
     years = Object.keys(seen).sort();
     return d;
   }
@@ -157,13 +174,13 @@
   // ---------------------------------------------------------------------------
   // FILTERING
   // ---------------------------------------------------------------------------
-  /** Does a paper pass every filter except the ones named in `skip` (used for the counts)? */
+  /** Does a paper pass every filter except the ones named in `skip` (used for the counts of each choice)? */
   function passes(a, skip, words) {
     skip = skip || {};
     if (!skip.eq && state.eq.length && !a.equipes.some(function (n) { return state.eq.indexOf(n) >= 0; })) { return false; }
     if (!skip.annee && state.de && a.annee < state.de) { return false; }
     if (!skip.annee && state.a && a.annee > state.a) { return false; }
-    if (state.type && a.type !== state.type) { return false; }
+    if (!skip.type && state.type && a.type !== state.type) { return false; }
     if (state.membre && a.membres.indexOf(state.membre) < 0) { return false; }
     if (state.unite && !a.unite) { return false; }
     for (var i = 0; i < words.length; i++) { if (a._text.indexOf(words[i]) < 0) { return false; } }
@@ -185,18 +202,19 @@
   // ---------------------------------------------------------------------------
   // CONTROLS (built once from the data)
   // ---------------------------------------------------------------------------
-  function buildControls() {
-    // team chips: "Toutes" + one per team
-    var all = el("button", "chip pubx-chip");
-    all.type = "button";
+  function buildTeams() {
+    var all = button("pubx-team pubx-team--all");
     all.dataset.team = "0";
-    all.innerHTML = '<span class="pubx-chip-name">Toutes les équipes</span> <span class="pubx-count"></span>';
+    all.innerHTML = '<span class="pubx-team-name">Toutes les équipes</span><span class="pubx-team-n"></span>';
     teamBox.appendChild(all);
     CONFIG.teams.forEach(function (n) {
-      var b = el("button", "chip pubx-chip t" + n);
-      b.type = "button";
+      var b = button("pubx-team t" + n);
       b.dataset.team = String(n);
-      b.innerHTML = '<span class="pubx-dot" aria-hidden="true"></span><span class="pubx-chip-name">Équipe ' + n + '</span> <span class="pubx-count"></span>';
+      b.innerHTML = '<span class="pubx-team-swatch" aria-hidden="true">' + n + '</span>' +
+        '<span class="pubx-team-text"><span class="pubx-team-name">Équipe ' + n + '</span><span class="pubx-team-sub"></span></span>' +
+        '<span class="pubx-team-n"></span><span class="pubx-team-share" aria-hidden="true"><span></span></span>';
+      b.querySelector(".pubx-team-sub").textContent = teamNames[n] || "";
+      if (teamNames[n]) { b.title = "Équipe " + n + " : " + teamNames[n]; }
       teamBox.appendChild(b);
     });
     teamBox.addEventListener("click", function (e) {
@@ -209,23 +227,21 @@
       if (state.eq.length === CONFIG.teams.length) { state.eq = []; }
       changed();
     });
+  }
 
-    // year selects and bars
-    var first = el("option", "", "début");
-    first.value = "";
+  function buildYears() {
+    var first = el("option", "", "début"), last = el("option", "", "aujourd'hui");
+    first.value = last.value = "";
     fromSel.appendChild(first);
-    var last = el("option", "", "aujourd'hui");
-    last.value = "";
     toSel.appendChild(last);
     years.forEach(function (y) {
       var o1 = el("option", "", y), o2 = el("option", "", y);
       o1.value = o2.value = y;
       fromSel.appendChild(o1);
       toSel.appendChild(o2);
-      var bar = el("button", "pubx-bar");
-      bar.type = "button";
+      var bar = button("pubx-bar");
       bar.dataset.year = y;
-      bar.innerHTML = '<span class="pubx-bar-fill"></span><span class="pubx-bar-n"></span><span class="pubx-bar-y">' + y + "</span>";
+      bar.innerHTML = '<span class="pubx-bar-n"></span><span class="pubx-bar-fill"></span><span class="pubx-bar-y">' + y.slice(2) + "</span>";
       hist.appendChild(bar);
     });
     hist.addEventListener("click", function (e) {
@@ -250,7 +266,25 @@
       if (state.de && state.a && state.de > state.a) { state.de = state.a; }
       changed();
     });
+  }
 
+  function buildTypes() {
+    CONFIG.types.forEach(function (t) {
+      var b = button("pubx-type");
+      b.dataset.type = t[0];
+      b.innerHTML = '<span class="pubx-type-name"></span><span class="pubx-type-n"></span>';
+      b.querySelector(".pubx-type-name").textContent = t[1];
+      typeBox.appendChild(b);
+    });
+    typeBox.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-type]");
+      if (!b) { return; }
+      state.type = b.dataset.type === state.type ? "" : b.dataset.type;
+      changed();
+    });
+  }
+
+  function buildMembers() {
     // unit members who appear in the list, as in the directory: "DECLEVES Xavier", by family name
     var members = Object.keys(data.membres || {}).map(function (id) { return { id: id, m: data.membres[id] }; });
     members.sort(function (x, y) {
@@ -261,28 +295,48 @@
       o.value = x.id;
       memberSel.appendChild(o);
     });
-    if (!members.length) { memberSel.closest(".pubx-field").hidden = true; }
-    if (data.partiel) { unitBox.closest(".pubx-switch").hidden = true; typeSel.closest(".pubx-field").hidden = true; }
+    if (!members.length) { memberSel.closest(".pubx-group").hidden = true; }
+    memberSel.addEventListener("change", function () { state.membre = memberSel.value; changed(); });
+  }
 
-    // the other controls
+  function buildControls() {
+    document.querySelectorAll(".pubx-source").forEach(function (card) {      // team titles, from the cards below
+      var n = /equipe-(\d)/.exec(card.id), sub = card.querySelector(".h-sub");
+      if (n && sub) { teamNames[n[1]] = sub.textContent.trim(); }
+    });
+    buildTeams();
+    buildYears();
+    buildTypes();
+    buildMembers();
+    if (data.partiel) { unitBox.closest(".pubx-group").hidden = true; typeBox.closest(".pubx-group").hidden = true; }
+
     var timer = 0;
     q.addEventListener("input", function () {
       clearTimeout(timer);
       timer = setTimeout(function () { state.q = q.value.trim(); changed(); }, CONFIG.searchDelay);
     });
-    form.addEventListener("submit", function (e) { e.preventDefault(); state.q = q.value.trim(); changed(); });
+    top.addEventListener("submit", function (e) { e.preventDefault(); state.q = q.value.trim(); changed(); });
     sortSel.addEventListener("change", function () { state.tri = sortSel.value; changed(); });
-    typeSel.addEventListener("change", function () { state.type = typeSel.value; changed(); });
-    memberSel.addEventListener("change", function () { state.membre = memberSel.value; changed(); });
     unitBox.addEventListener("change", function () { state.unite = unitBox.checked; changed(); });
     perPageSel.addEventListener("change", function () { state.n = Number(perPageSel.value); changed(); });
-    $(".pubx-reset").addEventListener("click", function () { state = defaults(); changed(); q.focus(); });
+    $(".pubx-reset").addEventListener("click", function () { state = defaults(); changed(); });
     $(".pubx-csv").addEventListener("click", exportCSV);
-    // phones: years, type, member and affiliation are folded behind "Filtres" (the CSS shows them on wider screens)
+    // narrow screens: the ribbon is folded above the list behind "Filtres" (the CSS opens it on wide screens)
     moreBtn.addEventListener("click", function () {
       var open = moreBtn.getAttribute("aria-expanded") !== "true";
       moreBtn.setAttribute("aria-expanded", String(open));
-      form.classList.toggle("is-open", open);
+      rail.classList.toggle("is-open", open);
+    });
+    active.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-clear]");
+      if (!b) { return; }
+      var what = b.dataset.clear;
+      if (what === "q") { state.q = ""; }
+      else if (what === "annees") { state.de = state.a = ""; }
+      else if (what.indexOf("eq") === 0) { var n = Number(what.slice(2)); state.eq = state.eq.filter(function (x) { return x !== n; }); }
+      else if (what === "unite") { state.unite = false; }
+      else { state[what] = ""; }
+      changed();
     });
     pager.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-page]");
@@ -294,13 +348,12 @@
     });
   }
 
-  /** Puts the state into the controls (after loading, reset or the back button). */
+  /** Puts the state into the controls (after loading, a reset or the back button). */
   function syncControls() {
     q.value = state.q;
     sortSel.value = state.tri;
     fromSel.value = state.de;
     toSel.value = state.a;
-    typeSel.value = state.type;
     memberSel.value = state.membre;
     if (memberSel.value !== state.membre) { state.membre = ""; memberSel.value = ""; }
     unitBox.checked = state.unite;
@@ -318,10 +371,10 @@
   // ---------------------------------------------------------------------------
   /** Text with every searched word wrapped in <mark>, built from text nodes only. */
   function highlighted(parent, text, words) {
-    if (!words.length) { parent.appendChild(document.createTextNode(text)); return parent; }
-    var folded = fold(text), marks = [];
-    // fold() keeps the length of most Latin text, so positions in the folded text match the original
-    if (folded.length !== text.length) { parent.appendChild(document.createTextNode(text)); return parent; }
+    var folded = fold(text);
+    // fold() keeps the length of Latin text, so positions in the folded text match the original
+    if (!words.length || folded.length !== text.length) { parent.appendChild(document.createTextNode(text)); return parent; }
+    var marks = [];
     words.forEach(function (w) {
       var i = folded.indexOf(w);
       while (i >= 0) { marks.push([i, i + w.length]); i = folded.indexOf(w, i + w.length); }
@@ -339,7 +392,7 @@
   }
 
   function authorsLine(a, words) {
-    var line = el("span", "pub-authors"), prev = -1;
+    var line = el("p", "pubx-authors"), prev = -1;
     a.auteurs.forEach(function (x, k) {
       if (k > 0) { line.appendChild(document.createTextNode(x[2] > prev + 1 ? ", …, " : ", ")); }
       if (x[1]) {
@@ -352,52 +405,60 @@
       }
       prev = x[2];
     });
-    if (a.n_auteurs > a.auteurs.length && !(a.auteurs.length && a.auteurs[a.auteurs.length - 1][2] === a.n_auteurs - 1)) {
-      line.appendChild(document.createTextNode(" et al."));
-    }
-    if (a.n_auteurs > CONFIG.authorsShown + 1) {
-      line.appendChild(el("span", "pubx-nauthors", " (" + a.n_auteurs + " auteurs)"));
-    }
+    var lastShown = a.auteurs.length ? a.auteurs[a.auteurs.length - 1][2] : -1;
+    if (a.n_auteurs > a.auteurs.length && lastShown !== a.n_auteurs - 1) { line.appendChild(document.createTextNode(" et al.")); }
+    if (a.n_auteurs > CONFIG.authorsShown + 1) { line.appendChild(el("span", "pubx-nauthors", " · " + a.n_auteurs + " auteurs")); }
     return line;
   }
 
+  /** One paper: a date column (day and month, year in large figures) and the reference. */
   function item(a, words) {
     var li = el("li", "pubx-item t" + a.equipes[0]);
     if (a.equipes.length > 1) {
       li.style.setProperty("--team-2", "var(--t" + a.equipes[1] + ")");
       li.classList.add("pubx-multi");
     }
-    var title = el("a", "pub-title");
+    var when = el("div", "pubx-when");
+    var month = Number((a.date || "").slice(5, 7));
+    when.appendChild(el("span", "pubx-when-d", month ? Number(a.date.slice(8, 10)) + " " + CONFIG.months[month - 1] : ""));
+    when.appendChild(el("span", "pubx-when-y", a.annee));
+    li.appendChild(when);
+
+    var body = el("div", "pubx-body");
+    var h = el("h3", "pubx-title");
+    var title = el("a");
     title.href = "https://pubmed.ncbi.nlm.nih.gov/" + a.pmid + "/";
     highlighted(title, a.titre, words);
-    li.appendChild(title);
-    if (a.auteurs.length) { li.appendChild(authorsLine(a, words)); }
+    h.appendChild(title);
+    body.appendChild(h);
+    if (a.auteurs.length) { body.appendChild(authorsLine(a, words)); }
 
-    var meta = el("span", "pub-meta");
+    var meta = el("p", "pubx-meta");
     var journal = el("cite", "pubx-journal");
     highlighted(journal, a.revue || a.revue_abr, words);
     meta.appendChild(journal);
-    meta.appendChild(document.createTextNode(" · " + frDate(a.date)));
+    a.equipes.forEach(function (n) { meta.appendChild(el("span", "pubx-tag t" + n, "Équipe " + n)); });
+    if (CONFIG.typeTags[a.type]) { meta.appendChild(el("span", "pubx-tag pubx-tag--type", CONFIG.typeTags[a.type])); }
+    if (a.retire) { meta.appendChild(el("span", "pubx-tag pubx-tag--warn", "Article rétracté")); }
+    var links = el("span", "pubx-links");
+    var pm = el("a", "", "PubMed");
+    pm.href = title.href;
+    pm.setAttribute("aria-label", "PubMed " + a.pmid);
+    links.appendChild(pm);
     if (a.doi) {
-      meta.appendChild(document.createTextNode(" · "));
-      var doi = el("a", "pubx-doi", "DOI");
+      var doi = el("a", "", "DOI");
       doi.href = "https://doi.org/" + a.doi;
       doi.setAttribute("aria-label", "DOI " + a.doi);
-      meta.appendChild(doi);
+      links.appendChild(doi);
     }
-    li.appendChild(meta);
-
-    var tags = el("span", "pubx-tags");
-    a.equipes.forEach(function (n) { tags.appendChild(el("span", "pubx-tag t" + n, "Équipe " + n)); });
-    if (CONFIG.typeLabels[a.type]) { tags.appendChild(el("span", "pubx-tag pubx-tag--type", CONFIG.typeLabels[a.type])); }
-    if (a.retire) { tags.appendChild(el("span", "pubx-tag pubx-tag--warn", "Article rétracté")); }
-    li.appendChild(tags);
+    meta.appendChild(links);
+    body.appendChild(meta);
+    li.appendChild(body);
     return li;
   }
 
   function pageButton(label, page, opts) {
-    var b = el("button", "pubx-page" + (opts.cls ? " " + opts.cls : ""), label);
-    b.type = "button";
+    var b = button("pubx-page" + (opts.cls ? " " + opts.cls : ""), label);
     b.dataset.page = String(page);
     if (opts.current) { b.setAttribute("aria-current", "page"); }
     if (opts.disabled) { b.disabled = true; }
@@ -426,36 +487,78 @@
     pager.appendChild(pageButton("Suivante ›", p + 1, { disabled: p === pages, cls: "pubx-page--step", aria: "Page suivante" }));
   }
 
-  /** Counts on the chips and bars: what each choice would give with the other filters unchanged. */
+  /** Counts on the ribbon: what each choice would give with the other filters unchanged. */
   function renderCounts(words) {
-    var perTeam = {}, perYear = {}, total = 0;
+    var perTeam = {}, perYear = {}, perType = { "": 0 }, total = 0;
     data.articles.forEach(function (a) {
       if (passes(a, { eq: true }, words)) {
         total++;
         a.equipes.forEach(function (n) { perTeam[n] = (perTeam[n] || 0) + 1; });
       }
       if (passes(a, { annee: true }, words)) { perYear[a.annee] = (perYear[a.annee] || 0) + 1; }
+      if (passes(a, { type: true }, words)) { perType[""]++; perType[a.type] = (perType[a.type] || 0) + 1; }
     });
+    var maxTeam = 1;
+    CONFIG.teams.forEach(function (n) { maxTeam = Math.max(maxTeam, perTeam[n] || 0); });
     teamBox.querySelectorAll("button[data-team]").forEach(function (b) {
-      var n = Number(b.dataset.team);
-      b.querySelector(".pubx-count").textContent = n === 0 ? total : perTeam[n] || 0;
+      var n = Number(b.dataset.team), count = n === 0 ? total : perTeam[n] || 0;
+      b.querySelector(".pubx-team-n").textContent = count;
+      if (n) { b.style.setProperty("--share", (count / maxTeam).toFixed(3)); }
       b.setAttribute("aria-pressed", String(n === 0 ? state.eq.length === 0 : state.eq.indexOf(n) >= 0));
+      b.setAttribute("aria-label", (n ? "Équipe " + n : "Toutes les équipes") + " : " + plural(count, "publication", "publications"));
     });
-    var max = 1;
-    years.forEach(function (y) { max = Math.max(max, perYear[y] || 0); });
+    var maxYear = 1;
+    years.forEach(function (y) { maxYear = Math.max(maxYear, perYear[y] || 0); });
     hist.querySelectorAll("button[data-year]").forEach(function (b) {
       var y = b.dataset.year, n = perYear[y] || 0;
       var inside = (!state.de || y >= state.de) && (!state.a || y <= state.a);
-      b.style.setProperty("--h", (n / max).toFixed(3));
+      b.style.setProperty("--h", (n / maxYear).toFixed(3));
       b.querySelector(".pubx-bar-n").textContent = n || "";
       b.classList.toggle("is-out", !inside);
       b.classList.toggle("is-empty", n === 0);
       b.setAttribute("aria-pressed", String(!!(state.de || state.a) && inside));
       b.setAttribute("aria-label", y + " : " + plural(n, "publication", "publications"));
     });
+    typeBox.querySelectorAll("button[data-type]").forEach(function (b) {
+      var t = b.dataset.type;
+      b.querySelector(".pubx-type-n").textContent = perType[t] || 0;
+      b.setAttribute("aria-pressed", String(state.type === t));
+    });
   }
 
-  var current = [];          // the filtered and sorted selection (used by the CSV export)
+  /** The pills above the list: one per active filter, each removes its filter. */
+  function renderActive() {
+    var pills = [];
+    if (state.q) { pills.push(["q", "« " + state.q + " »"]); }
+    state.eq.slice().sort().forEach(function (n) { pills.push(["eq" + n, "Équipe " + n]); });
+    if (state.de || state.a) {
+      pills.push(["annees", state.de === state.a ? state.de : (state.de || years[0]) + " à " + (state.a || years[years.length - 1])]);
+    }
+    if (state.type) { pills.push(["type", CONFIG.types.filter(function (t) { return t[0] === state.type; })[0][1]]); }
+    if (state.membre) { pills.push(["membre", memberName(state.membre)]); }
+    if (state.unite) { pills.push(["unite", "Affiliation UMR-S 1144"]); }
+    active.textContent = "";
+    active.hidden = !pills.length;
+    pills.forEach(function (p) {
+      var li = el("li"), b = button("pubx-pill");
+      b.dataset.clear = p[0];
+      b.appendChild(el("span", "", p[1]));
+      b.appendChild(el("span", "pubx-pill-x", "×"));
+      b.setAttribute("aria-label", "Retirer le filtre " + p[1]);
+      if (/^eq\d$/.test(p[0])) { b.classList.add("t" + p[0].slice(2)); }
+      li.appendChild(b);
+      active.appendChild(li);
+    });
+    if (pills.length > 1) {
+      var li = el("li"), all = button("pubx-pill pubx-pill--all", "Tout effacer");
+      all.addEventListener("click", function () { state = defaults(); changed(); });
+      li.appendChild(all);
+      active.appendChild(li);
+    }
+    var folded = pills.filter(function (p) { return p[0] !== "q"; }).length;
+    moreN.textContent = folded ? String(folded) : "";
+    moreN.hidden = !folded;
+  }
 
   function render(push) {
     var words = queryWords();
@@ -463,6 +566,7 @@
     var pages = Math.max(1, Math.ceil(current.length / state.n));
     state.page = Math.min(state.page, pages);
     renderCounts(words);
+    renderActive();
 
     list.textContent = "";
     var start = (state.page - 1) * state.n;
@@ -471,23 +575,22 @@
     list.appendChild(frag);
     list.setAttribute("start", String(start + 1));
     if (!current.length) {
-      var none = el("li", "pubx-empty", "Aucune publication ne correspond à ces critères. ");
-      var reset = el("button", "pubx-linkbtn", "Réinitialiser les filtres");
-      reset.type = "button";
+      var none = el("li", "pubx-empty");
+      none.appendChild(el("strong", "", "Aucune publication ne correspond à ces critères."));
+      var reset = button("pubx-linkbtn", "Réinitialiser les filtres");
       reset.addEventListener("click", function () { state = defaults(); changed(); });
       none.appendChild(reset);
       list.appendChild(none);
     }
     renderPager(pages);
 
-    var text = plural(current.length, "publication", "publications");
+    status.textContent = "";
+    status.appendChild(el("strong", "pubx-status-n", String(current.length)));
+    status.appendChild(document.createTextNode(" " + (current.length > 1 ? "publications" : "publication")));
+    if (current.length !== data.articles.length) { status.appendChild(el("span", "pubx-status-of", " sur " + data.articles.length)); }
     if (current.length > state.n) {
-      text += " · " + (start + 1) + " à " + Math.min(start + state.n, current.length) + " · page " + state.page + " sur " + pages;
+      status.appendChild(el("span", "pubx-status-page", (start + 1) + "–" + Math.min(start + state.n, current.length) + " · page " + state.page + " sur " + pages));
     }
-    if (current.length !== data.articles.length) { text += " (sur " + data.articles.length + ")"; }
-    status.textContent = text;
-    var folded = (state.de || state.a ? 1 : 0) + (state.type ? 1 : 0) + (state.membre ? 1 : 0) + (state.unite ? 1 : 0);
-    moreN.textContent = folded ? "(" + folded + " actif" + (folded > 1 ? "s" : "") + ")" : "";
     writeAddress(push);
   }
 
@@ -520,12 +623,13 @@
     state = readAddress();
     buildControls();
     syncControls();
-    form.hidden = false;
-    tools.hidden = false;
+    top.hidden = false;
+    rail.hidden = false;
+    perPage.hidden = false;
     root.classList.add("is-ready");
     var updated = el("p", "pubfeed-updated pubx-updated",
       "Source : PubMed" + (data.partiel ? " (flux récents des équipes seulement)" : "") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
-    root.insertBefore(updated, root.querySelector(".pubx-method"));
+    root.querySelector(".pubx-main").insertBefore(updated, root.querySelector(".pubx-method"));
     render(false);
     if (/^#equipe-[1-5]$/.test(startHash)) {     // a team page link: show its list, not the archives below
       root.scrollIntoView({ block: "start" });
