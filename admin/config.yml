@@ -78,6 +78,7 @@ collections:
           - { label: "Doctorant ou doctorante", value: "doctorant" }
           - { label: "Étudiant ou étudiante", value: "etudiant" }
           - { label: "Technicien, technicienne, ingénieur ou ingénieure", value: "ingenieur-technicien" }
+          - { label: "Gestionnaire", value: "gestionnaire" }
           - { label: "Autre", value: "autre" }
         hint: "Laisser vide : rôle déduit automatiquement (co-direction de l'équipe, puis catégorie, puis grade)."
       - { name: grade, label: Grade, widget: string, required: false, hint: "Sigle tel qu'utilisé par l'unité : PUPH, MCF, DR2, IE, Postdoc…" }

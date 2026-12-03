@@ -49,6 +49,7 @@ TEAM_ROLES = {
     "doctorant": ("Doctorant", "Doctorants"),
     "etudiant": ("Étudiant", "Étudiants"),
     "ingenieur-technicien": ("Technicien ou ingénieur", "Techniciens et ingénieurs"),
+    "gestionnaire": ("Gestionnaire", "Gestionnaires"),
     "autre": ("Autre membre", "Autres membres"),
 }
 GRADES = {
@@ -131,7 +132,7 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels)\.css|js/(?:main|formations|tutoriels)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres)\.css|js/(?:main|formations|tutoriels|membres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 

@@ -4,8 +4,9 @@
   "grade": "AI",
   "equipe": "3",
   "categorie": "permanent",
-  "fonction": "Gestion",
+  "fonction": "Gestionnaire de l’unité",
   "orcid": "0000-0001-7543-0409",
   "site": "Faculté de pharmacie, site Observatoire (Paris 6e)",
-  "email": "meryam.taghi@u-pariscite.fr"
+  "email": "meryam.taghi@u-pariscite.fr",
+  "role_equipe": "gestionnaire"
 }

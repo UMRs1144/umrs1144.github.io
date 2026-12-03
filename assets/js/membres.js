@@ -20,8 +20,8 @@ const CONFIG = {
   teams: [1, 2, 3, 4, 5],
   // ---- the constellation: everything is in the units of the SVG viewBox, so the picture is the same on every screen
   seed: 1144,
-  regions: { 1: [292, 108], 2: [341, 317], 3: [562, 108], 4: [585, 325], 5: [98, 167], 0: [96, 357] },
-  mobileRegions: { 1: [247, 91], 2: [105, 300], 3: [307, 271], 4: [275, 501], 5: [81, 102], 0: [77, 504] },
+  regions: { 1: [244, 94], 2: [223, 363], 3: [505, 95], 4: [604, 300], 5: [88, 229] },
+  mobileRegions: { 1: [237, 87], 2: [88, 448], 3: [327, 244], 4: [284, 535], 5: [76, 182] },
   spread: 12.5,
   regionPad: 14,
   nodeR: 4.7,
@@ -100,6 +100,10 @@ async function start() {
   explorer.start();
 }
 
+function memberAffiliation(m) {
+  return m.equipe ? "Équipe " + m.equipe : "UMR-S 1144";
+}
+
 /**
  * Fields used by the filters, the list and the constellation, plus the graph:
  *   nb  member id -> Set of the ids it is linked to (co-authors, thesis supervision),
@@ -122,7 +126,7 @@ function prepare(data) {
     m._sort = fold(m.nom + " " + m.prenom);
     m._letter = (fold(m.nom).replace(/[^a-z]/g, "")[0] || "#").toUpperCase();
     m._text = fold([m.prenom, m.nom, m.grade, m.grade_label, m.role_label, m.fonction, m.these, m.site,
-      m.direction.map((d) => d[0]).join(" "), m.equipe ? "equipe " + m.equipe : "sans equipe"].join(" \u0001 "));
+      m.direction.map((d) => d[0]).join(" "), m.equipe ? "equipe " + m.equipe : "UMR-S 1144"].join(" \u0001 "));
   });
   const nb = new Map(members.map((m) => [m.id, new Set()]));
   const co = [], sup = [], seen = new Set();
@@ -151,10 +155,9 @@ function prepare(data) {
 function renderFigures(ctx) {
   const box = document.querySelector(".mbx-figures");
   const t = ctx.data.totaux;
-  const noTeam = ctx.members.filter((m) => !m.equipe).length;
   const figures = [
     [t.membres, "membres", "dans l'annuaire de l'unité"],
-    [t.equipes, "équipes de recherche", noTeam ? plural(noTeam, "membre rattaché", "membres rattachés") + " à l'unité hors équipe" : ""],
+    [t.equipes, "équipes de recherche", ""],
     [t.doctorants, "doctorants", "thèses en cours dans l'unité"],
     [t.sites, "lieux de travail", "faculté, hôpitaux et instituts"],
     [t.articles_cosignes, "articles cosignés", "par au moins deux membres, sur " + t.articles_membres + " de la liste PubMed"],
@@ -264,19 +267,20 @@ function Constellation(ctx, onPick) {
   const panel = PublicationPanel(ctx, figure, (matches) => { highlighted = matches; paint(); });
 
   /** Team sizes come from the current roster. Centres adapt to the viewport. */
-  const regions = [];
-  CONFIG.teams.concat([0]).forEach((n) => {
-    const people = ctx.members.filter((m) => m.equipe === n);
-    if (!people.length) { return; }
-    regions.push({ n, people, r: CONFIG.spread * Math.sqrt(people.length) + CONFIG.regionPad });
-  });
+  const managers = ctx.members.filter((m) => m.role === "gestionnaire");
+  const regions = CONFIG.teams.map((n) => {
+    const roster = ctx.members.filter((m) => m.equipe === n);
+    const people = roster.filter((m) => m.role !== "gestionnaire");
+    return { n, people, count: roster.length, r: CONFIG.spread * Math.sqrt(people.length) + CONFIG.regionPad };
+  }).filter((region) => region.people.length);
+  const unitMembers = ctx.members.filter((m) => !m.equipe && m.role !== "gestionnaire");
 
   /**
    * Layout, computed once: stars start on a sunflower spiral inside their region, then a small simulation moves them
    * (springs along the lines, collisions, gentle pull to the centre of the region) while keeping each star inside its
    * region. Fixed seed and fixed order: the same picture on every load and every screen.
    */
-  function layout() {
+  function layout(fixed) {
     const rnd = prng(CONFIG.seed);
     const pts = [];
     regions.forEach((reg) => {
@@ -285,6 +289,10 @@ function Constellation(ctx, onPick) {
         const a = i * 2.39996323 + rnd() * 0.3, d = inner * Math.sqrt((i + 0.5) / reg.people.length);
         pts.push({ m, reg, x: reg.cx + Math.cos(a) * d, y: reg.cy + Math.sin(a) * d });
       });
+    });
+    // A zero-radius anchor keeps a unit-level star in its own place during relaxation.
+    fixed.forEach(({ m, x, y }) => {
+      pts.push({ m, x, y, reg: { cx: x, cy: y, r: CONFIG.regionPad } });
     });
     const at = new Map(pts.map((p) => [p.m.id, p]));
     const springs = ctx.co.map(([a, b, n]) => [at.get(a), at.get(b), Math.min(1, 0.35 + n * 0.08)])
@@ -320,8 +328,10 @@ function Constellation(ctx, onPick) {
   }
 
   function draw() {
-    const H = narrow.matches ? 626 : 470;
-    W = narrow.matches ? 408 : 720;
+    const compact = narrow.matches;
+    W = compact ? 408 : 720;
+    const H = compact ? 680 : 490;
+    const center = { x: W / 2, y: H / 2 };
     const centres = narrow.matches ? CONFIG.mobileRegions : CONFIG.regions;
     regions.forEach((reg) => { [reg.cx, reg.cy] = centres[reg.n]; });
     nodes.clear();
@@ -338,24 +348,51 @@ function Constellation(ctx, onPick) {
     }
     box.appendChild(dust);
 
+    const orbits = svg("g", { transform: `translate(${center.x} ${center.y})`, "aria-hidden": "true" }, "mbx-sky-orbits");
+    [[compact ? 166 : 262, compact ? 237 : 132, -18], [compact ? 184 : 306, compact ? 251 : 164, 12]].forEach(([rx, ry, tilt]) => {
+      orbits.appendChild(svg("ellipse", { rx, ry, transform: `rotate(${tilt})` }));
+    });
+    box.appendChild(orbits);
+    const defs = svg("defs");
+    const light = svg("radialGradient", { id: "mbx-core-light", cx: "34%", cy: "28%", r: "82%" });
+    [[0, "#fff5de"], [.66, "#ecd6c6"], [1, "#b88b8f"]].forEach(([offset, color]) => {
+      light.appendChild(svg("stop", { offset, "stop-color": color }));
+    });
+    defs.appendChild(light);
+    box.appendChild(defs);
+
     // Team regions and their roster counts.
     const labels = svg("g", { "aria-hidden": "true" });
     const regLayer = svg("g", { "aria-hidden": "true" }, "mbx-regions");
     regions.forEach((reg) => {
       const g = svg("g", {}, "mbx-region t" + reg.n);
-      g.appendChild(svg("circle", { cx: reg.cx, cy: reg.cy, r: reg.r.toFixed(1) }, "mbx-region-disc"));
+      const glow = svg("radialGradient", { id: "mbx-cloud-" + reg.n, cx: "29%", cy: "24%", r: "90%" }, "t" + reg.n);
+      [[0, .22], [.62, .065], [1, .02]].forEach(([offset, opacity]) => {
+        glow.appendChild(svg("stop", { offset, "stop-color": "var(--team)", "stop-opacity": opacity }));
+      });
+      defs.appendChild(glow);
+      g.appendChild(svg("circle", { cx: reg.cx, cy: reg.cy, r: reg.r, fill: `url(#mbx-cloud-${reg.n})` }, "mbx-region-disc"));
       g.appendChild(svg("circle", { cx: reg.cx, cy: reg.cy, r: reg.r + 5 }, "mbx-region-orbit"));
       const label = svg("text", { x: reg.cx, y: reg.cy + reg.r + 25 }, "mbx-region-label t" + reg.n);
-      label.textContent = reg.n ? "Équipe " + reg.n : "Sans équipe";
+      label.textContent = "Équipe " + reg.n;
       const count = svg("tspan", { dx: 5 }, "mbx-region-count");
-      count.textContent = "· " + reg.people.length;
+      count.textContent = "· " + reg.count;
       label.appendChild(count);
       labels.appendChild(label);
       regLayer.appendChild(g);
     });
     box.appendChild(regLayer);
 
-    const pts = layout();
+    const fixed = [];
+    managers.forEach((m, i) => {
+      const angle = Math.PI + 2 * Math.PI * i / managers.length;
+      fixed.push({ m, x: center.x + 49 * Math.cos(angle), y: center.y + 49 * Math.sin(angle) });
+    });
+    unitMembers.forEach((m, i) => {
+      const angle = -Math.PI / 2 + 2 * Math.PI * i / unitMembers.length;
+      fixed.push({ m, x: center.x + 68 * Math.cos(angle), y: center.y + 68 * Math.sin(angle) });
+    });
+    const pts = layout(fixed);
     pts.forEach((p) => nodes.set(p.m.id, { m: p.m, x: p.x, y: p.y, g: null }));
 
     // lines: co-authors (solid, opacity by number of shared articles), supervision (dashed)
@@ -378,6 +415,17 @@ function Constellation(ctx, onPick) {
       lines.push({ a, b, e });
     });
     box.appendChild(lineLayer);
+    const core = svg("g", { transform: `translate(${center.x} ${center.y})`, "aria-hidden": "true" }, "mbx-core");
+    core.appendChild(svg("circle", { r: 35, fill: "url(#mbx-core-light)" }, "mbx-core-disc"));
+    core.appendChild(svg("circle", { r: 49 }, "mbx-core-orbit"));
+    for (let angle = 0; angle < 360; angle += 30) {
+      core.appendChild(svg("line", { x1: 0, x2: 0, y1: -39, y2: -41.5, transform: `rotate(${angle})` }, "mbx-core-tick"));
+    }
+    core.appendChild(svg("image", { x: -40, y: -40, width: 80, height: 80, href: "assets/img/brand/hero-planet.svg" }));
+    const signature = svg("text", { y: 66 }, "mbx-core-name");
+    signature.textContent = "UMR-S 1144";
+    core.appendChild(signature);
+    box.appendChild(core);
     box.appendChild(labels);
 
     // stars: filled for a member, a halo for a team co-director, a ring for a doctoral student; roving focus
@@ -386,13 +434,17 @@ function Constellation(ctx, onPick) {
     ctx.members.forEach((m) => {
       const n = nodes.get(m.id);
       const g = svg("g", { transform: "translate(" + n.x.toFixed(1) + " " + n.y.toFixed(1) + ")", tabindex: first ? 0 : -1, role: "button",
-        "aria-label": m.nomComplet + ", " + (m.role_label || "statut non renseigné") + ", " + (m.equipe ? "équipe " + m.equipe : "sans équipe") +
+        "aria-label": m.nomComplet + ", " + (m.role_label || "statut non renseigné") + ", " + memberAffiliation(m) +
           ", " + (m.links ? plural(m.links, "lien", "liens") : "aucun lien") }, "mbx-node t" + m.equipe + (m.role === "doctorant" ? " is-doc" : "") + (m.role === "chef" ? " is-chef" : ""));
       first = false;
       g.dataset.id = m.id;
       g.appendChild(svg("circle", { r: CONFIG.hitR }, "mbx-hit"));
       if (m.role === "chef") { g.appendChild(svg("circle", { r: CONFIG.nodeR + 4 }, "mbx-halo")); }
-      g.appendChild(svg("circle", { r: m.role === "doctorant" ? CONFIG.nodeR - 1 : CONFIG.nodeR }, "mbx-star"));
+      if (m.role === "gestionnaire") {
+        g.appendChild(svg("path", { d: "M0 -7 Q1 -1.5 6 0 Q1 1.5 0 7 Q-1 1.5 -6 0 Q-1 -1.5 0 -7Z" }, "mbx-star mbx-manager"));
+      } else {
+        g.appendChild(svg("circle", { r: m.role === "doctorant" ? CONFIG.nodeR - 1 : CONFIG.nodeR }, "mbx-star"));
+      }
       n.g = g;
       starLayer.appendChild(g);
     });
@@ -452,7 +504,7 @@ function Constellation(ctx, onPick) {
     const n = nodes.get(id), m = n.m;
     tip.textContent = "";
     tip.appendChild(el("strong", "", m.nomComplet));
-    tip.appendChild(el("span", "mbx-tip-role", (m.role_label || "Statut non renseigné") + " · " + (m.equipe ? "Équipe " + m.equipe : "Sans équipe")));
+    tip.appendChild(el("span", "mbx-tip-role", (m.role_label || "Statut non renseigné") + " · " + memberAffiliation(m)));
     if (m.publications > 0) { tip.appendChild(el("span", "", plural(m.publications, "publication", "publications") + " dans la liste PubMed de l'unité")); }
     const sups = ctx.sup.filter(([a, b]) => a === id || b === id).length;
     tip.appendChild(el("span", "mbx-tip-links", m.links
@@ -587,7 +639,7 @@ function Explorer(ctx) {
     const add = (key, label, sub, m) => { if (!groups.has(key)) { groups.set(key, { key, label, sub, items: [] }); } groups.get(key).items.push(m); };
     if (state.tri === "equipe") {
       items.slice().sort((a, b) => (a.equipe || 9) - (b.equipe || 9) || a.rank - b.rank || byName(a, b))
-        .forEach((m) => add("equipe-" + m.equipe, m.equipe ? "Équipe " + m.equipe : "Sans équipe", m.equipe ? ctx.teamNames[m.equipe] || "" : "Membres rattachés à l'unité", m));
+        .forEach((m) => add("equipe-" + m.equipe, m.equipe ? "Équipe " + m.equipe : "Rattachement à l’unité", m.equipe ? ctx.teamNames[m.equipe] || "" : "Membres rattachés à l'unité", m));
     } else if (state.tri === "statut") {
       items.slice().sort((a, b) => a.rank - b.rank || byName(a, b)).forEach((m) => {
         const r = roles.find((x) => x.key === m.role);
@@ -630,9 +682,9 @@ function Explorer(ctx) {
       b.innerHTML = '<span class="pubx-team-swatch" aria-hidden="true"></span>' +
         '<span class="pubx-team-text"><span class="pubx-team-name"></span><span class="pubx-team-sub"></span></span>' +
         '<span class="pubx-team-n"></span><span class="pubx-team-share" aria-hidden="true"><span></span></span>';
-      b.querySelector(".pubx-team-swatch").textContent = n ? String(n) : "∅";
-      b.querySelector(".pubx-team-name").textContent = n ? "Équipe " + n : "Sans équipe";
-      b.querySelector(".pubx-team-sub").textContent = n ? ctx.teamNames[n] || "" : "Membres rattachés à l'unité hors équipe";
+      b.querySelector(".pubx-team-swatch").textContent = n ? String(n) : "✦";
+      b.querySelector(".pubx-team-name").textContent = n ? "Équipe " + n : "Rattachement à l’unité";
+      b.querySelector(".pubx-team-sub").textContent = n ? ctx.teamNames[n] || "" : "Membres rattachés directement à l’unité";
       teamBox.appendChild(b);
     });
     teamBox.addEventListener("click", (e) => {
@@ -769,7 +821,7 @@ function Explorer(ctx) {
     const out = [];
     if (state.q) { out.push(["q", "« " + state.q + " »"]); }
     if (state.statut) { const r = roles.find((x) => x.key === state.statut); out.push(["statut", r ? r.many : "Statut non renseigné"]); }
-    state.eq.slice().sort().forEach((n) => out.push(["eq" + n, n ? "Équipe " + n : "Sans équipe"]));
+    state.eq.slice().sort().forEach((n) => out.push(["eq" + n, n ? "Équipe " + n : "Rattachement à l’unité"]));
     if (state.site) { out.push(["site", state.site === "nr" ? "Lieu non renseigné" : siteNames.get(state.site)]); }
     if (state.orcid) { out.push(["orcid", "Avec ORCID"]); }
     if (state.resp) { out.push(["resp", "Responsabilités"]); }
@@ -848,7 +900,7 @@ function Explorer(ctx) {
       t.href = "equipe-" + m.equipe + ".html";
       if (ctx.teamNames[m.equipe]) { t.title = ctx.teamNames[m.equipe]; }
       where.appendChild(t);
-    } else { where.appendChild(el("span", "pubx-tag mbx-tag--none", "Sans équipe")); }
+    } else { where.appendChild(el("span", "pubx-tag mbx-tag--none", memberAffiliation(m))); }
     if (m.site) { const s = el("span", "mbx-site"); highlighted(s, m.site, w); where.appendChild(s); }
     body.appendChild(where);
 

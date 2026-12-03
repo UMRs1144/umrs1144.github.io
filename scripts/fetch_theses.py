@@ -11,6 +11,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -36,6 +37,11 @@ def iso(d):
     return "%s-%s-%s" % (m.group(3), m.group(2), m.group(1)) if m else ""
 
 
+def normalized_author(name):
+    words = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return " ".join(re.findall(r"[a-z]+", words))
+
+
 def main():
     found = {}
     try:
@@ -49,9 +55,16 @@ def main():
     except Exception as e:
         print("theses.fr NOT updated (%s); previous file kept" % e)
         return 0
+    # A research-partner match can include students whose unit affiliation is under review.
+    with open(os.path.join(ROOT, "content", "theses-en-attente.json"), encoding="utf-8") as fh:
+        held = json.load(fh)
+    held_authors = {normalized_author(name) for name in held.values()}
     theses = []
     for key, t in found.items():
         a = (t.get("auteurs") or [{}])[0]
+        name = " ".join((a.get("prenom") or "", a.get("nom") or ""))
+        if key in held or t.get("id") in held or normalized_author(name) in held_authors:
+            continue
         theses.append({
             "id": key,
             "prenom": (a.get("prenom") or "").strip(" -"),

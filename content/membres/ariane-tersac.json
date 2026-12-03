@@ -4,7 +4,8 @@
   "grade": "",
   "equipe": "",
   "categorie": "",
-  "fonction": "Gestion",
+  "fonction": "Gestionnaire de l’unité",
   "orcid": "",
-  "site": ""
+  "site": "",
+  "role_equipe": "gestionnaire"
 }
