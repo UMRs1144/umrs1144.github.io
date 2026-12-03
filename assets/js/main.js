@@ -60,7 +60,7 @@
   // au clic et au clavier (Entrée / Espace / flèche bas) ; une seule rubrique ouverte ; un clic sur une
   // rubrique déjà ouverte par le survol ne la referme pas. Mobile : simple accordéon au toucher.
   // ---------------------------------------------------------------------------
-  var desktop = window.matchMedia("(min-width: 1101px)");
+  var desktop = window.matchMedia("(min-width: 1241px)");
   var menus = Array.prototype.slice.call(document.querySelectorAll(".main-nav .has-sub"));
   var closeTimer = null;
   function setOpen(li, open) {

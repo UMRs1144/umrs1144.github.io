@@ -480,6 +480,11 @@ def carousel(slides, label, first_eager=True):
             % (esc(label), "".join(fig(sl, i) for i, sl in enumerate(slides))))
 
 
+def section_icon(name):
+    return ('<svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false">'
+            '<use href="assets/img/navigation.svg#%s"/></svg>' % name)
+
+
 def team_tabs(t, page_html):
     """In-page links to the sections that exist on this team page."""
     tabs = []
@@ -491,8 +496,10 @@ def team_tabs(t, page_html):
         tabs.append(("formation", "Formation"))
     if t["publications_phares"]:                   # band placed after the main block (page order = tab order)
         tabs.append(("publications-phares", "Publications phares"))
+    icons = {"presentation": "institute", "axes": "network", "membres": "people", "publications": "book",
+             "formation": "degree", "publications-phares": "feature"}
     return ('<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>%s</ul></div></nav>'
-            % "".join('<li><a href="#%s">%s</a></li>' % (k, esc(v)) for k, v in tabs))
+            % "".join('<li><a href="#%s">%s%s</a></li>' % (k, section_icon(icons[k]), esc(v)) for k, v in tabs))
 
 
 def team_hero(t):
@@ -561,9 +568,9 @@ def featured(t):
         return ('<article class="carousel-slide featured-slide">%s<div class="featured-text">'
                 '<p class="featured-meta">%s</p><h3 lang="%s">%s</h3><p class="featured-authors">%s</p>'
                 '%s'
-                '<p class="featured-actions"><a class="btn btn-light" href="%s">Lire l\'article</a>%s</p></div></article>'
+                '<p class="featured-actions"><a class="btn btn-light" href="%s">%sLire l\'article</a>%s</p></div></article>'
                 % (fig, meta, lang, esc(p["titre"]), esc(p.get("auteurs") or ""), summary(p, lang),
-                   esc(p["lien"]), ' <a class="featured-pubmed" href="https://pubmed.ncbi.nlm.nih.gov/%s/">PubMed</a>' % esc(p["pmid"]) if p.get("pmid") else ""))
+                   esc(p["lien"]), section_icon("book"), ' <a class="featured-pubmed" href="https://pubmed.ncbi.nlm.nih.gov/%s/">PubMed</a>' % esc(p["pmid"]) if p.get("pmid") else ""))
 
     def summary(p, lang):
         """Verbatim abstract (open licence) or the unit's French description (publisher's licence)."""
@@ -886,12 +893,13 @@ def news_list(news):
 
 
 def news_filters(news):
-    chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">Toutes</button>']
-    chips.append('<button type="button" class="chip" aria-pressed="false" data-events>Événements</button>')
+    chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">%sToutes</button>' % section_icon("teams")]
+    chips.append('<button type="button" class="chip" aria-pressed="false" data-events>%sÉvénements</button>' % section_icon("calendar"))
     for c in dict.fromkeys(n["categorie"] for n in news):
-        chips.append('<button type="button" class="chip" aria-pressed="false" data-cat="%s">%s</button>' % (esc(c), esc(c)))
+        category_icon = {"Vie de l’unité": "people", "Congrès scientifiques": "science", "Publications et médias": "book"}.get(c, "news")
+        chips.append('<button type="button" class="chip" aria-pressed="false" data-cat="%s">%s%s</button>' % (esc(c), section_icon(category_icon), esc(c)))
     for e in sorted({n["equipe"] for n in news if n["equipe"]}):
-        chips.append('<button type="button" class="chip" aria-pressed="false" data-eq="%s">Équipe %s</button>' % (e, e))
+        chips.append('<button type="button" class="chip" aria-pressed="false" data-eq="%s">%sÉquipe %s</button>' % (e, section_icon("people"), e))
     return '<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités">%s</div>' % "".join(chips)
 
 

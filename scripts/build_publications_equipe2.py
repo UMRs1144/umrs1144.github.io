@@ -21,6 +21,8 @@ import os
 import re
 import sys
 
+from build_site import section_icon
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "publications-equipe-2.html")
 TEMPLATE = os.path.join(ROOT, "equipe-2.html")
@@ -125,7 +127,7 @@ def render(groups, template):
 
     total = sum(len(refs) for _, refs in groups)
     years = [y for y, _ in groups]
-    nav = " ".join('<a href="#annee-%s">%s</a>' % (y, y) for y in years)
+    nav = " ".join('<a href="#annee-%s">%s%s</a>' % (y, section_icon("calendar"), y) for y in years)
     body = []
     body.append('<main id="contenu">\n<section class="page-hero"><div class="container">'
                 '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / '
