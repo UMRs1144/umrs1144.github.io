@@ -866,12 +866,11 @@ function Explorer(ctx) {
   }
 
   function card(m, w) {
-    const li = el("li", "mbx-card t" + m.equipe + (m.role === "doctorant" ? " is-doc" : "") + (m.role === "chef" ? " is-chef" : ""));
+    const li = el("li", "mbx-card t" + m.equipe);
     li.id = "m-" + m.id;
-    // initials on a disc of the team's colour (filled; a ring for a doctoral student); not a portrait
-    li.appendChild(el("span", "mbx-disc", m.initiales)).setAttribute("aria-hidden", "true");
     const body = el("div", "mbx-card-body");
-
+    const header = el("div", "mbx-identity");
+    const identity = el("div");
     const role = el("p", "mbx-role");
     highlighted(role, m.role_label || "Statut non renseigné", w);
     if (m.grade) {
@@ -881,7 +880,6 @@ function Explorer(ctx) {
       highlighted(g, m.grade, w);
       role.appendChild(g);
     }
-    body.appendChild(role);
 
     const name = el("h4", "mbx-name");
     const a = el("a");
@@ -892,7 +890,20 @@ function Explorer(ctx) {
     highlighted(nom, m.nom, w);
     a.appendChild(nom);
     name.appendChild(a);
-    body.appendChild(name);
+    identity.append(name, role);
+    header.appendChild(identity);
+    if (m.vignette) {
+      const portrait = el("img", "mbx-portrait");
+      portrait.alt = "";
+      portrait.width = 52;
+      portrait.height = 65;
+      portrait.loading = "lazy";
+      portrait.decoding = "async";
+      portrait.addEventListener("error", () => portrait.remove(), { once: true });
+      portrait.src = m.vignette;
+      header.appendChild(portrait);
+    }
+    body.appendChild(header);
 
     const where = el("p", "mbx-where");
     if (m.equipe) {

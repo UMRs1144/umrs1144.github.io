@@ -719,6 +719,11 @@ def avatar(m, size=""):
     return '<span class="%s" aria-hidden="true">%s</span>' % (cls, esc(initials(m)))
 
 
+def directory_thumbnail(member):
+    photo = member["photo"].lstrip("/")
+    return (variant(photo, "-mini.webp") or photo) if photo else ""
+
+
 def directory(members, teams):
     titles = {str(t["num"]): t["titre"] for t in teams}
     out = ['<ul class="members" id="annuaire-liste">']
@@ -731,15 +736,17 @@ def directory(members, teams):
         meta = [grade_html(m)] if grade_html(m) else []
         if m["fonction"]:
             meta.append(esc(m["fonction"]))
+        src = directory_thumbnail(m)
+        portrait = ('<img class="mbx-portrait" src="%s" width="52" height="65" alt="" loading="lazy" decoding="async">' % esc(src)) if src else ""
         out.append(
             '<li class="member" id="m-%s" data-equipe="%s" data-tags="%s" data-search="%s">\n'
-            '  %s\n'
-            '  <div class="member-body">\n    <p class="member-name"><a href="%s">%s <span class="nom">%s</span></a></p>\n'
-            '%s%s  </div>\n  <div class="member-links">%s%s</div>\n</li>'
-            % (m["id"], m["equipe"], tags, esc(search), avatar(m), member_url(m), esc(m["prenom"]), esc(m["nom"]),
+            '  <div class="mbx-identity"><div class="member-body">\n'
+            '    <p class="member-name"><a href="%s">%s <span class="nom">%s</span></a></p>\n'
+            '%s%s  </div>%s</div>\n  <div class="member-links">%s%s</div>\n</li>'
+            % (m["id"], m["equipe"], tags, esc(search), member_url(m), esc(m["prenom"]), esc(m["nom"]),
                '    <p class="member-meta">%s</p>\n' % " · ".join(meta) if meta else "",
                '    <p class="member-site">%s</p>\n' % esc(m["site"]) if m["site"] else "",
-               team, orcid_link(m)))
+               portrait, team, orcid_link(m)))
     out.append("</ul>")
     return "\n".join(out)
 
@@ -1140,6 +1147,8 @@ def members_data(members, teams, theses):
             "publications": pubs.get(m["id"], 0),
             "coauteurs": dict(sorted(coauthors.get(m["id"], {}).items())),
         }
+        if m["photo"]:
+            entry["vignette"] = directory_thumbnail(m)
         if m["id"] in supervised:
             s = supervised[m["id"]]
             entry["encadrement"] = {"en_cours": len(s["en_cours"]), "soutenues": len(s["soutenues"])}
