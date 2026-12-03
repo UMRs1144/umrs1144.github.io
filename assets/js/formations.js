@@ -1,0 +1,99 @@
+"use strict";
+
+const reveal = document.querySelector("#network-reveal");
+reveal.hidden = false;
+reveal.addEventListener("click", () => {
+  const address = ["ali.goumane", "u-paris.fr"].join("@");
+  const link = document.createElement("a");
+  link.href = "mailto:" + address;
+  link.textContent = address;
+  document.querySelector("#network-contact").append(link);
+  reveal.hidden = true;
+  link.focus();
+}, { once: true });
+
+const form = document.querySelector("#dossier");
+const statusLine = document.querySelector("#dossier-status");
+const result = document.querySelector("#dossier-result");
+const download = document.querySelector("#dossier-download");
+let draftUrl;
+let revision = 0;
+form.hidden = false;
+
+function clearDraft() {
+  revision++;
+  result.hidden = true;
+  statusLine.textContent = "";
+  if (draftUrl) URL.revokeObjectURL(draftUrl);
+  draftUrl = null;
+}
+
+form.addEventListener("input", clearDraft);
+
+function base64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function mimeLines(encoded) {
+  return encoded.match(/.{1,76}/g).join("\r\n");
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearDraft();
+  const version = revision;
+  const recipient = form.elements.equipe.selectedOptions[0].dataset.to || "secretariat.u1144@inserm.fr";
+  const fields = new FormData(form);
+  const documents = [fields.get("cv"), fields.get("lettre")];
+  const subject = "Candidature · " + fields.get("motif") + " · " + fields.get("equipe").split(" · ")[0];
+  const message = [
+    "Bonjour,", "",
+    "Je vous adresse ma candidature pour " + fields.get("equipe") + ".",
+    "Démarche : " + fields.get("motif"), "", fields.get("projet"), "",
+    fields.get("identite"), fields.get("courriel")
+  ].join("\r\n");
+
+  statusLine.textContent = "Préparation du brouillon…";
+  try {
+    for (const file of documents) {
+      if (file.size > 5000000 || !/\.pdf$/i.test(file.name) || !(await file.slice(0, 1024).text()).includes("%PDF-")) {
+        throw new Error("Choisissez pour chaque pièce un document PDF de 5 Mo maximum.");
+      }
+    }
+    const [encodedSubject, encodedBody, cv, letter] = await Promise.all([
+      base64(new Blob([subject])), base64(new Blob([message])), ...documents.map(base64)
+    ]);
+    if (revision !== version) return;
+    const boundary = "umrs1144_" + crypto.randomUUID();
+    const lines = [
+      "X-Unsent: 1", "To: " + recipient, "Date: " + new Date().toUTCString(),
+      "Subject: =?UTF-8?B?" + encodedSubject + "?=", "MIME-Version: 1.0",
+      'Content-Type: multipart/mixed; boundary="' + boundary + '"', "",
+      "--" + boundary, "Content-Type: text/plain; charset=UTF-8",
+      "Content-Transfer-Encoding: base64", "", mimeLines(encodedBody)
+    ];
+    for (const [filename, data] of [["CV.pdf", cv], ["Lettre-de-motivation.pdf", letter]]) {
+      lines.push("--" + boundary, "Content-Type: application/pdf",
+        'Content-Disposition: attachment; filename="' + filename + '"',
+        "Content-Transfer-Encoding: base64", "", mimeLines(data));
+    }
+    lines.push("--" + boundary + "--", "");
+    draftUrl = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "message/rfc822" }));
+    download.href = draftUrl;
+    document.querySelector("#dossier-mail").href = "mailto:" + recipient
+      + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message);
+    result.hidden = false;
+    statusLine.textContent = "Brouillon prêt pour " + recipient.split(",").join(", ") + ".";
+    download.focus();
+  } catch (error) {
+    if (revision === version) {
+      statusLine.textContent = error.message.startsWith("Choisissez") ? error.message
+        : "Le brouillon n’a pas pu être préparé. Vous pouvez écrire à " + recipient + " en joignant vos deux PDF.";
+    }
+  }
+});

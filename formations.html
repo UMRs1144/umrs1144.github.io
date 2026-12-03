@@ -15,6 +15,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=c00fef9ff6">
+<link rel="stylesheet" href="assets/css/formations.css">
+<script src="assets/js/formations.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -98,10 +100,97 @@
 <section class="block"><div class="container">
 <figure class="wide-illu"><picture><source srcset="assets/img/illu-formations.webp" type="image/webp"><img src="assets/img/illu-formations.jpg" width="1200" height="675" alt=""></picture></figure>
 <div class="grid grid-2 formations-grid">
-<section id="masters"><h2>Masters</h2><ul class="link-list"><li><a href="https://odf.u-paris.fr/fr/offre-de-formation/master-XB/sciences-technologies-sante-STS/sciences-du-medicament-et-des-produits-de-sante-K2NDKZA2.html">Master Pharmacocinétique et pharmacotechnie<small class="link-note">Catalogue du master Sciences du médicament et des produits de santé</small></a></li><li><a href="https://odf.u-paris.fr/fr/offre-de-formation/master-XB/sciences-technologies-sante-STS/sciences-du-medicament-et-des-produits-de-sante-K2NDKZA2/master-sciences-du-medicament-et-des-produits-de-sante-parcours-pharmacologie-et-pharmacochimie-JT5OWXNZ.html">Master Pharmacologie et pharmacochimie</a></li><li><a href="https://u-paris.fr/language/en/master-2-brain-disorders-m2bd/">Master 2 Brain Disorders</a></li></ul></section>
-<section id="ecoles-doctorales"><h2>Écoles doctorales</h2><ul class="link-list"><li><a href="https://ed563.u-paris.fr/">École doctorale 563</a></li><li><a href="https://ed261.u-paris.fr/">École doctorale 261</a></li><li><a href="https://ed561.u-paris.fr/">École doctorale 561</a></li></ul></section>
+<section id="masters">
+  <h2>Masters</h2>
+  <ul class="link-list">
+    <li><a href="https://odf.u-paris.fr/fr/offre-de-formation/master-XB/sciences-technologies-sante-STS/sciences-du-medicament-et-des-produits-de-sante-K2NDKZA2.html">Master Pharmacocinétique et pharmacotechnie<small class="link-note">Comment la formulation d’un médicament influence-t-elle son devenir dans l’organisme ? Ce parcours relie la conception des formes pharmaceutiques à l’étude de l’exposition au traitement.</small></a></li>
+    <li><a href="https://odf.u-paris.fr/fr/offre-de-formation/master-XB/sciences-technologies-sante-STS/sciences-du-medicament-et-des-produits-de-sante-K2NDKZA2/master-sciences-du-medicament-et-des-produits-de-sante-parcours-pharmacologie-et-pharmacochimie-JT5OWXNZ.html">Master Pharmacologie et pharmacochimie<small class="link-note">De la structure d’une molécule à son effet thérapeutique, ce parcours étudie la conception de substances actives et leur interaction avec les cibles biologiques.</small></a></li>
+    <li><a href="https://u-paris.fr/language/en/master-2-brain-disorders-m2bd/">Master 2 Brain Disorders<small class="link-note">Enseigné en anglais, ce master aborde les mécanismes des maladies neurologiques et psychiatriques et le passage des observations expérimentales aux questions cliniques.</small></a></li>
+  </ul>
+</section>
+<section id="ecoles-doctorales">
+  <h2>Écoles doctorales</h2>
+  <ul class="link-list">
+    <li><a href="https://ed563.u-paris.fr/">ED 563 · Médicament, toxicologie, chimie, imageries<small class="link-note">Pour les projets de thèse qui explorent le devenir, l’efficacité ou la toxicité des médicaments, ainsi que les méthodes de chimie et d’imagerie qui permettent de les étudier.</small></a></li>
+    <li><a href="https://ed261.u-paris.fr/">ED 261 · Cognition, comportements, conduites humaines<small class="link-note">Pour les projets qui étudient les liens entre fonctions cognitives et comportements humains, de la recherche expérimentale à l’observation clinique.</small></a></li>
+    <li><a href="https://ed561.u-paris.fr/">ED 561 · Hématologie, oncogenèse et biothérapies<small class="link-note">Pour les projets consacrés à la biologie du sang, aux mécanismes de l’oncogenèse ou au développement d’approches thérapeutiques issues du vivant.</small></a></li>
+  </ul>
+</section>
 </div>
-<section id="tutoriels"><h2>Tutoriels</h2><ul class="link-cards"><li><a href="https://umr1144.mygrr.net/"><strong>Réservation</strong><span>Espace membres : réservation des salles et appareils.</span></a></li></ul></section>
+<section id="candidature" class="formation-apply">
+  <h2>Candidature spontanée</h2>
+  <p>Un sujet de recherche vous attire ? Adressez votre projet à l’une des <a href="equipes.html">cinq équipes</a> ou à l’ensemble de l’unité si vous hésitez encore.</p>
+  <details class="fold">
+    <summary>Préparer ma candidature</summary>
+    <div class="fold-body">
+      <p>Choisissez le destinataire scientifique et joignez votre dossier. Le formulaire prépare un courriel pour la codirection de l’équipe choisie. Pour l’équipe 5 ou l’unité entière, adressez-le au secrétariat. Vous pourrez le relire et l’envoyer depuis votre messagerie.</p>
+      <form id="dossier" hidden>
+        <div class="dossier-fields">
+          <label>Prénom et nom<input name="identite" required autocomplete="name" maxlength="100"></label>
+          <label>Adresse de réponse<input name="courriel" type="email" required autocomplete="email" maxlength="180"></label>
+          <label>Votre démarche<select name="motif" required>
+            <option value="">Choisir un motif</option><option>Stage</option><option>Doctorat</option><option>Post-doctorat</option><option>Emploi</option><option>Autre projet</option>
+          </select></label>
+          <label>Destinataire scientifique<select name="equipe" required>
+            <option>Toute l’unité</option><option data-to="frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Équipe 1 · Biomarqueurs en neuropsychiatrie</option><option data-to="bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Équipe 2 · Toxicité et troubles de l’usage</option><option data-to="xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Équipe 3 · Barrières hémato-encéphaliques</option><option data-to="benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Équipe 4 · Maladies cérébrovasculaires et thrombotiques</option><option>Équipe 5 · Maladies neurodégénératives</option>
+          </select></label>
+          <label class="dossier-wide">Votre projet<textarea name="projet" required rows="4" maxlength="3000" placeholder="Indiquez le sujet qui vous intéresse, votre parcours et vos disponibilités."></textarea></label>
+          <label>CV (PDF, 5 Mo maximum)<input type="file" name="cv" accept=".pdf,application/pdf" required></label>
+          <label>Lettre de motivation (PDF, 5 Mo maximum)<input type="file" name="lettre" accept=".pdf,application/pdf" required></label>
+        </div>
+        <button class="formation-button" type="submit">Préparer le courriel avec les pièces jointes</button>
+        <p id="dossier-status" role="status"></p>
+        <div id="dossier-result" hidden>
+          <p>Ouvrez le <a id="dossier-download" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>
+          <p>Vous utilisez une messagerie en ligne ? <a id="dossier-mail">Ouvrez le message prérempli</a> et ajoutez les deux PDF avant l’envoi.</p>
+        </div>
+      </form>
+      <noscript><p>Envoyez votre CV et votre lettre de motivation <a href="mailto:secretariat.u1144@inserm.fr">au secrétariat</a> en précisant l’équipe, le type de candidature et vos disponibilités.</p></noscript>
+    </div>
+  </details>
+</section>
+<section id="tutoriels" class="formation-guides">
+  <h2>Tutoriels</h2>
+  <details class="fold">
+    <summary>Préparer son arrivée dans l’unité</summary>
+    <div class="fold-body">
+      <p>Si vous rejoignez l’unité hors stage, remplissez la fiche de nouveau membre et signez l’engagement de confidentialité. Demandez également à votre responsable la charte de l’unité en vigueur. Remettez les documents à votre responsable d’équipe pour transmission au secrétariat. Pour un stage, demandez la procédure à votre encadrant.</p>
+      <ul>
+        <li><a href="assets/docs/formulaire-nouveau-membre-2026.doc" download>Formulaire nouveau membre (Word)</a></li>
+        <li><a href="assets/docs/engagement-confidentialite-2026.docx" download>Engagement de confidentialité (Word)</a></li>
+      </ul>
+    </div>
+  </details>
+  <details class="fold">
+    <summary>Connecter son ordinateur au réseau de l’Université Paris Cité</summary>
+    <div class="fold-body">
+      <p>Prenez rendez-vous avec le service informatique de la Faculté de Pharmacie pour connecter votre ordinateur au réseau. Dans votre message, indiquez votre équipe et vos disponibilités.</p>
+      <button type="button" class="formation-button" id="network-reveal" hidden>Afficher le contact informatique</button>
+      <span id="network-contact"></span>
+      <noscript><p>Demandez les coordonnées du service informatique au <a href="contact.html">secrétariat de l’unité</a>.</p></noscript>
+    </div>
+  </details>
+  <details class="fold">
+    <summary>Obtenir sa carte professionnelle</summary>
+    <div class="fold-body"><p>Pour demander votre carte professionnelle, écrivez à <a href="mailto:macartepro@u-paris.fr">macartepro@u-paris.fr</a>. Précisez votre nom et votre rattachement à l’UMR-S 1144.</p></div>
+  </details>
+  <details class="fold">
+    <summary>Rédiger une demande d’autorisation de projet (DAP)</summary>
+    <div class="fold-body">
+      <p>Pour un projet impliquant des animaux, prenez contact avec le comité de lecture local avant le dépôt dans APAFiS.</p>
+      <ol>
+        <li><strong>Présenter la question scientifique.</strong> Choisissez un titre explicite et expliquez les objectifs et les bénéfices attendus. Rédigez le résumé non technique dans un langage accessible, développez les sigles et préservez l’anonymat.</li>
+        <li><strong>Justifier les choix.</strong> Décrivez les nuisances attendues et les mesures prévues pour les limiter. Expliquez comment le projet applique les trois R (remplacement, réduction et raffinement).</li>
+        <li><strong>Organiser la relecture.</strong> Transmettez une version PDF au comité de lecture local, puis au comité d’éthique CEEA 34 après validation locale. Intégrez les corrections demandées. Après avis favorable, le représentant habilité de l’établissement transmet le dossier au ministère. Attendez l’autorisation avant de commencer.</li>
+      </ol>
+      <p class="note">Synthèse des recommandations du CEEA 34 d’octobre 2024. Confirmez auprès du comité local la version du formulaire et le circuit en vigueur.</p>
+    </div>
+  </details>
+  <details class="fold">
+    <summary>Réserver une salle ou un appareil</summary>
+    <div class="fold-body"><p>Consultez les disponibilités et choisissez votre créneau dans <a href="https://umr1144.mygrr.net/">l’espace de réservation GRR de l’unité</a>.</p></div>
+  </details>
+</section>
 </div></section>
 </main>
 <!-- pied:debut -->

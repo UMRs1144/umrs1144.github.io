@@ -1,0 +1,52 @@
+.formations-grid .link-list a { padding-block: 1rem; }
+.formations-grid .link-note { margin-top: .45rem; color: var(--ink-soft); font-size: .93rem; line-height: 1.5; }
+.formation-apply, .formation-guides { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.formation-apply {
+  padding: clamp(1.05rem, 4vw, 2.5rem);
+  border-inline-start: .25rem solid var(--accent);
+  border-radius: 0 1.2rem 1.2rem 0;
+  background: var(--bg-soft);
+}
+.formation-apply h2 { margin-top: 0; }
+.formation-apply > p, .formation-guides .fold-body { max-width: 76ch; }
+.formation-apply details.fold, .formation-guides details.fold { background: var(--bg); }
+.formation-apply summary, .formation-guides summary { gap: 1rem; }
+.formation-apply .fold-body, .formation-guides .fold-body { overflow-wrap: anywhere; }
+.formation-guides details.fold ol { padding-inline-start: 1.35rem; }
+.formation-guides details.fold ol li { border: 0; }
+.formation-guides .note { margin-block: .75rem 0; }
+.dossier-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+.dossier-fields label { display: grid; align-content: start; gap: .35rem; font-weight: 600; min-width: 0; }
+.dossier-wide { grid-column: 1 / -1; }
+.dossier-fields :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--muted);
+  border-radius: .55rem;
+  padding: .6rem;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--bg);
+}
+.dossier-fields textarea { resize: vertical; }
+.formation-button {
+  padding: .75rem 1.05rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.formation-button:hover { background: var(--brand-deep); }
+#dossier-status:empty { margin: 0; }
+#dossier-result { border-inline-start: 2px solid var(--accent); padding-inline: 1rem; }
