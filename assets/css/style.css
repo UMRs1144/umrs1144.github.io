@@ -1218,10 +1218,10 @@ details.fold { background: var(--surface); }
   padding: .42rem .88rem; border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--surface));
   border-radius: 999px; background: var(--surface); color: var(--accent); font-weight: 650;
 }
-.main-nav .nav-support svg { width: 1rem; height: 1rem; flex: none; }
+.main-nav .nav-support svg { --don-heart: #de233d; width: 1.875rem; height: 1.875rem; flex: none; }
 .main-nav .nav-support > a[aria-current="page"] { background: var(--accent-soft); border-color: var(--accent); }
 .main-nav .nav-support > a[aria-current="page"] svg { stroke-width: 1.9; }
-.main-nav .nav-support > a:hover { background: var(--accent); color: var(--surface); }
+.main-nav .nav-support > a:hover { background: var(--accent-soft); color: var(--accent); border-color: currentColor; }
 .main-nav .nav-support > a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (min-width: 1241px) {
   .main-nav > ul > li:not(.nav-support) > :is(a, button) { border-radius: 999px; }
@@ -1235,7 +1235,7 @@ details.fold { background: var(--surface); }
 }
 @media (min-width: 1241px) and (max-width: 1280px) {
   .header-inner { gap: .5rem; }
-  .main-nav > ul > li > :is(a, button.sub-toggle) { font-size: .88rem; padding-inline: .43rem; }
+  .header-inner .main-nav > ul > li > :is(a, button.sub-toggle) { font-size: .88rem; padding-inline: .4rem; }
   .main-nav .nav-support > a { padding-inline: .65rem; }
   .header-actions .btn-reserve { padding-inline: .8rem; }
 }
