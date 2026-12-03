@@ -20,6 +20,16 @@ let draftUrl;
 let revision = 0;
 form.hidden = false;
 
+const teamSelect = form.elements.equipe;
+const contactLine = document.querySelector("#dossier-contact");
+
+function showContact() {
+  contactLine.textContent = "Destinataire du courriel · " + teamSelect.selectedOptions[0].dataset.contact;
+}
+
+showContact();
+teamSelect.addEventListener("change", showContact);
+
 function clearDraft() {
   revision++;
   result.hidden = true;
@@ -47,7 +57,11 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   clearDraft();
   const version = revision;
-  const recipient = form.elements.equipe.selectedOptions[0].dataset.to || "secretariat.u1144@inserm.fr";
+  const recipient = teamSelect.selectedOptions[0].dataset.to;
+  if (!recipient) {
+    statusLine.textContent = "Le contact de cette équipe est indisponible.";
+    return;
+  }
   const fields = new FormData(form);
   const documents = [fields.get("cv"), fields.get("lettre")];
   const subject = "Candidature · " + fields.get("motif") + " · " + fields.get("equipe").split(" · ")[0];

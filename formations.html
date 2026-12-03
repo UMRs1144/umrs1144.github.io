@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=c00fef9ff6">
-<link rel="stylesheet" href="assets/css/formations.css">
-<script src="assets/js/formations.js" defer></script>
+<link rel="stylesheet" href="assets/css/formations.css?v=4827e67e53">
+<script src="assets/js/formations.js?v=4e444f3fab" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -123,7 +123,7 @@
   <details class="fold">
     <summary>Préparer ma candidature</summary>
     <div class="fold-body">
-      <p>Choisissez le destinataire scientifique et joignez votre dossier. Le formulaire prépare un courriel pour la codirection de l’équipe choisie. Pour l’équipe 5 ou l’unité entière, adressez-le au secrétariat. Vous pourrez le relire et l’envoyer depuis votre messagerie.</p>
+      <p>Choisissez le destinataire scientifique et joignez votre dossier. Le formulaire prépare un courriel pour les responsables de l’équipe choisie. Si vous choisissez toute l’unité, le secrétariat reçoit la candidature. Relisez le courriel puis envoyez-le depuis votre messagerie.</p>
       <form id="dossier" hidden>
         <div class="dossier-fields">
           <label>Prénom et nom<input name="identite" required autocomplete="name" maxlength="100"></label>
@@ -131,9 +131,15 @@
           <label>Votre démarche<select name="motif" required>
             <option value="">Choisir un motif</option><option>Stage</option><option>Doctorat</option><option>Post-doctorat</option><option>Emploi</option><option>Autre projet</option>
           </select></label>
-          <label>Destinataire scientifique<select name="equipe" required>
-            <option>Toute l’unité</option><option data-to="frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Équipe 1 · Biomarqueurs en neuropsychiatrie</option><option data-to="bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Équipe 2 · Toxicité et troubles de l’usage</option><option data-to="xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Équipe 3 · Barrières hémato-encéphaliques</option><option data-to="benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Équipe 4 · Maladies cérébrovasculaires et thrombotiques</option><option>Équipe 5 · Maladies neurodégénératives</option>
+          <label>Destinataire scientifique<select name="equipe" aria-describedby="dossier-contact" required>
+            <option data-to="secretariat.u1144@inserm.fr" data-contact="Secrétariat de l’unité">Toute l’unité</option>
+            <option data-contact="Frank Bellivier et Cynthia Marie-Claire" data-to="frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Équipe 1 · Biomarqueurs en neuropsychiatrie</option>
+            <option data-contact="Bruno Mégarbane et Nadia Benturquia" data-to="bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Équipe 2 · Toxicité et troubles de l’usage</option>
+            <option data-contact="Xavier Declèves et Salvatore Cisternino" data-to="xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Équipe 3 · Barrières hémato-encéphaliques</option>
+            <option data-contact="Benoît Ho-Tin-Noé et Mikaël Mazighi" data-to="benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Équipe 4 · Maladies cérébrovasculaires et thrombotiques</option>
+            <option data-to="francois.mouton-liger@inserm.fr" data-contact="François Mouton-Liger">Équipe 5 · Maladies neurodégénératives</option>
           </select></label>
+          <p class="dossier-wide dossier-contact" id="dossier-contact" aria-live="polite"></p>
           <label class="dossier-wide">Votre projet<textarea name="projet" required rows="4" maxlength="3000" placeholder="Indiquez le sujet qui vous intéresse, votre parcours et vos disponibilités."></textarea></label>
           <label>CV (PDF, 5 Mo maximum)<input type="file" name="cv" accept=".pdf,application/pdf" required></label>
           <label>Lettre de motivation (PDF, 5 Mo maximum)<input type="file" name="lettre" accept=".pdf,application/pdf" required></label>
@@ -145,7 +151,17 @@
           <p>Vous utilisez une messagerie en ligne ? <a id="dossier-mail">Ouvrez le message prérempli</a> et ajoutez les deux PDF avant l’envoi.</p>
         </div>
       </form>
-      <noscript><p>Envoyez votre CV et votre lettre de motivation <a href="mailto:secretariat.u1144@inserm.fr">au secrétariat</a> en précisant l’équipe, le type de candidature et vos disponibilités.</p></noscript>
+      <noscript>
+        <p>Choisissez votre destinataire et envoyez-lui votre CV et votre lettre de motivation en précisant votre projet.</p>
+        <ul>
+          <li>Toute l’unité · <a href="mailto:secretariat.u1144@inserm.fr">Secrétariat de l’unité</a></li>
+          <li>Équipe 1 · <a href="mailto:frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Frank Bellivier et Cynthia Marie-Claire</a></li>
+          <li>Équipe 2 · <a href="mailto:bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Bruno Mégarbane et Nadia Benturquia</a></li>
+          <li>Équipe 3 · <a href="mailto:xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Xavier Declèves et Salvatore Cisternino</a></li>
+          <li>Équipe 4 · <a href="mailto:benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Benoît Ho-Tin-Noé et Mikaël Mazighi</a></li>
+          <li>Équipe 5 · <a href="mailto:francois.mouton-liger@inserm.fr">François Mouton-Liger</a></li>
+        </ul>
+      </noscript>
     </div>
   </details>
 </section>
