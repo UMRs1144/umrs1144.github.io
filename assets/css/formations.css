@@ -56,12 +56,8 @@
 .pop-card { border-top: 3px solid var(--accent); }
 .pop-card h4 { margin: 0 0 .5rem; font: 600 1.08rem/1.3 var(--serif); }
 .pop-card p, .research-card p, .degree-card p { margin: 0 0 .7rem; font-size: .92rem; line-height: 1.55; color: var(--ink-soft); }
-.pop-des { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.pop-des li { position: relative; padding-left: 1rem; font-size: .88rem; font-weight: 600; color: var(--navy); }
-.pop-des li::before { content: ""; position: absolute; left: 0; top: .62em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--accent); }
 
 .pop-length, .research-fact { margin: auto 0 0 !important; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .86rem !important; color: var(--muted) !important; }
-.pop-des + .pop-length { margin-top: 1rem !important; }
 .pop-length strong, .research-fact strong { font: 600 1.25rem/1 var(--serif); color: var(--navy); margin-right: .15rem; }
 .research-fact + .research-more { margin-top: .7rem; }
 
@@ -108,9 +104,8 @@
 .mention li a { display: block; padding: .38rem 0; border-top: 1px solid var(--line); font-size: .89rem; line-height: 1.4; text-decoration: none; }
 .mention li a:hover { text-decoration: underline; }
 
-/* Candidature et tutoriels */
+/* Candidature */
 .formation-tail { padding-top: clamp(1rem, 3vw, 2rem); }
-.formation-guides { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
 
 @media (max-width: 1100px) {
   .cursus { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1.6rem; }
@@ -137,13 +132,10 @@
   background: var(--bg-soft);
 }
 .formation-apply h2 { margin-top: 0; }
-.formation-apply > p, .formation-guides .fold-body { max-width: 76ch; }
-.formation-apply details.fold, .formation-guides details.fold { background: var(--bg); }
-.formation-apply summary, .formation-guides summary { gap: 1rem; }
-.formation-apply .fold-body, .formation-guides .fold-body { overflow-wrap: anywhere; }
-.formation-guides details.fold ol { padding-inline-start: 1.35rem; }
-.formation-guides details.fold ol li { border: 0; }
-.formation-guides .note { margin-block: .75rem 0; }
+.formation-apply > p { max-width: 76ch; }
+.formation-apply details.fold { background: var(--bg); }
+.formation-apply summary { gap: 1rem; }
+.formation-apply .fold-body { overflow-wrap: anywhere; }
 .dossier-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));

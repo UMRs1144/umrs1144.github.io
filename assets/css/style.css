@@ -374,7 +374,7 @@ img.missing { opacity: 0; }
 .main-nav button.sub-toggle::after { content: ""; display: inline-block; width: .42em; height: .42em; margin-left: .45em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-.18em) rotate(45deg); opacity: .7; transition: transform .18s ease; }
 .main-nav .has-sub.open > button.sub-toggle::after { transform: translateY(.08em) rotate(-135deg); opacity: 1; }
 .submenu-wide { min-width: 420px; }
-.main-nav .has-sub:last-child .submenu { left: auto; right: -.4rem; }
+.main-nav [data-section="formations"] .submenu { left: auto; right: -.4rem; }
 .header-actions { display: flex; align-items: center; gap: .6rem; }
 .btn-reserve { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; font-size: .92rem; text-decoration: none; white-space: nowrap; }
 .btn-reserve:hover { background: var(--brand-deep); color: #fff; }

@@ -21,8 +21,8 @@
     {
       "icone": "livre",
       "titre": "Tutoriels",
-      "url": "formations.html#tutoriels",
-      "description": "Guides pratiques de l'unité."
+      "url": "tutoriels.html",
+      "description": "Arrivée, réseau, carte professionnelle, réservations et démarches éthiques."
     },
     {
       "icone": "courrier",

@@ -42,7 +42,8 @@ Elle suit le document « Arborescence_UMRS1144_finale_AA » (novembre 2026).
 | Laboratoire | `unite.html` (Présentation), `membres.html`, `plateaux.html` (Ressources technologiques), `actualites.html`, `acces.html` (Venir à l’UMR1144), `rejoindre.html` |
 | Recherche | `equipes.html` (Nos équipes), `equipe-1.html` à `equipe-5.html`, `publications-equipe-2.html` |
 | Activités scientifiques | `seminaires.html`, `theses.html`, `publications.html` |
-| Formations | `formations.html` (masters, écoles doctorales, tutoriels) |
+| Formations | `formations.html` (parcours, écoles doctorales, candidatures) |
+| Tutoriels | `tutoriels.html` (démarches pratiques de l’unité) |
 | En-tête | Rechercher (`recherche.html`), Intranet (`intranet.html`), Contact (`contact.html`), Réserver (site GRR), EN (`en.html`) |
 
 ## Modifier le contenu
