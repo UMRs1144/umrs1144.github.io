@@ -913,15 +913,21 @@ def summary(n, length=170):
     return t if len(t) <= length else t[:length].rsplit(" ", 1)[0] + "…"
 
 
-def news_cards(news, count=3):
+def news_cards(news, count=3, english=False):
     out = ['<div class="grid grid-3">']
+    if english:
+        news = [n for n in news if n.get("titre_en") and n.get("resume_en")]
     for n in news[:count]:
-        thumb = ('<div class="thumb">%s</div>' % picture(n["image"], n.get("alt", "")) if n.get("image")
-                 else '<div class="thumb placeholder">%s</div>' % esc(n["categorie"]))
+        category = "Unit news" if english else n["categorie"]
+        title = n["titre_en"] if english else n["titre"]
+        excerpt = n["resume_en"] if english else summary(n)
+        thumb = ('<div class="thumb">%s</div>' % picture(n["image"], "" if english else n.get("alt", "")) if n.get("image")
+                 else '<div class="thumb placeholder">%s</div>' % esc(category))
         out.append('<a class="card news-card" href="actualites.html#%s" style="text-decoration:none;color:inherit">\n  %s\n'
                    '  <div class="body">\n    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time></div>\n'
-                   '    <h3>%s</h3>\n    <p>%s</p>\n    <span class="more">Lire</span>\n  </div>\n</a>'
-                   % (esc(n["id"]), thumb, esc(n["categorie"]), n["date"], n["date_fr"], esc(n["titre"]), esc(summary(n))))
+                   '    <h3>%s</h3>\n    <p>%s</p>\n    <span class="more">%s</span>\n  </div>\n</a>'
+                   % (esc(n["id"]), thumb, esc(category), n["date"], n["date"] if english else n["date_fr"],
+                      esc(title), esc(excerpt), "Read in French" if english else "Lire"))
     out.append("</div>")
     return "".join(out)
 
@@ -1375,6 +1381,7 @@ def build():
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
+        "news:en": news_cards(news, english=True),
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil": news_cards(news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
         "theses:registre": theses_registry(members),
@@ -1409,10 +1416,10 @@ def build():
         else:
             nav = header.replace('href="en.html" lang="en"', 'href="%s" lang="en"' % english_for.get(page, "en.html"))
             s = inject_partials(page, s, nav, footer)
-            for name, content in blocks.items():
-                if "<!-- %s:debut" % name in s:
-                    s = fill(page, s, name, content)
-                    used.add(name)
+        for name, content in blocks.items():
+            if "<!-- %s:debut" % name in s:
+                s = fill(page, s, name, content)
+                used.add(name)
         if write(page, s):
             changed.append(page)
         if page in NOT_IN_SITEMAP or 'name="robots" content="noindex"' in s:

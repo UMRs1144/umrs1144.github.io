@@ -242,6 +242,8 @@ collections:
     sortable_fields: [date, titre, categorie]
     fields:
       - { name: titre, label: Titre, widget: string }
+      - { name: titre_en, label: Titre anglais, widget: string, required: false }
+      - { name: resume_en, label: Résumé pour l’accueil anglais, widget: text, required: false }
       - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", time_format: false }
       - name: categorie
         label: Catégorie
