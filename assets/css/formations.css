@@ -159,6 +159,11 @@
 }
 .dossier-fields textarea { resize: vertical; }
 .formation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  max-width: 100%;
   padding: .75rem 1.05rem;
   border: 0;
   border-radius: 1.25rem;
@@ -168,6 +173,11 @@
   font-weight: 600;
   cursor: pointer;
 }
-.formation-button:hover { background: var(--brand-deep); }
+.formation-button .section-icon { margin: 0; }
+.formation-button:disabled { opacity: .7; cursor: default; }
+@media (max-width: 480px) {
+  .formation-button { width: 100%; }
+}
+.formation-button:hover:enabled { background: var(--brand-deep); }
 #dossier-status:empty { margin: 0; }
 #dossier-result { border-block-start: 1px solid var(--line); padding-block-start: 1rem; }

@@ -34,77 +34,90 @@ function clearDraft() {
   draftUrl = null;
 }
 
-form.addEventListener("input", clearDraft);
-
-const sendButton = document.querySelector("#dossier-send");
+const submitButton = document.querySelector("#dossier-submit");
+const buttonLabel = submitButton.querySelector("span");
+const instructions = document.querySelector("#dossier-instructions");
+const draftInstructions = instructions.textContent;
+const draftLabel = buttonLabel.textContent;
 const relay = form.dataset.relay;
+let direct = false;
 let submissionId;
-let sending = false;
+let busy = false;
+let completed = false;
+
+function setDeliveryMode(available) {
+  direct = available;
+  buttonLabel.textContent = direct ? submitButton.dataset.sendLabel : draftLabel;
+  instructions.textContent = direct
+    ? (english ? "Attach your CV and cover letter as PDFs. Your application will be sent directly to the selected recipient."
+      : "Joignez votre CV et votre lettre en PDF. Votre candidature sera envoyée directement au destinataire choisi.")
+    : draftInstructions;
+}
+
 if (relay) {
   const section = form.closest("details");
-  const instructions = document.querySelector("#dossier-instructions");
-  const draftInstructions = instructions.textContent;
+  submitButton.disabled = true;
   async function checkRelay() {
-    if (!section.open || sending) return;
-    let ready = false;
+    if (!section.open) return;
+    section.removeEventListener("toggle", checkRelay);
+    buttonLabel.textContent = english ? "Checking availability…" : "Vérification de l’envoi…";
+    instructions.textContent = english ? "Select a recipient and attach your CV and cover letter as PDFs."
+      : "Choisissez votre destinataire et joignez votre CV et votre lettre en PDF.";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
     try {
-      const response = await fetch(relay, { credentials: "omit", referrerPolicy: "no-referrer" });
-      ready = response.ok && (await response.json()).message === "Relais de candidatures configuré.";
+      const response = await fetch(relay, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+      setDeliveryMode(response.ok && (await response.json()).message === "Relais de candidatures configuré.");
     } catch {
-      // The email draft can be prepared locally while the relay is unavailable.
+      setDeliveryMode(false);
+    } finally {
+      clearTimeout(timeout);
+      submitButton.disabled = false;
     }
-    sendButton.hidden = !ready;
-    instructions.textContent = ready
-      ? (english
-        ? "Choose a recipient and attach your two PDFs. Send your application here or prepare a draft for your email app."
-        : "Choisissez votre destinataire et joignez vos deux PDF. Vous pouvez envoyer votre candidature depuis cette page ou préparer un courriel pour votre messagerie.")
-      : draftInstructions;
   }
   section.addEventListener("toggle", checkRelay);
   checkRelay();
 }
 
 form.addEventListener("input", () => {
+  clearDraft();
   submissionId = null;
-  sendButton.disabled = false;
+  if (completed) {
+    completed = false;
+    setDeliveryMode(direct);
+    submitButton.disabled = false;
+  }
 });
 
-async function sendApplication() {
-  if (sending || sendButton.disabled) return;
-  const data = new FormData(form);
+async function sendApplication(data) {
   data.set("destination", teamSelect.selectedOptions[0].dataset.route);
   submissionId ||= crypto.randomUUID();
   data.set("reference", submissionId);
-  sending = true;
-  sendButton.disabled = true;
-  const draftButton = form.querySelector('button[type="submit"]:not(#dossier-send)');
-  draftButton.disabled = true;
-  form.querySelector(".dossier-fields").inert = true;
   statusLine.textContent = english ? "Sending your application…" : "Envoi de la candidature…";
-  try {
-    const response = await fetch(relay, { method: "POST", body: data, credentials: "omit", referrerPolicy: "no-referrer" });
-    const body = await response.json();
-    if (response.ok && typeof body.message === "string") {
-      statusLine.textContent = english ? "Your application has been accepted for delivery." : body.message;
-      return;
-    }
-    const errors = {
-      400: "Check your details and attach two PDFs of up to 5 MB each.",
-      413: "The attachments are too large. Each PDF must be 5 MB or smaller.",
-      429: "Please wait a minute before trying again."
-    };
-    statusLine.textContent = english
-      ? (errors[response.status] || "Delivery could not be confirmed. Try again or prepare an email draft.")
-      : body.message || "L’envoi n’a pas pu être confirmé.";
-  } catch {
-    statusLine.textContent = english ? "Delivery could not be confirmed. Try again or prepare an email draft."
-      : "L’envoi n’a pas pu être confirmé. Vous pouvez réessayer ou préparer un courriel.";
-  } finally {
-    form.querySelector(".dossier-fields").inert = false;
-    draftButton.disabled = false;
-    sending = false;
+  const response = await fetch(relay, { method: "POST", body: data, credentials: "omit", referrerPolicy: "no-referrer" });
+  if (response.status === 403 || response.status === 503) {
+    setDeliveryMode(false);
+    statusLine.textContent = english ? "Direct delivery is unavailable. Prepare a draft to send from your email app."
+      : "L’envoi direct est indisponible. Préparez un brouillon à envoyer depuis votre messagerie.";
+    return;
   }
-  sendButton.disabled = false;
+  const body = await response.json();
+  if (response.ok && typeof body.message === "string") {
+    completed = true;
+    buttonLabel.textContent = english ? "Application submitted" : "Candidature transmise";
+    statusLine.textContent = english ? "Your application has been accepted for delivery." : body.message;
+    return;
+  }
+  const errors = {
+    400: "Check your details and attach two PDFs of up to 5 MB each.",
+    413: "The attachments are too large. Each PDF must be 5 MB or smaller.",
+    429: "Please wait a minute before trying again."
+  };
+  if (!response.ok && response.status < 500 && body.message) {
+    statusLine.textContent = english ? (errors[response.status] || "Check your details and try again.") : body.message;
+    return;
+  }
+  throw new Error("Unconfirmed delivery");
 }
 
 function base64(blob) {
@@ -120,22 +133,13 @@ function mimeLines(encoded) {
   return encoded.match(/.{1,76}/g).join("\r\n");
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (sending) return;
-  clearDraft();
-  if (relay && !sendButton.hidden && event.submitter === sendButton) {
-    await sendApplication();
-    return;
-  }
+async function prepareDraft(fields, documents) {
   const version = revision;
   const recipient = teamSelect.selectedOptions[0].dataset.to;
   if (!recipient) {
     statusLine.textContent = english ? "Contact details for this team are unavailable." : "Le contact de cette équipe est indisponible.";
     return;
   }
-  const fields = new FormData(form);
-  const documents = [fields.get("cv"), fields.get("lettre")];
   const reason = form.elements.motif.selectedOptions[0].textContent;
   const subject = (english ? "Application · " : "Candidature · ") + reason + " · " + fields.get("equipe").split(" · ")[0];
   const message = [
@@ -146,13 +150,7 @@ form.addEventListener("submit", async (event) => {
   ].join("\r\n");
 
   statusLine.textContent = english ? "Preparing your draft…" : "Préparation du brouillon…";
-  const fileError = english ? "Choose two PDF files of up to 5 MB each." : "Choisissez pour chaque pièce un document PDF de 5 Mo maximum.";
   try {
-    for (const file of documents) {
-      if (file.size > 5000000 || !/\.pdf$/i.test(file.name) || !(await file.slice(0, 1024).text()).includes("%PDF-")) {
-        throw new Error(fileError);
-      }
-    }
     const [encodedSubject, encodedBody, cv, letter] = await Promise.all([
       base64(new Blob([subject])), base64(new Blob([message])), ...documents.map(base64)
     ]);
@@ -175,14 +173,44 @@ form.addEventListener("submit", async (event) => {
     download.href = draftUrl;
     document.querySelector("#dossier-mail").href = "mailto:" + recipient
       + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message);
+    completed = true;
+    buttonLabel.textContent = english ? "Draft ready" : "Brouillon prêt";
     result.hidden = false;
     statusLine.textContent = (english ? "Draft ready for " : "Brouillon prêt pour ") + recipient.split(",").join(", ") + ".";
     download.focus();
-  } catch (error) {
+  } catch {
     if (revision === version) {
-      statusLine.textContent = error.message === fileError ? fileError
-        : english ? "The draft could not be prepared. Email " + recipient + " with both PDFs attached."
+      statusLine.textContent = english ? "The draft could not be prepared. Email " + recipient + " with both PDFs attached."
         : "Le brouillon n’a pas pu être préparé. Vous pouvez écrire à " + recipient + " en joignant vos deux PDF.";
     }
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (busy || completed || submitButton.disabled) return;
+  clearDraft();
+  busy = true;
+  submitButton.disabled = true;
+  const fields = new FormData(form);
+  const documents = [fields.get("cv"), fields.get("lettre")];
+  const fieldset = form.querySelector(".dossier-fields");
+  fieldset.inert = true;
+  try {
+    for (const file of documents) {
+      if (!file || file.size > 5000000 || !/\.pdf$/i.test(file.name) || !(await file.slice(0, 1024).text()).includes("%PDF-")) {
+        statusLine.textContent = english ? "Choose two PDF files of up to 5 MB each." : "Joignez deux fichiers PDF de 5 Mo maximum chacun.";
+        return;
+      }
+    }
+    if (direct) await sendApplication(fields);
+    else await prepareDraft(fields, documents);
+  } catch {
+    statusLine.textContent = english ? "We could not confirm submission. Please try again with the same application."
+      : "L’envoi n’a pas pu être confirmé. Réessayez avec le même dossier.";
+  } finally {
+    fieldset.inert = false;
+    busy = false;
+    submitButton.disabled = completed;
   }
 });

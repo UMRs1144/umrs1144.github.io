@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=87f7ba4f2e">
-<link rel="stylesheet" href="assets/css/formations.css?v=3ee6a8418d">
-<script src="assets/js/formations.js?v=502c8bd608" defer></script>
+<link rel="stylesheet" href="assets/css/formations.css?v=37852bf826">
+<script src="assets/js/formations.js?v=b38cb1bd83" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -327,7 +327,7 @@
   <details class="fold">
     <summary><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#clipboard"/></svg>Préparer ma candidature</summary>
     <div class="fold-body">
-      <p id="dossier-instructions">Choisissez le destinataire scientifique et joignez votre dossier. Le formulaire prépare un courriel pour les responsables de l’équipe choisie. Si vous choisissez toute l’unité, le secrétariat reçoit la candidature. Relisez le courriel puis envoyez-le depuis votre messagerie.</p>
+      <p id="dossier-instructions">Joignez votre CV et votre lettre en PDF. Le brouillon sera prêt à ouvrir dans votre messagerie pour vérifier et envoyer votre candidature.</p>
       <form id="dossier" data-relay="https://umrs1144-candidatures.nnjiva.workers.dev/" hidden>
         <div class="dossier-fields">
           <label>Prénom et nom<input name="identite" required autocomplete="name" maxlength="100"></label>
@@ -348,8 +348,7 @@
           <label>CV (PDF, 5 Mo maximum)<input type="file" name="cv" accept=".pdf,application/pdf" required></label>
           <label>Lettre de motivation (PDF, 5 Mo maximum)<input type="file" name="lettre" accept=".pdf,application/pdf" required></label>
         </div>
-        <button id="dossier-send" class="formation-button" type="submit" hidden><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Envoyer ma candidature</button>
-        <button class="formation-button" type="submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Préparer le courriel avec les pièces jointes</button>
+        <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Envoyer ma candidature"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span>Préparer le brouillon</span></button>
         <p id="dossier-status" role="status"></p>
         <div id="dossier-result" hidden>
           <p>Ouvrez le <a id="dossier-download" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>

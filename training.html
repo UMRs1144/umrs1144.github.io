@@ -15,8 +15,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=87f7ba4f2e">
-<link rel="stylesheet" href="assets/css/formations.css?v=3ee6a8418d">
-<script src="assets/js/formations.js?v=502c8bd608" defer></script>
+<link rel="stylesheet" href="assets/css/formations.css?v=37852bf826">
+<script src="assets/js/formations.js?v=b38cb1bd83" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Skip to content</a>
@@ -291,7 +291,7 @@
   <details class="fold">
     <summary><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#clipboard"></use></svg>Prepare my application</summary>
     <div class="fold-body">
-      <p id="dossier-instructions">Choose a team to contact its leaders, or select the whole unit to contact the administrative office. Attach your two PDFs, review the email draft and send it from your email application.</p>
+      <p id="dossier-instructions">Attach your CV and cover letter as PDFs. You can then open the draft in your email app, review it and send it.</p>
       <form id="dossier" data-relay="https://umrs1144-candidatures.nnjiva.workers.dev/" hidden>
         <div class="dossier-fields">
           <label>Full name<input name="identite" required autocomplete="name" maxlength="100"></label>
@@ -312,8 +312,7 @@
           <label>CV (PDF, up to 5 MB)<input type="file" name="cv" accept=".pdf,application/pdf" required></label>
           <label>Cover letter (PDF, up to 5 MB)<input type="file" name="lettre" accept=".pdf,application/pdf" required></label>
         </div>
-        <button id="dossier-send" class="formation-button" type="submit" hidden><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg>Send my application</button>
-        <button class="formation-button" type="submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg>Prepare an email with attachments</button>
+        <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Send my application"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg><span>Prepare email draft</span></button>
         <p id="dossier-status" role="status"></p>
         <div id="dossier-result" hidden>
           <p>Open the <a id="dossier-download" download="candidature-umrs1144.eml">email draft with both attachments (.eml)</a> in your email application, review it and send it.</p>
