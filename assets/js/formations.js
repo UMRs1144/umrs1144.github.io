@@ -1,7 +1,9 @@
 "use strict";
 
+const english = document.documentElement.lang === "en";
+
 function followTutorialBookmark() {
-  if (location.hash === "#tutoriels") location.replace("tutoriels.html");
+  if (location.hash === "#tutoriels") location.replace(english ? "tutorials.html" : "tutoriels.html");
 }
 followTutorialBookmark();
 window.addEventListener("hashchange", followTutorialBookmark);
@@ -18,7 +20,7 @@ const teamSelect = form.elements.equipe;
 const contactLine = document.querySelector("#dossier-contact");
 
 function showContact() {
-  contactLine.textContent = "Destinataire du courriel · " + teamSelect.selectedOptions[0].dataset.contact;
+  contactLine.textContent = (english ? "Email recipient · " : "Destinataire du courriel · ") + teamSelect.selectedOptions[0].dataset.contact;
 }
 
 showContact();
@@ -53,7 +55,9 @@ if (relay) {
     }
     sendButton.hidden = !ready;
     instructions.textContent = ready
-      ? "Choisissez votre destinataire et joignez vos deux PDF. Vous pouvez envoyer votre candidature depuis cette page ou préparer un courriel pour votre messagerie."
+      ? (english
+        ? "Choose a recipient and attach your two PDFs. Send your application here or prepare a draft for your email app."
+        : "Choisissez votre destinataire et joignez vos deux PDF. Vous pouvez envoyer votre candidature depuis cette page ou préparer un courriel pour votre messagerie.")
       : draftInstructions;
   }
   section.addEventListener("toggle", checkRelay);
@@ -76,17 +80,25 @@ async function sendApplication() {
   const draftButton = form.querySelector('button[type="submit"]:not(#dossier-send)');
   draftButton.disabled = true;
   form.querySelector(".dossier-fields").inert = true;
-  statusLine.textContent = "Envoi de la candidature…";
+  statusLine.textContent = english ? "Sending your application…" : "Envoi de la candidature…";
   try {
     const response = await fetch(relay, { method: "POST", body: data, credentials: "omit", referrerPolicy: "no-referrer" });
     const body = await response.json();
     if (response.ok && typeof body.message === "string") {
-      statusLine.textContent = body.message;
+      statusLine.textContent = english ? "Your application has been accepted for delivery." : body.message;
       return;
     }
-    statusLine.textContent = body.message || "L’envoi n’a pas pu être confirmé.";
+    const errors = {
+      400: "Check your details and attach two PDFs of up to 5 MB each.",
+      413: "The attachments are too large. Each PDF must be 5 MB or smaller.",
+      429: "Please wait a minute before trying again."
+    };
+    statusLine.textContent = english
+      ? (errors[response.status] || "Delivery could not be confirmed. Try again or prepare an email draft.")
+      : body.message || "L’envoi n’a pas pu être confirmé.";
   } catch {
-    statusLine.textContent = "L’envoi n’a pas pu être confirmé. Vous pouvez réessayer ou préparer un courriel.";
+    statusLine.textContent = english ? "Delivery could not be confirmed. Try again or prepare an email draft."
+      : "L’envoi n’a pas pu être confirmé. Vous pouvez réessayer ou préparer un courriel.";
   } finally {
     form.querySelector(".dossier-fields").inert = false;
     draftButton.disabled = false;
@@ -119,24 +131,26 @@ form.addEventListener("submit", async (event) => {
   const version = revision;
   const recipient = teamSelect.selectedOptions[0].dataset.to;
   if (!recipient) {
-    statusLine.textContent = "Le contact de cette équipe est indisponible.";
+    statusLine.textContent = english ? "Contact details for this team are unavailable." : "Le contact de cette équipe est indisponible.";
     return;
   }
   const fields = new FormData(form);
   const documents = [fields.get("cv"), fields.get("lettre")];
-  const subject = "Candidature · " + fields.get("motif") + " · " + fields.get("equipe").split(" · ")[0];
+  const reason = form.elements.motif.selectedOptions[0].textContent;
+  const subject = (english ? "Application · " : "Candidature · ") + reason + " · " + fields.get("equipe").split(" · ")[0];
   const message = [
-    "Bonjour,", "",
-    "Je vous adresse ma candidature pour " + fields.get("equipe") + ".",
-    "Démarche : " + fields.get("motif"), "", fields.get("projet"), "",
+    english ? "Hello," : "Bonjour,", "",
+    (english ? "I am sending my application to " : "Je vous adresse ma candidature pour ") + fields.get("equipe") + ".",
+    (english ? "Applying for: " : "Démarche : ") + reason, "", fields.get("projet"), "",
     fields.get("identite"), fields.get("courriel")
   ].join("\r\n");
 
-  statusLine.textContent = "Préparation du brouillon…";
+  statusLine.textContent = english ? "Preparing your draft…" : "Préparation du brouillon…";
+  const fileError = english ? "Choose two PDF files of up to 5 MB each." : "Choisissez pour chaque pièce un document PDF de 5 Mo maximum.";
   try {
     for (const file of documents) {
       if (file.size > 5000000 || !/\.pdf$/i.test(file.name) || !(await file.slice(0, 1024).text()).includes("%PDF-")) {
-        throw new Error("Choisissez pour chaque pièce un document PDF de 5 Mo maximum.");
+        throw new Error(fileError);
       }
     }
     const [encodedSubject, encodedBody, cv, letter] = await Promise.all([
@@ -151,7 +165,7 @@ form.addEventListener("submit", async (event) => {
       "--" + boundary, "Content-Type: text/plain; charset=UTF-8",
       "Content-Transfer-Encoding: base64", "", mimeLines(encodedBody)
     ];
-    for (const [filename, data] of [["CV.pdf", cv], ["Lettre-de-motivation.pdf", letter]]) {
+    for (const [filename, data] of [["CV.pdf", cv], [english ? "Cover-letter.pdf" : "Lettre-de-motivation.pdf", letter]]) {
       lines.push("--" + boundary, "Content-Type: application/pdf",
         'Content-Disposition: attachment; filename="' + filename + '"',
         "Content-Transfer-Encoding: base64", "", mimeLines(data));
@@ -162,11 +176,12 @@ form.addEventListener("submit", async (event) => {
     document.querySelector("#dossier-mail").href = "mailto:" + recipient
       + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message);
     result.hidden = false;
-    statusLine.textContent = "Brouillon prêt pour " + recipient.split(",").join(", ") + ".";
+    statusLine.textContent = (english ? "Draft ready for " : "Brouillon prêt pour ") + recipient.split(",").join(", ") + ".";
     download.focus();
   } catch (error) {
     if (revision === version) {
-      statusLine.textContent = error.message.startsWith("Choisissez") ? error.message
+      statusLine.textContent = error.message === fileError ? fileError
+        : english ? "The draft could not be prepared. Email " + recipient + " with both PDFs attached."
         : "Le brouillon n’a pas pu être préparé. Vous pouvez écrire à " + recipient + " en joignant vos deux PDF.";
     }
   }

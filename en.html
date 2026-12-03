@@ -15,9 +15,14 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=63eacb22bb">
+<link rel="stylesheet" href="assets/css/agenda.css?v=2">
+<script type="module" src="assets/js/agenda.js?v=b25d4eed6f"></script>
+<script src="assets/js/visit-atlas.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Skip to content</a>
+<!-- en-tete:debut -->
+<script>document.documentElement.classList.add("js");</script>
 <div class="utility-bar">
   <div class="container utility-inner">
     <div class="inst-logos">
@@ -26,8 +31,11 @@
       <a class="inst-logo inst-inserm" href="https://www.inserm.fr/"><img src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
     </div>
     <div class="utility-links">
-      <button class="theme-toggle" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><span>Dark mode</span></button>
-      <a href="index.html" lang="fr" hreflang="fr">Français</a>
+    <button class="theme-toggle" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><span>Dark mode</span></button>
+    <a href="recherche.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="ul-label">Search (FR)</span></a>
+    <a href="intranet.html" hreflang="fr"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span class="ul-label">Intranet (FR)</span></a>
+    <a href="en.html#contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Contact</a>
+    <a class="lang" href="index.html" lang="fr" hreflang="fr">FR</a>
     </div>
   </div>
 </div>
@@ -37,20 +45,25 @@
       <img class="brand-mark" src="assets/img/brand/emblem.svg" width="139" height="138" alt="">
       <span class="brand-text"><strong>UMR-S 1144</strong><span>Therapeutic Optimization in Neuropharmacology</span></span>
     </a>
-    <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
-    <nav class="main-nav" id="main-nav" aria-label="Main">
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <ul>
-        <li><a href="#about"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg>About the unit</a></li>
-        <li><a href="#teams"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Teams</a></li>
-        <li><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a></li>
-        <li><a href="#contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Contact</a></li>
-        <li class="nav-support"><a href="soutenir.html" hreflang="fr"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg><span>Support our research (FR)</span></a></li>
+        <li><a href="en.html#about"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg><span>About</span></a></li>
+        <li><a href="en.html#teams"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg><span>Teams</span></a></li>
+        <li><a href="en.html#research"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg><span>Research</span></a></li>
+        <li><a href="training.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg><span>Training</span></a></li>
+        <li><a href="tutorials.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#guide"/></svg><span>Tutorials</span></a></li>
+        <li class="nav-support"><a href="support.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg><span>Support our research</span></a></li>
       </ul>
     </nav>
+    <div class="header-actions">
+      <a class="btn-reserve" href="https://umr1144.mygrr.net/"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Book a room</span></a>
+      <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
   </div>
 </header>
+<!-- en-tete:fin -->
 <main id="contenu" class="home">
 <section class="hero">
   <div class="container hero-grid">
@@ -86,15 +99,17 @@
 <li>Characterize the mechanisms of toxicity of psychotropic drugs, including new psychoactive substances, alone or in combination, and identify factors of individual vulnerability.</li>
 <li>Characterize the structural and molecular changes induced in the blood-brain barrier (BBB) by chronic exposure to psychotropic drugs or by pathological conditions, to uncover new regulatory mechanisms that explain response variability and lead to therapeutic or diagnostic applications.</li>
 <li>Develop new therapeutic strategies for stroke and other cerebrovascular diseases by combining basic science discoveries with clinical investigations.</li>
+<li>Investigate cognitive decline and neurodegeneration, including how changes in neurons and synapses relate to symptoms in Lewy body disease.</li>
 </ul>
-<p>The unit is directed by Prof. Xavier Declèves (PharmD, PhD) with Dr Cynthia Marie-Claire (Research Director, CNRS) as co-director, and is organized into five teams that encourage multidisciplinary work and interactions within and between them.</p>
+<p>The unit is directed by Prof. Xavier Declèves (PharmD, PhD) with Dr Cynthia Marie-Claire (Research Director, CNRS) as deputy director, and is organized into five teams that encourage multidisciplinary work and interactions within and between them.</p>
 
 </div>
 <aside class="aside-card" id="contact">
 <h3>Contact</h3>
 <p>UMR-S 1144<br>Case 15, Faculté de Pharmacie<br>4, avenue de l'Observatoire<br>75006 Paris, France</p>
 <p><a href="mailto:xavier.decleves@inserm.fr">xavier.decleves@inserm.fr</a></p>
-<p><a href="index.html" lang="fr">Version française</a></p>
+<p><a href="mailto:secretariat.u1144@inserm.fr">Contact the administrative office</a></p>
+<p><a href="#plan-paris">Directions and campus map</a></p>
 </aside>
 </div></section>
 
@@ -111,7 +126,7 @@
 </a>
 <a class="team-feature t3" href="equipe-3.html" hreflang="fr">
   <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-3-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-3-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">3</span></span>
-  <span class="tf-body"><span class="team-num">Team 3</span><span class="tf-title">Brain barriers and neuropharmacokinetic variability</span><span>Fundamental research on the mechanisms that regulate molecular exchanges across the BBB under pathological conditions or after exposure to psychoactive substances (drugs of abuse or treatments used in addiction and bipolar disorder), with the long-term aim of defining clinically useful biomarkers and new therapeutic targets.</span><span class="tf-leads">Prof. Xavier Declèves and Prof. Salvatore Cisternino (PharmD, PhD, pharmacokineticians)</span><span class="tf-foot"><span class="tf-cta">Team profile (FR)</span></span></span>
+  <span class="tf-body"><span class="team-num">Team 3</span><span class="tf-title">Blood–brain barriers in disease and therapy</span><span>Fundamental research on the mechanisms that regulate molecular exchanges across the BBB under pathological conditions or after exposure to psychoactive substances (drugs of abuse or treatments used in addiction and bipolar disorder), with the long-term aim of defining clinically useful biomarkers and new therapeutic targets.</span><span class="tf-leads">Prof. Xavier Declèves and Prof. Salvatore Cisternino (PharmD, PhD, pharmacokineticians)</span><span class="tf-foot"><span class="tf-cta">Team profile (FR)</span></span></span>
 </a>
 <a class="team-feature t4" href="equipe-4.html" hreflang="fr">
   <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-4-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-4-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">4</span></span>
@@ -119,15 +134,63 @@
 </a>
 <a class="team-feature t5" href="equipe-5.html" hreflang="fr">
   <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-5-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-5-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">5</span></span>
-  <span class="tf-body"><span class="team-num">Team 5</span><span class="tf-title">Translational approach to neurodegenerative diseases</span><span>The team studies Lewy body disease, hearing in Alzheimer’s disease, nutrition and cognition, and biomarkers of neuronal and synaptic injury.</span><span class="tf-foot"><span class="tf-cta">Team profile (FR)</span></span></span>
+  <span class="tf-body"><span class="team-num">Team 5</span><span class="tf-title">Translational approach to neurodegenerative diseases</span><span>The team studies Lewy body disease, hearing in Alzheimer’s disease, nutrition and cognition, and biomarkers of neuronal and synaptic injury.</span><span class="tf-leads">François Mouton-Liger</span><span class="tf-foot"><span class="tf-cta">Team profile (FR)</span></span></span>
 </a>
   </div>
 </div></section>
-<section class="block" id="publications"><div class="container">
+<section class="block" id="research"><div class="container">
+  <div class="section-head"><div><p class="eyebrow">Scientific activity</p><h2>Research across the unit</h2></div></div>
+  <div class="grid grid-3">
+    <article><h3>People and collaborations</h3><p>Explore how the five teams work together, find a researcher by name and follow their links to clinical and university partners.</p><a href="membres.html#constellation" hreflang="fr">Explore the collaboration map and directory (FR)</a></article>
+    <article><h3>Facilities and platforms</h3><p>Find expertise in preclinical imaging, genomics, proteomics and prototyping, including the Saint-Pères microscopy and NMR facilities and the university FabLab.</p><a href="facilities.html">Browse facilities and partner sites</a></article>
+    <article><h3>Doctoral research</h3><p>Browse current projects, past theses and upcoming defences. If a topic interests you, explore our doctoral schools and contact the team about supervision.</p><a href="theses.html" hreflang="fr">Theses and defences (FR)</a> · <a href="training.html#ecoles-doctorales">Doctoral schools</a></article>
+  </div>
+  <div class="section-head"><h2>Research calendar</h2><a href="seminaires.html" hreflang="fr">Seminars and meetings (FR)</a></div>
+    <section class="defense-agenda" hidden aria-label="Research calendar">
+      <div class="agenda-calendar" aria-hidden="true">
+        <div class="agenda-month" data-agenda="month"></div>
+        <div class="agenda-grid agenda-week"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="agenda-grid" data-agenda="days"></div>
+      </div>
+      <div>
+        <article class="agenda-bubble" data-agenda="bubble">
+          <div class="agenda-folio" aria-hidden="true"><b data-agenda="folio"></b><span data-agenda="shortmonth"></span></div>
+          <time data-agenda="when"></time><h3 data-agenda="name"></h3>
+          <p data-agenda="topic"></p><small class="agenda-room" data-agenda="room"></small>
+        </article>
+        <div class="agenda-controls" data-agenda="controls">
+          <small data-agenda="count"></small><button type="button" data-agenda="prev" aria-label="Previous event">←</button>
+          <button type="button" data-agenda="pause">Pause</button>
+          <button type="button" data-agenda="next" aria-label="Next event">→</button>
+        </div>
+      </div>
+    </section>
+</div></section>
+<section class="block soft" id="publications"><div class="container">
   <div class="section-head"><div><p class="eyebrow">Scientific activity</p><h2>Recent publications</h2></div><a href="publications.html" hreflang="fr">All publications (FR)</a></div>
   <div class="pubfeed pubfeed-cards" data-equipe="toutes" data-limit="4"><p class="pubfeed-fallback"><a href="publications.html" hreflang="fr">Browse the publication list (FR)</a></p></div>
 </div></section>
+<section class="block"><div class="container layout-aside">
+<div><section class="visit-atlas" id="plan-paris" aria-labelledby="plan-titre">
+  <h2 id="plan-titre">Find the Faculty in Paris</h2>
+  <fieldset>
+    <legend>Map view</legend>
+    <input type="radio" name="plan" id="plan-ville" checked><label for="plan-ville"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#pin"/></svg>Paris</label>
+    <input type="radio" name="plan" id="plan-quartier"><label for="plan-quartier"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg>Neighbourhood</label>
+    <input type="radio" name="plan" id="plan-jardin"><label for="plan-jardin"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#garden"/></svg>Botanical garden</label>
+    <div class="atlas-sheet">
+      <div class="atlas-city"><img src="assets/img/plan-paris.svg" width="1000" height="620" alt="Paris and its twenty districts. The Faculty is in the sixth arrondissement, on the Left Bank."></div>
+      <div class="atlas-local"><img src="assets/img/plan-observatoire.svg?v=2" width="1000" height="620" alt="The Faculty is on avenue de l’Observatoire, south of the Luxembourg Gardens, between Luxembourg and Port-Royal on RER line B."><img class="atlas-emblem" src="assets/img/brand/hero-planet.svg" width="440" height="400" alt=""></div>
+      <div class="atlas-garden"><img src="assets/img/plan-jardin.svg" width="1000" height="620" alt="The Faculty buildings and the planting beds in its botanical garden."></div>
+    </div>
+    <p class="atlas-streets">Nearby streets include avenue de l’Observatoire, rue d’Assas, rue Auguste-Comte, boulevard Saint-Michel and boulevard du Montparnasse.</p>
+  </fieldset>
+  <p class="atlas-credit">Map data from <a href="https://opendata.paris.fr/">Ville de Paris</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. The garden plan is schematic.</p>
+</section></div>
+<aside class="aside-card"><h3>Visiting the unit</h3><p>Our main site is at 4 avenue de l’Observatoire, 75006 Paris, just south of the Luxembourg Gardens. Port-Royal and Luxembourg are the nearest RER B stations.</p><p><a href="https://www.openstreetmap.org/search?query=4%20avenue%20de%20l%27Observatoire%2075006%20Paris">Open in OpenStreetMap</a></p><p><a href="acces.html#autres-implantations" hreflang="fr">Other locations, staff and teams (FR)</a></p></aside>
+</div></section>
 </main>
+<!-- pied:debut -->
 <footer class="site-footer">
   <div class="partners">
     <div class="container partners-inner">
@@ -140,15 +203,18 @@
       <div>
         <h2>Inserm UMR-S 1144</h2>
         <p>Therapeutic Optimization in Neuropharmacology</p>
-        <p>Address : Case 15, Faculté de Pharmacie de Paris<br>4, avenue de l'Observatoire, 75006 Paris</p>
+        <p>Address: Case 15, Faculté de Pharmacie de Paris<br>4, avenue de l'Observatoire, 75006 Paris</p>
       </div>
       <div>
         <h2>Links</h2>
         <ul>
-          <li><a href="#contact">Contact</a></li>
-        <li><a href="soutenir.html" hreflang="fr">Support our research (FR)</a></li>
+          <li><a href="en.html#contact">Contact</a></li>
+          <li><a href="support.html">Support our research</a></li>
+          <li><a href="facilities.html">Research facilities</a></li>
+          <li><a href="training.html#candidature">Apply to a team</a></li>
+          <li><a href="tutorials.html">Practical guides</a></li>
           <li><a href="https://umr1144.mygrr.net/">Members: room and equipment booking</a></li>
-          <li><a href="mentions-legales.html">Legal notice</a></li>
+          <li><a href="mentions-legales.html">Legal notice (FR)</a></li>
         </ul>
       </div>
       <div>
@@ -167,6 +233,7 @@
     </div>
   </div>
 </footer>
+<!-- pied:fin -->
 <script src="assets/js/main.js?v=309c594994"></script>
 </body>
 </html>

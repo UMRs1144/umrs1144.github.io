@@ -29,7 +29,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BASE_URL = "https://umrs1144.github.io/"
-SKIP = {"en.html"}                                   # English page keeps its own header and footer
+ENGLISH_PAGES = {"en.html": "index.html", "training.html": "formations.html",
+                 "tutorials.html": "tutoriels.html", "support.html": "soutenir.html",
+                 "facilities.html": "plateaux.html"}
 NOT_IN_SITEMAP = {"404.html", "recherche.html", "intranet.html"}
 NOT_IN_SEARCH = {"intranet.html"}
 SECTION_OF = {"publications-equipe-2.html": "recherche"}
@@ -132,7 +134,7 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres)\.css|js/(?:main|formations|tutoriels|membres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres)\.css|js/(?:main|formations|tutoriels|membres|soutenir|agenda)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -1357,6 +1359,8 @@ def build():
     teams, members, news = load_teams(), load_members(), load_news()
     intranet = load_json(os.path.join(ROOT, "content", "intranet.json"))
     header, footer = read("partials/header.html"), read("partials/footer.html")
+    english_header, english_footer = read("partials/header-en.html"), read("partials/footer-en.html")
+    english_for = {fr: en for en, fr in ENGLISH_PAGES.items()}
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
@@ -1399,8 +1403,12 @@ def build():
             changed.append("removed membres/" + stale)
     for page in real:
         s = read(page)
-        if page not in SKIP:
-            s = inject_partials(page, s, header, footer)
+        if page in ENGLISH_PAGES:
+            nav = english_header.replace('href="index.html" lang="fr"', 'href="%s" lang="fr"' % ENGLISH_PAGES[page])
+            s = inject_partials(page, s, nav, english_footer)
+        else:
+            nav = header.replace('href="en.html" lang="en"', 'href="%s" lang="en"' % english_for.get(page, "en.html"))
+            s = inject_partials(page, s, nav, footer)
             for name, content in blocks.items():
                 if "<!-- %s:debut" % name in s:
                     s = fill(page, s, name, content)

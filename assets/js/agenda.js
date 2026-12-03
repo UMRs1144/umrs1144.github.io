@@ -1,6 +1,8 @@
 // The events are listed in agenda-data.js (shared with theses.js).
-import { events } from "./agenda-data.js?v=1";
+import { events } from "./agenda-data.js?v=2";
 
+const english = document.documentElement.lang === "en";
+const locale = english ? "en-GB" : "fr-FR";
 const panel = document.querySelector(".defense-agenda");
 const field = name => panel.querySelector("[data-agenda=" + name + "]");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -20,11 +22,11 @@ function render(step = 0) {
   const event = upcoming[index];
   if (event !== selected) {
     selected = event;
-    const [date, name, topic, room] = event;
+    const [date, name, topic, room, translation] = event;
     const day = new Date(date.slice(0, 10) + "T12:00:00Z");
     field("folio").textContent = String(day.getUTCDate()).padStart(2, "0");
-    field("shortmonth").textContent = day.toLocaleDateString("fr-FR", {month:"short", timeZone:"UTC"});
-    field("month").textContent = day.toLocaleDateString("fr-FR", {month:"long", year:"numeric", timeZone:"UTC"});
+    field("shortmonth").textContent = day.toLocaleDateString(locale, {month:"short", timeZone:"UTC"});
+    field("month").textContent = day.toLocaleDateString(locale, {month:"long", year:"numeric", timeZone:"UTC"});
     const first = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1));
     const total = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth()+1, 0)).getUTCDate();
     const marked = new Set(upcoming.filter(([start]) => start.startsWith(date.slice(0, 7)))
@@ -38,10 +40,10 @@ function render(step = 0) {
       cell.classList.toggle("selected", n === day.getUTCDate());
       field("days").append(cell);
     }
-    field("when").textContent = day.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"}) + " · " + date.slice(11,16).replace(":", " h ");
+    field("when").textContent = day.toLocaleDateString(locale, {weekday:"long", day:"numeric", month:"long", timeZone:"UTC"}) + " · " + (english ? date.slice(11,16) + " (Paris)" : date.slice(11,16).replace(":", " h "));
     field("when").dateTime = date;
-    field("name").textContent = name;
-    field("topic").textContent = topic;
+    field("name").textContent = english && translation ? translation[0] : name;
+    field("topic").textContent = english && translation ? translation[1] : topic;
     field("room").textContent = room;
     field("count").textContent = (index+1) + " / " + upcoming.length;
     if (!reduced.matches) {
@@ -58,7 +60,7 @@ function render(step = 0) {
     }
   }
   field("controls").hidden = upcoming.length < 2;
-  field("pause").textContent = paused ? "Reprendre" : "Pause";
+  field("pause").textContent = paused ? (english ? "Resume" : "Reprendre") : "Pause";
   nextRotation = now + 9000;
 }
 
