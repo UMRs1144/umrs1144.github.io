@@ -14,41 +14,6 @@ const reasons = new Set(["Stage", "Doctorat", "Post-doctorat", "Emploi", "Autre 
 const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
-// Match only the designated Brevo sender without listing the address in the public repository.
-const senderFingerprint = "cf1249a05e209cbabf00b0521d878cf57c6c44fe5662da99e1ad008465eb99ac";
-let cachedSender = null;
-let refreshAfter = 0;
-
-async function resolveSender(env) {
-  if (emailPattern.test(env.BREVO_SENDER_EMAIL || "")) {
-    return { email: env.BREVO_SENDER_EMAIL, name: "UMR-S 1144 · Candidatures" };
-  }
-  if (!env.BREVO_API_KEY) return null;
-  if (Date.now() < refreshAfter) return cachedSender;
-  cachedSender = null;
-  refreshAfter = Date.now() + 60_000;
-  try {
-    const response = await fetch("https://api.brevo.com/v3/senders", {
-      headers: { "api-key": env.BREVO_API_KEY }
-    });
-    if (!response.ok) return null;
-    const { senders } = await response.json();
-    for (const sender of senders) {
-      if (!sender.active || !Number.isInteger(sender.id)) continue;
-      const normalized = sender.email.trim().toLowerCase();
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized));
-      if (Buffer.from(digest).toString("hex") === senderFingerprint) {
-        cachedSender = { id: sender.id };
-        refreshAfter = Date.now() + 600_000;
-        return cachedSender;
-      }
-    }
-  } catch {
-    // An explicit sender configured in Cloudflare remains available for send-only API keys.
-  }
-  return null;
-}
-
 function reply(status, message) {
   return Response.json({ message }, { status, headers: {
     "Access-Control-Allow-Origin": origin,
@@ -72,10 +37,9 @@ async function attachment(file, name) {
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname !== "/") return reply(404, "Adresse inconnue.");
-    const sender = await resolveSender(env);
     const missing = [];
     if (!env.BREVO_API_KEY) missing.push("BREVO_API_KEY");
-    if (!sender) missing.push("BREVO_SENDER_EMAIL");
+    if (!emailPattern.test(env.BREVO_SENDER_EMAIL || "")) missing.push("BREVO_SENDER_EMAIL");
     if (!env.LIMITER) missing.push("LIMITER");
     if (request.method === "GET") {
       return missing.length
@@ -123,7 +87,7 @@ export default {
     if (files.includes(null)) return reply(400, "Joignez deux fichiers PDF de 5 Mo maximum chacun.");
     const team = route === "unite" ? "Toute l’unité" : "Équipe " + route;
     const payload = {
-      sender,
+      sender: { email: env.BREVO_SENDER_EMAIL, name: "UMR-S 1144 · Candidatures" },
       replyTo: { email: courriel },
       to: recipients.map(email => ({ email })),
       subject: "Candidature · " + motif + " · " + team,

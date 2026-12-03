@@ -45,9 +45,25 @@ const relay = form.dataset.relay;
 let submissionId;
 let sending = false;
 if (relay) {
-  sendButton.hidden = false;
-  document.querySelector("#dossier-instructions").textContent =
-    "Choisissez votre destinataire et joignez vos deux PDF. Vous pouvez envoyer votre candidature depuis cette page ou préparer un courriel pour votre messagerie.";
+  const section = form.closest("details");
+  const instructions = document.querySelector("#dossier-instructions");
+  const draftInstructions = instructions.textContent;
+  async function checkRelay() {
+    if (!section.open || sending) return;
+    let ready = false;
+    try {
+      const response = await fetch(relay, { credentials: "omit", referrerPolicy: "no-referrer" });
+      ready = response.ok && (await response.json()).message === "Relais de candidatures configuré.";
+    } catch {
+      // The email draft can be prepared locally while the relay is unavailable.
+    }
+    sendButton.hidden = !ready;
+    instructions.textContent = ready
+      ? "Choisissez votre destinataire et joignez vos deux PDF. Vous pouvez envoyer votre candidature depuis cette page ou préparer un courriel pour votre messagerie."
+      : draftInstructions;
+  }
+  section.addEventListener("toggle", checkRelay);
+  checkRelay();
 }
 
 form.addEventListener("input", () => {
@@ -102,7 +118,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (sending) return;
   clearDraft();
-  if (relay && event.submitter === sendButton) {
+  if (relay && !sendButton.hidden && event.submitter === sendButton) {
     await sendApplication();
     return;
   }
