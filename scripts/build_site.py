@@ -1353,6 +1353,9 @@ def build():
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
     blocks = {
         "agenda": read("partials/agenda.html").strip(),
+        "don:equipes": "\n".join(
+            '<option>Équipe %d — %s</option>' % (t["num"], esc(t["titre"])) for t in teams
+        ),
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
         "equipes:accueil": team_features(teams, members), "equipes:unite": team_features(teams, members, link_profiles=True), "equipes:liste": cards_list(teams, members),
