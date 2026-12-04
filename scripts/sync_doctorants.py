@@ -5,12 +5,14 @@ Without --appliquer the script only prints what it would do.
 
   * every thesis "en cours" in the unit gets a member file (category doctorant) with the thesis title,
     its supervisors and the link to theses.fr; the team is the team of a supervisor who is a member
-    of the unit (empty if none is);
+    of the unit unless the student already has a team in the directory. Unassigned entries are skipped;
   * a member file of category doctorant whose thesis is "soutenue" in the registry is removed
     (the thesis then appears in the defended theses of the page Thèses et soutenances);
   * doctoral students not found in the registry are only listed, never removed automatically;
   * fields edited in /admin (photo, presentation, e-mail, team role...) are kept.
 """
+from thesis_affiliation import ThesisDirectory
+
 import glob
 import json
 import os
@@ -39,24 +41,19 @@ def main():
     apply = "--appliquer" in sys.argv
     reg = json.load(open(REGISTRY, encoding="utf-8"))["theses"]
     files = {os.path.basename(p)[:-5]: json.load(open(p, encoding="utf-8")) for p in glob.glob(os.path.join(MEMBERS, "*.json"))}
-    staff = [m for m in files.values() if m.get("categorie") != "doctorant"]
-
-    def team_of(d):
-        for m in staff:
-            fam = tokens(m.get("nom"))
-            if set(tokens(d["nom"])) <= set(fam) and tokens(d["prenom"])[:1] and tokens(m.get("prenom"))[:1] \
-                    and tokens(d["prenom"])[0][:1] == tokens(m.get("prenom"))[0][:1] and m.get("equipe"):
-                return m["equipe"]
-        return ""
+    directory = ThesisDirectory(dict(m, id=k) for k, m in files.items())
     created, updated, removed, unknown, no_team = [], [], [], [], []
     for t in reg:
-        match = next((k for k, m in files.items() if m.get("categorie") == "doctorant"
-                      and same_person(m.get("prenom", ""), m.get("nom", ""), t["prenom"], t["nom"])), None)
+        student = directory.student(t)
+        match = student["id"] if student else None
         if t["statut"] == "soutenue":
             if match:
                 removed.append((match, "thèse soutenue le %s" % t["soutenance"]))
             continue
-        team = next((team_of(d) for d in t["directeurs"] if team_of(d)), "")
+        team = directory.team(t)
+        if not team:
+            no_team.append(slug(t["prenom"], t["nom"]))
+            continue
         entry = dict(files.get(match, {})) if match else {"grade": "", "orcid": "", "site": "", "email": ""}
         entry.update({
             "prenom": t["prenom"], "nom": t["nom"].upper(), "categorie": "doctorant",
@@ -66,8 +63,9 @@ def main():
             "these_url": t["url"],
         })
         key = match or slug(t["prenom"], t["nom"])
-        if not entry["equipe"]:
-            no_team.append(key)
+        if not match and key in files:
+            print("skipped ambiguous directory entry:", key)
+            continue
         if files.get(key) != entry:
             (updated if match else created).append(key)
             files[key] = entry

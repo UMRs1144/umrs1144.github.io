@@ -209,8 +209,6 @@
 .thx-year-count { font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .thx-year[aria-pressed="true"] { background: var(--rib-cream); border-color: var(--rib-cream); color: #1f1418; }
 .thx-year[aria-pressed="true"] .thx-year-label { color: #6a5a61; }
-.thx-team--none { --team: rgba(255, 255, 255, .35); }
-.thx-team--none .pubx-team-swatch { color: var(--rib-ink); }
 
 /* ---- join the unit -------------------------------------------------------------------------------------- */
 .thx-join { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.4rem, 3vw, 3rem); align-items: center;

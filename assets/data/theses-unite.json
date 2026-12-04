@@ -1,6 +1,6 @@
 {
  "source": "theses.fr (ABES)",
- "mis_a_jour": "2026-12-04T06:46Z",
+ "mis_a_jour": "2026-12-04T09:06Z",
  "theses": [
   {
    "id": "s448448",
@@ -612,27 +612,6 @@
    "url": "https://theses.fr/s398308"
   },
   {
-   "id": "2023UNIP5304",
-   "prenom": "Sader",
-   "nom": "Gaye",
-   "statut": "soutenue",
-   "inscription": "",
-   "soutenance": "2023-12-29",
-   "titre": "Optimisation de la surveillance du traitement de la substitution par méthadone des usagers de drogues au Centre de Prise en Charge Intégré des Addictions de Dakar (CEPIAD)",
-   "directeurs": [
-    {
-     "prenom": "Jacques",
-     "nom": "Callebert"
-    },
-    {
-     "prenom": "Mamadou Habib",
-     "nom": "Thiam"
-    }
-   ],
-   "etablissement": "Université Paris Cité",
-   "url": "https://theses.fr/2023UNIP5304"
-  },
-  {
    "id": "2023UNIP5228",
    "prenom": "Sébastien",
    "nom": "Larréché",
@@ -694,27 +673,6 @@
    ],
    "etablissement": "Université Paris Cité",
    "url": "https://theses.fr/2023UNIP5203"
-  },
-  {
-   "id": "2023UNIP5127",
-   "prenom": "Karam",
-   "nom": "Chamoun",
-   "statut": "soutenue",
-   "inscription": "",
-   "soutenance": "2023-12-05",
-   "titre": "Des facteurs de risque aux effets neurorespiratoires : une exploration préclinique, clinique et pharmacogénétique du trouble de l'usage des opioïdes",
-   "directeurs": [
-    {
-     "prenom": "Jacques",
-     "nom": "Callebert"
-    },
-    {
-     "prenom": "Aline",
-     "nom": "Hajj"
-    }
-   ],
-   "etablissement": "Université Paris Cité",
-   "url": "https://theses.fr/2023UNIP5127"
   },
   {
    "id": "s381315",
@@ -1169,23 +1127,6 @@
    "url": "https://theses.fr/2018USPCB013"
   },
   {
-   "id": "2018USPCB010",
-   "prenom": "Olivia",
-   "nom": "Campagne",
-   "statut": "soutenue",
-   "inscription": "",
-   "soutenance": "2018-01-26",
-   "titre": "Translational population pharmacokinetic and pharmacodynamic modeling of immunotherapeutic drugs",
-   "directeurs": [
-    {
-     "prenom": "Jean-Michel",
-     "nom": "Scherrmann"
-    }
-   ],
-   "etablissement": "Sorbonne Paris Cité",
-   "url": "https://theses.fr/2018USPCB010"
-  },
-  {
    "id": "2018USPCC095",
    "prenom": "Camille",
    "nom": "Lagard",
@@ -1241,27 +1182,6 @@
    "url": "https://theses.fr/2017USPCB145"
   },
   {
-   "id": "2017USPCC076",
-   "prenom": "Sebastian",
-   "nom": "Voicu",
-   "statut": "soutenue",
-   "inscription": "",
-   "soutenance": "2017-09-20",
-   "titre": "Arrêt cardiaque réfractaire aux traitements pharmacologiques : quelle solution proposer pour améliorer la circulation systémique et cérébrale.",
-   "directeurs": [
-    {
-     "prenom": "Jacques",
-     "nom": "Callebert"
-    },
-    {
-     "prenom": "Patrick",
-     "nom": "Henry"
-    }
-   ],
-   "etablissement": "Sorbonne Paris Cité",
-   "url": "https://theses.fr/2017USPCC076"
-  },
-  {
    "id": "2017USPCB135",
    "prenom": "Pierre-Alexis",
    "nom": "Geoffroy",
@@ -1281,40 +1201,6 @@
    ],
    "etablissement": "Sorbonne Paris Cité",
    "url": "https://theses.fr/2017USPCB135"
-  },
-  {
-   "id": "2017USPCB125",
-   "prenom": "Agnès",
-   "nom": "Dodacki",
-   "statut": "soutenue",
-   "inscription": "",
-   "soutenance": "2017-01-30",
-   "titre": "Expression et rôle des transporteurs ABCG4 et ABCA2 au niveau de la barrière hémato-encéphalique, chez la souris",
-   "directeurs": [
-    {
-     "prenom": "Jean-Michel",
-     "nom": "Scherrmann"
-    }
-   ],
-   "etablissement": "Sorbonne Paris Cité",
-   "url": "https://theses.fr/2017USPCB125"
-  },
-  {
-   "id": "2016USPCB256",
-   "prenom": "David",
-   "nom": "Gómez Zepeda",
-   "statut": "soutenue",
-   "inscription": "",
-   "soutenance": "2016-11-25",
-   "titre": "LC-MS/MS based analysis of membrane transporters in the blood-brain barrier : interest in neuropsychopharmacology",
-   "directeurs": [
-    {
-     "prenom": "Marie-Claude",
-     "nom": "Menet"
-    }
-   ],
-   "etablissement": "Sorbonne Paris Cité",
-   "url": "https://theses.fr/2016USPCB256"
   },
   {
    "id": "2016USPCC142",

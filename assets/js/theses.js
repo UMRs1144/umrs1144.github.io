@@ -85,7 +85,7 @@ async function start() {
     root.querySelector(".pubx-status").textContent = "La liste interactive n'a pas pu être chargée ; voici le registre des thèses.";
     return;
   }
-  const theses = data.theses.map((t) => prepare(t, now));
+  const theses = data.theses.filter((t) => CONFIG.teams.includes(t.equipe)).map((t) => prepare(t, now));
   const defences = upcomingDefences(theses, now);
   renderDefences(defences, now);
   const explorer = Explorer(theses, defences, now, data.mis_a_jour);
@@ -265,7 +265,7 @@ function Frise(theses, now, onPick) {
   const lastYear = Number([dated[dated.length - 1].date, today].sort()[1].slice(0, 4));
   const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
   const start = Date.UTC(firstYear, 0), end = Date.UTC(lastYear + 1, 0);
-  const teams = CONFIG.teams.concat([0]).map((n) => {
+  const teams = CONFIG.teams.map((n) => {
     const items = dated.filter((t) => t.equipe === n);
     const counts = years.map((y) => items.filter((t) => Number(t.date.slice(0, 4)) === y).length);
     return { n, items, counts };
@@ -289,7 +289,7 @@ function Frise(theses, now, onPick) {
     icon.appendChild(svg("use", { href: "assets/img/navigation.svg#" + icons[team.n] }));
     label.appendChild(icon);
     const text = el("span", "thx-team-text");
-    text.appendChild(el("strong", "", team.n ? "Équipe " + team.n : "Équipe non précisée"));
+    text.appendChild(el("strong", "", "Équipe " + team.n));
     text.appendChild(el("small", "", plural(team.items.length, "thèse", "thèses")));
     label.appendChild(text);
     return label;
@@ -496,7 +496,7 @@ function Explorer(theses, defences, now, updated) {
     const p = new URLSearchParams(location.search), s = defaults();
     s.q = p.get("q") || "";
     s.statut = ["en cours", "soutenue"].includes(p.get("statut")) ? p.get("statut") : "";
-    s.eq = (p.get("eq") || "").split(",").filter(Boolean).map(Number).filter((n) => n === 0 || CONFIG.teams.includes(n));
+    s.eq = (p.get("eq") || "").split(",").filter(Boolean).map(Number).filter((n) => CONFIG.teams.includes(n));
     const hash = /^#equipe-([1-5])$/.exec(location.hash);
     if (hash && !p.get("eq")) { s.eq = [Number(hash[1])]; }
     if (location.hash === "#theses-en-cours") { s.statut = "en cours"; }
@@ -569,14 +569,14 @@ function Explorer(theses, defences, now, updated) {
     all.dataset.team = "all";
     all.innerHTML = '<span class="pubx-team-name">Toutes les équipes</span><span class="pubx-team-n"></span>';
     teamBox.appendChild(all);
-    CONFIG.teams.concat(theses.some((t) => !t.equipe) ? [0] : []).forEach((n) => {
-      const b = button("pubx-team" + (n ? " t" + n : " thx-team--none"));
+    CONFIG.teams.forEach((n) => {
+      const b = button("pubx-team t" + n);
       b.dataset.team = String(n);
-      b.innerHTML = '<span class="pubx-team-swatch" aria-hidden="true">' + (n || "?") + "</span>" +
+      b.innerHTML = '<span class="pubx-team-swatch" aria-hidden="true">' + n + "</span>" +
         '<span class="pubx-team-text"><span class="pubx-team-name"></span><span class="pubx-team-sub"></span></span>' +
         '<span class="pubx-team-n"></span><span class="pubx-team-share" aria-hidden="true"><span></span></span>';
-      b.querySelector(".pubx-team-name").textContent = n ? "Équipe " + n : "Sans équipe";
-      b.querySelector(".pubx-team-sub").textContent = n ? CONFIG.teamNames[n] : "Direction hors annuaire de l'unité";
+      b.querySelector(".pubx-team-name").textContent = "Équipe " + n;
+      b.querySelector(".pubx-team-sub").textContent = CONFIG.teamNames[n];
       teamBox.appendChild(b);
     });
     teamBox.addEventListener("click", (e) => {
@@ -713,7 +713,7 @@ function Explorer(theses, defences, now, updated) {
     const out = [];
     if (state.q) { out.push(["q", "« " + state.q + " »"]); }
     if (state.statut) { out.push(["statut", state.statut === "en cours" ? "En cours" : "Soutenues"]); }
-    state.eq.slice().sort().forEach((n) => out.push(["eq" + n, n ? "Équipe " + n : "Sans équipe"]));
+    state.eq.slice().sort().forEach((n) => out.push(["eq" + n, "Équipe " + n]));
     if (state.an) { out.push(["an", "Soutenues en " + state.an]); }
     if (state.ath) { out.push(["ath", ordinal(state.ath) + " année" + (state.ath === 4 ? " et +" : "")]); }
     if (state.dir) { out.push(["dir", "Direction : " + directors.get(state.dir).name]); }

@@ -6,6 +6,9 @@ Runs in GitHub Actions before each publication and once a day (like the PubMed f
 A thesis is kept when its research partner (laboratory) is the unit, under any of its names.
 If theses.fr does not answer, the previous file is kept unchanged. Standard library only.
 """
+from build_site import load_members
+from thesis_affiliation import ThesisDirectory
+
 import json
 import os
 import re
@@ -90,6 +93,8 @@ def main():
             "etablissement": t.get("etabSoutenanceN") or "",
             "url": "https://theses.fr/%s" % key,
         })
+    directory = ThesisDirectory(load_members())
+    theses = [t for t in theses if directory.team(t)]
     theses.sort(key=lambda t: (t["soutenance"] or t["inscription"]), reverse=True)
     if os.path.exists(OUT):
         with open(OUT, encoding="utf-8") as fh:

@@ -16,6 +16,8 @@ Validation: if a content file is invalid (missing title, wrong date...), the scr
 with an explicit message and a non-zero exit code, so the publication is cancelled and
 the live site stays as it was. Standard library only.
 """
+from thesis_affiliation import ThesisDirectory
+
 import glob
 import hashlib
 import html
@@ -975,31 +977,17 @@ def intranet_block(data):
 
 
 # ------------------------------------------------------------------ theses registry (assets/data/theses-unite.json)
-def supervisors_team(directeurs, members):
-    """Team of the first supervisor who is a staff member of the unit (same family name and initial)."""
-    toks = lambda x: norm(x).replace("-", " ").split()
-    for d in directeurs:
-        for m in members:
-            if m["categorie"] != "doctorant" and m["equipe"] and set(toks(d.get("nom"))) <= set(toks(m["nom"])) \
-                    and toks(d.get("prenom"))[:1] and toks(m["prenom"])[:1] and toks(d["prenom"])[0][0] == toks(m["prenom"])[0][0]:
-                return m["equipe"]
-    return ""
-
-
-def theses_registry(members):
-    path = os.path.join(ROOT, "assets", "data", "theses-unite.json")
-    if not os.path.exists(path):
+def theses_registry(data):
+    if data is None:
         return '<p class="note">Registre des thèses indisponible pour le moment.</p>'
-    data = load_json(path)
-    by_name = {(norm(m["prenom"]), norm(m["nom"])): m for m in members if m["categorie"] == "doctorant"}
     fr = lambda d: "%s/%s/%s" % (d[8:10], d[5:7], d[:4]) if d else ""
 
     def item(t, when):
-        m = by_name.get((norm(t["prenom"]), norm(t["nom"])))
-        team = (m["equipe"] if m else "") or supervisors_team(t["directeurs"], members)
+        team = t["equipe"]
         name = esc(("%s %s" % (t["prenom"], t["nom"].upper())).strip())
-        name = '<a href="%s">%s</a>' % (member_url(m), name) if m else name
-        sup = ", ".join(("%s %s" % (d["prenom"], d["nom"])).strip() for d in t["directeurs"])
+        if t["membre"]:
+            name = '<a href="membres/%s.html">%s</a>' % (esc(t["membre"]), name)
+        sup = ", ".join(d[0] for d in t["directeurs"])
         return ('<li>%s<div><p class="these-who">%s%s</p><p class="these-title">%s</p><p class="these-meta">%s%s · <a href="%s">theses.fr</a></p></div></li>'
                 % ('<span class="these-date">%s</span>' % when, name,
                    ' <span class="team-chip t%s">Équipe %s</span>' % (team, team) if team else "", esc(t["titre"]),
@@ -1017,15 +1005,6 @@ def theses_registry(members):
                len(defended), "".join(item(t, fr(t["soutenance"])) for t in defended)))
 
 
-def supervisor_member(d, members):
-    """The staff member a thesis supervisor is (same family name and same first initial, as supervisors_team)."""
-    toks = lambda x: norm(x).replace("-", " ").split()
-    for m in members:
-        if m["categorie"] != "doctorant" and set(toks(d.get("nom"))) <= set(toks(m["nom"]))                 and toks(d.get("prenom"))[:1] and toks(m["prenom"])[:1] and toks(d["prenom"])[0][0] == toks(m["prenom"])[0][0]:
-            return m
-    return None
-
-
 def theses_data(members):
     """assets/data/theses.json for the explorer of theses.html: the registry of theses.fr plus what the directory
     knows (team, page of the doctoral student, supervisors who are members). Spellings of a supervisor that differ
@@ -1034,21 +1013,23 @@ def theses_data(members):
     if not os.path.exists(path):
         return None
     data = load_json(path)
-    by_name = {(norm(m["prenom"]), norm(m["nom"])): m for m in members if m["categorie"] == "doctorant"}
+    directory = ThesisDirectory(members)
+    eligible = [(t, directory.team(t)) for t in data["theses"]]
+    eligible = [(t, team) for t, team in eligible if team]
     staff = {}                                     # supervisor -> member of the unit, looked up once
 
     def key(d):
         """A supervisor who is a member is keyed by the member (merges "Mikael" and "Mikhael"); others by name."""
         k = (d.get("prenom", ""), d.get("nom", ""))
         if k not in staff:
-            staff[k] = supervisor_member(d, members)
+            staff[k] = directory.supervisor(d)
         return "m:" + staff[k]["id"] if staff[k] else norm("%s %s" % k).replace("-", " ")
 
     def first_name(s):                             # "jean-philippe" -> "Jean-Philippe"
         return " ".join("-".join(w[:1].upper() + w[1:] for w in part.split("-")) for part in s.split(" "))
 
     spellings = {}
-    for t in data["theses"]:
+    for t, _ in eligible:
         for d in t["directeurs"]:
             spelled = (d["prenom"].strip(), d["nom"].strip())
             spellings.setdefault(key(d), {}).setdefault(spelled, 0)
@@ -1062,16 +1043,15 @@ def theses_data(members):
             first, family = m["prenom"], m["nom"]
         best[k] = ("%s %s" % (first_name(first), family.upper())).strip()
     out = []
-    for t in data["theses"]:
-        m = by_name.get((norm(t["prenom"]), norm(t["nom"])))
-        team = (m["equipe"] if m else "") or supervisors_team(t["directeurs"], members)
+    for t, team in eligible:
+        m = directory.student(t)
         directors = []
         for d in t["directeurs"]:
             k = key(d)
             directors.append([best[k], k[2:] if k.startswith("m:") else "", k])
         out.append({"id": t["id"], "prenom": t["prenom"], "nom": t["nom"], "statut": t["statut"],
                     "inscription": t["inscription"], "soutenance": t["soutenance"], "titre": t["titre"],
-                    "etablissement": t["etablissement"], "url": t["url"], "equipe": int(team) if team else 0,
+                    "etablissement": t["etablissement"], "url": t["url"], "equipe": int(team),
                     "membre": m["id"] if m else "", "directeurs": directors})
     return {"source": data.get("source", ""), "mis_a_jour": data.get("mis_a_jour", ""), "theses": out}
 
@@ -1379,6 +1359,7 @@ def build():
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
+    theses = theses_data(members)
     blocks = {
         "agenda": read("partials/agenda.html").strip(),
         "don:equipes": "\n".join(
@@ -1393,7 +1374,7 @@ def build():
         "news:en": news_cards(news, english=True),
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil": news_cards(news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
-        "theses:registre": theses_registry(members),
+        "theses:registre": theses_registry(theses),
     }
     for t in teams:
         n = t["num"]
@@ -1446,7 +1427,6 @@ def build():
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
     if write(os.path.join("assets", "data", "recherche.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/recherche.json")
-    theses = theses_data(members)                  # read by the explorer of theses.html
     if theses and write(os.path.join("assets", "data", "theses.json"), json.dumps(theses, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/theses.json")
     # read by the explorer of membres.html (reuses the theses computed above for the supervisions)

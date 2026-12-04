@@ -77,7 +77,10 @@ dans les fichiers de données, pas dans la page.
   (registre national, ABES) vers `assets/data/theses-unite.json` ; la page Thèses et soutenances en affiche les thèses
   en cours et celles soutenues depuis 2019. GitHub Actions interroge le registre chaque jour. Une tâche
   Codex quotidienne interroge aussi l’ABES depuis un autre environnement réseau et enregistre dans le dépôt
-  les notices modifiées. La dernière version complète reste disponible si la source est inaccessible.
+  les notices modifiées. Le registre conserve l’équipe déjà renseignée pour un doctorant. À défaut,
+  il prend celle du premier directeur ou codirecteur identifié dans l’annuaire et rattaché à une équipe.
+  Sans rattachement vérifiable, la notice est écartée et la synchronisation ne crée aucune fiche.
+  La dernière version complète reste disponible si la source est inaccessible.
   Pour mettre aussi l’annuaire à jour manuellement
   (nouveaux doctorants, docteurs à retirer) : `python scripts/fetch_theses.py` puis
   `python scripts/sync_doctorants.py` (aperçu) et `python scripts/sync_doctorants.py --appliquer`.
