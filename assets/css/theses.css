@@ -363,3 +363,12 @@ html[data-theme=dark] .hdr-stages [aria-pressed=true] { color: var(--bg); }
   .hdr-specimen:not([hidden]) .hdr-crown { animation: hdr-appear .3s ease-out; }
   @keyframes hdr-appear { from { opacity: .35; } to { opacity: 1; } }
 }
+.hdr-subject {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  max-width: 39ch; margin-top: .22rem; font: italic 400 .93rem/1.26 var(--serif); color: var(--ink-soft);
+}
+.hdr-bough:nth-child(odd) .hdr-subject { margin-left: auto; }
+.hdr-bough:has(.hdr-subject) li + li { margin-top: .25rem; }
+@media (max-width: 650px) {
+  .hdr-bough:nth-child(n) .hdr-subject { margin-left: 0; }
+}

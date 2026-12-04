@@ -1075,8 +1075,9 @@ def hdr_canopy(people, children, number, ongoing):
             if len(t["directeurs"]) > 1:
                 status += " · codirection"
             author = esc((t["prenom"] + " " + t["nom"]).strip())
+            subject = f'<em class="hdr-subject">{esc(t["titre"])}</em>' if ongoing else ""
             leaves.append(f'<li><a href="{esc(t["url"])}" data-hdr-thesis="{esc(t["id"])}" title="{esc(t["titre"])}">'
-                          f'<i class="hdr-bud" aria-hidden="true"></i><span>{author}</span><small>{status}</small></a></li>')
+                          f'<i class="hdr-bud" aria-hidden="true"></i><span>{author}</span><small>{status}</small>{subject}</a></li>')
         branches.append(f'<li class="hdr-bough"><h4><a href="{member_url(member)}"><i class="hdr-joint" aria-hidden="true"></i>'
                         f'{esc(member["prenom"])} {esc(member["nom"])}</a></h4><ul>{"".join(leaves)}</ul></li>')
     body = ('<ul class="hdr-crown">' + "".join(branches) + '</ul>' if branches
