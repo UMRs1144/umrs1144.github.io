@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import unicodedata
 import urllib.parse
@@ -25,10 +26,21 @@ UNIT_RE = re.compile(r"1144|optimisation th[Ã©e]rapeutique en neuro|variabilit[Ã
 
 
 def search(q):
-    url = API + urllib.parse.urlencode({"q": q, "debut": 0, "nombre": 300})
-    req = urllib.request.Request(url, headers={"User-Agent": "umrs1144-site/1.0", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r).get("theses", [])
+    offset = 0
+    while True:
+        url = API + urllib.parse.urlencode({"q": q, "debut": offset, "nombre": 300})
+        req = urllib.request.Request(url, headers={"User-Agent": "umrs1144-site/1.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=60) as response:
+            page = json.load(response)
+        rows = page["theses"]
+        if not isinstance(rows, list) or not isinstance(page["totalHits"], int):
+            raise ValueError("unexpected theses.fr response")
+        yield from rows
+        offset += len(rows)
+        if offset >= page["totalHits"]:
+            return
+        if not rows:
+            raise ValueError("incomplete theses.fr response")
 
 
 def iso(d):
@@ -53,8 +65,8 @@ def main():
         if not found:
             raise ValueError("no thesis returned")
     except Exception as e:
-        print("theses.fr NOT updated (%s); previous file kept" % e)
-        return 0
+        print("theses.fr NOT updated (%s); previous file kept" % e, file=sys.stderr)
+        return 1
     # A research-partner match can include students whose unit affiliation is under review.
     with open(os.path.join(ROOT, "content", "theses-en-attente.json"), encoding="utf-8") as fh:
         held = json.load(fh)
@@ -79,9 +91,18 @@ def main():
             "url": "https://theses.fr/%s" % key,
         })
     theses.sort(key=lambda t: (t["soutenance"] or t["inscription"]), reverse=True)
+    if os.path.exists(OUT):
+        with open(OUT, encoding="utf-8") as fh:
+            previous = json.load(fh)["theses"]
+        if sorted(previous, key=lambda t: t["id"]) == sorted(theses, key=lambda t: t["id"]):
+            print("theses.fr: %d theses verified, no changes" % len(theses))
+            return 0
     data = {"source": "theses.fr (ABES)", "mis_a_jour": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "theses": theses}
-    with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=1)
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(OUT)) as temp_dir:
+        candidate = os.path.join(temp_dir, "theses.json")
+        with open(candidate, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=1)
+        os.replace(candidate, OUT)
     print("theses.fr: %d theses (%d in progress, %d defended)"
           % (len(theses), sum(t["statut"] == "en cours" for t in theses), sum(t["statut"] == "soutenue" for t in theses)))
     return 0

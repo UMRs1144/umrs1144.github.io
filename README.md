@@ -75,8 +75,10 @@ dans les fichiers de données, pas dans la page.
   Les adresses électroniques et les liens de la feuille ne sont pas importés (le dépôt est public).
 - **Doctorants et thèses (theses.fr)** : `scripts/fetch_theses.py` télécharge les thèses de l'unité depuis theses.fr
   (registre national, ABES) vers `assets/data/theses-unite.json` ; la page Thèses et soutenances en affiche les thèses
-  en cours et celles soutenues depuis 2019. theses.fr ne répond pas aux serveurs de GitHub (constaté le 30/11/2026) :
-  la mise à jour se fait **depuis un ordinateur**, par exemple une fois par mois, puis commit. Pour mettre aussi l'annuaire à jour
+  en cours et celles soutenues depuis 2019. GitHub Actions interroge le registre chaque jour. Une tâche
+  Codex quotidienne interroge aussi l’ABES depuis un autre environnement réseau et enregistre dans le dépôt
+  les notices modifiées. La dernière version complète reste disponible si la source est inaccessible.
+  Pour mettre aussi l’annuaire à jour manuellement
   (nouveaux doctorants, docteurs à retirer) : `python scripts/fetch_theses.py` puis
   `python scripts/sync_doctorants.py` (aperçu) et `python scripts/sync_doctorants.py --appliquer`.
 - **Flux PubMed** : `scripts/fetch_feeds.py` télécharge les flux des cinq équipes (adresse dans la fiche
