@@ -307,6 +307,10 @@ function setupResearchViews(theses, frise, explorer) {
   }
   followAddress();
   switcher.hidden = !hasTimeline;
+  // The fragment target was hidden while the registry was loading.
+  if (hasTimeline && location.hash === "#" + switcher.id) {
+    switcher.scrollIntoView({ block: "start", behavior: "instant" });
+  }
   // Alternate only while the visitor can see the selector or a figure heading.
   // Never scroll, move focus or rewrite the visitor’s address on an automatic change.
   const overview = switcher.closest(".thx-overview");
