@@ -92,9 +92,77 @@ async function start() {
   const frise = Frise(theses, now, (t) => explorer.show(t));
   explorer.onChange((match) => frise.highlight(match));
   renderFigures(theses, defences);
-  document.querySelector(".thx-overview").hidden = false;
+  document.querySelector(".thx-figures").hidden = false;
   explorer.start();
-  frise.draw();
+  setupResearchViews(theses, frise, explorer);
+}
+
+/** Move between the chronology and the supervision tree, keeping the controls in place. */
+function setupResearchViews(theses, frise, explorer) {
+  const timeline = document.getElementById("frise");
+  const tree = document.getElementById("arbre-hdr");
+  const switcher = document.querySelector(".thx-switch");
+  const toggle = switcher.querySelector("button");
+  const links = [...tree.querySelectorAll(".hdr-teams a")];
+  const panels = [...tree.querySelectorAll(".hdr-team")];
+  const hasTimeline = theses.some(t => t.date);
+  let currentTeam = panels[0].id;
+
+  function chooseTeam(id) {
+    currentTeam = id;
+    for (const panel of panels) panel.hidden = panel.id !== id;
+    for (const link of links) {
+      if (link.hash === "#" + id) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  }
+
+  function showTree(visible, animate) {
+    const active = visible ? tree : timeline;
+    tree.hidden = !visible;
+    timeline.hidden = visible;
+    switcher.querySelector(".thx-view-label").textContent = visible ? "Vue 2 sur 2 · Arbre doctoral" : "Vue 1 sur 2 · Chronologie";
+    toggle.querySelector(".thx-switch-name").textContent = visible ? "Revenir à la frise" : "Voir l’arbre doctoral";
+    toggle.querySelector(".thx-switch-arrow").textContent = visible ? "←" : "→";
+    if (!visible) frise.draw();
+    if (animate && !reduced() && active.animate) {
+      active.animate([{ opacity: 0.1, transform: "translateX(" + (visible ? 30 : -30) + "px)" },
+                      { opacity: 1, transform: "translateX(0)" }],
+                     { duration: 300, easing: "ease-out" });
+    }
+  }
+
+  function followAddress() {
+    const target = location.hash.slice(1);
+    const team = panels.find(panel => panel.id === target);
+    chooseTeam(team ? team.id : currentTeam);
+    showTree(!hasTimeline || Boolean(team) || target === tree.id, false);
+  }
+  followAddress();
+  switcher.hidden = !hasTimeline;
+  window.addEventListener("hashchange", followAddress);
+  toggle.addEventListener("click", () => {
+    const opening = tree.hidden;
+    showTree(opening, true);
+    history.replaceState(null, "", "#" + (opening ? currentTeam : timeline.id));
+  });
+  for (const link of links) {
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      chooseTeam(link.hash.slice(1));
+      history.replaceState(null, "", link.hash);
+    });
+  }
+  tree.addEventListener("click", event => {
+    const link = event.target.closest("a[data-hdr-thesis]");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const thesis = theses.find(t => t.id === link.dataset.hdrThesis);
+    if (!thesis) return;
+    event.preventDefault();
+    explorer.show(thesis);
+    document.querySelector("#these-" + CSS.escape(thesis.id) + " a")?.focus({ preventScroll: true });
+  });
 }
 
 /** Fields used by the filters and the list. */

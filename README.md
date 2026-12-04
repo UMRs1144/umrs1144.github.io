@@ -81,6 +81,8 @@ dans les fichiers de données, pas dans la page.
   il prend celle du premier directeur ou codirecteur identifié dans l’annuaire et rattaché à une équipe.
   Sans rattachement vérifiable, la notice est écartée et la synchronisation ne crée aucune fiche.
   La dernière version complète reste disponible si la source est inaccessible.
+  L’arbre doctoral relie ces notices aux membres dont l’HDR est attestée par une source publique
+  dans `content/hdr.json`. Pour ajouter une habilitation, associer l’identifiant du membre à sa source.
   Pour mettre aussi l’annuaire à jour manuellement
   (nouveaux doctorants, docteurs à retirer) : `python scripts/fetch_theses.py` puis
   `python scripts/sync_doctorants.py` (aperçu) et `python scripts/sync_doctorants.py --appliquer`.

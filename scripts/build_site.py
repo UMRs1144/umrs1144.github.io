@@ -1056,6 +1056,62 @@ def theses_data(members):
     return {"source": data.get("source", ""), "mis_a_jour": data.get("mis_a_jour", ""), "theses": out}
 
 
+def hdr_tree(members, teams, registry):
+    """Relie les HDR sourcées aux notices de thèses par identifiant de membre."""
+    sources = {}
+    for entry in load_json(os.path.join(ROOT, "content", "hdr.json")):
+        for member_id in entry["membres"]:
+            sources[member_id] = entry
+    children = {}
+    for thesis in (registry or {}).get("theses", []):
+        for director_id in {d[1] for d in thesis["directeurs"] if d[1] in sources}:
+            children.setdefault(director_id, []).append(thesis)
+
+    links, panels = [], []
+    for team in teams:
+        number = team["num"]
+        people = sorted((m for m in members if m["id"] in sources and m["equipe"] == str(number)),
+                        key=lambda m: norm(m["nom"]))
+        links.append(f'<a href="#hdr-equipe-{number}" class="t{number}">Équipe {number}</a>')
+        panels.append(f'<section class="hdr-team t{number}" id="hdr-equipe-{number}">'
+                      f'<h3><span>Équipe {number}</span> {esc(team["titre"])}</h3>')
+        if not people:
+            panels.append('<p>Aucune HDR documentée pour cette équipe.</p></section>')
+            continue
+        panels.append('<ul class="hdr-trunk">')
+        first_branch = next((m["id"] for m in people if children.get(m["id"])), None)
+        for m in people:
+            name, source = esc(m["nom_complet"]), sources[m["id"]]
+            rows = sorted(children.get(m["id"], []),
+                          key=lambda t: (t["statut"] != "en cours", norm(t["nom"]), norm(t["prenom"])))
+            count = len(rows)
+            count_text = f'{count} thèse{"s" if count > 1 else ""}' if count else 'Aucune thèse recensée'
+            opened = " open" if m["id"] == first_branch else ""
+            panels.append(f'<li><details{opened}><summary><strong>{name}</strong><span>{count_text}</span></summary>'
+                          f'<div class="hdr-record"><p class="hdr-citations"><a href="{member_url(m)}">Fiche membre</a>'
+                          f' · <a href="{esc(source["url"])}">{esc(source["source"])}</a></p>')
+            if rows:
+                panels.append('<ul class="hdr-leaves">')
+                for t in rows:
+                    ongoing = t["statut"] == "en cours"
+                    date = (t["inscription"] if ongoing else t["soutenance"])[:4]
+                    status = "En cours" if ongoing else "Soutenue"
+                    if date:
+                        status += (" depuis " if ongoing else " en ") + date
+                    if len(t["directeurs"]) > 1:
+                        status += " · codirection"
+                    author = esc((t["prenom"] + " " + t["nom"].upper()).strip())
+                    leaf = "ongoing" if ongoing else "defended"
+                    panels.append(f'<li class="{leaf}"><a href="{esc(t["url"])}" data-hdr-thesis="{esc(t["id"])}">'
+                                  f'<strong>{author}</strong><small>{status}</small><span>{esc(t["titre"])}</span>'
+                                  '</a></li>')
+                panels.append('</ul>')
+            panels.append('</div></details></li>')
+        panels.append('</ul></section>')
+    return ('<nav class="hdr-teams" aria-label="Équipes de l’arbre doctoral">' + "".join(links)
+            + '</nav>\n' + "\n".join(panels))
+
+
 # ------------------------------------------------------------------ members explorer (assets/data/membres.json)
 def member_sites(m):
     """Work sites of a member as separate names, spelled as on the map of the sites (implantations()):
@@ -1374,7 +1430,7 @@ def build():
         "news:en": news_cards(news, english=True),
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil": news_cards(news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
-        "theses:registre": theses_registry(theses),
+        "theses:registre": theses_registry(theses), "theses:hdr": hdr_tree(members, teams, theses),
     }
     for t in teams:
         n = t["num"]
