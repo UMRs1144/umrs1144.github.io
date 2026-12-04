@@ -294,31 +294,72 @@
 .hdr-teams { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.4rem; }
 .hdr-teams a::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--team); }
 .hdr-teams a[aria-current] { border-color: var(--team); background: var(--bg-soft); }
-.hdr-team { scroll-margin-top: 6rem; max-width: 62rem; }
-.hdr-team h3 { font: 600 clamp(1.1rem, 2.2vw, 1.6rem)/1.3 var(--serif); margin: 0; }
-.hdr-team h3 span { display: block; color: var(--team); margin-bottom: .35rem; font: 700 .88rem/1.4 var(--font); }
-.hdr-trunk, .hdr-leaves { list-style: none; padding: 0; margin: 0; }
-.hdr-trunk { margin: 1rem 0 1.6rem .5rem; }
-.hdr-trunk > li, .hdr-leaves > li { position: relative; padding: .35rem 0 .35rem 1.65rem; }
-.hdr-trunk > li::before, .hdr-leaves > li::before { content: ""; position: absolute; inset: 0 auto 0 0; border-left: 1px solid var(--team); }
-.hdr-trunk > li:last-child::before, .hdr-leaves > li:last-child::before { bottom: auto; height: 1.6rem; }
-.hdr-trunk > li::after, .hdr-leaves > li::after { content: ""; position: absolute; left: 0; top: 1.6rem; width: 1.65rem; border-top: 1px solid var(--team); }
-.hdr-trunk summary { display: flex; align-items: center; gap: .55rem 1rem; flex-wrap: wrap; padding: .6rem .9rem; border: 1px solid var(--line); border-left: 3px solid var(--team); border-radius: .4rem; background: var(--surface, var(--bg)); cursor: pointer; }
-.hdr-trunk summary::-webkit-details-marker { display: none; }
-.hdr-trunk summary::after { content: "+"; color: var(--team); margin-left: auto; }
-.hdr-trunk details[open] > summary::after { content: "−"; }
-.hdr-trunk summary span, .hdr-citations, .hdr-note, .hdr-leaves small { color: var(--muted); font-size: .84rem; }
-.hdr-record { margin-left: .9rem; }
-.hdr-citations { margin: .55rem 0; }
-.hdr-leaves a { position: relative; display: block; padding: .5rem .75rem; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-.hdr-leaves a:hover strong { text-decoration: underline; }
-.hdr-leaves a::before { content: ""; position: absolute; top: 1rem; left: -.23rem; width: .4rem; height: .4rem; border: 1px solid var(--team); border-radius: 50%; background: var(--bg); }
-.hdr-leaves .defended a::before { border-radius: 0; transform: rotate(45deg); background: var(--team); }
-.hdr-leaves small { display: inline-block; margin-left: .6rem; }
-.hdr-leaves a span { display: block; font-size: .9rem; color: var(--ink-soft); }
-.hdr-note { max-width: 80ch; }
-@media (max-width: 520px) {
-  .hdr-trunk > li, .hdr-leaves > li { padding-left: .85rem; }
-  .hdr-trunk > li::after, .hdr-leaves > li::after { width: .85rem; }
-  .hdr-trunk summary { gap: .25rem .55rem; }
+/* A botanical plate. The labels stay in document flow; the drawing follows their positions. */
+.hdr-team {
+  --paper: color-mix(in srgb, var(--cream) 48%, var(--bg));
+  --wood: color-mix(in srgb, var(--team) 43%, #67503c);
+  --foliage: color-mix(in srgb, var(--team) 29%, #83865c);
+  --bud: color-mix(in srgb, var(--team) 80%, #a34a24);
+  scroll-margin-top: 6rem; margin-bottom: 1.1rem; border: 1px solid var(--line); border-radius: 1rem;
+  overflow: clip; background: var(--paper);
+}
+html[data-theme=dark] .hdr-team {
+  --paper: var(--surface); --wood: color-mix(in srgb, var(--team) 35%, #baa082);
+  --foliage: color-mix(in srgb, var(--team) 30%, #9fba86);
+}
+.hdr-caption { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem;
+  flex-wrap: wrap; padding: 1.25rem clamp(1rem, 3vw, 2.4rem); border-bottom: 1px solid var(--line); }
+.hdr-caption h3 { max-width: 39ch; margin: 0; color: var(--navy); font: 500 clamp(1.15rem, 2.2vw, 1.6rem)/1.2 var(--serif); text-wrap: balance; }
+.hdr-caption h3 span { display: block; color: var(--team); font: 680 .8rem/1.5 var(--font); margin-bottom: .35rem; }
+.hdr-stages { display: inline-flex; gap: .2rem; padding: .2rem; border-radius: 2rem; background: var(--bg); border: 1px solid var(--line); }
+.hdr-stages button { appearance: none; border: 0; background: transparent; padding: .48rem .7rem; border-radius: inherit;
+  color: var(--muted); font: 620 .9rem/1.4 var(--font); cursor: pointer; }
+.hdr-stages b { font-size: .82rem; padding-left: .22rem; }
+.hdr-stages [aria-pressed=true] { color: white; background: var(--team); }
+html[data-theme=dark] .hdr-stages [aria-pressed=true] { color: var(--bg); }
+.hdr-specimen { isolation: isolate; position: relative; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--foliage) 8%, transparent), transparent 68%); }
+.hdr-specimen > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+.hdr-crown, .hdr-bough ul, .hdr-directory ul { list-style: none; margin: 0; padding: 0; }
+.hdr-crown {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start;
+  gap: 1.1rem clamp(8rem, 23%, 16rem); padding: 6.6rem clamp(1rem, 5%, 4rem) 4.5rem;
+}
+.hdr-bough { min-width: 0; }
+.hdr-bough:nth-child(odd) { text-align: right; }
+.hdr-bough:nth-child(even) { margin-top: 1.55rem; }
+.hdr-bough h4 { font: 600 clamp(1.1rem, 2vw, 1.55rem)/1.14 var(--serif); margin: 0 0 .45rem; color: var(--navy); }
+.hdr-bough a { color: inherit; text-decoration: none; overflow-wrap: anywhere; position: relative; display: block; }
+.hdr-bough a:hover span, .hdr-bough h4 a:hover { text-decoration: underline; text-underline-offset: .17em; }
+.hdr-bough h4 a { padding: .15rem 1rem; }
+.hdr-joint, .hdr-bud { position: absolute; top: .7rem; }
+.hdr-joint { width: .44rem; height: .44rem; border: 1px solid var(--wood); background: var(--paper); border-radius: 50%; left: -.22rem; }
+.hdr-bud { left: -.33rem; width: .72rem; height: .47rem; border-radius: 90% 0 90% 0; transform: rotate(-20deg);
+  background: var(--bud); border: 1px solid var(--bud); }
+[data-stage=soutenues] .hdr-bud { background: var(--paper); }
+.hdr-bough:nth-child(odd) .hdr-joint { left: auto; right: -.22rem; }
+.hdr-bough:nth-child(odd) .hdr-bud { left: auto; right: -.33rem; transform: scaleX(-1) rotate(-20deg); }
+.hdr-bough ul { margin: 0 1.45rem; }
+.hdr-bough li a { padding: .18rem .88rem .35rem; line-height: 1.23; }
+.hdr-bough li span { color: var(--ink); font-size: 1rem; font-weight: 580; }
+.hdr-bough li small { display: block; margin-top: .13rem; font-size: .8rem; color: var(--muted); }
+.hdr-stage-title, .hdr-empty { margin: 0; padding: 1rem 1.5rem; }
+.hdr-team:has(.hdr-stages:not([hidden])) .hdr-stage-title { position:absolute; width:1px; height:1px; padding:0; clip-path:inset(50%); overflow:hidden; }
+.hdr-directory { border-top: 1px solid var(--line); padding: 0 clamp(1rem, 3vw, 2.4rem); background: var(--bg); }
+.hdr-directory summary { cursor: pointer; padding: .8rem 0; font-weight: 640; color: var(--ink-soft); }
+.hdr-directory summary span { font-size: .84rem; color: var(--muted); padding-left: .8rem; font-weight: 480; }
+.hdr-directory ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .8rem 2rem; margin: .25rem 0 1.2rem; }
+.hdr-directory li a { display: block; width: fit-content; }
+.hdr-directory li a + a { font-size: .84rem; color: var(--muted); }
+.hdr-note { max-width: 85ch; font-size: .88rem; color: var(--muted); }
+@media (max-width: 650px) {
+  .hdr-crown { grid-template-columns: minmax(0,1fr); gap: 1rem; padding: 5.6rem .3rem 3.8rem clamp(4.2rem, 21vw, 7.4rem); }
+  .hdr-bough:nth-child(n) { margin: 0; text-align: left; }
+  .hdr-bough:nth-child(n) .hdr-joint { right: auto; left: -.22rem; }
+  .hdr-bough:nth-child(n) .hdr-bud { right: auto; left: -.33rem; transform: rotate(-20deg); }
+  .hdr-bough ul { margin-right: 0; }
+  .hdr-caption { gap: .85rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hdr-specimen:not([hidden]) .hdr-crown { animation: hdr-appear .3s ease-out; }
+  @keyframes hdr-appear { from { opacity: .35; } to { opacity: 1; } }
 }

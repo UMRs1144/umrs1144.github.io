@@ -46,6 +46,12 @@ function el(tag, cls, text) {
   if (text !== undefined && text !== null) { e.textContent = text; }
   return e;
 }
+function svg(tag, attributes, parent) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  if (parent) parent.appendChild(node);
+  return node;
+}
 function button(cls, text) { const b = el("button", cls, text); b.type = "button"; return b; }
 /** Lower case, accents removed: "Déclèves" -> "decleves". */
 function fold(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -97,6 +103,127 @@ async function start() {
   setupResearchViews(theses, frise, explorer);
 }
 
+/** Draw the timber behind the HTML labels. A point on the drawing always uses the
+ * actual text position, including after line wrapping, zoom or a font change. */
+function drawDoctoralTree(plate) {
+  const boughs = [...plate.querySelectorAll(".hdr-bough")];
+  const box = plate.getBoundingClientRect();
+  if (!box.width || !box.height || !boughs.length) return;
+  const w = box.width, h = box.height;
+  const narrow = matchMedia("(max-width: 650px)").matches;
+  const axis = narrow ? Math.min(w * .085, 39) : w * .5;
+  const base = h - (narrow ? 22 : 32);
+  const xAt = y => axis + (narrow ? 6 : 12) * Math.sin(2.8 * Math.PI * y / base - .8) + (narrow ? 1.8 : 3.5) * Math.sin(y / 51);
+  const point = node => {
+    const rect = node.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2 - box.left, y: rect.top + rect.height / 2 - box.top };
+  };
+  const art = svg("svg", { viewBox: `0 0 ${w} ${h}`, "aria-hidden": "true", focusable: "false",
+    fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const ink = "var(--wood)", green = "var(--foliage)";
+  const path = (d, attrs = {}, parent = art) => svg("path", { d, stroke: ink, ...attrs }, parent);
+
+  // Lanceolate blades with a midrib and two pairs of oblique veins.
+  function blade(x, y, angle, size, tint) {
+    const leaf = svg("g", { transform: `translate(${x} ${y}) rotate(${angle}) scale(${size / 24})` }, art);
+    path("M0 0 Q7 -9 24 -3 Q14 6 0 0Z", { fill: green, "fill-opacity": tint, stroke: green, "stroke-width": .65 }, leaf);
+    path("M1 0 Q12 -2 23 -3 M8 -1 L10 -4 M12 -1.6 L15 1 M15 -2 L17 -4", { stroke: green, "stroke-width": .55 }, leaf);
+  }
+  // Slim peripheral shoots, drawn in the open space between the trunk and the names.
+  function shoot(x, y, reach, rise, pairs) {
+    const sign = Math.sign(reach);
+    const stem = t => ({ x: x + reach * t, y: y - rise * (1.45 * t - .45 * t * t) });
+    path(`M${x} ${y} Q${x+reach/2} ${y-rise*.72} ${x+reach} ${y-rise}`, { stroke: green, "stroke-width": 1.15 });
+    for (let i = 0; i < pairs; i++) {
+      const t = (i + 1) / (pairs + 1);
+      const a = stem(t), b = stem(t + .06);
+      const size = Math.min(narrow ? 19 : 32, Math.max(10, Math.abs(reach) * .55)) * (1.16 - .43*t);
+      blade(a.x, a.y, sign > 0 ? -61 : -122, size, .38 + t*.23);
+      blade(b.x, b.y, sign > 0 ? 15 : 166, size*.82, .25 + t*.15);
+    }
+    const tip = stem(1);
+    blade(tip.x, tip.y, sign > 0 ? -30 : -149, Math.min(26, Math.max(11, Math.abs(reach)*.36)), .4);
+  }
+
+  // A continuous tapered silhouette with a slightly winding spine and a flared foot.
+  const top = narrow ? 64 : 57;
+  const edges = [[], []];
+  for (let i = 0; i <= 50; i++) {
+    const f = i / 50, y = top + (base - top) * f;
+    const r = 1.1 + (narrow ? 3.6 : 7)*f + (narrow ? 4.5 : 10)*Math.pow(f, 18);
+    edges[0].push([xAt(y)-r, y]);
+    edges[1].push([xAt(y)+r, y]);
+  }
+  const outline = edges[0].concat(edges[1].reverse());
+  path("M" + outline.map(p => p.join(" ")).join(" L") + "Z", { fill: ink, stroke: "none" });
+  for (const side of [-1, 1]) {
+    const foot = xAt(base), spread = side * (narrow ? 19 : 49);
+    path(`M${foot} ${base-20} Q${foot+spread*.18} ${base-1} ${foot+spread*.55} ${base+2} T${foot+spread} ${base+9}
+           Q${foot+spread*.7} ${base+5} ${foot+spread*.5} ${base+5} T${foot} ${base-1}Z`, { fill: ink, "stroke-width": .6 });
+    path(`M${foot+side*2} ${base-6} q${spread*.08} 10 ${spread*.25} 13
+           t${spread*.22} 10 m${-spread*.19} -9 q${-spread*.05} 5 ${spread*.02} 12`, { "stroke-width": 1.15 });
+    path(`M${foot+spread*.36} ${base+1} q${spread*.17} 6 ${spread*.36} 11`, { "stroke-width": .75 });
+  }
+  // Split the crown into sprays of unequal length, like a pressed specimen.
+  function spray(x, y, reach, rise) {
+    shoot(x, y, reach, rise, 4);
+    shoot(x + reach*.30, y - rise*.395, reach*.34, rise*.93, 2);
+    shoot(x + reach*.59, y - rise*.70, reach*.41, -rise*.10, 2);
+  }
+  if (narrow) {
+    spray(xAt(top+13), top+13, Math.min(85, w*.28), 36);
+    shoot(xAt(top), top+2, 20, 40, 3);
+    shoot(xAt(top+12), top+12, -14, 37, 2);
+  } else {
+    spray(xAt(top), top, 51, 26);
+    spray(xAt(top+34), top+34, -86, 39);
+    shoot(xAt(top+5), top+5, -17, 35, 3);
+    shoot(xAt(top+48), top+48, 73, 21, 3);
+  }
+  // Fine striations follow the same spine as the silhouette and fade at the tip.
+  for (const side of [-1, 1]) {
+    const barkLine = [];
+    for (let i=0; i<=32; i++) {
+      const f=i/32, y=base-(base-top)*(.07+.67*f);
+      barkLine.push([xAt(y) + side*(1-f)*(narrow ? 2.2 : 4.5), y].join(" "));
+    }
+    path("M"+barkLine.join(" L"), { stroke:"var(--paper)", "stroke-width":.8, opacity:.48 });
+  }
+
+  for (const [i, bough] of boughs.entries()) {
+    const end = point(bough.querySelector(".hdr-joint"));
+    const sign = end.x > axis ? 1 : -1;
+    const startY = Math.min(base-9, end.y + (narrow ? 44 : 64) + (i%3)*5);
+    const startX = xAt(startY), dx = end.x - startX;
+    const c1 = startX + dx * .2, c2 = end.x - dx * .30;
+    const bark = narrow ? 4 : 7;
+    path(`M${startX} ${startY+bark} C${c1} ${startY-8} ${c2} ${end.y+2} ${end.x} ${end.y}
+           C${c2} ${end.y-4} ${c1} ${startY-20} ${startX} ${startY-bark}Z`, { fill: ink, "stroke-width": .6 });
+    // The branch midpoint is a point on the cubic, keeping the foliage attached.
+    const midX = (startX + 3*c1 + 3*c2 + end.x) / 8;
+    const midY = (4*startY + 4*end.y - 42) / 8;
+    if (narrow) {
+      shoot(midX, midY, dx*.17, 24+(i%3)*4, 2);
+      shoot(xAt(startY), startY, -Math.min(14, axis*.4), 20+(i%2)*9, 2);
+    } else {
+      spray(midX, midY, dx*.29, 33+(i%3)*5);
+      spray(xAt(startY+13), startY+13, dx*(.44+(i%3)*.06), 12+(i%2)*8);
+    }
+
+    const buds = [...bough.querySelectorAll(".hdr-bud")].map(point);
+    const fork = end.x - sign * 2;
+    const last = buds[buds.length-1];
+    path(`M${end.x} ${end.y+3} Q${fork} ${end.y+12} ${fork} ${(end.y+last.y)/2}
+           T${fork+sign*3} ${last.y-7} Q${fork+sign*6} ${last.y} ${last.x} ${last.y}`, { "stroke-width": 1.15 });
+    for (const bud of buds.slice(0,-1)) {
+      path(`M${fork} ${bud.y-10} Q${fork+sign*3} ${bud.y} ${bud.x} ${bud.y}`, { "stroke-width": 1 });
+    }
+  }
+  const previous = plate.querySelector(":scope > svg");
+  if (previous) previous.replaceWith(art);
+  else plate.prepend(art);
+}
+
 /** Move between the chronology and the supervision tree, keeping the controls in place. */
 function setupResearchViews(theses, frise, explorer) {
   const timeline = document.getElementById("frise");
@@ -108,8 +235,45 @@ function setupResearchViews(theses, frise, explorer) {
   const hasTimeline = theses.some(t => t.date);
   let currentTeam = panels[0].id;
 
+  let stage = "cours", drawFrame;
+  function scheduleDrawing() {
+    cancelAnimationFrame(drawFrame);
+    drawFrame = requestAnimationFrame(() => {
+      if (tree.hidden) return;
+      const plate = tree.querySelector(".hdr-team:not([hidden]) .hdr-specimen:not([hidden])");
+      if (plate) drawDoctoralTree(plate);
+    });
+  }
+  function chooseStage() {
+    for (const panel of panels) {
+      panel.querySelector(".hdr-stages").hidden = false;
+      for (const plate of panel.querySelectorAll(".hdr-specimen")) plate.hidden = plate.dataset.stage !== stage;
+      for (const button of panel.querySelectorAll(".hdr-stages button")) {
+        const target = document.getElementById(button.getAttribute("aria-controls"));
+        button.setAttribute("aria-pressed", String(!target.hidden));
+      }
+    }
+    scheduleDrawing();
+  }
+  tree.addEventListener("click", event => {
+    const button = event.target.closest(".hdr-stages button");
+    if (button) {
+      stage = document.getElementById(button.getAttribute("aria-controls")).dataset.stage;
+      chooseStage();
+    }
+  });
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(scheduleDrawing);
+    for (const plate of tree.querySelectorAll(".hdr-specimen")) observer.observe(plate);
+  } else {
+    window.addEventListener("resize", scheduleDrawing);
+  }
+  document.fonts?.ready.then(scheduleDrawing);
+  chooseStage();
+
   function chooseTeam(id) {
     currentTeam = id;
+    scheduleDrawing();
     for (const panel of panels) panel.hidden = panel.id !== id;
     for (const link of links) {
       if (link.hash === "#" + id) link.setAttribute("aria-current", "true");
@@ -125,6 +289,7 @@ function setupResearchViews(theses, frise, explorer) {
     toggle.querySelector(".thx-switch-name").textContent = visible ? "Revenir à la frise" : "Voir l’arbre doctoral";
     toggle.querySelector(".thx-switch-arrow").textContent = visible ? "←" : "→";
     if (!visible) frise.draw();
+    else scheduleDrawing();
     if (animate && !reduced() && active.animate) {
       active.animate([{ opacity: 0.1, transform: "translateX(" + (visible ? 30 : -30) + "px)" },
                       { opacity: 1, transform: "translateX(0)" }],
@@ -344,12 +509,6 @@ function Frise(theses, now, onPick) {
   const nav = figure.querySelector(".thx-scroll-nav");
   const earlier = nav.querySelector(".thx-earlier"), later = nav.querySelector(".thx-later");
   let previousWidth = 0, labelWidth = 0, tickPositions = [], last = null;
-
-  function svg(tag, attributes) {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, value));
-    return node;
-  }
 
   function laneLabel(team) {
     const label = el("div", "thx-lane-label");
