@@ -589,7 +589,10 @@ function Explorer(theses, defences, now, updated) {
     if (state.n !== d.n) { p.set("n", String(state.n)); }
     if (state.page > 1) { p.set("page", String(state.page)); }
     const url = location.pathname + (p.toString() ? "?" + p.toString() : "");
-    if (url !== location.pathname + location.search) { history[push ? "pushState" : "replaceState"](null, "", url); }
+    if (url !== location.pathname + location.search) {
+      const view = /^#(?:arbre-hdr|hdr-equipe-[1-5]|frise)$/.test(location.hash) ? location.hash : "";
+      history[push ? "pushState" : "replaceState"](null, "", url + view);
+    }
   }
 
   // ---- filtering ----
