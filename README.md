@@ -83,6 +83,11 @@ dans les fichiers de données, pas dans la page.
   La dernière version complète reste disponible si la source est inaccessible.
   L’arbre doctoral relie ces notices aux membres dont l’HDR est attestée par une source publique
   dans `content/hdr.json`. Pour ajouter une habilitation, associer l’identifiant du membre à sa source.
+  Les soutenances déjà tenues et confirmées par l’unité sont consignées dans `content/soutenances-confirmees.json`
+  avec la date réelle, le titre, les encadrants et l’identifiant ABES ou un identifiant local préfixé par `unite-`.
+  La construction rapproche ces confirmations des notices nationales et alimente la frise et l’arbre avec le même statut.
+  Une arrivée annoncée est rattachée à l’identifiant de son encadrant dans `direction_prevue` et apparaît séparément
+  des inscriptions dans l’arbre jusqu’à l’identification de la notice de thèse.
   Pour mettre aussi l’annuaire à jour manuellement
   (nouveaux doctorants, docteurs à retirer) : `python scripts/fetch_theses.py` puis
   `python scripts/sync_doctorants.py` (aperçu) et `python scripts/sync_doctorants.py --appliquer`.

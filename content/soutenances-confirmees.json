@@ -1,0 +1,32 @@
+[
+  {
+    "id": "s378363",
+    "prenom": "Johanna",
+    "nom": "Thurin",
+    "titre": "Caractérisation des effets moléculaires des régulateurs de l’humeur sur l’homéostasie des télomères dans le trouble bipolaire",
+    "directeurs": [
+      {
+        "prenom": "Cynthia",
+        "nom": "Marie-claire"
+      }
+    ],
+    "soutenance": "2026-12-04"
+  },
+  {
+    "id": "unite-pauline-thiebot",
+    "prenom": "Pauline",
+    "nom": "Thiebot",
+    "titre": "Identification des profils de consommation de cannabinoïdes par une approche toxicologique métabolomique",
+    "directeurs": [
+      {
+        "prenom": "Laurence",
+        "nom": "Labat"
+      },
+      {
+        "prenom": "Pascal",
+        "nom": "Houzé"
+      }
+    ],
+    "soutenance": "2026-12-02"
+  }
+]

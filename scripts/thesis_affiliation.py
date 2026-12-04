@@ -26,7 +26,7 @@ class ThesisDirectory:
                 self.thesis_urls[url] = member if url not in self.thesis_urls else None
             key = name_key(member)
             if all(key):
-                names = self.students if member.get("categorie") == "doctorant" else self.staff
+                names = self.students if member.get("categorie") in ("doctorant", "doctorat-annonce") else self.staff
                 # A homonym requires more evidence than the name alone.
                 names[key] = member if key not in names else None
 
@@ -34,7 +34,12 @@ class ThesisDirectory:
         url = thesis.get("url")
         if url in self.thesis_urls:
             return self.thesis_urls[url]
-        return self.students.get(name_key(thesis))
+        member = self.students.get(name_key(thesis))
+        if member and member.get("categorie") == "doctorat-annonce":
+            supervisors = [self.supervisor(d) for d in thesis.get("directeurs", [])]
+            if not any(d and d["id"] == member["direction_prevue"] for d in supervisors):
+                return None
+        return member
 
     def supervisor(self, person):
         key = name_key(person)

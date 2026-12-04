@@ -16,7 +16,9 @@ Validation: if a content file is invalid (missing title, wrong date...), the scr
 with an explicit message and a non-zero exit code, so the publication is cancelled and
 the live site stays as it was. Standard library only.
 """
-from thesis_affiliation import ThesisDirectory
+from thesis_affiliation import ThesisDirectory, name_key
+
+from datetime import date
 
 import glob
 import hashlib
@@ -41,6 +43,7 @@ EVENT_HINT = "evenement"
 
 CATEGORIES = {   # member category -> label (directory filters use the keys)
     "permanent": "Personnel permanent", "non-permanent": "Personnel non permanent",
+    "these-soutenue": "Thèse soutenue", "doctorat-annonce": "Arrivée en doctorat annoncée",
     "doctorant": "Doctorat en cours", "postdoc": "Post-doctorat", "etudiant": "Étudiant ou étudiante",
 }
 # Groups of the team sidebar, in display order: key -> (singular label, plural label).
@@ -50,6 +53,8 @@ TEAM_ROLES = {
     "chercheur": ("Chercheur", "Chercheurs"),
     "enseignant-chercheur": ("Enseignant-chercheur", "Enseignants-chercheurs"),
     "praticien": ("Praticien hospitalier", "Praticiens hospitaliers"),
+    "these-soutenue": ("Thèse soutenue", "Thèses soutenues"),
+    "doctorat-annonce": ("Arrivée en doctorat annoncée", "Arrivées en doctorat annoncées"),
     "doctorant": ("Doctorant", "Doctorants"),
     "etudiant": ("Étudiant", "Étudiants"),
     "ingenieur-technicien": ("Technicien ou ingénieur", "Techniciens et ingénieurs"),
@@ -341,6 +346,11 @@ def load_members():
         m["doc"] = m["categorie"] in ("doctorant", "postdoc")
         m["nom_complet"] = ("%s %s" % (m["prenom"], m["nom"])).strip()
         members.append(m)
+    by_id = {m["id"]: m for m in members}
+    for m in members:
+        if m["categorie"] == "doctorat-annonce" and (m.get("direction_prevue") not in by_id
+                or by_id[m["direction_prevue"]]["equipe"] != m["equipe"]):
+            raise ContentError("Direction de doctorat annoncée à vérifier : " + m["id"])
     members.sort(key=lambda m: (norm(m["nom"]), norm(m["prenom"])))
     return members
 
@@ -528,7 +538,7 @@ def team_role(m):
         return m["role_equipe"]
     if m["equipe"] and re.search(r"co-direction de l'équipe %s\b" % re.escape(m["equipe"]), m["fonction"], re.I):
         return "chef"
-    if m["categorie"] in ("doctorant", "etudiant"):
+    if m["categorie"] in ("doctorant", "doctorat-annonce", "these-soutenue", "etudiant"):
         return m["categorie"]
     g = m["grade"].upper().replace(" ", "")
     if g.startswith(("DR", "CR")) or g == "POSTDOC":
@@ -988,21 +998,54 @@ def theses_registry(data):
         if t["membre"]:
             name = '<a href="membres/%s.html">%s</a>' % (esc(t["membre"]), name)
         sup = ", ".join(d[0] for d in t["directeurs"])
-        return ('<li>%s<div><p class="these-who">%s%s</p><p class="these-title">%s</p><p class="these-meta">%s%s · <a href="%s">theses.fr</a></p></div></li>'
-                % ('<span class="these-date">%s</span>' % when, name,
+        source = f'<a href="{esc(t["url"])}">theses.fr</a>' if t["url"] else ""
+        if t.get("confirmation_unite"):
+            source = "Soutenance confirmée par l’unité" + (" · " + source if source else "")
+        return ('<li id="notice-%s">%s<div><p class="these-who">%s%s</p><p class="these-title">%s</p><p class="these-meta">%s · %s</p></div></li>'
+                % (esc(t["id"]), '<span class="these-date">%s</span>' % when, name,
                    ' <span class="team-chip t%s">Équipe %s</span>' % (team, team) if team else "", esc(t["titre"]),
-                   "Direction : %s" % esc(sup) if sup else "", "", esc(t["url"])))
+                   "Direction : %s" % esc(sup) if sup else "", source))
     ongoing = sorted([t for t in data["theses"] if t["statut"] == "en cours"], key=lambda t: t["inscription"], reverse=True)
     defended = sorted([t for t in data["theses"] if t["statut"] == "soutenue" and t["soutenance"] >= "2019"],
                       key=lambda t: t["soutenance"], reverse=True)
     return ('<p class="note">D\'après <a href="https://theses.fr/">theses.fr</a>, le registre national des thèses (ABES), '
-            'dernière mise à jour : %s.</p>\n'
+            'dernière mise à jour du registre : %s. Les soutenances confirmées par l’unité le complètent.</p>\n'
             '<h2 id="theses-en-cours" style="margin-top:1rem">Thèses en cours <span class="count">(%d)</span></h2>\n'
             '<ul class="these-list">%s</ul>\n'
             '<h2 id="theses-soutenues">Thèses soutenues depuis 2019 <span class="count">(%d)</span></h2>\n<ul class="these-list">%s</ul>'
             % (fr(data.get("mis_a_jour", "")[:10]), len(ongoing),
                "".join(item(t, "Depuis " + fr(t["inscription"])[3:] if t["inscription"] else "") for t in ongoing),
                len(defended), "".join(item(t, fr(t["soutenance"])) for t in defended)))
+
+
+def confirmed_defences(records, confirmations, directory):
+    """Combine unit confirmations with ABES. The definitive national record takes priority."""
+    def supervisor_key(person):
+        member = directory.supervisor(person)
+        return member["id"] if member else name_key(person)
+
+    records = list(records)
+    for notice in confirmations:
+        if not directory.team(notice):
+            raise ContentError("Soutenance sans rattachement : " + notice["id"])
+        date.fromisoformat(notice["soutenance"])
+        supervisors = {supervisor_key(d) for d in notice["directeurs"]}
+        matches = [t for t in records if t["id"] == notice["id"] or
+                   (name_key(t) == name_key(notice)
+                    and (t["soutenance"] == notice["soutenance"] or norm(t["titre"]) == norm(notice["titre"]))
+                    and any(supervisor_key(d) in supervisors for d in t["directeurs"]))]
+        final = [t for t in matches if t["statut"] == "soutenue" and t["soutenance"]]
+        if len(final) > 1 or (not final and len(matches) > 1):
+            raise ContentError("Plusieurs notices candidates pour " + notice["id"])
+        if final:
+            result = final[0]
+        else:
+            base = matches[0] if matches else dict(notice, inscription="", etablissement="",
+                     url="https://theses.fr/" + notice["id"] if not notice["id"].startswith("unite-") else "")
+            result = dict(base, statut="soutenue", soutenance=notice["soutenance"], confirmation_unite=True)
+        records = [t for t in records if t not in matches]
+        records.append(result)
+    return records
 
 
 def theses_data(members):
@@ -1014,7 +1057,8 @@ def theses_data(members):
         return None
     data = load_json(path)
     directory = ThesisDirectory(members)
-    eligible = [(t, directory.team(t)) for t in data["theses"]]
+    records = confirmed_defences(data["theses"], load_json(os.path.join(ROOT, "content", "soutenances-confirmees.json")), directory)
+    eligible = [(t, directory.team(t)) for t in records]
     eligible = [(t, team) for t, team in eligible if team]
     staff = {}                                     # supervisor -> member of the unit, looked up once
 
@@ -1052,32 +1096,39 @@ def theses_data(members):
         out.append({"id": t["id"], "prenom": t["prenom"], "nom": t["nom"], "statut": t["statut"],
                     "inscription": t["inscription"], "soutenance": t["soutenance"], "titre": t["titre"],
                     "etablissement": t["etablissement"], "url": t["url"], "equipe": int(team),
-                    "membre": m["id"] if m else "", "directeurs": directors})
-    return {"source": data.get("source", ""), "mis_a_jour": data.get("mis_a_jour", ""), "theses": out}
+                    "membre": m["id"] if m else "", "directeurs": directors,
+                    **({"confirmation_unite": True} if t.get("confirmation_unite") else {})})
+    return {"source": "theses.fr (ABES) et soutenances confirmées par l’unité",
+            "mis_a_jour": data.get("mis_a_jour", ""), "theses": out}
 
 
-def hdr_canopy(people, children, number, ongoing):
+def hdr_canopy(people, children, number, ongoing, incoming=()):
     """Les branches montrent les directions. Les totaux comptent les thèses distinctes."""
     mode = "cours" if ongoing else "soutenues"
     branches, ids = [], set()
     for member in people:
         theses = sorted((t for t in children.get(member["id"], []) if (t["statut"] == "en cours") == ongoing),
                         key=lambda t: (norm(t["nom"]), norm(t["prenom"])))
-        if not theses:
-            continue
         leaves = []
         for t in theses:
             ids.add(t["id"])
             year = (t["inscription"] if ongoing else t["soutenance"])[:4]
             status = "En cours" if ongoing else "Soutenue"
             if year:
-                status += (" depuis " if ongoing else " en ") + year
+                status += " depuis " + year if ongoing else " le " + "/".join(reversed(t["soutenance"].split("-")))
             if len(t["directeurs"]) > 1:
                 status += " · codirection"
             author = esc((t["prenom"] + " " + t["nom"]).strip())
             subject = f'<em class="hdr-subject">{esc(t["titre"])}</em>' if ongoing else ""
-            leaves.append(f'<li><a href="{esc(t["url"])}" data-hdr-thesis="{esc(t["id"])}" title="{esc(t["titre"])}">'
+            target = t["url"] or "#notice-" + t["id"]
+            leaves.append(f'<li><a href="{esc(target)}" data-hdr-thesis="{esc(t["id"])}" title="{esc(t["titre"])}">'
                           f'<i class="hdr-bud" aria-hidden="true"></i><span>{author}</span><small>{status}</small>{subject}</a></li>')
+        for student in incoming:
+            if student["direction_prevue"] == member["id"]:
+                leaves.append(f'<li class="hdr-expected"><a href="{member_url(student)}"><i class="hdr-bud" aria-hidden="true"></i>'
+                              f'<span>{esc(student["prenom"])} {esc(student["nom"])}</span><small>Arrivée en doctorat annoncée</small></a></li>')
+        if not leaves:
+            continue
         branches.append(f'<li class="hdr-bough"><h4><a href="{member_url(member)}"><i class="hdr-joint" aria-hidden="true"></i>'
                         f'{esc(member["prenom"])} {esc(member["nom"])}</a></h4><ul>{"".join(leaves)}</ul></li>')
     body = ('<ul class="hdr-crown">' + "".join(branches) + '</ul>' if branches
@@ -1104,7 +1155,8 @@ def hdr_tree(members, teams, registry):
         people = sorted((m for m in members if m["id"] in sources and m["equipe"] == str(number)),
                         key=lambda m: norm(m["nom"]))
         links.append(f'<a href="#hdr-equipe-{number}" class="t{number}">Équipe {number}</a>')
-        live, canopy = hdr_canopy(people, children, number, True)
+        incoming = [m for m in members if m["categorie"] == "doctorat-annonce" and m["equipe"] == str(number)]
+        live, canopy = hdr_canopy(people, children, number, True, incoming)
         past, archive = hdr_canopy(people, children, number, False)
         directory = []
         for member in people:
@@ -1313,6 +1365,10 @@ def member_main(m, teams, members, feeds, orcid_records):
         buttons.append('<a class="btn btn-outline" href="%s">%sFiche theses.fr</a>' % (esc(m["these_url"]), SVG % INTRANET_ICONS["livre"]))
     pubs = [a for a in feeds if any(is_author(m, au) for au in a.get("auteurs", []))][:6]
     body = []
+    if m["categorie"] == "doctorat-annonce":
+        supervisor = next(d for d in members if d["id"] == m["direction_prevue"])
+        body.append(f'<h2>Projet de doctorat</h2><p>Arrivée annoncée dans l’équipe {esc(m["equipe"])} sous la direction de '
+                    f'<a href="{member_url(supervisor)}">{esc(supervisor["nom_complet"])}</a>.</p>')
     if m["presentation"]:
         body.append('<h2 style="margin-top:0">Présentation</h2>\n%s' % md(m["presentation"]))
     if m["fonction"].startswith("Thèse : "):
@@ -1427,6 +1483,19 @@ def build():
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
     theses = theses_data(members)
+    # Render doctoral status from the same notices as the two figures; keep the editorial profile.
+    by_member = {m["id"]: m for m in members}
+    notices = (theses or {}).get("theses", [])
+    enrolled = {t["membre"] for t in notices if t["statut"] == "en cours"}
+    for t in notices:
+        m = by_member.get(t["membre"])
+        if not m:
+            continue
+        if t["statut"] == "soutenue" and m["categorie"] in ("doctorant", "doctorat-annonce") and m["id"] not in enrolled:
+            m.update(categorie="these-soutenue", doc=False)
+        elif t["statut"] == "en cours" and m["categorie"] == "doctorat-annonce":
+            m.update(categorie="doctorant", doc=True, these_url=t["url"], fonction="Thèse : " + t["titre"],
+                     direction_these=", ".join(d[0] for d in t["directeurs"]))
     blocks = {
         "agenda": read("partials/agenda.html").strip(),
         "don:equipes": "\n".join(

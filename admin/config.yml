@@ -62,6 +62,7 @@ collections:
         options:
           - { label: "Personnel permanent", value: "permanent" }
           - { label: "Personnel non permanent", value: "non-permanent" }
+          - { label: "Arrivée en doctorat annoncée", value: "doctorat-annonce" }
           - { label: "Doctorant ou doctorante", value: "doctorant" }
           - { label: "Post-doctorant ou post-doctorante", value: "postdoc" }
           - { label: "Étudiant ou étudiante (master, stage)", value: "etudiant" }
@@ -102,6 +103,7 @@ collections:
         hint: "Utilisée par le bouton « Contacter ». Vide : le bouton mène à la page Contact de l'unité."
       - { name: photo, label: Photo, widget: image, required: false, hint: "Portrait vertical (format 4/5), au moins 600 px de haut. Uniquement avec l'accord de la personne." }
       - { name: presentation, label: "Présentation (page du membre)", widget: markdown, required: false }
+      - { name: direction_prevue, label: "Encadrant d’une arrivée annoncée", widget: relation, collection: membres, search_fields: [nom, prenom], display_fields: [prenom, nom], value_field: "{{slug}}", required: false }
       - { name: direction_these, label: "Direction de thèse (doctorants)", widget: string, required: false }
       - { name: these_url, label: "Fiche theses.fr (doctorants)", widget: string, required: false, hint: "Ex. https://theses.fr/s369184" }
 

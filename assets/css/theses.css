@@ -372,3 +372,5 @@ html[data-theme=dark] .hdr-stages [aria-pressed=true] { color: var(--bg); }
 @media (max-width: 650px) {
   .hdr-bough:nth-child(n) .hdr-subject { margin-left: 0; }
 }
+
+.hdr-expected .hdr-bud { background: var(--paper); border-style: dashed; }

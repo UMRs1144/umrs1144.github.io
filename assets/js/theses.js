@@ -355,7 +355,7 @@ function upcomingDefences(theses, now) {
       const who = title.replace(/^Soutenance de /, "");
       const thesis = byName.get(fold(who)) || null;
       return { date, who, topic, room, thesis };
-    });
+    }).filter(def => def.thesis?.statut !== "soutenue");
 }
 
 /**
@@ -439,7 +439,7 @@ function renderDefences(defences, now) {
     const add = button("thx-btn thx-btn--small", "Ajouter à mon agenda");
     add.addEventListener("click", () => download("soutenance-" + fold(def.who).replace(/[^a-z]+/g, "-") + ".ics", ics(def), "text/calendar;charset=utf-8"));
     actions.appendChild(add);
-    if (def.thesis) {
+    if (def.thesis?.url) {
       const tf = el("a", "thx-link", "theses.fr");
       tf.setAttribute("aria-label", "La thèse de " + def.who + " sur theses.fr");
       tf.href = def.thesis.url;
@@ -1013,8 +1013,8 @@ function Explorer(theses, defences, now, updated) {
     if (t.equipe) { head.appendChild(el("span", "pubx-tag t" + t.equipe, "Équipe " + t.equipe)); }
     body.appendChild(head);
     const h = el("h3", "thx-title");
-    const link = el("a");
-    link.href = t.url;
+    const link = el(t.url ? "a" : "span");
+    if (t.url) link.href = t.url;
     highlighted(link, t.titre, w);
     h.appendChild(link);
     body.appendChild(h);
@@ -1069,10 +1069,13 @@ function Explorer(theses, defences, now, updated) {
     const meta = el("p", "pubx-meta thx-meta");
     if (t.etablissement) { meta.appendChild(el("span", "thx-etab", t.etablissement)); }
     const links = el("span", "pubx-links");
-    const tf = el("a", "", "theses.fr");
-    tf.href = t.url;
-    tf.setAttribute("aria-label", "La thèse de " + t.nomComplet + " sur theses.fr");
-    links.appendChild(tf);
+    if (t.confirmation_unite) links.appendChild(el("span", "", "Soutenance confirmée par l’unité"));
+    if (t.url) {
+      const tf = el("a", "", "theses.fr");
+      tf.href = t.url;
+      tf.setAttribute("aria-label", "La thèse de " + t.nomComplet + " sur theses.fr");
+      links.appendChild(tf);
+    }
     meta.appendChild(links);
     body.appendChild(meta);
     li.appendChild(body);
@@ -1194,7 +1197,7 @@ function Explorer(theses, defences, now, updated) {
       perPage.hidden = false;
       root.querySelector(".thx-fallback").hidden = true;
       root.classList.add("is-ready");
-      const up = el("p", "pubfeed-updated pubx-updated", "Source : theses.fr (ABES), mis à jour le " +
+      const up = el("p", "pubfeed-updated pubx-updated", "Soutenances confirmées par l’unité et registre theses.fr (ABES). Registre actualisé le " +
         (updated ? updated.slice(8, 10) + "/" + updated.slice(5, 7) + "/" + updated.slice(0, 4) : "") + ".");
       root.querySelector(".pubx-main").insertBefore(up, root.querySelector(".pubx-method"));
       render(false);
