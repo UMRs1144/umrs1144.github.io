@@ -19,6 +19,7 @@ const CONFIG = {
   perPageChoices: [10, 20, 50, 100],
   pagesAround: 1,
   searchDelay: 180,
+  viewDuration: 12000,
   teams: [1, 2, 3, 4, 5],
   teamNames: {
     1: "Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques",
@@ -229,7 +230,8 @@ function setupResearchViews(theses, frise, explorer) {
   const timeline = document.getElementById("frise");
   const tree = document.getElementById("arbre-hdr");
   const switcher = document.querySelector(".thx-switch");
-  const toggle = switcher.querySelector("button");
+  const choices = [...switcher.querySelectorAll(".thx-plate")];
+  const legend = document.getElementById("thx-switch-legend");
   const links = [...tree.querySelectorAll(".hdr-teams a")];
   const panels = [...tree.querySelectorAll(".hdr-team")];
   const hasTimeline = theses.some(t => t.date);
@@ -285,15 +287,15 @@ function setupResearchViews(theses, frise, explorer) {
     const active = visible ? tree : timeline;
     tree.hidden = !visible;
     timeline.hidden = visible;
-    switcher.querySelector(".thx-view-label").textContent = visible ? "Vue 2 sur 2 · Arbre doctoral" : "Vue 1 sur 2 · Chronologie";
-    toggle.querySelector(".thx-switch-name").textContent = visible ? "Revenir à la frise" : "Voir l’arbre doctoral";
-    toggle.querySelector(".thx-switch-arrow").textContent = visible ? "←" : "→";
+    for (const choice of choices) {
+      choice.setAttribute("aria-pressed", String(choice.getAttribute("aria-controls") === active.id));
+    }
     if (!visible) frise.draw();
     else scheduleDrawing();
     if (animate && !reduced() && active.animate) {
-      active.animate([{ opacity: 0.1, transform: "translateX(" + (visible ? 30 : -30) + "px)" },
+      active.animate([{ opacity: 0.15, transform: "translateX(" + (visible ? 22 : -22) + "px)" },
                       { opacity: 1, transform: "translateX(0)" }],
-                     { duration: 300, easing: "ease-out" });
+                     { duration: 460, easing: "cubic-bezier(.2,.7,.25,1)" });
     }
   }
 
@@ -305,12 +307,65 @@ function setupResearchViews(theses, frise, explorer) {
   }
   followAddress();
   switcher.hidden = !hasTimeline;
-  window.addEventListener("hashchange", followAddress);
-  toggle.addEventListener("click", () => {
-    const opening = tree.hidden;
-    showTree(opening, true);
-    history.replaceState(null, "", "#" + (opening ? currentTeam : timeline.id));
+  // Alternate only while the visitor can see the selector or a figure heading.
+  // Never scroll, move focus or rewrite the visitor’s address on an automatic change.
+  const overview = switcher.closest(".thx-overview");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const onScreen = new Set();
+  let manual = /^#hdr-equipe-[1-5]$/.test(location.hash) || overview.contains(document.activeElement);
+  let timer = null;
+
+  function scheduleView() {
+    const automatic = hasTimeline && !manual && !motion.matches && "IntersectionObserver" in window;
+    legend.textContent = automatic ? "Les vues alternent automatiquement. Interagissez pour garder la vue affichée."
+                                    : "Sélectionnez un dessin pour changer de vue.";
+    if (!automatic || document.hidden || !onScreen.size) {
+      clearTimeout(timer);
+      timer = null;
+    } else if (timer === null) {
+      timer = setTimeout(() => {
+        timer = null;
+        showTree(tree.hidden, true);
+        scheduleView();
+      }, CONFIG.viewDuration);
+    }
+  }
+
+  function stopRotation() {
+    if (manual) return;
+    manual = true;
+    scheduleView();
+  }
+  for (const type of ["pointermove", "pointerdown", "touchstart", "wheel", "focusin", "keydown", "click"]) {
+    overview.addEventListener(type, stopRotation, { capture: true, passive: true });
+  }
+  if ("IntersectionObserver" in window && hasTimeline) {
+    const visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) onScreen.add(entry.target);
+        else onScreen.delete(entry.target);
+      }
+      scheduleView();
+    });
+    for (const target of [switcher, timeline.querySelector("figcaption"), tree.querySelector(".thx-frise-cap")]) {
+      visibility.observe(target);
+    }
+  }
+  document.addEventListener("visibilitychange", scheduleView);
+  motion.addEventListener("change", scheduleView);
+  scheduleView();
+
+  window.addEventListener("hashchange", () => {
+    stopRotation();
+    followAddress();
   });
+  for (const choice of choices) {
+    choice.addEventListener("click", () => {
+      const opening = choice.getAttribute("aria-controls") === tree.id;
+      if (opening === tree.hidden) showTree(opening, true);
+      history.replaceState(null, "", "#" + (opening ? currentTeam : timeline.id));
+    });
+  }
   for (const link of links) {
     link.addEventListener("click", event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -749,7 +804,7 @@ function Explorer(theses, defences, now, updated) {
     if (state.page > 1) { p.set("page", String(state.page)); }
     const url = location.pathname + (p.toString() ? "?" + p.toString() : "");
     if (url !== location.pathname + location.search) {
-      const view = /^#(?:arbre-hdr|hdr-equipe-[1-5]|frise)$/.test(location.hash) ? location.hash : "";
+      const view = /^#(?:arbre-hdr|hdr-equipe-[1-5]|frise|vues-des-theses)$/.test(location.hash) ? location.hash : "";
       history[push ? "pushState" : "replaceState"](null, "", url + view);
     }
   }

@@ -280,16 +280,42 @@
 
 /* The two views share a stable navigation point above the figure. */
 .thx-overview [hidden] { display: none; }
-.thx-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem 1rem; margin-bottom: 1.15rem; }
-.thx-view-label { font-size: .85rem; color: var(--muted); }
-.thx-switch button, .hdr-teams a {
+.thx-switch {
+  --thx-wood: color-mix(in srgb, var(--accent) 45%, #725c48);
+  --thx-leaf: color-mix(in srgb, var(--t2) 32%, #9a9568);
+  width: min(100%, 54rem); margin: 0 auto clamp(1rem, 2.5vw, 2rem); scroll-margin-top: 7rem;
+}
+.thx-plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.thx-plate {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: .75rem;
+  padding: .55rem 1rem .7rem; border: 1px solid var(--line); border-radius: .55rem;
+  color: var(--ink); background: var(--bg); font: inherit; text-align: left; cursor: pointer;
+}
+.thx-plate[aria-pressed=true] {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--bg));
+  background: color-mix(in srgb, var(--accent-soft) 42%, var(--bg)); color: var(--navy);
+}
+.thx-plate::after { content: ""; position: absolute; top: .55rem; right: .6rem; width: .43rem; height: .43rem; border: 1px solid var(--muted); border-radius: 50%; }
+.thx-plate[aria-pressed=true]::after { background: var(--accent); border-color: var(--accent); }
+.thx-plate:hover { border-color: var(--accent); }
+.thx-plate:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.thx-engraving { width: 40%; max-width: 10.5rem; height: auto; flex: none; }
+.thx-plate-caption strong { display: block; font: 600 clamp(1.05rem, 1.8vw, 1.42rem)/1.2 var(--serif); }
+.thx-plate-caption small { display: block; margin-top: .18rem; font-size: .86rem; line-height: 1.3; color: var(--muted); }
+#thx-switch-legend { margin: .45rem 0 0; color: var(--muted); text-align: center; font-size: .84rem; line-height: 1.4; }
+@media (max-width: 700px) {
+  .thx-plate { flex-direction: column; justify-content: flex-start; gap: .2rem; text-align: center; padding: .35rem .4rem .7rem; }
+  .thx-engraving { width: min(78%, 8.5rem); }
+}
+@media (forced-colors: active) {
+  .thx-plate[aria-pressed=true] { outline: 2px solid SelectedItem; outline-offset: -3px; }
+}
+.hdr-teams a {
   display: inline-flex; align-items: center; gap: .6rem; padding: .6rem 1rem;
   font: 600 .9rem/1.35 var(--font); color: var(--navy); background: var(--bg);
   border: 1px solid var(--line); border-radius: 2rem; cursor: pointer; text-decoration: none;
 }
-.thx-switch button { color: var(--accent); }
-.thx-switch button:hover, .hdr-teams a:hover { border-color: currentColor; }
-.thx-switch-arrow { font-size: 1.35em; line-height: 1; }
+.hdr-teams a:hover { border-color: currentColor; }
 .thx-tree { padding-block: 1.4rem; border-block: 1px solid var(--line); scroll-margin-top: 6rem; }
 .hdr-teams { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.4rem; }
 .hdr-teams a::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--team); }

@@ -16,8 +16,8 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=87f7ba4f2e">
 <link rel="stylesheet" href="assets/css/publications.css?v=997acf964d">
-<link rel="stylesheet" href="assets/css/theses.css?v=27e925b7bb">
-<script type="module" src="assets/js/theses.js?v=7af3317980"></script>
+<link rel="stylesheet" href="assets/css/theses.css?v=d3ae93935a">
+<script type="module" src="assets/js/theses.js?v=188299c846"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -116,9 +116,55 @@
 
 <section class="thx-overview" aria-label="Thèses par équipe">
   <div class="thx-figures" hidden></div>
-  <div class="thx-switch" hidden>
-    <span class="thx-view-label" aria-live="polite">Vue 1 sur 2 · Chronologie</span>
-    <button type="button" aria-controls="frise arbre-hdr"><span class="thx-switch-name">Voir l’arbre doctoral</span> <span class="thx-switch-arrow" aria-hidden="true">→</span></button>
+  <div class="thx-switch" id="vues-des-theses" hidden>
+    <div class="thx-plates" role="group" aria-label="Choisir la représentation des thèses" aria-describedby="thx-switch-legend">
+      <button type="button" class="thx-plate" aria-controls="frise" aria-pressed="true">
+        <svg class="thx-engraving" viewBox="0 0 170 84" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="var(--muted)" stroke-width=".6" opacity=".55">
+            <path d="M7 67h156 M15 10v56 M45 13v53 M75 10v56 M105 13v53 M135 10v56 M158 13v53" stroke-dasharray="1 3"/>
+            <path d="M8 70h153 M15 68v5 m15-5v3 m15-3v5 m15-5v3 m15-3v5 m15-5v3 m15-3v5 m15-5v3 m15-3v5 m15-5v3"/>
+          </g>
+          <g stroke-linejoin="round" stroke-width="1.25">
+            <path fill="var(--t1)" fill-opacity=".12" stroke="var(--t1)" d="M8 32c14 0 16-11 27-11s13 11 25 11c15 0 17-17 30-17s17 17 35 17c17 0 20-8 35-8v8Z"/>
+            <path fill="var(--t2)" fill-opacity=".12" stroke="var(--t2)" d="M8 46c24 0 31-4 42-4s13 4 22 4c18 0 26-15 38-15s18 15 50 15Z"/>
+            <path fill="var(--accent)" fill-opacity=".13" stroke="var(--accent)" d="M8 61c18 0 29-8 43-8s18 8 40 8c24 0 27-14 40-14s17 14 29 14Z"/>
+          </g>
+          <g fill="var(--bg)" stroke-width="1.8">
+            <circle cx="35" cy="21" r="3" stroke="var(--t1)"/><circle cx="110" cy="31" r="3" stroke="var(--t2)"/>
+            <circle cx="131" cy="47" r="3" stroke="var(--accent)"/>
+          </g>
+          <path fill="var(--t1)" d="m90 11 4 4-4 4-4-4Z"/><path fill="var(--accent)" d="m51 49 4 4-4 4-4-4Z"/>
+        </svg>
+        <span class="thx-plate-caption"><strong>Frise des thèses</strong><small>Inscriptions et soutenances</small></span>
+      </button>
+      <button type="button" class="thx-plate" aria-controls="arbre-hdr" aria-pressed="false">
+        <svg class="thx-engraving" viewBox="0 0 170 84" aria-hidden="true" focusable="false">
+          <defs>
+            <g id="thx-sprig">
+              <path d="M0 0Q9-6 22-15" fill="none" stroke="var(--thx-wood)" stroke-width=".9"/>
+              <g fill="var(--thx-leaf)" fill-opacity=".52" stroke="var(--thx-leaf)" stroke-width=".65">
+                <path d="M5-3Q2-10 8-14Q10-8 5-3ZM9-6Q16-9 22-5Q16-2 9-6ZM13-9Q11-16 17-21Q19-14 13-9ZM19-13Q25-20 33-18Q27-11 19-13Z"/>
+              </g>
+              <path d="m5-3 2-8m3 5 9 .5m-6-3 3-9m4 5 9-4" stroke="var(--thx-wood)" stroke-width=".55" fill="none"/>
+            </g>
+          </defs>
+          <g fill="var(--thx-wood)">
+            <path d="M64 76q12-2 15-7c5-10 3-22 4-32 .8-10 2-19 0-28 4 9 2 17 2 25 3-8 8-13 12-17-6 9-9 15-11 25-2 18-3 27 3 30l12 4-15-2-4 5-2-5Z"/>
+            <path d="M84 56C75 48 69 44 59 42S42 34 36 29c9 6 16 10 25 11s18 5 23 10ZM84 42C78 35 73 32 64 29s-14-6-18-13c7 7 11 9 20 11s15 6 19 10ZM84 59c10-8 14-13 24-16s18-7 24-15c-5 10-13 14-23 17s-15 11-25 18ZM85 35c8-6 14-9 23-10s15-5 19-10c-4 8-10 11-19 12s-15 6-23 11Z"/>
+          </g>
+          <g>
+            <use href="#thx-sprig" transform="translate(48 37) scale(-.84 .83)"/><use href="#thx-sprig" transform="translate(62 41) rotate(-35) scale(-.57 .57)"/>
+            <use href="#thx-sprig" transform="translate(65 29) scale(-.8 .8)"/><use href="#thx-sprig" transform="translate(75 33) rotate(-70) scale(.63)"/>
+            <use href="#thx-sprig" transform="translate(84 18) rotate(-29) scale(.62)"/><use href="#thx-sprig" transform="translate(94 23) rotate(-10) scale(.75)"/>
+            <use href="#thx-sprig" transform="translate(114 24) scale(.75)"/><use href="#thx-sprig" transform="translate(109 43) rotate(23) scale(.8)"/>
+            <use href="#thx-sprig" transform="translate(125 36) scale(.77)"/><use href="#thx-sprig" transform="translate(57 41) rotate(-26) scale(-.7 .7)"/>
+          </g>
+          <path d="M59 76q15-1 20-6m1-19q2 15-1 20m4 0 1-13m4 15 7 4m-19-3-7 5" fill="none" stroke="var(--thx-leaf)" stroke-width=".85"/>
+        </svg>
+        <span class="thx-plate-caption"><strong>Arbre doctoral</strong><small>Encadrants et doctorants</small></span>
+      </button>
+    </div>
+    <p id="thx-switch-legend">Sélectionnez un dessin pour garder cette vue.</p>
   </div>
   <figure class="thx-frise" id="frise" hidden>
     <figcaption class="thx-frise-cap">
