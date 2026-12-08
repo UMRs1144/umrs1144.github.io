@@ -1,9 +1,220 @@
 {
   "932410": {
-    "collaborators": [],
+    "collaborators": [
+      {
+        "institution": "INSERM",
+        "name": "Naz Karadag",
+        "pid": "932392",
+        "type": "4"
+      }
+    ],
+    "date": "2026-12-08",
+    "depth_requested": 4,
     "member_id": "romain-icick",
     "mentors": [],
     "name": "Romain ICICK",
+    "trainees": []
+  },
+  "984206": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "andry-andrianarivelo",
+    "mentors": [
+      {
+        "institution": "Sorbonne Université",
+        "mentors": [
+          {
+            "institution": "Sorbonne Université",
+            "mentors": [
+              {
+                "institution": "Sorbonne Université",
+                "mentors": [
+                  {
+                    "institution": "Sorbonne Université",
+                    "name": "Jacques Glowinski",
+                    "pid": "5403",
+                    "type": "1"
+                  }
+                ],
+                "name": "Marie-Jo Besson",
+                "pid": "984209",
+                "type": "1"
+              }
+            ],
+            "name": "Jocelyne Caboche",
+            "pid": "984208",
+            "type": "1"
+          }
+        ],
+        "name": "Peter Vanhoutte",
+        "pid": "984207",
+        "type": "1"
+      },
+      {
+        "institution": "University of Geneva",
+        "mentors": [
+          {
+            "institution": "UCSF",
+            "mentors": [
+              {
+                "institution": "University of Bern",
+                "mentors": [
+                  {
+                    "institution": "Harvard Medical School",
+                    "name": "Elwood Henneman",
+                    "pid": "7270",
+                    "type": "1"
+                  },
+                  {
+                    "institution": "Universität Zürich",
+                    "name": "Günay Mete Yasargil",
+                    "pid": "7271",
+                    "type": "1"
+                  },
+                  {
+                    "institution": "Universität Zürich",
+                    "name": "Robert Werner Hunsperger",
+                    "pid": "836192",
+                    "type": "1"
+                  }
+                ],
+                "name": "Hans Rudolf Lüscher",
+                "pid": "7269",
+                "type": "1"
+              },
+              {
+                "institution": "UCSF",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "mentors": [
+                      {
+                        "name": "Charles Scott Sherrington",
+                        "pid": "115"
+                      },
+                      {
+                        "name": "Edward G.T. Liddell",
+                        "pid": "19700"
+                      },
+                      {
+                        "name": "R. Steven Creed",
+                        "pid": "19699"
+                      }
+                    ],
+                    "name": "John Carew Eccles",
+                    "pid": "114",
+                    "type": "3"
+                  }
+                ],
+                "name": "Roger A. Nicoll",
+                "pid": "812",
+                "type": "2"
+              }
+            ],
+            "name": "Christian Lüscher",
+            "pid": "3522",
+            "type": "1"
+          },
+          {
+            "institution": "UCSF",
+            "mentors": [
+              {
+                "institution": "",
+                "mentors": [
+                  {
+                    "name": "Charles Scott Sherrington",
+                    "pid": "115"
+                  },
+                  {
+                    "name": "Edward G.T. Liddell",
+                    "pid": "19700"
+                  },
+                  {
+                    "name": "R. Steven Creed",
+                    "pid": "19699"
+                  }
+                ],
+                "name": "John Carew Eccles",
+                "pid": "114",
+                "type": "3"
+              }
+            ],
+            "name": "Roger A. Nicoll",
+            "pid": "812",
+            "type": "2"
+          }
+        ],
+        "name": "Camilla Bellone",
+        "pid": "7259",
+        "type": "2"
+      }
+    ],
+    "name": "Andry ANDRIANARIVELO",
+    "trainees": []
+  },
+  "984546": {
+    "collaborators": [],
+    "member_id": "bruno-megarbane",
+    "mentors": [],
+    "name": "Bruno MEGARBANE",
+    "trainees": []
+  },
+  "984549": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "lucie-chevillard",
+    "mentors": [
+      {
+        "institution": "Université Paris 5",
+        "name": "Bruno Mégarbane",
+        "pid": "984546",
+        "type": "1"
+      }
+    ],
+    "name": "Lucie CHEVILLARD",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Perla Sader",
+        "pid": "984703",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Guitta Badran",
+        "pid": "984704",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Alexander Balcerac",
+        "pid": "984706",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Camelia Behnia",
+        "pid": "984705",
+        "type": "1"
+      }
+    ]
+  },
+  "984560": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "sebastien-larreche",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Bruno Mégarbane",
+        "pid": "984546",
+        "type": "1"
+      }
+    ],
+    "name": "Sébastien LARRECHE",
     "trainees": []
   },
   "984564": {
@@ -11,6 +222,142 @@
     "member_id": "nadia-benturquia",
     "mentors": [],
     "name": "Nadia BENTURQUIA",
+    "trainees": []
+  },
+  "984570": {
+    "collaborators": [],
+    "member_id": "cynthia-marie-claire",
+    "mentors": [],
+    "name": "Cynthia MARIE-CLAIRE",
+    "trainees": []
+  },
+  "984579": {
+    "collaborators": [],
+    "member_id": "xavier-decleves",
+    "mentors": [],
+    "name": "Xavier DECLEVES",
+    "trainees": []
+  },
+  "984702": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "theo-aliotti",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Nadia Benturquia",
+        "pid": "984564",
+        "type": "1"
+      }
+    ],
+    "name": "Theo ALIOTTI",
+    "trainees": []
+  },
+  "984703": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "perla-sader",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "name": "Bruno Mégarbane",
+            "pid": "984546",
+            "type": "1"
+          }
+        ],
+        "name": "Lucie Chevillard",
+        "pid": "984549",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Bruno Mégarbane",
+        "pid": "984546",
+        "type": "1"
+      }
+    ],
+    "name": "Perla SADER",
+    "trainees": []
+  },
+  "984704": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "guitta-badran",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "name": "Bruno Mégarbane",
+            "pid": "984546",
+            "type": "1"
+          }
+        ],
+        "name": "Lucie Chevillard",
+        "pid": "984549",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Bruno Mégarbane",
+        "pid": "984546",
+        "type": "1"
+      }
+    ],
+    "name": "Guitta BADRAN",
+    "trainees": []
+  },
+  "984705": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "camelia-behnia",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "name": "Bruno Mégarbane",
+            "pid": "984546",
+            "type": "1"
+          }
+        ],
+        "name": "Lucie Chevillard",
+        "pid": "984549",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Bruno Mégarbane",
+        "pid": "984546",
+        "type": "1"
+      }
+    ],
+    "name": "Camelia BEHNIA",
+    "trainees": []
+  },
+  "984708": {
+    "collaborators": [],
+    "date": "2026-12-08",
+    "depth_requested": 0,
+    "member_id": "clara-eskenazi",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Nadia Benturquia",
+        "pid": "984564",
+        "type": "1"
+      }
+    ],
+    "name": "Clara ESKENAZI",
     "trainees": []
   }
 }
