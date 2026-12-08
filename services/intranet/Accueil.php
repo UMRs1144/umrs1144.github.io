@@ -3,7 +3,6 @@
 namespace Drupal\umrs1144\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
-use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\umrs1144\Controller\Salons;
 use Symfony\Component\HttpFoundation\Request;
@@ -103,48 +102,28 @@ class Accueil extends ControllerBase {
       $fichiers = [];
       foreach ($document->get('field_fichiers') as $element) {
         if ($fichier = $element->entity) {
-          $fichiers[] = [
-            '#type' => 'link',
-            '#title' => $element->description ?: $fichier->getFilename(),
-            '#url' => $fichier->createFileUrl() ? Url::fromUserInput($fichier->createFileUrl()) : Url::fromRoute('<none>'),
-            '#suffix' => ' ',
-          ];
+          $fichiers[] = ['nom' => $element->description ?: $fichier->getFilename(), 'url' => $fichier->createFileUrl()];
         }
       }
       $groupes[$categorie ? $categorie->label() : 'Sans catégorie'][] = [
-        ['data' => [
-          ['#type' => 'link', '#title' => $document->label(), '#url' => $document->toUrl()],
-          ['#plain_text' => $document->get('field_description')->isEmpty() ? '' : ' : ' . mb_strimwidth($document->get('field_description')->value, 0, 160, '…')],
-        ]],
-        ['data' => $fichiers],
-        \Drupal::service('date.formatter')->format($document->getChangedTime(), 'custom', 'd/m/Y'),
+        'titre' => $document->label(), 'url' => $document->toUrl()->toString(),
+        'modifier' => $document->access('update') && $document->hasField('field_diffusion') && $document->field_diffusion->access('edit')
+          ? $document->toUrl('edit-form', ['fragment' => 'document-partage'])->toString() : '',
+        'description' => mb_strimwidth((string) $document->get('field_description')->value, 0, 160, '…'),
+        'fichiers' => $fichiers, 'restreint' => umrs1144_document_restreint($document),
+        'date' => \Drupal::service('date.formatter')->format($document->getChangedTime(), 'custom', 'd/m/Y'),
       ];
     }
     ksort($groupes, SORT_LOCALE_STRING);
-    $page = [
+    return [
+      '#theme' => 'umrs1144_documents', '#groupes' => $groupes, '#recherche' => $cherche,
+      '#nombre' => array_sum(array_map('count', $groupes)),
+      '#partage' => $this->entityTypeManager()->getAccessControlHandler('node')->createAccess('document'),
       '#cache' => [
-        'tags' => ['node_list:document', 'taxonomy_term_list:categorie'],
-        'contexts' => ['url.query_args:q', 'user.permissions'],
-      ],
-      'recherche' => [
-        '#type' => 'inline_template',
-        '#template' => '<form method="get" class="espace-recherche"><label for="q" class="form-item__label">Rechercher un document</label> <input id="q" name="q" type="search" class="form-text form-element" placeholder="Titre, fichier ou mot-clé" value="{{ q }}"> <button type="submit" class="button button--primary">Rechercher</button></form>',
-        '#context' => ['q' => $cherche],
+        'tags' => ['node_list:document', 'taxonomy_term_list:categorie', 'file_list'],
+        'contexts' => ['url.query_args:q', 'user.permissions', 'user.node_grants:view'],
       ],
     ];
-    if ($this->currentUser()->hasPermission('create document content')) {
-      $page['ajouter'] = Link::createFromRoute('Partager un document', 'node.add', ['node_type' => 'document'], ['attributes' => ['class' => ['button']]])->toRenderable();
-    }
-    if (!$groupes) {
-      $page['vide'] = ['#markup' => '<p>' . ($cherche === '' ? 'Aucun document pour le moment.' : 'Aucun document ne correspond à cette recherche.') . '</p>'];
-    }
-    foreach ($groupes as $titre => $lignes) {
-      $page[] = [
-        'titre' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => htmlspecialchars((string) $titre)],
-        'table' => ['#type' => 'table', '#header' => ['Document', 'Fichiers', 'Mis à jour'], '#rows' => $lignes],
-      ];
-    }
-    return $page;
   }
 
   private function liste(array $liens): array {

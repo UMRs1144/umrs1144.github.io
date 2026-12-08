@@ -54,6 +54,7 @@ function umrs1144_theme() {
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
     'umrs1144_accueil' => ['variables' => ['outils' => [], 'salons' => [], 'prenom' => '', 'pret' => FALSE], 'path' => $templates],
+    'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
     'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => []], 'path' => $templates],
     'umrs1144_salons' => ['variables' => $salon, 'path' => $templates],
@@ -136,4 +137,102 @@ function umrs1144_user_delete(\Drupal\user\UserInterface $compte) {
     $base->delete('umrs1144_membre')->condition('uid', $compte->id())->execute();
     $base->delete('umrs1144_reaction')->condition('uid', $compte->id())->execute();
   }
+}
+
+/**
+ * Les anciens documents n'ont pas de champ de diffusion renseigné.
+ */
+function umrs1144_document_restreint($node): bool {
+  return $node->bundle() === 'document' && $node->hasField('field_diffusion') && $node->field_diffusion->value === 'choix';
+}
+
+function umrs1144_lecteurs_document($node): array {
+  $ids = array_column($node->field_destinataires->getValue(), 'target_id');
+  $ids[] = $node->getOwnerId();
+  return array_unique(array_filter(array_map('intval', $ids)));
+}
+
+/**
+ * Implements hook_node_grants() et hook_node_access_records().
+ * Drupal applique ces droits aux requêtes, aux pages et aux fichiers privés référencés.
+ */
+function umrs1144_node_grants($account, $op) {
+  return $account->isAuthenticated() && $op === 'view' ? ['umrs1144_membre' => [(int) $account->id()], 'umrs1144_unite' => [1]] : [];
+}
+
+function umrs1144_node_access_records($node) {
+  if ($node->bundle() !== 'document' || !$node->isPublished()) {
+    return [];
+  }
+  if (!umrs1144_document_restreint($node)) {
+    return [['realm' => 'umrs1144_unite', 'gid' => 1, 'grant_view' => 1, 'grant_update' => 0, 'grant_delete' => 0]];
+  }
+  $records = [];
+  // Un document orphelin sans destinataire doit également écarter le droit global par défaut.
+  foreach (umrs1144_lecteurs_document($node) ?: [0] as $id) {
+    $records[] = ['realm' => 'umrs1144_membre', 'gid' => $id, 'grant_view' => 1, 'grant_update' => 0, 'grant_delete' => 0];
+  }
+  return $records;
+}
+
+function umrs1144_node_access($node, $operation, $account) {
+  $result = \Drupal\Core\Access\AccessResult::neutral();
+  if ($node->bundle() !== 'document') {
+    return $result;
+  }
+  if ($account->isAnonymous()) {
+    return \Drupal\Core\Access\AccessResult::forbidden()->addCacheContexts(['user.roles:authenticated']);
+  }
+  if (!$node->isDefaultRevision()) {
+    $courant = \Drupal::entityTypeManager()->getStorage('node')->load($node->id());
+  }
+  foreach (array_filter([$node, $courant ?? NULL]) as $version) {
+    if (umrs1144_document_restreint($version) && !in_array((int) $account->id(), umrs1144_lecteurs_document($version), TRUE)
+        && !$account->hasPermission('bypass node access')) {
+      return \Drupal\Core\Access\AccessResult::forbidden()->cachePerUser()->cachePerPermissions()->addCacheableDependency($version);
+    }
+    $result->addCacheableDependency($version);
+  }
+  return $result->cachePerUser();
+}
+
+function umrs1144_node_presave($node) {
+  if ($node->bundle() === 'document' && $node->hasField('field_destinataires') && !umrs1144_document_restreint($node)) {
+    $node->set('field_destinataires', []);
+  }
+}
+
+function umrs1144_form_node_form_alter(&$form, $form_state) {
+  if ($form_state->getFormObject()->getEntity()->bundle() !== 'document' || !isset($form['field_diffusion']['widget'], $form['field_destinataires']['widget'])) {
+    return;
+  }
+  $node = $form_state->getFormObject()->getEntity();
+  $form['field_diffusion']['#attributes']['id'] = 'document-partage';
+  if (($form['field_diffusion']['widget']['#type'] ?? '') !== 'radios' || !isset($form['field_destinataires']['widget']['#options'])) {
+    return;
+  }
+  if (!$node->isNew() && $node->field_diffusion->isEmpty()) {
+    $form['field_diffusion']['widget']['#default_value'] = 'unite';
+  }
+  $form['field_diffusion']['widget']['#description'] = 'Les administrateurs du site conservent leur accès.';
+  $dest = &$form['field_destinataires'];
+  $dest['#states']['visible'] = [':input[name="field_diffusion"]' => ['value' => 'choix']];
+  $dest['widget']['#description'] = 'Cochez les personnes qui pourront lire et télécharger le document. Sans destinataire, il reste réservé à son auteur et aux administrateurs.';
+  asort($dest['widget']['#options'], SORT_NATURAL | SORT_FLAG_CASE);
+  $dest['#attributes']['class'][] = 'partage-destinataires';
+  $form['#attached']['library'][] = 'umrs1144/documents';
+}
+
+/**
+ * Modifier le contenu d'un document ne donne pas le droit d'élargir sa diffusion.
+ */
+function umrs1144_entity_field_access($operation, $definition, $account, $items = NULL) {
+  if ($operation === 'edit' && $items && in_array($definition->getName(), ['field_diffusion', 'field_destinataires'], TRUE)) {
+    $node = $items->getEntity();
+    if ($node->getEntityTypeId() === 'node' && $node->bundle() === 'document' && !$node->isNew()) {
+      $interdit = $account->id() != $node->getOwnerId() && !$account->hasPermission('bypass node access');
+      return \Drupal\Core\Access\AccessResult::forbiddenIf($interdit)->cachePerUser()->cachePerPermissions()->addCacheableDependency($node);
+    }
+  }
+  return \Drupal\Core\Access\AccessResult::neutral();
 }

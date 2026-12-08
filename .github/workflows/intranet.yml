@@ -57,6 +57,27 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8090/discussion/messages?salon=1')" = 403
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d 'salon=1&texte=x' http://127.0.0.1:8090/discussion/action/envoyer)" = 403
           php vendor/bin/drush.php php:eval 'if (!\Drupal::database()->query("SELECT COUNT(*) FROM {umrs1144_salon} WHERE acces = :a", [":a" => "tous"])->fetchField()) { throw new \RuntimeException("Salon de toute l unite absent"); }'
+          # Une recherche doit respecter les destinataires même entre deux membres ayant le même rôle.
+          php vendor/bin/drush.php php:eval '
+            $membres = [];
+            foreach (["auteur", "lecteur", "collegue"] as $nom) {
+              $membre = \Drupal\user\Entity\User::create(["name" => $nom, "status" => 1]);
+              $membre->save();
+              $membres[] = $membre;
+            }
+            [$auteur, $lecteur, $collegue] = $membres;
+            $doc = \Drupal\node\Entity\Node::create(["type" => "document", "title" => "Essai de partage", "uid" => $auteur->id(), "status" => 1, "field_diffusion" => "choix", "field_destinataires" => [$lecteur->id()]]);
+            $doc->save();
+            $session = \Drupal::service("account_switcher");
+            foreach ($membres as $membre) {
+              $session->switchTo($membre);
+              $visible = (bool) \Drupal::entityQuery("node")->accessCheck(TRUE)->condition("nid", $doc->id())->count()->execute();
+              $attendu = $membre !== $collegue;
+              if ($visible !== $attendu || $doc->access("view", $membre) !== $attendu) {
+                throw new \RuntimeException("Diffusion incorrecte du document");
+              }
+              $session->switchBack();
+            }'
           php umrs1144/tache.php deploiement
       - name: Enregistrer sur la branche intranet
         run: |

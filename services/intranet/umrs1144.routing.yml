@@ -9,8 +9,9 @@ umrs1144.documents:
   path: '/documents'
   defaults:
     _controller: '\Drupal\umrs1144\Controller\Accueil::documents'
-    _title: 'Documents internes'
+    _title: 'Documents partagés'
   requirements:
+    _user_is_logged_in: 'TRUE'
     _permission: 'access content'
 umrs1144.tutoriels:
   path: '/tutoriels'

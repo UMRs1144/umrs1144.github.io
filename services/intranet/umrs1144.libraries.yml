@@ -13,3 +13,12 @@ salons:
     - core/drupal
     - core/drupalSettings
     - core/once
+documents:
+  css:
+    theme:
+      interface/documents.css: {}
+  js:
+    interface/documents.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

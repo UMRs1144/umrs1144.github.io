@@ -158,6 +158,8 @@ function umrs1144_install() {
   ]);
   Role::create(['id' => 'administrator', 'label' => 'Administrateur', 'weight' => 3, 'is_admin' => TRUE])->save();
 
+  umrs1144_installer_partage();
+
   // Salons : celui de toute l'unité existe dès le départ.
   umrs1144_salons_initialiser();
 }
@@ -400,4 +402,41 @@ function umrs1144_categorie_tutoriels() {
  */
 function umrs1144_update_11004() {
   umrs1144_categorie_tutoriels();
+}
+
+/**
+ * Champs de diffusion et règles de lecture des documents.
+ */
+function umrs1144_installer_partage() {
+  $champs = [
+    'field_diffusion' => ['list_string', 'Qui peut consulter ce document ?', [
+      'allowed_values' => ['unite' => 'Toute l’unité', 'choix' => 'Des membres choisis'],
+    ]],
+    'field_destinataires' => ['entity_reference', 'Destinataires', ['target_type' => 'user']],
+  ];
+  $formulaire = EntityFormDisplay::load('node.document.default');
+  foreach ($champs as $nom => [$type, $libelle, $reglages]) {
+    $diffusion = $nom === 'field_diffusion';
+    if (!FieldStorageConfig::loadByName('node', $nom)) {
+      FieldStorageConfig::create(['entity_type' => 'node', 'field_name' => $nom, 'type' => $type,
+        'cardinality' => $diffusion ? 1 : -1, 'settings' => $reglages])->save();
+    }
+    if (!FieldConfig::loadByName('node', 'document', $nom)) {
+      FieldConfig::create(['entity_type' => 'node', 'bundle' => 'document', 'field_name' => $nom,
+        'label' => $libelle, 'required' => $diffusion,
+        'settings' => $diffusion ? [] : ['handler' => 'default:user', 'handler_settings' => ['include_anonymous' => FALSE]],
+      ])->save();
+    }
+    if ($formulaire && !$formulaire->getComponent($nom)) {
+      $formulaire->setComponent($nom, ['type' => 'options_buttons', 'weight' => $diffusion ? 4 : 5])->save();
+    }
+  }
+  \Drupal::service(\Drupal\node\NodeAccessRebuild::class)->rebuild();
+}
+
+/**
+ * Préserve les documents existants et recalcule les accès à partir de leur diffusion.
+ */
+function umrs1144_update_11005() {
+  umrs1144_installer_partage();
 }

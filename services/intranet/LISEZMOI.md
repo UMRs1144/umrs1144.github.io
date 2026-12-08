@@ -9,8 +9,9 @@ Tout se fait sur l'intranet, une fois connecté. Les changements sont visibles t
 
 | Pour… | Qui | Où |
 | --- | --- | --- |
-| Partager un document | Tous les membres | *Documents* > *Partager un document*. Titre, catégorie et fichier sont obligatoires. |
+| Partager un document | Tous les membres | *Documents* > *Partager un document*. Choisir « Toute l’unité » ou « Des membres choisis », cocher les destinataires et enregistrer. Les administrateurs conservent leur accès. |
 | Partager un tutoriel | Tous les membres pouvant créer un document | *Tutoriels* > *Partager un tutoriel*. Choisir la catégorie indiquée sur la page et joindre le fichier. |
+| Changer les destinataires | Auteur ou administrateur | *Documents* > *Modifier le partage*, choisir les membres et enregistrer. Les documents antérieurs restent accessibles à l’unité. |
 | Modifier un document | Son auteur ou un gestionnaire | *Documents*, ouvrir le document, puis *Modifier* |
 | Supprimer un document | Gestionnaire | *Documents*, ouvrir le document, puis *Supprimer* |
 | Ajouter ou renommer une catégorie | Gestionnaire | https://intranet.umrs1144.fr/admin/structure/taxonomy/manage/categorie/overview |
@@ -53,7 +54,7 @@ Les demandes sont aussi envoyées à secretariat@umrs1144.fr et sont effacées d
 À respecter :
 
 - `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
-  en ligne, ajoutez la fonction suivante (`umrs1144_update_11005()`, puis 11006, etc.). Elle s'exécute toute seule,
+  en ligne, ajoutez la fonction suivante (`umrs1144_update_11006()`, puis 11007, etc.). Elle s'exécute toute seule,
   une seule fois. Ne renumérotez jamais une fonction déjà publiée.
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.
