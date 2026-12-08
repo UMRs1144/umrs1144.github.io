@@ -90,8 +90,13 @@
       {% elseif vue == 'membres' %}
         <h2>{{ icone_membres }} membres</h2>
       {% else %}
-        <h2>{% if salon.conversation %}{{ salon.nom }}{% else %}<span class="salons-diese" aria-hidden="true">#</span> {{ canal ? canal.nom : 'discussion' }}{% endif %}</h2>
-        <p>{{ canal ? (canal.description ?: 'Discussion ouverte dans ' ~ salon.nom ~ '.') : (salon.conversation ? 'Visible de ' ~ (salon.conversation == 'p' ? 'vous deux' : 'vous ' ~ salon.participants) ~ ' seulement.' : (salon.description ?: 'Le fil du salon ' ~ salon.nom ~ '.')) }}</p>
+        <div class="salons-identite">
+          <small>{% if canal %}{{ salon.nom }}{% elseif salon.conversation == 'p' %}Conversation privée{% elseif salon.conversation %}Groupe privé{% else %}Discussion générale{% endif %}</small>
+          <h2>{% if canal %}<span class="salons-diese" aria-hidden="true">#</span>{{ canal.nom }}{% else %}{{ salon.nom }}{% endif %}</h2>
+        </div>
+        {% if canal and canal.description %}<p>{{ canal.description }}</p>
+        {% elseif salon.conversation %}<p>Visible de {{ salon.conversation == 'p' ? 'vous deux' : 'vous ' ~ salon.participants }} seulement.</p>
+        {% elseif not canal and salon.description %}<p>{{ salon.description }}</p>{% endif %}
         {% if peut.regler_canal %}<button type="button" class="salons-bouton" data-ouvrir="canal-reglages">Modifier</button>{% endif %}
       {% endif %}
     </header>

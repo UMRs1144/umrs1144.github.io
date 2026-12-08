@@ -151,6 +151,8 @@
   border-bottom: 1px solid var(--filet); background: #fffdfa;
 }
 .salons-barre h2 { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--encre); font: 500 1.38rem/1.18 Georgia, serif; overflow-wrap: anywhere; }
+.salons-identite { display: grid; min-width: 0; gap: 3px; }
+.salons-identite small { color: var(--secondaire); font-size: .78rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .salons-barre h2 svg { flex: none; color: var(--accent); }
 .salons-barre h2 .salons-diese { color: var(--secondaire); }
 .salons-barre p { flex: 1; min-width: 0; margin: 0; padding-left: 14px; border-left: 1px solid var(--filet); color: var(--secondaire); font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -454,6 +456,7 @@ label.salons-bouton { position: relative; }
   .salons-entete > div { flex: 1; min-width: 0; }
   .salons-barre { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
   .salons-barre h2 { flex: 1 1 auto; }
+  .salons-identite { flex: 1 1 9rem; }
   .salons-barre .salons-bouton { max-width: 100%; }
   .salons-saisie { gap: 5px; }
   .salons-barre p { display: none; }
