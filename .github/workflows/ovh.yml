@@ -1,0 +1,54 @@
+# Après chaque publication réussie (« Publier le site »), reprend le même site,
+# l'adapte à https://umrs1144.fr/ et l'enregistre sur la branche « ovh ».
+# L'hébergement OVHcloud suit cette branche (espace client > Hébergements web > Mes sites > Git).
+# Ne rien modifier à la main sur la branche « ovh » : elle est réécrite à chaque publication.
+name: Préparer la version OVH
+
+on:
+  workflow_run:
+    workflows: ["Publier le site"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: ovh
+  cancel-in-progress: false
+
+jobs:
+  ovh:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Récupérer le site publié
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh run download "$RUN_ID" --name github-pages --dir "$RUNNER_TEMP/artefact"
+          mkdir "$RUNNER_TEMP/site"
+          tar -xf "$RUNNER_TEMP/artefact/artifact.tar" -C "$RUNNER_TEMP/site"
+      - name: Adapter le site à umrs1144.fr
+        run: python3 scripts/preparer_ovh.py "$RUNNER_TEMP/site"
+      - name: Enregistrer sur la branche ovh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin ovh; then
+            git checkout -B ovh FETCH_HEAD
+          else
+            git checkout --orphan ovh
+          fi
+          git rm -rfq --ignore-unmatch .
+          cp -a "$RUNNER_TEMP/site/." .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -qm "Version OVH du $(date -u +'%d/%m/%Y %H:%M') UTC"
+            git push origin ovh
+          fi
