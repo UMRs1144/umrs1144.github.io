@@ -1,0 +1,20 @@
+<section class="espace-banniere">
+  <div><span class="espace-index">UMR-S 1144</span><h2>La vie de <em>l’unité.</em></h2>
+    <a class="espace-cta" href="{{ path('umrs1144.discussion') }}">Ouvrir la discussion <span aria-hidden="true">↗</span></a></div>
+</section>
+<h2 class="espace-section">Outils de l’unité</h2>
+<div class="espace-cartes">
+  {% for outil in outils %}
+    <a class="espace-carte" href="{{ outil.url }}">
+      <span class="espace-picto" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          {% if outil.icone == 'dossier' %}<path d="M3 7V5h6l2 2h10v12H3z M3 10h18"/>
+          {% elseif outil.icone == 'demande' %}<path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h5"/>
+          {% else %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3"/>{% endif %}
+        </svg>
+      </span>
+      <span><strong>{{ outil.titre }}</strong><small>{{ outil.texte }}</small></span>
+      <span class="espace-fleche" aria-hidden="true">↗</span>
+    </a>
+  {% endfor %}
+</div>

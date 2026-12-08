@@ -1,0 +1,10 @@
+espace:
+  css:
+    theme:
+      interface/espace.css: { weight: 50 }
+discussion:
+  js:
+    interface/discussion.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

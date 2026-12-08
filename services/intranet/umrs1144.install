@@ -145,7 +145,7 @@ function umrs1144_install() {
 
   // Droits.
   Role::load('anonymous')?->set('permissions', [])->save();
-  user_role_grant_permissions('authenticated', ['access content']);
+  user_role_grant_permissions('authenticated', ['access content', 'create document content', 'edit own document content']);
   Role::create(['id' => 'gestionnaire', 'label' => 'Gestionnaire', 'weight' => 2])->save();
   user_role_grant_permissions('gestionnaire', [
     'create document content', 'edit any document content', 'delete any document content', 'view document revisions', 'revert document revisions',
@@ -202,4 +202,30 @@ function umrs1144_demande($id, $titre, $description, array $champs) {
     ],
   ]));
   $formulaire->save();
+}
+
+/**
+ * Implements hook_schema().
+ */
+function umrs1144_schema(): array {
+  return ['umrs1144_message' => [
+    'fields' => [
+      'id' => ['type' => 'serial', 'not null' => TRUE],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'created' => ['type' => 'int', 'not null' => TRUE],
+      'body' => ['type' => 'text', 'not null' => TRUE],
+    ],
+    'primary key' => ['id'],
+  ]];
+}
+
+/**
+ * Ouvre le salon et le partage de documents aux membres existants.
+ */
+function umrs1144_update_11001() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('umrs1144_message')) {
+    $schema->createTable('umrs1144_message', umrs1144_schema()['umrs1144_message']);
+  }
+  user_role_grant_permissions('authenticated', ['create document content', 'edit own document content']);
 }
