@@ -1,0 +1,44 @@
+{
+    "name": "umrs1144/intranet",
+    "description": "Intranet de l'UMR-S 1144 (Drupal), publié sur https://intranet.umrs1144.fr/",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "repositories": [{"type": "composer", "url": "https://packages.drupal.org/8"}],
+    "require": {
+        "composer/installers": "^2.3",
+        "drupal/core-composer-scaffold": "^11.4",
+        "drupal/core-recommended": "^11.4",
+        "drupal/core-vendor-hardening": "^11.4",
+        "drupal/webform": "^6.3",
+        "drush/drush": "^13"
+    },
+    "conflict": {"drupal/drupal": "*"},
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "platform": {"php": "8.3.6"},
+        "allow-plugins": {
+            "composer/installers": true,
+            "drupal/core-composer-scaffold": true,
+            "drupal/core-vendor-hardening": true,
+            "symfony/runtime": true,
+            "php-http/discovery": true,
+            "*": false
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "drupal-scaffold": {
+            "locations": {"web-root": "./"},
+            "file-mapping": {
+                "[web-root]/sites/default/default.settings.php": {"append": "umrs1144/reglages.php"}
+            }
+        },
+        "installer-paths": {
+            "core": ["type:drupal-core"],
+            "libraries/{$name}": ["type:drupal-library"],
+            "modules/contrib/{$name}": ["type:drupal-module"],
+            "themes/contrib/{$name}": ["type:drupal-theme"]
+        }
+    }
+}

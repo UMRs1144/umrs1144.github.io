@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Construit l'intranet dans un dossier : bash construire.sh DOSSIER
+# Si DOSSIER contient déjà une version, elle est mise à jour (correctifs de sécurité compris).
+set -euo pipefail
+source="$(cd "$(dirname "$0")" && pwd)"
+cible="$1"
+mkdir -p "$cible/umrs1144" "$cible/profiles/umrs1144/src/Controller" "$cible/profiles/umrs1144/src/Form"
+cp "$source/composer.json" "$cible/composer.json"
+cp "$source/reglages.php" "$cible/umrs1144/reglages.php"
+cp "$source/tache.php" "$cible/umrs1144/tache.php"
+printf 'Require all denied\n' > "$cible/umrs1144/.htaccess"
+p="$cible/profiles/umrs1144"
+cp "$source/umrs1144.info.yml" "$source/umrs1144.install" "$source/umrs1144.profile" "$source/umrs1144.routing.yml" "$p/"
+cp "$source/umrs1144.links.yml" "$p/umrs1144.links.menu.yml"
+cp "$source/Accueil.php" "$p/src/Controller/"
+cp "$source/ImportMembres.php" "$p/src/Form/"
+cp "$source/../../assets/img/brand/emblem-light.svg" "$p/logo.svg"
+cd "$cible"
+COMPOSER_ROOT_VERSION=1.0.0 COMPOSER_ALLOW_SUPERUSER=1 composer update --no-dev --with-all-dependencies --no-interaction --no-progress --optimize-autoloader
+# Les dépôts et listes d'exclusion des paquets empêcheraient de tout enregistrer dans la branche.
+find . -mindepth 2 \( -name .git -o -name .gitignore \) -prune -exec rm -rf {} +
+rm -f INSTALL.txt README.md
+find core modules/contrib -type d -name tests -prune -exec rm -rf {} +
+# Fichiers propres au serveur : jamais dans la branche, jamais touchés par une mise à jour.
+printf '/sites/default/settings.php\n/sites/default/files/\n' > .gitignore

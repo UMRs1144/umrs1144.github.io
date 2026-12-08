@@ -1,0 +1,29 @@
+name: Intranet UMR-S 1144
+type: profile
+description: 'Documents internes et demandes de l''unité, réservés aux personnes connectées.'
+core_version_requirement: ^11
+distribution:
+  name: Intranet UMR-S 1144
+  langcode: fr
+install:
+  - automated_cron
+  - block
+  - dblog
+  - dynamic_page_cache
+  - field_ui
+  - file
+  - language
+  - locale
+  - menu_ui
+  - node
+  - options
+  - page_cache
+  - path
+  - taxonomy
+  - toolbar
+  - update
+  - webform
+  - webform_ui
+themes:
+  - olivero
+  - claro

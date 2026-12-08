@@ -1,0 +1,28 @@
+umrs1144.accueil:
+  path: '/accueil'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Accueil::accueil'
+    _title: 'Bienvenue sur l''intranet'
+  requirements:
+    _permission: 'access content'
+umrs1144.documents:
+  path: '/documents'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Accueil::documents'
+    _title: 'Documents internes'
+  requirements:
+    _permission: 'access content'
+umrs1144.demandes:
+  path: '/demandes'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Accueil::demandes'
+    _title: 'Faire une demande'
+  requirements:
+    _permission: 'access content'
+umrs1144.import:
+  path: '/admin/people/importer'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\ImportMembres'
+    _title: 'Importer des membres (CSV)'
+  requirements:
+    _permission: 'administer users'

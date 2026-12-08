@@ -1,0 +1,20 @@
+umrs1144.accueil:
+  title: 'Accueil'
+  route_name: umrs1144.accueil
+  menu_name: main
+  weight: 0
+umrs1144.documents:
+  title: 'Documents'
+  route_name: umrs1144.documents
+  menu_name: main
+  weight: 1
+umrs1144.demandes:
+  title: 'Demandes'
+  route_name: umrs1144.demandes
+  menu_name: main
+  weight: 2
+umrs1144.import:
+  title: 'Importer des membres (CSV)'
+  description: 'Créer les comptes à partir d''une liste.'
+  route_name: umrs1144.import
+  parent: entity.user.collection
