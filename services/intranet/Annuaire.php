@@ -87,10 +87,12 @@ class Annuaire extends ControllerBase {
     }
     $total = count($membres);
     $commun = [];
+    $messagerie = $uid && Salons::conversationsPretes();
     if ($uid) {
+      $filtreSalons = $messagerie ? ' WHERE s.conversation IS NULL' : '';
       $commun = \Drupal::database()->query('SELECT s.id, s.nom FROM {umrs1144_salon} s
         INNER JOIN {umrs1144_membre} moi ON moi.salon = s.id AND moi.uid = :moi
-        INNER JOIN {umrs1144_membre} autre ON autre.salon = s.id AND autre.uid = :uid
+        INNER JOIN {umrs1144_membre} autre ON autre.salon = s.id AND autre.uid = :uid' . $filtreSalons . '
         ORDER BY s.nom', [':moi' => $this->currentUser()->id(), ':uid' => $uid])->fetchAllKeyed();
     }
     else {
@@ -100,6 +102,7 @@ class Annuaire extends ControllerBase {
     return [
       '#theme' => 'umrs1144_annuaire', '#title' => $uid ? $noms[$uid] : 'Annuaire',
       '#detail' => (bool) $uid, '#recherche' => $recherche, '#membres' => $membres,
+      '#ecrire_en_prive' => $messagerie && $uid !== (int) $this->currentUser()->id(),
       '#total' => $total, '#commun' => $commun, '#pager' => $uid ? NULL : ['#type' => 'pager'],
       '#cache' => ['max-age' => 0],
     ];

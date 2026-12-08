@@ -108,6 +108,9 @@ jobs:
                 throw new \RuntimeException("Lien ou illustration manquante pour l’équipe " . $e["num"]);
               }
             }'
+      - name: Vérifier la messagerie depuis les fiches de l’annuaire
+        working-directory: ../essai
+        run: php vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/annuaire-message.php"
       - name: Vérifier la durée des connexions avec et sans mémorisation
         working-directory: ../essai
         run: python3 "$GITHUB_WORKSPACE/services/intranet/tests/connexion.py"
