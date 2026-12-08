@@ -2,6 +2,7 @@
 import html
 import re
 import unicodedata
+from collections import defaultdict
 from datetime import date
 from urllib.parse import parse_qs, urlencode, urlsplit
 
@@ -86,6 +87,35 @@ def extend_at_limit(nodes, previous, levels):
     return merged
 
 
+def search_tree(name):
+    query = urlencode({"searchname": name, "searchalltrees": 1})
+    return "https://www.academictree.org/neurotree/peoplelist.php?" + query
+
+
+def doctoral_students(entries, trainees, area, host):
+    links = defaultdict(set)
+    for person in trainees:
+        links[normalized_name(person["name"])].add(tree_url(area, person["pid"], host))
+    items = []
+    for entry in sorted(entries, key=lambda p: normalized_name(p["name"])):
+        name = html.escape(entry["name"])
+        notice = html.escape(entry["source"], quote=True)
+        if entry["member"]:
+            target = "membres/" + html.escape(entry["member"], quote=True) + ".html"
+            label = f'<a class="nt-student-name" href="{target}">{name}</a>'
+        else:
+            label = f'<span class="nt-student-name">{name}</span>'
+        targets = links[normalized_name(entry["name"])]
+        tree = next(iter(targets)) if len(targets) == 1 else None
+        action = "Voir sur AcademicTree" if tree else "Rechercher sur AcademicTree"
+        href = html.escape(tree or search_tree(entry["name"]), quote=True)
+        items.append(f'<li>{label}<span class="nt-student-sources">'
+                     f'<a href="{notice}">Notice de thèse {html.escape(entry["year"])}</a> · '
+                     f'<a href="{href}" aria-label="{action} · {name}">{action}</a></span></li>')
+    return (f'<details class="nt-index nt-students"><summary>Thèses encadrées ({len(items)})</summary>'
+            f'<ul role="list">{"".join(items)}</ul></details>')
+
+
 def member_tree(member, profile, host, groups, attribution, doctoral=False):
     area = profile[0] if profile else "neurotree"
     url = member["academic_tree_link"]
@@ -111,6 +141,8 @@ def member_tree(member, profile, host, groups, attribution, doctoral=False):
                  for p in groups.get(kind, [])]
         if items:
             parts.append(f'<section class="nt-related"><h3>{title}</h3><ul role="list">{"".join(items)}</ul></section>')
+    if member.get("doctoral_students"):
+        parts.append(doctoral_students(member["doctoral_students"], groups.get("trainees", []), area, host))
     if not mentors and not doctoral:
         parts.append('<p class="nt-note">Aucun encadrant renseigné dans la source consultée.</p>')
     action = "Rechercher sur AcademicTree" if not profile else "Explorer l’arbre sur AcademicTree"
@@ -122,13 +154,13 @@ def member_tree(member, profile, host, groups, attribution, doctoral=False):
 
 def doctoral_tree(member, profile, mentors, host="", related=None, credit=""):
     member["academic_tree_label"] = "Généalogie académique"
-    attribution = "Sources doctorales de l’Abes (theses.fr et Sudoc). Chaque nom renvoie à la notice de la thèse correspondante."
+    attribution = "Sources doctorales de l’Abes (theses.fr et Sudoc). Chaque lien d’encadrement est documenté par une notice de thèse."
     if credit:
         attribution += "<br>" + credit
     return member_tree(member, profile, host, {**(related or {}), "mentors": mentors}, attribution, doctoral=True)
 
 
-def attach_trees(members, snapshot, verified=None, doctorates=None):
+def attach_trees(members, snapshot, verified=None, doctorates=None, students=None):
     verified = verified or {}
     export_date = date.fromisoformat(snapshot["date"])
     profiles = snapshot["profiles"]
@@ -137,6 +169,8 @@ def attach_trees(members, snapshot, verified=None, doctorates=None):
     discoveries = {record["member_id"]: (pid, record) for pid, record in verified.items() if record.get("member_id")}
     assigned = {}
     for member in members:
+        if students and member["id"] in students:
+            member["doctoral_students"] = students[member["id"]]
         url = member.get("academic_tree_url")
         if url:
             try:
@@ -153,8 +187,7 @@ def attach_trees(members, snapshot, verified=None, doctorates=None):
         local = (doctorates or {}).get(member["id"])
         if not profile:
             if local is not None:
-                query = urlencode({"searchname": member["nom_complet"], "searchalltrees": 1})
-                member["academic_tree_link"] = "https://www.academictree.org/neurotree/peoplelist.php?" + query
+                member["academic_tree_link"] = search_tree(member["nom_complet"])
                 member["academic_tree_label"] = "Généalogie académique" if local else "Rechercher sur AcademicTree"
                 if local:
                     member["academic_tree_figure"] = doctoral_tree(member, None, local)

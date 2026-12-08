@@ -17,6 +17,7 @@ with an explicit message and a non-zero exit code, so the publication is cancell
 the live site stays as it was. Standard library only.
 """
 from academic_tree import BRANCH, attach_trees
+from academic_tree_doctorates import doctoral_network
 from thesis_affiliation import ThesisDirectory, name_key
 
 from datetime import date
@@ -1049,16 +1050,24 @@ def confirmed_defences(records, confirmations, directory):
     return records
 
 
-def theses_data(members):
-    """assets/data/theses.json for the explorer of theses.html: the registry of theses.fr plus what the directory
-    knows (team, page of the doctoral student, supervisors who are members). Spellings of a supervisor that differ
-    only by accents or case ("Mégarbane", "Megarbane") share one key and the most frequent spelling."""
-    path = os.path.join(ROOT, "assets", "data", "theses-unite.json")
+def read_thesis_registry(members):
+    path = os.path.join(ROOT, "assets/data/theses-unite.json")
     if not os.path.exists(path):
         return None
     data = load_json(path)
+    data["theses"] = confirmed_defences(data["theses"],
+        load_json(os.path.join(ROOT, "content/soutenances-confirmees.json")), ThesisDirectory(members))
+    return data
+
+
+def theses_data(members, data):
+    """assets/data/theses.json for the explorer of theses.html: the registry of theses.fr plus what the directory
+    knows (team, page of the doctoral student, supervisors who are members). Spellings of a supervisor that differ
+    only by accents or case ("Mégarbane", "Megarbane") share one key and the most frequent spelling."""
+    if data is None:
+        return None
     directory = ThesisDirectory(members)
-    records = confirmed_defences(data["theses"], load_json(os.path.join(ROOT, "content", "soutenances-confirmees.json")), directory)
+    records = data["theses"]
     eligible = [(t, directory.team(t)) for t in records]
     eligible = [(t, team) for t, team in eligible if team]
     staff = {}                                     # supervisor -> member of the unit, looked up once
@@ -1486,11 +1495,16 @@ def page_text(s):
 # ------------------------------------------------------------------ main
 def build():
     teams, members, news = load_teams(), load_members(), load_news()
+    registry = read_thesis_registry(members)
+    notices = {t["id"]: t for t in load_json(os.path.join(ROOT, "content/academic-tree-theses.json"))}
+    notices.update((t["id"], t) for t in (registry or {}).get("theses", []))
+    parents, students = doctoral_network(members,
+        load_json(os.path.join(ROOT, "content/academic-tree-doctorats.json")), notices.values())
     try:
         attach_trees(members, load_json(os.path.join(ROOT, "assets/data/academic-tree.json")),
                      {**load_json(os.path.join(ROOT, "content/academic-tree-verifie.json")),
                       **load_json(os.path.join(ROOT, "assets/data/academic-tree-live.json"))},
-                     load_json(os.path.join(ROOT, "content/academic-tree-doctorats.json")))
+                     parents, students)
     except ValueError as error:
         raise ContentError(str(error)) from error
     intranet = load_json(os.path.join(ROOT, "content", "intranet.json"))
@@ -1500,7 +1514,7 @@ def build():
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
-    theses = theses_data(members)
+    theses = theses_data(members, registry)
     # Render doctoral status from the same notices as the two figures; keep the editorial profile.
     by_member = {m["id"]: m for m in members}
     notices = (theses or {}).get("theses", [])

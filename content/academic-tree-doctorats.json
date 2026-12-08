@@ -61,5 +61,12 @@
         }
       ]
     }
+  ],
+  "bruno-megarbane": [
+    {
+      "name": "Frédéric Baud",
+      "source": "https://theses.fr/2005PA05N33S",
+      "year": "2005"
+    }
   ]
 }

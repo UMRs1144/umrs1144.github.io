@@ -19,6 +19,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 from academic_tree import normalized_name, tree_profile, tree_url
+from academic_tree_doctorates import doctoral_network
 from academic_tree_live import discover, matches_unit, read_profile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -149,6 +150,46 @@ def archive_ancestors(people, connections, profiles):
             extend(mentor, {pid, mentor["pid"]}, 1)
 
 
+def known_training_pairs(directories, reported):
+    notices = {}
+    for path in ("content/academic-tree-theses.json", "assets/data/theses-unite.json"):
+        data = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        notices.update((t["id"], t) for t in (data["theses"] if isinstance(data, dict) else data))
+    roster = [dict(m, id=slug) for slug, m in directories.items()]
+    parents, students = doctoral_network(roster, reported, notices.values())
+    return {
+        slug: {
+            "mentors": {normalized_name(p["name"]) for p in parents.get(slug, [])},
+            "trainees": {normalized_name(p["name"]) for p in students.get(slug, [])},
+        }
+        for slug in parents.keys() | students.keys()
+    }
+
+
+def referenced_profiles(live, verified, directories, expected):
+    """Use the public PID on a known person's page and the documented supervision in both directions."""
+    candidates = defaultdict(set)
+    slugs = defaultdict(list)
+    for slug in expected:
+        m = directories[slug]
+        slugs[normalized_name(m.get("prenom", "") + m["nom"])].append(slug)
+    roots = {tree_profile(m["academic_tree_url"])[1]: slug for slug, m in directories.items() if m.get("academic_tree_url")}
+    for pid, data in {**verified, **live}.items():
+        root = roots.get(pid) or data.get("member_id")
+        if not data.get("date") or root not in expected:
+            continue
+        source = directories[root]
+        root_name = normalized_name(source.get("prenom", "") + source["nom"])
+        for kind, reverse in (("trainees", "mentors"), ("mentors", "trainees")):
+            for peer in data[kind]:
+                name = normalized_name(peer["name"])
+                matches = slugs.get(name, [])
+                if len(matches) == 1 and name in expected[root][kind] and root_name in expected[matches[0]][reverse]:
+                    if re.fullmatch(r"[1-9][0-9]*", peer["pid"]):
+                        candidates[matches[0]].add(peer["pid"])
+    return {slug: next(iter(pids)) for slug, pids in candidates.items() if len(pids) == 1}
+
+
 def refresh_recent_profiles(previous):
     path = ROOT / "assets/data/academic-tree-live.json"
     live = json.loads(path.read_text(encoding="utf-8"))
@@ -159,21 +200,29 @@ def refresh_recent_profiles(previous):
     live = {pid: entry for pid, entry in live.items() if entry.get("member_id") in directories}
     by_member = {entry["member_id"]: pid for pid, entry in live.items()}
     reported = json.loads((ROOT / "content/academic-tree-doctorats.json").read_text(encoding="utf-8"))
+    expected = known_training_pairs(directories, reported)
+    linked = referenced_profiles(live, verified, directories, expected)
     failures = {"search": 0, "profile": 0}
     # Check explicitly reported names first when the upstream has intermittent availability.
-    for slug in sorted(directories, key=lambda k: (k not in reported, k)):
+    # Vary the first names each day so partial outages do not repeatedly skip the same people.
+    today = date.today().isoformat()
+    order = sorted(directories, key=lambda k: (k not in reported, k not in expected,
+                   hashlib.sha256((today + k).encode()).digest()))
+    for slug in order:
         member = directories[slug]
         name = (member.get("prenom", "") + " " + member["nom"]).strip()
         pid = by_member.get(slug)
         url = member.get("academic_tree_url")
         if not url and pid and normalized_name(live[pid]["name"]) == normalized_name(name):
             url = tree_url("neurotree", pid, "www.academictree.org")
+        if not url and slug in linked:
+            url = tree_url("neurotree", linked[slug], "www.academictree.org")
         operation = "profile" if url else "search"
         try:
             if not url:
                 if failures["search"] >= 2:
                     continue
-                url = discover(member)
+                url = discover(member, expected.get(slug))
                 failures["search"] = 0
             if not url:
                 continue
@@ -193,6 +242,7 @@ def refresh_recent_profiles(previous):
             record, available = read_profile(url, name, old)
             failures["profile"] = 0
             live[pid] = {**record, "member_id": slug, "name": name}
+            linked = referenced_profiles(live, verified, directories, expected)
             if not available:
                 print("AcademicTree indisponible pendant la lecture des branches. Données déjà vérifiées conservées.")
                 break

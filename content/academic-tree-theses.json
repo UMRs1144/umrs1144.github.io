@@ -1,0 +1,118 @@
+[
+  {
+    "id": "2018USPCB046",
+    "prenom": "Huilong",
+    "nom": "Luo",
+    "directeurs": [
+      {
+        "prenom": "Xavier",
+        "nom": "Declèves"
+      }
+    ],
+    "soutenance": "2018-10-10",
+    "url": "https://theses.fr/2018USPCB046"
+  },
+  {
+    "id": "2014PA05P630",
+    "prenom": "Kathryn",
+    "nom": "Ball",
+    "directeurs": [
+      {
+        "prenom": "Xavier",
+        "nom": "Declèves"
+      }
+    ],
+    "soutenance": "2014-05-16",
+    "url": "https://theses.fr/2014PA05P630"
+  },
+  {
+    "id": "2013PA05P627",
+    "prenom": "Célia",
+    "nom": "Lloret Linares",
+    "directeurs": [
+      {
+        "prenom": "Xavier",
+        "nom": "Declèves"
+      },
+      {
+        "prenom": "Jean-François",
+        "nom": "Bergmann"
+      }
+    ],
+    "soutenance": "2013-04-19",
+    "url": "https://theses.fr/2013PA05P627"
+  },
+  {
+    "id": "2017USPCB131",
+    "prenom": "Jeverson",
+    "nom": "Moreira",
+    "directeurs": [
+      {
+        "prenom": "Cynthia",
+        "nom": "Marie-Claire"
+      }
+    ],
+    "soutenance": "2017-05-11",
+    "url": "https://theses.fr/2017USPCB131"
+  },
+  {
+    "id": "2010PA05P609",
+    "prenom": "Pascal",
+    "nom": "André",
+    "directeurs": [
+      {
+        "prenom": "Cynthia",
+        "nom": "Marie-Claire"
+      },
+      {
+        "prenom": "Salvatore",
+        "nom": "Cisternino"
+      }
+    ],
+    "soutenance": "2010-01-01",
+    "url": "https://theses.fr/2010PA05P609"
+  },
+  {
+    "id": "2010PA05P622",
+    "prenom": "Emilie",
+    "nom": "Belkaï",
+    "directeurs": [
+      {
+        "prenom": "Cynthia",
+        "nom": "Marie-Claire"
+      }
+    ],
+    "soutenance": "2010-01-01",
+    "url": "https://theses.fr/2010PA05P622"
+  },
+  {
+    "id": "2013PA05P608",
+    "prenom": "Hisham",
+    "nom": "Alhaddad",
+    "directeurs": [
+      {
+        "prenom": "Bruno",
+        "nom": "Mégarbane"
+      }
+    ],
+    "soutenance": "2013-05-14",
+    "url": "https://theses.fr/2013PA05P608"
+  },
+  {
+    "id": "2009PA05P632",
+    "prenom": "Lucie",
+    "nom": "Chevillard",
+    "directeurs": [
+      {
+        "prenom": "Bruno",
+        "nom": "Mégarbane"
+      },
+      {
+        "prenom": "Frédéric",
+        "nom": "Baud"
+      }
+    ],
+    "soutenance": "2009-01-01",
+    "url": "https://theses.fr/2009PA05P632"
+  }
+]

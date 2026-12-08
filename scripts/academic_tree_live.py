@@ -87,7 +87,7 @@ def fetch(url):
         return response.read().decode("utf-8")
 
 
-def discover(member):
+def discover(member, expected=None):
     name = (member.get("prenom", "") + " " + member["nom"]).strip()
     for query in dict.fromkeys((name, member["nom"])):
         url = "https://www.academictree.org/neurotree/include/check_people.php?" + urlencode({"term": query})
@@ -95,10 +95,19 @@ def discover(member):
         candidates = [r for r in results if normalized_name(r["value"]) == normalized_name(name)]
         if candidates:
             ids = {str(r["id"]) for r in candidates}
-            if len(ids) == 1 and any(matches_unit(r["label"]) for r in candidates):
-                pid = ids.pop()
-                if re.fullmatch(r"[1-9][0-9]*", pid):
-                    return tree_url("neurotree", pid, "www.academictree.org")
+            if len(ids) != 1:
+                return None
+            pid = ids.pop()
+            if not re.fullmatch(r"[1-9][0-9]*", pid):
+                return None
+            host = "www.academictree.org"
+            if any(matches_unit(r["label"]) for r in candidates):
+                return tree_url("neurotree", pid, host)
+            if expected:
+                groups = read_relations("neurotree", pid, host, name)
+                for kind, names in expected.items():
+                    if any(normalized_name(p["name"]) in names for p in groups[kind]):
+                        return tree_url("neurotree", pid, host)
             return None
     return None
 
