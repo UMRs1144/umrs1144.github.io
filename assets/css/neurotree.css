@@ -30,15 +30,15 @@
 .nt-caption span { margin-left: auto; font-size: .68rem; }
 .nt-panel ul[role="list"] { list-style: none; padding: 0; margin: 0; }
 .nt-panel .nt-lineage li { position: relative; margin: 0; padding: 0; }
-.nt-atlas > .nt-lineage { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
+.nt-index > .nt-lineage { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
   gap: 1.3rem 2rem; padding-top: 1rem; }
 .nt-node { display: flex; position: relative; align-items: flex-start; gap: .48rem; padding-block: .28rem; }
 .nt-generation { flex: none; display: grid; place-items: center; height: 1.55rem; min-width: 1.5rem;
   color: var(--nt-ink); background: var(--nt-paper); font: 500 .69rem/1 var(--serif); letter-spacing: .025em; }
 .nt-node a, .nt-related a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: .20em;
   text-decoration-color: var(--nt-rule); overflow-wrap: anywhere; font: 500 1.03rem/1.45 var(--serif); }
-.nt-atlas > ul > li > .nt-node a { color: var(--navy); font-size: 1.19rem; font-weight: 650; }
-.nt-atlas > ul > li > .nt-node .nt-generation { border: 1px solid var(--nt-rule); border-radius: 50%; }
+.nt-index > ul > li > .nt-node a { color: var(--navy); font-size: 1.19rem; font-weight: 650; }
+.nt-index > ul > li > .nt-node .nt-generation { border: 1px solid var(--nt-rule); border-radius: 50%; }
 .nt-node a:hover, .nt-related a:hover { color: var(--accent); text-decoration-color: currentColor; }
 .nt-node small { display: block; color: var(--muted); font-size: .79rem; line-height: 1.45; }
 .nt-panel .nt-lineage .nt-lineage { margin-left: .72rem; }
@@ -60,3 +60,70 @@
   .nt-panel .nt-lineage .nt-lineage { margin-left: .55rem; }
   .nt-generation { min-width: 1.22rem; }
 }
+/* A botanical plate. The darker sprig and its highlighted wood trace one actual lineage. */
+.nt-plate {
+  --nt-wood: color-mix(in srgb, #805c43 83%, var(--ink));
+  --nt-root: color-mix(in srgb, #896b4a 78%, var(--muted));
+  --nt-leaf: #73937f; --nt-vein: #315746; --nt-selected: #984c36;
+  background: radial-gradient(ellipse at 58% 38%, color-mix(in srgb, #c0c79e 15%, transparent), transparent 68%),
+              radial-gradient(ellipse at 42% 84%, color-mix(in srgb, #cca983 13%, transparent), transparent 52%);
+}
+.nt-botany { display: block; width: 100%; max-height: min(50dvh, 27rem); margin: .25rem auto 0; overflow: visible; }
+.nt-soilwash { fill: var(--nt-root); opacity: .065; }
+.nt-earth, .nt-rootlet, .nt-bark, .nt-twig, .nt-vein { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nt-earth { stroke: var(--nt-root); opacity: .35; stroke-width: .8; }
+.nt-rootwood { fill: var(--nt-root); }
+.nt-rootlet { stroke: var(--nt-root); stroke-width: .78; }
+.nt-trunk, .nt-limb { fill: var(--nt-wood); }
+.nt-bark { stroke: #f3d9af; stroke-width: 1.15; opacity: .8; }
+.nt-twig { stroke: var(--nt-vein); stroke-width: 1.4; }
+.nt-blade { fill: var(--nt-leaf); stroke: var(--nt-vein); stroke-width: .65; }
+.nt-vein { stroke: var(--nt-vein); stroke-width: .65; }
+.nt-joint { fill: var(--nt-vein); }
+.nt-hit { fill: transparent; }
+.nt-specimen { cursor: pointer; }
+.nt-specimen:hover, .nt-specimen:focus-visible, .nt-specimen[aria-pressed="true"] { --nt-leaf: #bc8560; --nt-vein: #8a4228; }
+.nt-limb.is-lineage { fill: var(--nt-selected); }
+.nt-specimen:focus-visible { outline: none; }
+.nt-specimen:focus-visible .nt-hit { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 3; }
+.nt-reader { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 3.5rem;
+  padding: .6rem 0; border-top: 1px solid var(--nt-rule); }
+.nt-selected-name { font: 650 1.12rem/1.35 var(--serif); color: var(--navy); text-decoration-color: var(--nt-rule); }
+.nt-selected-detail { display: block; margin-top: .13rem; color: var(--muted); font: 400 .8rem/1.4 var(--font); }
+.nt-step { flex: none; display: flex; }
+.nt-step button { background: transparent; border: 0; color: var(--accent); font-size: 1.2rem; cursor: pointer; width: 44px; height: 44px; }
+.nt-step button:hover, .nt-step button:focus-visible { background: var(--bg); }
+.nt-index { padding-top: .45rem; border-top: 1px solid var(--line); }
+.nt-index summary { padding: .45rem 0; color: var(--ink-soft); cursor: pointer; width: fit-content; font-size: .87rem; }
+[data-theme="dark"] .nt-plate { --nt-wood: #b59c76; --nt-root: #ab926e; --nt-leaf: #86a592; --nt-vein: #4a7565; --nt-selected: #d3a075; }
+@media (forced-colors: active) {
+  .nt-limb, .nt-trunk, .nt-rootwood, .nt-blade { fill: CanvasText; }
+  .nt-specimen[aria-pressed="true"] .nt-hit { stroke: Highlight; }
+  .nt-rootlet, .nt-twig { stroke: CanvasText; }
+}
+.nt-petiole { fill: none; stroke: var(--nt-root); stroke-width: 1.2; stroke-linecap: round; }
+.nt-foliage.nt-tone-0 { --nt-leaf: #a4af82; --nt-vein: #64734b; }
+.nt-foliage.nt-tone-1 { --nt-leaf: #7d9a85; --nt-vein: #496d59; }
+.nt-foliage.nt-tone-2 { --nt-leaf: #b6b18a; --nt-vein: #787851; }
+.nt-specimen[aria-pressed="true"] .nt-foliage, .nt-specimen:hover .nt-foliage { --nt-leaf: #bf946b; --nt-vein: #885332; }
+.nt-panel .nt-key { margin: 0; padding: 0 .35rem .5rem; color: var(--muted); font: italic .82rem/1.35 var(--serif); text-align: center; }
+.nt-plate { position: relative; }
+.nt-canvas { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.nt-zoom { position: absolute; z-index: 1; right: 0; top: .15rem; display: grid; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--ink-soft); background: transparent; cursor: zoom-in; }
+.nt-zoom:hover, .nt-zoom:focus-visible { background: var(--bg); color: var(--accent); }
+.nt-zoom[aria-pressed="true"] { cursor: zoom-out; }
+.nt-zoom[aria-pressed="true"] .nt-plus { display: none; }
+.nt-plate.is-zoomed .nt-botany { width: max(145%, 48rem); max-width: none; max-height: none; }
+.nt-plate.is-zoomed .nt-canvas { max-height: 53dvh; }
+.nt-botany { max-height: none; }
+.nt-callout { cursor: pointer; }
+.nt-leaf-name { fill: var(--ink); font: 500 var(--nt-label-size, 14px)/1.15 var(--serif);
+  paint-order: stroke; stroke: var(--nt-paper); stroke-width: 3px; stroke-linejoin: round; }
+.nt-callout .nt-leader { pointer-events: none; stroke: var(--nt-rule); stroke-width: .8; stroke-dasharray: none; }
+.nt-callout.is-selected .nt-leaf-name, .nt-callout:hover .nt-leaf-name { fill: var(--accent); font-weight: 650; }
+.nt-callout.is-selected .nt-leader { stroke: var(--accent); stroke-width: 1.15; opacity: 1; }
+.nt-sprig-optics { transform: scaleY(var(--nt-leaf-optics,1)); }
+.nt-leader { fill: none; }
+.nt-zoom { top: auto; bottom: 0; }
+.nt-zoom ~ .nt-key { display: grid; align-items: center; min-height: 44px; padding: .3rem 44px .3rem .2rem; }
