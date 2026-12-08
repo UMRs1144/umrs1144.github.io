@@ -13,26 +13,8 @@ use Symfony\Component\HttpFoundation\Request;
 class Accueil extends ControllerBase {
 
   public function accueil() {
-    // Les salons de la personne, chacun avec son dernier message de discussion ou de forum.
-    $moi = (int) $this->currentUser()->id();
-    $salons = Salons::mesSalons($moi);
-    $base = \Drupal::database();
-    $derniers = [];
-    if ($salons) {
-      $ids = $base->query('SELECT MAX(id) FROM {umrs1144_message} WHERE salon IN (:salons[]) GROUP BY salon', [':salons[]' => array_column($salons, 'id')])->fetchCol();
-      $lignes = $ids ? $base->select('umrs1144_message', 'm')->fields('m')->condition('id', $ids, 'IN')->execute()->fetchAllAssoc('salon') : [];
-      $comptes = $this->entityTypeManager()->getStorage('user')->loadMultiple(array_unique(array_column($lignes, 'uid')));
-      foreach ($lignes as $salon => $l) {
-        $texte = $l->titre ?: ($l->body !== '' ? $l->body : 'a partagé un fichier');
-        $derniers[$salon] = [
-          'nom' => isset($comptes[$l->uid]) ? $comptes[$l->uid]->getDisplayName() : 'Ancien membre',
-          'texte' => mb_strimwidth(preg_replace('/\s+/u', ' ', $texte), 0, 90, '…'),
-        ];
-      }
-    }
-    foreach ($salons as &$s) {
-      $s['dernier'] = $derniers[$s['id']] ?? NULL;
-    }
+    // La liste d'accueil utilise seulement les salons du membre et leur état de lecture.
+    $salons = Salons::mesSalons((int) $this->currentUser()->id());
     $nom = (string) $this->currentUser()->getDisplayName();
     return [
       '#theme' => 'umrs1144_accueil',

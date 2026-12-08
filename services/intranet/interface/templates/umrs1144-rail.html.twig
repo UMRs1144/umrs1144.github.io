@@ -9,8 +9,8 @@
   <span class="rail-filet" aria-hidden="true"></span>
   <div class="rail-salons">
     {% for s in salons %}
-      <a class="rail-bouton rail-salon{{ s.id ~ '' == actif ? ' actif' }}" href="{{ s.url }}" data-rail="{{ s.id }}"
-         style="--teinte: {{ s.couleur }}" aria-label="{{ s.nom }}{{ s.nonlus ? ', ' ~ s.nonlus ~ ' non lus' }}">
+      <a class="rail-bouton rail-salon{{ s.id ~ '' == actif ? ' actif' }}" href="{{ s.url }}" data-rail="{{ s.id }}" data-nom-salon="{{ s.nom }}"
+         style="--teinte: {{ s.couleur }}" aria-label="{{ s.nom }}{{ s.nonlus ? ', activité non lue' }}">
         {% if s.logo %}
           <span class="rail-icone salon-marque" aria-hidden="true"><img src="{{ s.logo }}" alt="" width="48" height="48"></span>
         {% elseif s.pictogramme %}
@@ -18,7 +18,7 @@
         {% else %}
           <span class="rail-icone" aria-hidden="true">{{ s.initiales }}</span>
         {% endif %}
-        {% if s.nonlus %}<b class="rail-pastille" aria-hidden="true">{{ s.nonlus > 99 ? '99+' : s.nonlus }}</b>{% endif %}
+        {% if s.nonlus %}<span class="rail-pastille" aria-hidden="true"></span>{% endif %}
       </a>
     {% endfor %}
     <button type="button" class="rail-bouton rail-ajout" data-ouvrir="creer" aria-label="Créer un salon">

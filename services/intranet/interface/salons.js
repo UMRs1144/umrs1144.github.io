@@ -253,32 +253,84 @@
     if (texte) window.setTimeout(() => { if (etat.erreur.textContent === texte) etat.erreur.textContent = ''; }, 6000);
   }
 
-  /** Pastilles de non-lus dans le rail et dans le titre de l'onglet. */
+  /** Signale un changement dans l’onglet et préserve le titre de la page. */
+  function titreActivite(active) {
+    const base = document.title.replace(/^● /u, '');
+    const titre = active ? '● ' + base : base;
+    if (document.title !== titre) document.title = titre;
+  }
+
+  /** Synchronise les deux représentations d’un salon, y compris les libellés accessibles. */
   function pastilles(nonlus) {
-    const r = reglages();
-    let total = 0;
-    for (const lien of document.querySelectorAll('[data-rail]')) {
-      const id = lien.dataset.rail;
-      const n = String(id) === String(r.salon) ? 0 : Number(nonlus[id] || 0);
-      total += n;
-      let b = lien.querySelector('.rail-pastille');
-      if (n && !b) {
-        b = el('b', 'rail-pastille');
-        b.setAttribute('aria-hidden', 'true');
-        lien.append(b);
+    for (const lien of document.querySelectorAll('[data-rail], [data-salon-accueil]')) {
+      const rail = lien.hasAttribute('data-rail');
+      const id = rail ? lien.dataset.rail : lien.dataset.salonAccueil;
+      const actif = Boolean(nonlus[id]);
+      const classe = rail ? 'rail-pastille' : 'espace-nonlus';
+      const point = lien.querySelector('.' + classe);
+      if (actif && !point) {
+        const nouveau = el('span', classe);
+        if (rail) nouveau.setAttribute('aria-hidden', 'true');
+        else nouveau.append(el('span', 'visually-hidden', 'Activité non lue'));
+        lien.append(nouveau);
       }
-      if (b) {
-        if (n) b.textContent = n > 99 ? '99+' : n;
-        else b.remove();
+      else if (!actif && point) point.remove();
+      if (rail && lien.dataset.nomSalon) {
+        const nom = lien.dataset.nomSalon + (actif ? ', activité non lue' : '');
+        if (lien.getAttribute('aria-label') !== nom) lien.setAttribute('aria-label', nom);
       }
     }
-    const base = document.title.replace(/^\(\d+\+?\) /, '');
-    document.title = total ? '(' + (total > 99 ? '99+' : total) + ') ' + base : base;
+    titreActivite(Object.values(nonlus).some(Boolean));
+  }
+
+  // Drupal peut ajouter le rail et le fil à deux moments différents (rendu différé).
+  let filAffiche = null;
+  let suiviInstalle = false;
+
+  /** Une seule interrogation à la fois, suspendue en arrière-plan et relancée au retour. */
+  function suivreActivite() {
+    if (suiviInstalle) return;
+    suiviInstalle = true;
+    let minuteur;
+    let enCours = false;
+    function programmer() {
+      window.clearTimeout(minuteur);
+      if (!document.hidden) minuteur = window.setTimeout(interroger, filAffiche?.fil.isConnected ? 4000 : 6000);
+    }
+    async function interroger() {
+      window.clearTimeout(minuteur);
+      if (document.hidden || enCours) return;
+      enCours = true;
+      try {
+        if (filAffiche?.fil.isConnected) {
+          await actualiser(filAffiche, false);
+        }
+        else if (reglages().activite) {
+          const reponse = await fetch(reglages().activite, {cache: 'no-store', credentials: 'same-origin'});
+          if (reponse.ok) {
+            const donnees = await reponse.json();
+            if (donnees.nonlus && !filAffiche?.fil.isConnected) pastilles(donnees.nonlus);
+          }
+        }
+      }
+      catch (e) { /* Une interruption conserve le dernier état connu jusqu’à la prochaine réponse. */ }
+      finally {
+        enCours = false;
+        programmer();
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) window.clearTimeout(minuteur);
+      else interroger();
+    });
+    window.addEventListener('pageshow', (event) => { if (event.persisted) interroger(); });
+    programmer();
   }
 
   async function actualiser(etat, force) {
     if (document.hidden && !force) return;
     const r = reglages();
+    const requete = ++etat.sequence;
     const url = new URL(r.flux, window.location.origin);
     url.searchParams.set('salon', r.salon);
     url.searchParams.set('sujet', r.sujet || 0);
@@ -287,6 +339,7 @@
       const reponse = await fetch(url, {cache: 'no-store', credentials: 'same-origin'});
       if (!reponse.ok) throw new Error();
       const donnees = await reponse.json();
+      if (requete !== etat.sequence) return;
       if (donnees.messages) {
         etat.sig = donnees.sig;
         dessiner(etat, donnees.messages);
@@ -295,6 +348,7 @@
       etat.etat.textContent = '';
     }
     catch (e) {
+      if (requete !== etat.sequence) return;
       etat.etat.textContent = 'Connexion interrompue : nouvelle tentative automatique.';
     }
   }
@@ -366,7 +420,7 @@
         statut.setAttribute('role', 'status');
         fil.after(statut);
         const form = document.querySelector('[data-composer]');
-        const etat = {fil, sig: r.sig, premier: true, colle: true, etat: statut, erreur: form ? form.querySelector('[data-erreur]') : null};
+        const etat = {fil, sequence: 0, sig: r.sig, premier: true, colle: true, etat: statut, erreur: form ? form.querySelector('[data-erreur]') : null};
         dessiner(etat, r.messages || []);
         // Le fil reste collé en bas tant que la personne n'est pas remontée lire l'historique.
         fil.addEventListener('scroll', () => { etat.colle = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 80; }, {passive: true});
@@ -378,12 +432,8 @@
           if (article) article.classList.toggle('outils-ouverts');
         });
         if (form) brancherComposer(form, etat);
-        const boucle = async () => {
-          await actualiser(etat, false);
-          window.setTimeout(boucle, 4000);
-        };
-        window.setTimeout(boucle, 4000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) actualiser(etat, false); });
+        filAffiche = etat;
+        suivreActivite();
         if (form && window.matchMedia('(min-width: 900px)').matches) form.querySelector('textarea').focus();
       }
 
@@ -468,6 +518,8 @@
       }
 
       for (const rail of once('umrs-rail', '.rail', context)) {
+        titreActivite(Boolean(rail.querySelector('.rail-pastille')));
+        suivreActivite();
         if (window.matchMedia('(hover: hover)').matches) bulles(rail);
       }
 

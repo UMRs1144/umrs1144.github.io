@@ -67,6 +67,16 @@ umrs1144.explorer:
     _permission: 'access content'
   options:
     no_cache: TRUE
+umrs1144.activite:
+  path: '/discussion/activite'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Salons::activite'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
+  methods: [GET]
+  options:
+    no_cache: TRUE
 umrs1144.messages:
   path: '/discussion/messages'
   defaults:

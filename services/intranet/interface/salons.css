@@ -59,12 +59,23 @@
 .espace .rail-salon { background: color-mix(in srgb, var(--teinte) 38%, #2a0e19); }
 .rail-icone { font: 700 .95rem/1 metropolis, sans-serif; letter-spacing: .02em; }
 .rail-icone--emoji { font-size: 1.45rem; }
-.rail-pastille {
-  position: absolute; right: -5px; bottom: -3px; min-width: 22px; height: 22px; padding: 0 5px;
-  border-radius: 11px; border: 3px solid var(--nuit); background: var(--framboise); color: #fff;
-  font: 800 .68rem/16px metropolis, sans-serif; text-align: center; animation: rail-pop .35s cubic-bezier(.3, 1.6, .5, 1);
+/* La même lumière signale une activité non lue dans le rail et sur la carte. */
+.rail-pastille, .espace-nonlus {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffd5a1;
 }
-@keyframes rail-pop { from { transform: scale(.3); } to { transform: scale(1); } }
+.rail-pastille {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  box-shadow: 0 0 0 2px var(--nuit);
+}
+@media (forced-colors: active) {
+  .rail-pastille, .espace-nonlus { background: Highlight; forced-color-adjust: none; }
+}
 .espace .rail-ajout { background: #2e1019; color: var(--rose); box-shadow: inset 0 0 0 1px #684052; }
 .espace .rail-ajout:hover, .espace .rail-ajout.actif { background: var(--rose); color: var(--nuit); }
 .espace .rail-outil { background: transparent; color: #e5cfd9; }
@@ -347,10 +358,7 @@ label.salons-bouton { position: relative; }
 .espace a.espace-salon::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--teinte); }
 .espace a.espace-salon:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--teinte) 40%, #fff); box-shadow: var(--ombre); }
 .espace-salon-corps strong { display: block; font: 500 1.28rem/1.2 Georgia, serif; letter-spacing: -.015em; }
-.espace-salon-corps small { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--secondaire); font-size: .85rem; }
-.espace-salon-corps small b { color: var(--encre); font-weight: 650; }
 .espace-salon-corps strong .espace-cadenas { display: inline-block; margin: 0 0 0 4px; color: var(--secondaire); vertical-align: 1px; }
-.espace-nonlus { padding: 4px 9px; border-radius: 999px; background: var(--framboise); color: #fff; font: 800 .74rem/1 metropolis, sans-serif; box-shadow: 0 4px 12px rgba(226, 63, 106, .35); }
 .espace button.espace-cta {
   display: inline-flex; align-items: center; gap: 18px; padding: 11px 16px; border: 0; border-radius: 8px;
   background: var(--rose); color: #431227; font: 650 1rem/1.2 metropolis, sans-serif; cursor: pointer;

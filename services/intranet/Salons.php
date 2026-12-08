@@ -212,7 +212,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   }
 
   /**
-   * Les salons d'une personne, dans l'ordre du rail, avec le nombre de messages non lus.
+   * Les salons d'une personne, dans l'ordre du rail, avec leur état de lecture.
    *
    * À la première visite, la personne devient membre des salons de toute l'unité (historique considéré lu).
    */
@@ -230,18 +230,21 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $requete = $base->select('umrs1144_salon', 's')->fields('s');
     $requete->innerJoin('umrs1144_membre', 'm', 'm.salon = s.id AND m.uid = :moi', [':moi' => $uid]);
     $requete->addField('m', 'role');
-    $nonlus = self::compteurs($uid);
+    $nonlus = self::salonsNonLus($uid);
     $salons = [];
     foreach ($requete->execute() as $ligne) {
-      $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => (int) ($nonlus[$ligne->id] ?? 0)];
+      $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => isset($nonlus[$ligne->id])];
     }
     usort($salons, fn($a, $b) => [$a['acces'] !== 'tous', mb_strtolower($a['nom'])] <=> [$b['acces'] !== 'tous', mb_strtolower($b['nom'])]);
     return $salons;
   }
 
-  /** Messages non lus par salon (ceux des autres, postérieurs au dernier message lu). */
-  public static function compteurs(int $uid): array {
-    return self::base()->query('SELECT msg.salon, COUNT(msg.id) FROM {umrs1144_message} msg INNER JOIN {umrs1144_membre} m ON m.salon = msg.salon AND m.uid = :moi WHERE msg.uid <> :auteur AND msg.id > m.lu GROUP BY msg.salon', [':moi' => $uid, ':auteur' => $uid])->fetchAllKeyed();
+  /** Cherche le premier nouveau message d’un autre membre, sans parcourir tout l’historique. */
+  private static function salonsNonLus(int $uid): array {
+    $sql = 'SELECT m.salon FROM {umrs1144_membre} m WHERE m.uid = :moi
+      AND EXISTS (SELECT 1 FROM {umrs1144_message} msg
+        WHERE msg.salon = m.salon AND msg.id > m.lu AND msg.uid <> :auteur)';
+    return array_fill_keys(self::base()->query($sql, [':moi' => $uid, ':auteur' => $uid])->fetchCol(), TRUE);
   }
 
   private function marquerLu(object $salon): void {
@@ -368,6 +371,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
           'jeton' => \Drupal::csrfToken()->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY),
           'tailleMax' => self::tailleMax(),
           'tailleTexte' => (string) ByteSizeMarkup::create(self::tailleMax()),
+          'activite' => Url::fromRoute('umrs1144.activite')->toString(),
           'action' => Url::fromRoute('umrs1144.action', ['action' => 'envoyer'])->toString(),
         ]],
       ],
@@ -550,7 +554,13 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     ];
   }
 
-  /** Nouveaux messages et compteurs de non-lus, interrogés toutes les quelques secondes. */
+  /** État des seuls salons du membre, sans lire le contenu ni acquitter les messages. */
+  public function activite(): JsonResponse {
+    $nonlus = self::pret() ? self::salonsNonLus((int) $this->currentUser()->id()) : [];
+    return new JsonResponse(['nonlus' => (object) $nonlus], 200, ['Cache-Control' => 'private, no-store']);
+  }
+
+  /** Le fil ouvert renvoie aussi l’activité du rail dans la même requête. */
   public function flux(Request $requete): JsonResponse {
     $entetes = ['Cache-Control' => 'private, no-store'];
     if (!self::pret()) {
@@ -565,7 +575,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     if (self::membre($salon, $this->currentUser())) {
       $this->marquerLu($salon);
     }
-    $reponse = ['sig' => $sig, 'nonlus' => (object) self::compteurs((int) $this->currentUser()->id())];
+    $reponse = ['sig' => $sig, 'nonlus' => (object) self::salonsNonLus((int) $this->currentUser()->id())];
     if ($sig !== (string) $requete->query->get('sig')) {
       $reponse['messages'] = $messages;
     }
@@ -811,10 +821,12 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     }
     $uids = array_slice(array_unique(array_map('intval', $requete->request->all('uids'))), 0, 500);
     $ajouts = 0;
+    // Seules les nouvelles publications postérieures à l’invitation déclenchent le point.
+    $dernier = self::dernierMessage((int) $salon->id);
     foreach ($this->entityTypeManager()->getStorage('user')->loadMultiple($uids) as $compte) {
       if ($compte->isActive() && !self::adhesion((int) $salon->id, (int) $compte->id())) {
-        // L'historique reste non lu : le salon apparaît avec sa pastille dans le rail de la personne invitée.
-        self::base()->insert('umrs1144_membre')->fields(['salon' => $salon->id, 'uid' => $compte->id(), 'role' => 'membre', 'lu' => 0, 'rejoint' => time()])->execute();
+        self::base()->merge('umrs1144_membre')->keys(['salon' => $salon->id, 'uid' => $compte->id()])
+          ->insertFields(['salon' => $salon->id, 'uid' => $compte->id(), 'role' => 'membre', 'lu' => $dernier, 'rejoint' => time()])->execute();
         $ajouts++;
       }
     }
