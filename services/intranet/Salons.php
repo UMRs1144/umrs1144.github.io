@@ -34,8 +34,25 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   /** Réactions proposées sous les messages (enregistrées par leur position dans cette liste). */
   const REACTIONS = ['👍', '❤️', '😂', '🎉', '🙏', '👀'];
 
-  /** Icônes au choix pour un salon. */
-  const ICONES = ['🧠', '🔬', '🧪', '🧬', '💊', '🩺', '📚', '📊', '💻', '🎓', '☕', '🎉', '💬', '🌱', '🏃', '📣'];
+  /** Le choix enregistré en base pointe vers un symbole du fichier SVG de l’intranet. */
+  private const PICTOGRAMMES = [
+    '🧠' => ['cerveau', 'Cerveau'],
+    '🔬' => ['microscope', 'Microscope'],
+    '🧪' => ['eprouvette', 'Éprouvette'],
+    '🧬' => ['adn', 'ADN'],
+    '💊' => ['gelule', 'Gélule'],
+    '🩺' => ['stethoscope', 'Stéthoscope'],
+    '📚' => ['livres', 'Livres'],
+    '📊' => ['graphique', 'Graphique'],
+    '💻' => ['ordinateur', 'Ordinateur'],
+    '🎓' => ['diplome', 'Diplôme'],
+    '☕' => ['cafe', 'Café'],
+    '🎉' => ['fete', 'Fête'],
+    '💬' => ['discussion', 'Discussion'],
+    '🌱' => ['pousse', 'Jeune pousse'],
+    '🏃' => ['course', 'Course à pied'],
+    '📣' => ['annonce', 'Annonce'],
+  ];
 
   /** Teintes des salons et des personnes. */
   const COULEURS = ['#8a1538', '#c2185b', '#d9822b', '#2f7d6d', '#5b5fc7', '#7b3fa0', '#3f7cbf', '#9c5b3c'];
@@ -153,13 +170,30 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     return $fichier ? base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/' . $fichier : NULL;
   }
 
+  /** Adresse des symboles, y compris lorsque Drupal est installé dans un sous-dossier. */
+  private static function fichierPictogrammes(): string {
+    return base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/pictogrammes.svg#';
+  }
+
+  /** Les boutons radio conservent la valeur des anciens salons et annoncent le nom du dessin. */
+  private static function choixPictogrammes(): array {
+    $fichier = self::fichierPictogrammes();
+    $choix = [];
+    foreach (self::PICTOGRAMMES as $valeur => [$symbole, $nom]) {
+      $choix[$valeur] = ['url' => $fichier . $symbole, 'nom' => $nom];
+    }
+    return $choix;
+  }
+
   /** Les champs d'un salon prêts pour l'affichage. */
   public static function presenter(object $salon): array {
+    $pictogramme = self::PICTOGRAMMES[$salon->icone] ?? NULL;
     return [
       'id' => (int) $salon->id,
       'nom' => $salon->nom,
       'description' => $salon->description,
       'icone' => $salon->icone,
+      'pictogramme' => $pictogramme ? self::fichierPictogrammes() . $pictogramme[0] : NULL,
       'logo' => self::logoSalon($salon),
       'couleur' => in_array($salon->couleur, self::COULEURS, TRUE) ? $salon->couleur : self::COULEURS[0],
       'acces' => $salon->acces,
@@ -326,7 +360,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       '#actif' => $actif,
       '#moi' => self::personne(User::load($compte->id()), (int) $compte->id()),
       '#logo' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/logo.svg',
-      '#icones' => self::ICONES,
+      '#icones' => self::choixPictogrammes(),
       '#couleurs' => self::COULEURS,
       '#attached' => [
         'library' => ['umrs1144/salons'],
@@ -435,7 +469,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     return [
       '#title' => $ligne->nom,
       '#theme' => 'umrs1144_salons',
-      '#icones' => self::ICONES,
+      '#icones' => self::choixPictogrammes(),
       '#couleurs' => self::COULEURS,
       '#attached' => ['library' => ['umrs1144/salons'], 'drupalSettings' => ['umrsSalons' => $reglages]],
       '#cache' => ['max-age' => 0],
@@ -742,7 +776,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     return [
       'nom' => $nom,
       'description' => $description,
-      'icone' => in_array($icone, self::ICONES, TRUE) ? $icone : '',
+      'icone' => isset(self::PICTOGRAMMES[$icone]) ? $icone : '',
       'couleur' => in_array($couleur, self::COULEURS, TRUE) ? $couleur : self::COULEURS[0],
       'acces' => $p->get('acces') === 'prive' ? 'prive' : 'ouvert',
     ];

@@ -10,11 +10,13 @@
       <article class="salons-carte" style="--teinte: {{ s.couleur }}">
         {% if s.logo %}
           <span class="salons-icone salon-marque" aria-hidden="true"><img src="{{ s.logo }}" alt="" width="48" height="48"></span>
+        {% elseif s.pictogramme %}
+          <span class="salons-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ s.pictogramme }}"></use></svg></span>
         {% else %}
-          <span class="salons-icone{{ s.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+          <span class="salons-icone" aria-hidden="true">{{ s.initiales }}</span>
         {% endif %}
-        <h3><a href="{{ s.url }}">{{ s.nom }}</a></h3>
-        <p>{{ s.description ?: 'Un salon ouvert à toute l’unité.' }}</p>
+        <h3><a href="{{ s.url }}" title="{{ s.nom }}"><span class="salon-nom-court">{{ s.nom }}</span></a></h3>
+        <p{% if s.description %} title="{{ s.description }}"{% endif %}>{{ s.description ?: 'Un salon ouvert à toute l’unité.' }}</p>
         <footer>
           <small>{{ s.effectif }} membre{{ s.effectif > 1 ? 's' }}</small>
           {% if s.membre %}<a class="salons-bouton" href="{{ s.url }}">Ouvrir <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>

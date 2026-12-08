@@ -28,11 +28,13 @@
           <a class="espace-salon" href="{{ s.url }}" style="--teinte: {{ s.couleur }}">
             {% if s.logo %}
               <span class="salons-icone salon-marque" aria-hidden="true"><img src="{{ s.logo }}" alt="" width="48" height="48"></span>
+            {% elseif s.pictogramme %}
+              <span class="salons-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ s.pictogramme }}"></use></svg></span>
             {% else %}
-              <span class="salons-icone{{ s.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+              <span class="salons-icone" aria-hidden="true">{{ s.initiales }}</span>
             {% endif %}
             <span class="espace-salon-corps">
-              <strong>{{ s.nom }}{% if s.acces == 'prive' %}<svg class="espace-cadenas" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="privé"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{% endif %}</strong>
+              <strong><span class="salon-nom-court" title="{{ s.nom }}">{{ s.nom }}</span>{% if s.acces == 'prive' %}<svg class="espace-cadenas" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="privé"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{% endif %}</strong>
               {% if s.dernier %}<small><b>{{ s.dernier.nom }}</b> · {{ s.dernier.texte }}</small>
               {% else %}<small>{{ s.description ?: 'Pas encore de message.' }}</small>{% endif %}
             </span>
