@@ -370,7 +370,7 @@ const RenduSite = (function () {
 
   function vieEquipe(t, news) {
     const article = (item) => '<article><time datetime="' + esc(item.date || '') + '">' + esc(item.date || '') + '</time><h3>' + esc(item.titre || '') + '</h3>'
-      + (item.heure || item.lieu ? '<small>' + esc([item.heure, item.lieu].filter(Boolean).join(' · ')) + '</small>' : '')
+      + (item.heure || item.lieu ? '<small data-heure="' + esc(item.heure) + '" data-lieu="' + esc(item.lieu) + '">' + esc([item.heure, item.lieu].filter(Boolean).join(' · ')) + '</small>' : '')
       + (item.texte ? '<p>' + esc(item.texte) + '</p>' : '')
       + (item.id ? '<a href="actualites.html#' + esc(item.id) + '">Lire l’actualité</a>' : '') + '</article>';
     const actualites = news.filter(n => n.equipe === String(t.num)).map(n => ({...n, texte: n.resume}));

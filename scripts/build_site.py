@@ -138,7 +138,7 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -504,7 +504,7 @@ def team_life(t, news):
         day = item["date"]
         details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
         return ('<article><time datetime="%s">%s</time><h3>%s</h3>%s%s%s</article>'
-                % (esc(day), esc(day), esc(item["titre"]), "<small>%s</small>" % esc(details) if details else "",
+                % (esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
                    "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
                    '<a href="actualites.html#%s">Lire l’actualité</a>' % esc(item["id"]) if item.get("id") else ""))
 
@@ -1504,7 +1504,7 @@ def page_text(s):
     s = re.sub(r"(?s)<!-- en-tete:debut -->.*?<!-- en-tete:fin -->|<!-- pied:debut -->.*?<!-- pied:fin -->", " ", s)
     main = re.search(r"(?s)<main[^>]*>(.*)</main>", s)
     body = main.group(1) if main else s
-    body = re.sub(r"(?s)<(script|style|svg|noscript)\b.*?</\1>", " ", body)
+    body = re.sub(r"(?s)<(script|style|svg|noscript|template)\b.*?</\1>", " ", body)
     heads = [text_of(h) for h in re.findall(r"(?s)<h[1-3][^>]*>(.*?)</h[1-3]>", body)]
     return heads, text_of(body)
 
@@ -1546,6 +1546,7 @@ def build():
             m.update(categorie="doctorant", doc=True, these_url=t["url"], fonction="Thèse : " + t["titre"],
                      direction_these=", ".join(d[0] for d in t["directeurs"]))
     blocks = {
+        "fil:modele": read("partials/fil-actualites.html").strip(),
         "agenda": read("partials/agenda.html").strip(),
         "don:equipes": "\n".join(
             '<option>Équipe %d — %s</option>' % (t["num"], esc(t["titre"])) for t in teams
@@ -1566,6 +1567,12 @@ def build():
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
+        flux = load_json(os.path.join(ROOT, "assets/data/pubmed-equipe-%d.json" % n))
+        articles = sorted(flux.get("articles", []), key=lambda article: article.get("date", ""), reverse=True)
+        reperes = ['<article><time datetime="%s"></time><h3>%s</h3><p>%s</p><a href="%s">Lire sur PubMed</a></article>'
+                   % (esc(article["date"]), esc(article["titre"]), esc(article.get("revue")), esc(article["lien"]))
+                   for article in articles if re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", ""))]
+        blocks["equipe-%d:fil-publications" % n] = '<template id="fil-publications">%s</template>' % "".join(reperes[:3])
         blocks["equipe-%d:entete" % n] = team_hero(t)
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
         blocks["equipe-%d:encart" % n] = team_aside(t, members)

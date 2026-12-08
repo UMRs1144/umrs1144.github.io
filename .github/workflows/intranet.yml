@@ -13,6 +13,8 @@ on:
       - ".github/workflows/intranet.yml"
       - "scripts/build_site.py"
       - "assets/js/agenda-data.js"
+      - "assets/css/fil-actualites.css"
+      - "assets/js/fil-actualites.js"
       - "assets/data/theses-unite.json"
       - "content/soutenances-confirmees.json"
       - "content/actualites/**"

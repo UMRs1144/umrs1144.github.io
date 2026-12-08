@@ -8,7 +8,7 @@
   border-radius: 16px;
   overflow: hidden;
   color: #fff5ed;
-  background: var(--fond-salon, #401b2b);
+  background: var(--fond-salon, radial-gradient(ellipse at 2% 5%, #713047, transparent 56%), linear-gradient(120deg, #401b2b, #241720 80%));
   box-shadow: 0 6px 22px #401b2b15;
 }
 .actu-unite[hidden], .actu-unite [hidden], .actu-unite:not([hidden]) + .actu-repli { display: none; }
@@ -80,7 +80,7 @@
   overflow-wrap: anywhere;
 }
 .actu-entete { justify-content: space-between; flex-wrap: wrap; }
-.espace .espace-main .block-system-main-block .actu-entete h2 {
+:is(.espace .espace-main .block-system-main-block, .actu-unite) .actu-entete h2 {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -107,7 +107,7 @@
   font: 550 .76rem/1.4 metropolis, sans-serif;
 }
 .actu-reperes > span { color: var(--accent-agenda); font-weight: 750; }
-.espace .actu-edition h3 {
+.actu-unite .actu-edition h3 {
   color: #fff6ec;
   margin: 0;
   font: 500 clamp(1.4rem, 2.45vw, 2.35rem)/1.12 Georgia, serif;
@@ -116,8 +116,8 @@
 .actu-edition p { margin: 6px 0 0; color: #f2e3e4; font: 400 .92rem/1.48 metropolis, Arial, sans-serif; }
 .actu-edition p:empty { display: none; }
 .actu-edition .actu-lieu { color: #e3c9d0; font-size: .8rem; }
-.espace a.actu-source { display: inline-block; margin-top: 7px; font: 600 .81rem/1.5 metropolis, sans-serif; color: #ffdbad; text-underline-offset: 3px; }
-.espace a.actu-source[hidden] { display: none; }
+.actu-unite a.actu-source { display: inline-block; margin-top: 7px; font: 600 .81rem/1.5 metropolis, sans-serif; color: #ffdbad; text-underline-offset: 3px; }
+.actu-unite a.actu-source[hidden] { display: none; }
 .actu-commandes { gap: 5px; justify-content: flex-end; }
 .actu-commandes small { margin-inline-end: 5px; color: #e3c9d0; font: 550 .74rem/1.4 metropolis, sans-serif; font-variant-numeric: tabular-nums; }
 .actu-commandes button, .actu-unite .actu-toutes {
@@ -129,7 +129,7 @@
 }
 .actu-commandes [data-actu="pause"] { min-width: 74px; }
 .actu-unite button:not(:disabled):hover { background: #794258; color: white; }
-.espace .actu-unite :is(button, a):focus-visible { outline: 2px solid #ffddb4; outline-offset: 1px; }
+.actu-unite :is(button, a):focus-visible { outline: 2px solid #ffddb4; outline-offset: 1px; }
 .actu-ruban {
   grid-column: 1 / -1;
   display: flex;
@@ -150,7 +150,7 @@
   color: #402234;
   font-size: .76rem;
 }
-.actu-fenetre { overflow: hidden; min-width: 0; align-self: center; }
+.actu-fenetre { flex: 1; overflow: hidden; min-width: 0; align-self: center; }
 .actu-piste { display: flex; width: max-content; animation: defilement-actualites var(--duree-ruban, 65s) linear infinite; }
 .actu-segment { display: flex; align-items: center; flex: none; white-space: nowrap; }
 .actu-segment > span { display: inline-flex; align-items: center; }
