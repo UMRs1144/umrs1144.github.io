@@ -15,8 +15,11 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=665e7e011c">
-<link rel="stylesheet" href="assets/css/agenda.css?v=2">
-<script type="module" src="assets/js/agenda.js?v=b25d4eed6f"></script>
+<link rel="stylesheet" href="assets/css/fil-actualites.css?v=c4c7aa963c">
+<link rel="stylesheet" href="assets/css/vie-equipe.css?v=92ccde49a7">
+<script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
+<script defer src="assets/js/fil-actualites.js?v=6e2cdc7539"></script>
+<script defer src="assets/js/vie-equipe.js?v=26c092e67d"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -107,27 +110,56 @@
 <div class="news-filters js-only" role="group" aria-label="Filtrer les actualités"><button type="button" class="chip" aria-pressed="true" data-cat=""><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Toutes</button><button type="button" class="chip" aria-pressed="false" data-events><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#calendar"/></svg>Événements</button><button type="button" class="chip" aria-pressed="false" data-cat="Vie de l’unité"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Vie de l’unité</button><button type="button" class="chip" aria-pressed="false" data-cat="Congrès scientifiques"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg>Congrès scientifiques</button><button type="button" class="chip" aria-pressed="false" data-cat="Publications et médias"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications et médias</button><button type="button" class="chip" aria-pressed="false" data-cat="Annonce"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>Annonce</button><button type="button" class="chip" aria-pressed="false" data-cat="Hommage"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>Hommage</button><button type="button" class="chip" aria-pressed="false" data-eq="1"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Équipe 1</button><button type="button" class="chip" aria-pressed="false" data-eq="2"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Équipe 2</button></div>
 <!-- actualites:filtres:fin -->
 <div id="agenda-actualites">
-<!-- agenda:debut -->
-<section class="defense-agenda" hidden aria-label="Agenda scientifique">
-      <div class="agenda-calendar" aria-hidden="true">
-        <div class="agenda-month" data-agenda="month"></div>
-        <div class="agenda-grid agenda-week"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-        <div class="agenda-grid" data-agenda="days"></div>
+<!-- fil:modele:debut -->
+<template id="modele-fil-actualites">
+    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
+      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
+        <div class="actu-mois">
+          <button type="button" data-actu="mois-avant" aria-label="Mois précédent"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <strong data-actu="mois"></strong>
+          <button type="button" data-actu="mois-apres" aria-label="Mois suivant"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="actu-semaine" aria-hidden="true">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="actu-jours" data-actu="jours"></div>
       </div>
-      <div>
-        <article class="agenda-bubble" data-agenda="bubble">
-          <div class="agenda-folio" aria-hidden="true"><b data-agenda="folio"></b><span data-agenda="shortmonth"></span></div>
-          <time data-agenda="when"></time><h3 data-agenda="name"></h3>
-          <p data-agenda="topic"></p><small class="agenda-room" data-agenda="room"></small>
-        </article>
-        <div class="agenda-controls" data-agenda="controls">
-          <small data-agenda="count"></small><button type="button" data-agenda="prev" aria-label="Événement précédent">←</button>
-          <button type="button" data-agenda="pause">Pause</button>
-          <button type="button" data-agenda="next" aria-label="Événement suivant">→</button>
+      <div class="actu-journal">
+        <header class="actu-entete">
+          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
+          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
+        </header>
+        <div class="actu-corps">
+          <article class="actu-edition" data-actu="edition">
+            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
+            <h3 data-actu="titre"></h3>
+            <p data-actu="detail"></p>
+            <p class="actu-lieu" data-actu="lieu"></p>
+            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
+        </div>
+        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
+          <small data-actu="position"></small>
+          <button type="button" data-actu="precedent" aria-label="Actualité précédente"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
+          <button type="button" data-actu="suivant" aria-label="Actualité suivante"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
       </div>
+      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
+        <b>À suivre</b>
+        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
+      </div>
     </section>
-<!-- agenda:fin -->
+</template>
+<!-- fil:modele:fin -->
+<umrs-fil-public data-unite>
+<template data-actualites>
+    <!-- actualites:accueil:debut -->
+<article><time datetime="2026-11-05">2026-11-05</time><h3>Réunion d’unité du 5 novembre 2026</h3><p>Les membres de l’UMR-S 1144 se sont réunis le jeudi 5 novembre à 14 h. Les équipes 2 et 4 ont présenté un projet lauréat de l’appel à projets interne 2026.</p><a href="actualites.html#reunion-unite-novembre-2026">Lire l’actualité</a></article><article><time datetime="2026-06-19">2026-06-19</time><h3>Séminaire de l&#x27;équipe 1</h3><p>2e séminaire stratégique de l&#x27;équipe 1, un an après celui de juin 2025.</p><a href="actualites.html#seminaire-equipe-1-2026">Lire l’actualité</a></article><article><time datetime="2026-04-19">2026-04-19</time><h3>Validation d&#x27;un questionnaire pour le diagnostic du TDAH en cas d&#x27;addiction</h3><p>Comparaison de cinq outils de dépistage du TDAH chez les patients consultant pour une addiction.</p><a href="actualites.html#tdah-addiction-2026">Lire l’actualité</a></article><article><time datetime="2026-01-04">2026-01-04</time><h3>Post-doctorant en neuropharmacologie des psychotropes (équipe 2)</h3><p>CDD de 12 mois, projet PEPR SAMS sur le microbiote intestinal et les troubles liés à l&#x27;usage d&#x27;alcool.</p><a href="actualites.html#postdoc-equipe-2-2026">Lire l’actualité</a></article><article><time datetime="2024-12-13">2024-12-13</time><h3>Rythmes circadiens et sommeil dans le trouble bipolaire : nouvelles avancées</h3><p>Les perturbations des rythmes circadiens et du sommeil sont centrales dans le trouble bipolaire et persistent même en phase de rémission. L&#x27;actigraphie, outil non…</p><a href="actualites.html#rythmes-circadiens-bipolaire-2024">Lire l’actualité</a></article><article><time datetime="2023-10-03">2023-10-03</time><h3>Vieillissement accéléré dans le trouble bipolaire mesuré par l&#x27;âge épigénétique</h3><p>Financée par l&#x27;ANR et la Fondation de France et conduite par le Dr Céline Bourdon (post-doctorante), cette étude caractérise le vieillissement cellulaire au niveau de…</p><a href="actualites.html#age-epigenetique-bipolaire-2023">Lire l’actualité</a></article><article><time datetime="2023-07-01">2023-07-01</time><h3>Hommage à Jean-Michel Scherrmann (1948-2023)</h3><p>Jean-Michel Scherrmann nous a brutalement quittés le 26 juin 2023. Professeur de pharmacocinétique et doyen honoraire de la Faculté de Pharmacie de Paris, il a dirigé de…</p><a href="actualites.html#hommage-jean-michel-scherrmann">Lire l’actualité</a></article>
+<!-- actualites:accueil:fin -->
+</template>
+</umrs-fil-public>
 </div>
     <p class="tool-count" id="news-count" aria-live="polite"></p>
     <!-- actualites:liste:debut -->

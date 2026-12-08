@@ -10,6 +10,10 @@ window.UMRSFilActualites = (() => {
   const site = 'https://umrs1144.fr/';
   const cadences = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
 
+  function titreAffiche(item) {
+    return item.type === 'Félicitations' ? item.titre + ' 🎉' : item.titre;
+  }
+
   /** Installe le calendrier et le ruban sur une page publique ou sur l’intranet. */
   function installer(racine, preparerEdition) {
     const champ = nom => racine.querySelector('[data-actu="' + nom + '"]');
@@ -33,7 +37,7 @@ window.UMRSFilActualites = (() => {
     function remplirArticle(article, item) {
       const element = nom => article.querySelector('[data-actu="' + nom + '"]');
       element('type').textContent = [item?.type || 'Agenda', cadences[item?.recurrence?.frequence]].filter(Boolean).join(' · ');
-      element('titre').textContent = item?.titre || (filtre ? 'Aucune actualité ce mois-ci' : (racine.dataset.vide || 'Aucune annonce récente'));
+      element('titre').textContent = item ? titreAffiche(item) : (filtre ? 'Aucune actualité ce mois-ci' : (racine.dataset.vide || 'Aucune annonce récente'));
       for (const [nom, contenu] of [['detail', item?.texte], ['lieu', item?.lieu]]) {
         const paragraphe = element(nom);
         paragraphe.textContent = contenu || '';
@@ -49,7 +53,8 @@ window.UMRSFilActualites = (() => {
       const destination = new URL(item?.url || site + 'actualites.html', site);
       source.href = ['https:', 'http:'].includes(destination.protocol) ? destination.href : site + 'actualites.html';
       source.textContent = item?.lien || 'Voir les actualités';
-      source.hidden = item ? !item.url : Boolean(racine.dataset.vide);
+      const memePage = !destination.hash && destination.origin === location.origin && destination.pathname === location.pathname;
+      source.hidden = (item ? !item.url : Boolean(racine.dataset.vide)) || memePage;
     }
 
     /** Les éditions superposées donnent à la grille sa hauteur intrinsèque, même après redimensionnement. */
@@ -119,13 +124,13 @@ window.UMRSFilActualites = (() => {
     }
 
     function afficherRuban(items, courant) {
-      const titres = [...new Set(items.map(item => item.titre))];
+      const titres = [...new Set(items.map(titreAffiche))];
       const ruban = champ('ruban');
       ruban.hidden = titres.length < 2;
       if (ruban.hidden) return;
       const piste = champ('piste');
       const largeur = piste.parentElement.clientWidth;
-      const suivants = titres.filter(titre => titre !== courant?.titre);
+      const suivants = courant ? titres.filter(titre => titre !== titreAffiche(courant)) : titres;
       const signature = JSON.stringify([suivants, largeur]);
       if (signature === versionRuban) return;
       versionRuban = signature;
