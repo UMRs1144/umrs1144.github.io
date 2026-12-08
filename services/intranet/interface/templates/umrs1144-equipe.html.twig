@@ -9,14 +9,20 @@
       <div><p class="eq-surtitre">Mon équipe · site public</p><h1 data-eq-titre>Équipe {{ num }}</h1></div>
     </div>
     <nav class="eq-onglets" role="tablist" aria-label="Rubriques">
-      <button type="button" role="tab" class="actif" aria-selected="true" data-onglet="page">Page de l’équipe</button>
+      <button type="button" role="tab" class="actif" aria-selected="true" data-onglet="page">Page<span class="eq-onglet-suite"> de l’équipe</span></button>
       <button type="button" role="tab" aria-selected="false" data-onglet="actualites">Actualités</button>
       {% if fiches %}<button type="button" role="tab" aria-selected="false" data-onglet="membres">Membres <span class="eq-compte" data-eq-compte></span></button>
       <button type="button" role="tab" aria-selected="false" data-onglet="contacter">Contacter</button>{% endif %}
     </nav>
     <div class="eq-actions">
-      {% if delegation %}<a class="eq-bouton" href="{{ path('umrs1144.etudes', {num: num}) }}">Études et recrutement</a>
-      <a class="eq-bouton" href="{{ delegation }}">Gérer les droits</a>{% endif %}
+      {% if delegation %}<details class="eq-gestion">
+        <summary>Gestion de l’équipe</summary>
+        <div>
+          <a href="{{ path('umrs1144.etudes', {num: num}) }}">Études et recrutement</a>
+          <a href="{{ delegation }}">Gérer les droits</a>
+        </div>
+      </details>{% endif %}
+      <button type="button" class="eq-bouton eq-vue" data-eq-vue aria-controls="eq-apercu" aria-expanded="false">Aperçu</button>
       <span class="eq-etat" data-eq-etat role="status" aria-live="polite">Chargement…</span>
       <button type="button" class="eq-bouton eq-bouton--discret" data-eq-annuler hidden>Tout annuler</button>
       <button type="button" class="eq-bouton eq-bouton--plein" data-eq-publier disabled>Publier</button>
@@ -24,11 +30,11 @@
   </header>
 
   <div class="eq-corps">
-    <section class="eq-panneau" data-eq-panneau aria-label="Modifier">
+    <section class="eq-panneau" data-eq-panneau tabindex="-1" aria-label="Modifier">
       <div class="eq-chargement"><span class="eq-roue" aria-hidden="true"></span>Lecture du site public…</div>
     </section>
 
-    <section class="eq-apercu" aria-label="Aperçu">
+    <section id="eq-apercu" class="eq-apercu" aria-label="Aperçu">
       <div class="eq-apercu-barre">
         <div class="eq-apercu-page" data-eq-apercu-titre>Aperçu : page de l’équipe</div>
         <div class="eq-segment" role="group" aria-label="Largeur de l’aperçu">
