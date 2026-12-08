@@ -44,26 +44,34 @@
     {% endif %}
   </div>
   <span class="rail-filet" aria-hidden="true"></span>
-  <a class="rail-bouton rail-outil{{ actif == 'documents' ? ' actif' }}" href="{{ path('umrs1144.documents') }}" aria-label="Documents partagés">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v1M3 8v10a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.6l1.4-7.2a1 1 0 0 0-1-1.2H8l-2 2H3"/></svg>
-  </a>
-  <a class="rail-bouton rail-outil{{ actif == 'demandes' ? ' actif' }}" href="{{ path('umrs1144.demandes') }}" aria-label="Faire une demande">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5m-7 4v5m-2.5-2.5h5"/></svg>
-  </a>
-  <a class="rail-bouton rail-outil{{ actif == 'tutoriels' ? ' actif' }}" href="{{ path('umrs1144.tutoriels') }}" aria-label="Tutoriels"{% if actif == 'tutoriels' %} aria-current="page"{% endif %}>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c3-.5 6-.5 9 1.5 3-2 6-2 9-1.5V5c-3-.5-6-.5-9 1.5Zm0 0v13"/></svg>
-  </a>
-  <a class="rail-bouton rail-outil{{ actif == 'annuaire' ? ' actif' }}" href="{{ path('umrs1144.annuaire') }}" aria-label="Annuaire">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.3"/><path d="M8 16c.7-3.3 7.3-3.3 8 0M2 7h3m-3 5h3m-3 5h3"/></svg>
-  </a>
-  {% if equipe %}
-  <a class="rail-bouton rail-outil{{ actif == 'equipe' ? ' actif' }}" href="{{ equipe }}" aria-label="Mon équipe : page publique, membres et biographies">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6 1.4 0 2.7.5 3.7 1.3"/><path d="m14.5 20 .6-2.6 5-5a1.4 1.4 0 0 1 2 2l-5 5z"/></svg>
-  </a>
-  {% endif %}
-  <a class="rail-bouton rail-outil" href="https://umr1144.mygrr.net/" aria-label="Réservations (GRR)" target="_blank" rel="noopener">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m3 0h2m-7 3h2"/></svg>
-  </a>
+  <div class="rail-outils">
+    <a class="rail-bouton rail-outil{{ actif == 'documents' ? ' actif' }}" href="{{ path('umrs1144.documents') }}" aria-label="Documents partagés"{% if actif == 'documents' %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v1M3 8v10a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.6l1.4-7.2a1 1 0 0 0-1-1.2H8l-2 2H3"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Docs</span>
+    </a>
+    <a class="rail-bouton rail-outil{{ actif == 'demandes' ? ' actif' }}" href="{{ path('umrs1144.demandes') }}" aria-label="Faire une demande"{% if actif == 'demandes' %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5m-7 4v5m-2.5-2.5h5"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Demandes</span>
+    </a>
+    <a class="rail-bouton rail-outil{{ actif == 'tutoriels' ? ' actif' }}" href="{{ path('umrs1144.tutoriels') }}" aria-label="Tutoriels"{% if actif == 'tutoriels' %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C9 4.5 6 4.5 3 5v13c3-.5 6-.5 9 1.5 3-2 6-2 9-1.5V5c-3-.5-6-.5-9 1.5Zm0 0v13"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Tutoriels</span>
+    </a>
+    <a class="rail-bouton rail-outil{{ actif == 'annuaire' ? ' actif' }}" href="{{ path('umrs1144.annuaire') }}" aria-label="Annuaire"{% if actif == 'annuaire' %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.3"/><path d="M8 16c.7-3.3 7.3-3.3 8 0M2 7h3m-3 5h3m-3 5h3"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Annuaire</span>
+    </a>
+    {% if equipe %}
+    <a class="rail-bouton rail-outil{{ actif == 'equipe' ? ' actif' }}" href="{{ equipe }}" aria-label="Mon équipe : page publique, membres et biographies"{% if actif == 'equipe' %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6 1.4 0 2.7.5 3.7 1.3"/><path d="m14.5 20 .6-2.6 5-5a1.4 1.4 0 0 1 2 2l-5 5z"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Équipe</span>
+    </a>
+    {% endif %}
+    <a class="rail-bouton rail-outil" href="https://umr1144.mygrr.net/" aria-label="Réservations (GRR)" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m3 0h2m-7 3h2"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Réserver</span>
+    </a>
+  </div>
   <div class="rail-bas">
     <a class="rail-bouton rail-moi{{ actif == 'compte' ? ' actif' }}" href="{{ path('user.page') }}" style="--teinte: {{ moi.couleur }}" aria-label="Mon compte : {{ moi.nom }}">
       <span aria-hidden="true">{{ moi.initiales }}</span>
