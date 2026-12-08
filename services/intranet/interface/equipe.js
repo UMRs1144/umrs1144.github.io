@@ -190,9 +190,9 @@ const RenduSite = (function () {
     }
 
     function teamTabs(t, avecFormation) {
-      const tabs = [['vie-equipe', 'Vie de l’équipe']];
+      const tabs = [];
       if (t.presentation) tabs.push(['presentation', 'Présentation']);
-      tabs.push(['axes', 'Axes de recherche'], ['membres', 'Membres'], ['publications', 'Publications récentes']);
+      tabs.push(['axes', 'Axes de recherche'], ['membres', 'Membres'], ['vie-equipe', 'Actualités de l’équipe'], ['publications', 'Publications récentes']);
       if (avecFormation) tabs.push(['formation', 'Formation']);
       if (t.publications_phares.length) tabs.push(['publications-phares', 'Publications phares']);
       const icons = {'vie-equipe': 'news', presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', formation: 'degree', 'publications-phares': 'feature'};

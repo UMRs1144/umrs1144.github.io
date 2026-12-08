@@ -519,11 +519,11 @@ def team_life(t, news):
 
 def team_tabs(t, page_html):
     """In-page links to the sections that exist on this team page."""
-    tabs = [("vie-equipe", "Vie de l’équipe")]
+    tabs = []
     if t.get("presentation"):
         tabs.append(("presentation", "Présentation"))
     tabs.append(("axes", "Axes de recherche"))
-    tabs += [("membres", "Membres"), ("publications", "Publications récentes")]
+    tabs += [("membres", "Membres"), ("vie-equipe", "Actualités de l’équipe"), ("publications", "Publications récentes")]
     if 'id="formation"' in page_html:
         tabs.append(("formation", "Formation"))
     if t["publications_phares"]:                   # band placed after the main block (page order = tab order)
