@@ -3,12 +3,12 @@
  * forum, fichiers, fenêtres. Bordeaux profond pour la navigation, papier clair pour la lecture.
  */
 .espace {
-  --nuit: #1e0a12;
-  --vin: #2c0f1b;
-  --vin-survol: #3b1625;
-  --creme: #fbf7f4;
-  --framboise: #e23f6a;
-  --degrade: linear-gradient(135deg, #c2185b 0%, #8a1538 100%);
+  --nuit: #24151f;
+  --vin: #502139;
+  --vin-survol: #5d3447;
+  --creme: #faf8f4;
+  --framboise: #ab365d;
+  --degrade: linear-gradient(135deg, #8e3655, #6e203c);
   --ombre: 0 10px 28px rgba(52, 23, 34, .10);
   --haut: var(--drupal-displace-offset-top, 0px);
 }
@@ -28,16 +28,16 @@
 /* ------------------------------------------------------------------ Rail */
 .rail {
   position: sticky; top: var(--haut); z-index: 30; flex: none; width: 76px;
-  height: calc(100svh - var(--haut)); background: var(--nuit);
+  height: calc(100svh - var(--haut)); background: linear-gradient(180deg, #402134, var(--nuit) 54%);
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0;
 }
 .rail-salons { display: flex; flex-direction: column; align-items: center; gap: 8px; overflow-y: auto; scrollbar-width: none; padding: 2px 14px; margin-inline: -14px; flex: 0 1 auto; min-height: 0; }
 .rail-salons::-webkit-scrollbar { display: none; }
-.rail-filet { width: 32px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .12); flex: none; }
+.rail-filet { width: 30px; height: 1px; border-radius: 2px; background: rgba(255, 255, 255, .12); flex: none; }
 .espace .rail-bouton {
-  position: relative; flex: none; width: 48px; height: 48px; border-radius: 50%;
+  position: relative; flex: none; width: 48px; height: 48px; border-radius: 15px;
   display: grid; place-items: center; border: 0; padding: 0; cursor: pointer;
-  background: #3a1524; color: #f3dfe4; text-decoration: none;
+  background: #4a293a; color: #f7ebee; text-decoration: none;
   transition: border-radius .2s ease, background-color .2s ease, color .2s ease, transform .2s ease;
 }
 .espace .rail-bouton::before {
@@ -47,12 +47,13 @@
 .espace .rail-bouton:hover, .espace .rail-bouton:focus-visible { border-radius: 16px; background: var(--teinte, #8a1538); color: #fff; }
 .espace .rail-bouton:hover::before { height: 18px; }
 .espace .rail-bouton.actif { border-radius: 16px; background: var(--teinte, #8a1538); color: #fff; }
+.espace .rail-salon:is(:hover, :focus-visible, .actif) { background: color-mix(in srgb, var(--teinte) 73%, #261a22); }
 .espace .rail-bouton.actif::before { height: 38px; }
 .espace .rail-bouton:active { transform: translateY(1px); }
 .espace .rail-bouton:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
-.espace .rail-accueil { background: radial-gradient(ellipse at 50% 55%, #f4ded9 18%, #e7bcc6 48%, #7a2140 100%); }
-.espace .rail-accueil:hover, .espace .rail-accueil.actif { background: radial-gradient(ellipse at 50% 55%, #fff0ec 22%, #f0c8d1 55%, #c2185b 100%); }
-.rail-accueil img { width: 38px; height: 34px; object-fit: contain; }
+.espace .rail-accueil { background: linear-gradient(135deg, #fff9ee, #efd9cc); }
+.espace .rail-accueil:hover, .espace .rail-accueil.actif { background: linear-gradient(135deg, #fffdf8, #f6e1d3); }
+.espace .rail-accueil, .espace .rail-accueil:hover, .espace .rail-accueil.actif, .espace .rail-accueil:focus-visible { color: #521b35; }
 .espace .rail-salon { background: color-mix(in srgb, var(--teinte) 38%, #2a0e19); }
 .rail-icone { font: 700 .95rem/1 metropolis, sans-serif; letter-spacing: .02em; }
 .rail-icone--emoji { font-size: 1.45rem; }
@@ -62,12 +63,12 @@
   font: 800 .68rem/16px metropolis, sans-serif; text-align: center; animation: rail-pop .35s cubic-bezier(.3, 1.6, .5, 1);
 }
 @keyframes rail-pop { from { transform: scale(.3); } to { transform: scale(1); } }
-.espace .rail-ajout { background: #2e1019; color: var(--rose); }
+.espace .rail-ajout { background: #492d3f; color: #ffe8dc; box-shadow: inset 0 0 0 1px #76546a; }
 .espace .rail-ajout:hover, .espace .rail-ajout.actif { background: var(--rose); color: var(--nuit); }
-.espace .rail-outil { background: transparent; color: #c79aa8; }
+.espace .rail-outil { background: transparent; color: #e5cfd9; }
 .espace .rail-outil:hover, .espace .rail-outil.actif { background: var(--vin-survol); color: #fff; }
 .rail-bas { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.espace .rail-moi { background: var(--teinte); color: #fff; font: 700 .85rem/1 metropolis, sans-serif; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18); }
+.espace .rail-moi { background: color-mix(in srgb, var(--teinte) 73%, #261a22); color: #fff; font: 700 .85rem/1 metropolis, sans-serif; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18); }
 .rail-bulle {
   position: fixed; z-index: 1000; pointer-events: none; transform: translateY(-50%);
   background: #12050a; color: #fff; font: 650 .84rem/1.3 metropolis, sans-serif; white-space: nowrap;
@@ -80,13 +81,13 @@
 /* ------------------------------------------------------------------ Boutons communs */
 .espace .salons-bouton {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
-  padding: 9px 16px; border-radius: 999px; border: 1.5px solid #e2c3cc; background: #fff;
+  min-height: 42px; padding: 9px 15px; border-radius: 13px; border: 1px solid #d8c8ca; background: #fffdfa;
   color: var(--accent); font: 650 .88rem/1.2 metropolis, sans-serif; text-decoration: none; cursor: pointer;
   transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease;
 }
 .espace .salons-bouton:hover { border-color: var(--accent); transform: translateY(-1px); }
-.espace .salons-bouton--plein { background: var(--degrade); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(138, 21, 56, .28); }
-.espace .salons-bouton--plein:hover { box-shadow: 0 9px 22px rgba(138, 21, 56, .36); }
+.espace .salons-bouton--plein { background: var(--degrade); color: #fff; border-color: transparent; box-shadow: inset 0 1px rgba(255, 255, 255, .14), 0 3px 8px rgba(89, 36, 57, .16); }
+.espace .salons-bouton--plein:hover { background: #6c1c3a; box-shadow: 0 4px 12px rgba(89, 36, 57, .22); }
 .espace .salons-bouton:disabled { opacity: .55; cursor: wait; transform: none; }
 .salons-lien { background: none; border: 0; padding: 4px 0; color: #c79aa8; font: 600 .84rem metropolis, sans-serif; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; align-self: flex-start; }
 .salons-lien--danger { color: #b3261e; margin-right: auto; }
@@ -95,41 +96,57 @@
 
 /* ------------------------------------------------------------------ Salon : trois colonnes */
 .salons { display: grid; grid-template-columns: 252px minmax(0, 1fr) 244px; height: 100%; min-height: 0; position: relative; }
-.salons-canaux { background: var(--vin); color: #f3dfe4; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-.salons-entete { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid rgba(255, 255, 255, .07); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
-.salons-entete h1 { margin: 0; color: #fff; font: 500 1.3rem/1.15 Georgia, serif; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.salons-entete small { color: #c79aa8; font-size: .76rem; }
+.salons-canaux {
+  display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
+  border-right: 1px solid var(--filet); background: #f3efea; color: var(--encre);
+}
+.salons-entete {
+  display: flex; align-items: center; gap: 12px; padding: 23px 16px;
+  background: linear-gradient(135deg, var(--vin), #5a2b41 70%, color-mix(in srgb, var(--teinte) 30%, #5a2b41));
+}
+.salons-entete h1 { margin: 0; color: #fffaf6; font: 500 1.42rem/1.1 Georgia, serif; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.salons-entete small { display: block; margin-top: 4px; color: #ecd6dd; font-size: .76rem; }
 .salons-icone {
   flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
-  background: var(--teinte); color: #fff; font: 700 .95rem/1 metropolis, sans-serif;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--teinte) 40%, transparent);
+  background: color-mix(in srgb, var(--teinte) 73%, #261a22); color: #fff; font: 700 .95rem/1 metropolis, sans-serif;
+  box-shadow: inset 0 0 0 1px #48263212, 0 2px 5px #30152012;
 }
 .salons-icone--emoji { background: color-mix(in srgb, var(--teinte) 22%, #fff4f6); font-size: 1.45rem; }
-.salons-description { margin: 0; padding: 12px 16px 0; color: #d8bcc4; font-size: .85rem; line-height: 1.5; }
-.salons-liens { display: flex; flex-direction: column; gap: 2px; padding: 16px 8px; }
-.salons-rubrique { padding: 0 10px 6px; color: #a9808c; font: 750 .66rem/1 metropolis, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-.espace .salons-liens a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: #d9bcc5; text-decoration: none; font: 600 .95rem/1.2 metropolis, sans-serif; transition: background-color .15s ease, color .15s ease; }
-.espace .salons-liens a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
-.espace .salons-liens a.actif { background: rgba(245, 203, 211, .15); color: #fff; }
-.salons-liens a svg { flex: none; opacity: .8; }
-.salons-liens em { margin-left: auto; padding: 1px 8px; border-radius: 10px; background: rgba(255, 255, 255, .1); font: 700 .7rem/1.5 metropolis, sans-serif; font-style: normal; }
-.salons-diese { display: inline-block; width: 18px; text-align: center; color: #b98f9b; font: 500 1.2rem/1 metropolis, sans-serif; }
-.salons-gestion { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-top: 1px solid rgba(255, 255, 255, .07); }
-.espace .salons-canaux .salons-bouton:not(.salons-bouton--plein) { background: transparent; color: #f3dfe4; border-color: rgba(255, 255, 255, .2); }
-.espace .salons-canaux .salons-bouton:not(.salons-bouton--plein):hover { border-color: var(--rose); }
+.salons-description { margin: 0; padding: 18px 16px 0; color: var(--secondaire); font-size: .87rem; line-height: 1.5; }
+.salons-liens { display: flex; flex-direction: column; gap: 4px; padding: 20px 10px; }
+.salons-rubrique { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; color: var(--secondaire); font: 750 .69rem/1.3 metropolis, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+.espace .salons-liens a {
+  display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 8px 12px;
+  border-radius: 11px; color: #58474f; text-decoration: none; font: 600 .94rem/1.25 metropolis, sans-serif;
+  transition: background-color .15s ease, color .15s ease;
+}
+.espace .salons-liens a:hover { background: #eae1df; color: var(--encre); }
+.espace .salons-liens a.actif { background: #e9dade; color: #701d3e; box-shadow: inset 3px 0 #8a3755; }
+.salons-liens a svg { flex: none; }
+.salons-liens .salons-plus { color: #75445b; }
+.salons-liens .salons-plus:is(:hover, :focus-visible) { color: #621f3b; background: #e9dade; }
+.salons-liens em { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: #fffaf7; color: #594952; font: 700 .72rem/1.5 metropolis, sans-serif; }
+.salons-diese { flex: none; display: inline-block; width: 18px; text-align: center; color: inherit; font: 500 1.2rem/1 metropolis, sans-serif; }
+.salons-gestion { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-top: 1px solid var(--filet); }
+.salons-gestion .salons-lien { color: #744457; }
 
 .salons-scene { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--creme); outline: 0; }
 .salons-barre {
   display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 24px; flex: none;
-  border-bottom: 1px solid var(--filet); background: rgba(255, 255, 255, .75); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--filet); background: #fffdfa;
 }
-.salons-barre h2 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--encre); font: 700 1.05rem/1.2 metropolis, sans-serif; white-space: nowrap; }
+.salons-barre h2 { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--encre); font: 500 1.38rem/1.18 Georgia, serif; overflow-wrap: anywhere; }
+.salons-barre h2 svg { flex: none; color: var(--accent); }
 .salons-barre h2 .salons-diese { color: var(--secondaire); }
 .salons-barre p { flex: 1; min-width: 0; margin: 0; padding-left: 14px; border-left: 1px solid var(--filet); color: var(--secondaire); font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .salons-barre .salons-bouton { margin-left: auto; }
 .salons-barre p + .salons-bouton { margin-left: 0; }
-.espace .salons-retour { color: var(--accent); font-size: 1.35rem; text-decoration: none; }
-.salons-menu { display: none; border: 0; background: none; color: var(--encre); padding: 4px; cursor: pointer; }
+.salons-menu, .espace .salons-retour {
+  flex: none; width: 40px; height: 40px; padding: 0; place-items: center; border: 1px solid var(--filet);
+  border-radius: 12px; background: #fff; color: var(--accent); cursor: pointer;
+}
+.salons-menu, .salons-fermer-canaux { display: none; }
+.espace .salons-retour { display: grid; }
 
 /* ------------------------------------------------------------------ Fil de messages */
 .salons-fil { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 0 10px; outline: 0; }
@@ -142,7 +159,7 @@
 @keyframes salons-arrivee { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .salons-avatar {
   position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--teinte); color: #fff; font: 700 .82rem/1 metropolis, sans-serif; letter-spacing: .02em;
+  background: color-mix(in srgb, var(--teinte) 73%, #261a22); color: #fff; font: 700 .82rem/1 metropolis, sans-serif; letter-spacing: .02em;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .2);
 }
 .salons-avatar.en-ligne::after { content: ''; position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; background: #36b37e; border: 2.5px solid var(--fond, #fff); }
@@ -150,7 +167,7 @@
 .salons-message:hover .salons-heure-marge { color: var(--secondaire); }
 .salons-corps { min-width: 0; }
 .salons-corps header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; }
-.salons-corps header strong { color: color-mix(in srgb, var(--teinte) 82%, #000); font: 750 .97rem/1.3 metropolis, sans-serif; }
+.salons-corps header strong { color: color-mix(in srgb, var(--teinte) 75%, #211820); font: 750 .97rem/1.3 metropolis, sans-serif; }
 .salons-corps header time { color: var(--secondaire); font-size: .74rem; }
 .salons-corps p { margin: 2px 0 0; color: var(--encre); font-size: .97rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .salons-corps h3 { margin: 6px 0 4px; color: var(--encre); font: 500 1.55rem/1.2 Georgia, serif; letter-spacing: -.02em; }
@@ -190,8 +207,8 @@
 .salons-outils button:hover { background: #fbeef1; transform: scale(1.18); }
 .salons-supprimer { color: #9b2c3c; display: grid; place-items: center; border-left: 1px solid var(--filet) !important; border-radius: 0 8px 8px 0 !important; }
 .salons-accueil-vide { max-width: 30rem; margin: auto; padding: 56px 24px; color: var(--secondaire); text-align: center; }
-.salons-accueil-vide > span { display: block; font-size: 3rem; animation: salons-salut 2.4s ease-in-out infinite; transform-origin: 70% 80%; }
-@keyframes salons-salut { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-8deg); } }
+.salons-accueil-vide > span { display: inline-grid; place-items: center; width: 58px; height: 58px; margin-bottom: 8px; border-radius: 19px; background: #f1e5e8; color: var(--accent); font-size: 1.7rem; }
+.salons-accueil-vide > span svg { width: 27px; height: 27px; }
 .salons-accueil-vide h3 { margin: .35em 0; color: var(--encre); font: 500 1.65rem/1.2 Georgia, serif; }
 .salons-etat { padding: 0 24px; color: #b3261e; font-size: .75rem; }
 .salons-etat:empty { display: none; }
@@ -202,16 +219,22 @@
   display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 1.5px solid var(--filet); border-radius: 18px;
   background: #fff; box-shadow: 0 8px 26px rgba(52, 23, 34, .07); transition: border-color .15s ease, box-shadow .15s ease;
 }
-.salons-saisie:focus-within { border-color: #c2185b; box-shadow: 0 0 0 4px rgba(194, 24, 91, .12); }
+.salons-saisie:focus-within { border-color: #944163; box-shadow: 0 0 0 3px rgba(148, 65, 99, .14); }
 .espace .salons-saisie textarea {
   flex: 1; min-width: 0; height: 40px; min-height: 0; max-height: 220px; margin: 0; padding: 8px 4px; border: 0; border-radius: 0;
   outline: 0; box-shadow: none; resize: none; background: transparent; color: var(--encre); font: 400 1rem/1.5 metropolis, sans-serif;
 }
 .espace .salons-saisie textarea:focus, .espace .salons-saisie textarea:focus-visible { outline: 0; box-shadow: none; }
-.salons-joindre { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #f8e6eb; color: var(--accent); cursor: pointer; transition: transform .2s ease, background-color .2s ease; }
-.salons-joindre:hover { transform: rotate(90deg); background: #f5cbd3; }
-.salons-envoyer { flex: none; width: 42px; height: 40px; border: 0; border-radius: 13px; display: grid; place-items: center; background: var(--degrade); color: #fff; cursor: pointer; transition: transform .15s ease; }
-.salons-envoyer:hover { transform: translateX(2px) rotate(-8deg); }
+.salons-joindre { position: relative; flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #f8e6eb; color: var(--accent); cursor: pointer; transition: transform .2s ease, background-color .2s ease; }
+.salons-joindre:hover { background: #f1d6df; }
+label.salons-bouton { position: relative; }
+.espace input.salons-fichier-natif {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; min-height: 0;
+  margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer;
+}
+.salons-joindre:has(:focus-visible), label.salons-bouton:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.salons-envoyer { flex: none; width: 42px; height: 42px; border: 0; border-radius: 13px; display: grid; place-items: center; background: var(--degrade); color: #fff; cursor: pointer; transition: transform .15s ease; }
+.salons-envoyer:hover { background: #691c37; }
 .salons-envoyer:disabled { opacity: .5; cursor: wait; }
 .salons-composer.envoi .salons-saisie { opacity: .7; }
 .salons-piece { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 5px 5px 5px 12px; border-radius: 999px; background: #fde8ed; color: var(--accent); font: 650 .84rem/1.2 metropolis, sans-serif; }
@@ -223,12 +246,11 @@
 .salons-lecture { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; padding: 14px 24px; border-top: 1px solid var(--filet); background: #fff; color: var(--secondaire); }
 
 /* ------------------------------------------------------------------ Membres */
-.salons-membres { --fond: #f4ecea; min-height: 0; overflow-y: auto; padding: 18px 12px; border-left: 1px solid var(--filet); background: var(--fond); }
+.salons-membres { --fond: #f5f2ed; min-height: 0; overflow-y: auto; padding: 18px 12px; border-left: 1px solid var(--filet); background: var(--fond); }
 .salons-membres h2 { margin: 4px 8px 12px; color: var(--secondaire); font: 750 .68rem/1 metropolis, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .salons-membres h2 span { margin-left: 4px; color: var(--accent); }
 .salons-membres ul { margin: 0; padding: 0; list-style: none; }
-.salons-membres li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; color: var(--encre); font: 600 .87rem/1.25 metropolis, sans-serif; opacity: .7; }
-.salons-membres li:has(.en-ligne) { opacity: 1; }
+.salons-membres li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; color: var(--encre); font: 600 .87rem/1.35 metropolis, sans-serif; }
 .salons-membres li:hover { background: rgba(138, 21, 56, .06); opacity: 1; }
 .salons-membres .salons-avatar { width: 32px; height: 32px; font-size: .7rem; }
 .salons-membres em, .salons-annuaire em { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #fde8ed; color: var(--accent); font: 750 .6rem/1.5 metropolis, sans-serif; font-style: normal; letter-spacing: .04em; text-transform: uppercase; }
@@ -246,7 +268,7 @@
 .salons-sujet-corps small { display: block; margin: 3px 0 6px; color: var(--secondaire); font-size: .78rem; }
 .salons-sujet-corps span { display: block; color: var(--secondaire); font-size: .9rem; line-height: 1.5; }
 .salons-compteur { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #fde8ed; color: var(--accent); font: 750 .84rem/1 metropolis, sans-serif; }
-.salons-fichiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.salons-fichiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 14px; }
 .espace .salons-fichier-carte {
   display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 10px 10px 12px; border: 1px solid var(--filet); border-radius: 16px;
   background: #fff; color: var(--encre); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
@@ -257,17 +279,18 @@
 .salons-fichier-carte strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 650 .9rem/1.3 metropolis, sans-serif; padding-inline: 4px; }
 .salons-fichier-carte small { color: var(--secondaire); font-size: .74rem; padding-inline: 4px; }
 .salons-fichiers .salons-accueil-vide { grid-column: 1 / -1; }
-.salons-annuaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.salons-annuaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .salons-annuaire li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--filet); border-radius: 14px; background: #fff; font: 650 .92rem/1.3 metropolis, sans-serif; }
 .salons-annuaire small { display: block; color: #24804f; font-size: .74rem; }
 .salons-annuaire small:empty { display: none; }
 
 /* ------------------------------------------------------------------ Fenêtres */
-.salons-dialogue { width: min(540px, 94vw); max-height: 90vh; padding: 0; border: 0; border-radius: 22px; background: var(--creme); color: var(--encre); box-shadow: 0 30px 90px rgba(30, 10, 18, .45); }
+.salons-dialogue { width: min(540px, 94vw); max-height: 90vh; padding: 0; border: 1px solid #dbcdd0; border-radius: 24px; background: #fcfaf7; color: var(--encre); box-shadow: 0 30px 90px rgba(30, 10, 18, .45); }
 .salons-dialogue[open] { animation: salons-fenetre .22s cubic-bezier(.2, .9, .3, 1.15); }
 @keyframes salons-fenetre { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 .salons-dialogue::backdrop { background: rgba(30, 10, 18, .62); backdrop-filter: blur(3px); }
 .salons-dialogue form { display: flex; flex-direction: column; gap: 14px; padding: 26px 28px; font-family: metropolis, sans-serif; }
+.salons-dialogue header { padding-bottom: 16px; border-bottom: 1px solid var(--filet); }
 .salons-dialogue header h2 { margin: 0; font: 500 1.85rem/1.1 Georgia, serif; letter-spacing: -.03em; }
 .salons-dialogue header p { margin: 6px 0 0; color: var(--secondaire); font-size: .9rem; }
 .salons-champ { display: flex; flex-direction: column; gap: 6px; font: 650 .85rem/1.3 metropolis, sans-serif; }
@@ -301,7 +324,7 @@
 .espace .salons-acces input:focus-visible { outline: 3px solid rgba(194, 24, 91, .35); outline-offset: 2px; }
 .salons-acces strong { display: block; font-size: .95rem; }
 .salons-acces small { color: var(--secondaire); font-size: .82rem; }
-.salons-dialogue footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.salons-dialogue footer { padding-top: 14px; border-top: 1px solid var(--filet); display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .salons-candidats { display: flex; flex-direction: column; gap: 2px; max-height: 300px; overflow-y: auto; padding: 6px; border: 1px solid var(--filet); border-radius: 13px; background: #fff; }
 .salons-candidats label { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 9px; font: 600 .92rem/1.3 metropolis, sans-serif; cursor: pointer; }
 .salons-candidats label:hover { background: #fbeef1; }
@@ -333,16 +356,21 @@
 .espace-banniere--compacte { padding: clamp(22px, 3vw, 40px) clamp(24px, 4vw, 52px); }
 .espace-banniere--compacte h2 { font-size: clamp(2.3rem, 4.4vw, 3.8rem); }
 .espace-banniere--compacte .espace-orbite { min-height: 150px; }
-.salons-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 24px; }
+.salons-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 24px; }
 .salons-galerie > .salons-accueil-vide { grid-column: 1 / -1; }
 .salons-carte { position: relative; display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding: 20px; border: 1px solid var(--filet); border-radius: 20px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
 .salons-carte:hover { transform: translateY(-2px); box-shadow: var(--ombre); }
-.salons-carte::before { content: ''; position: absolute; inset: 0 0 auto; height: 66px; background: linear-gradient(135deg, var(--teinte), color-mix(in srgb, var(--teinte) 50%, #fff)); }
+/* Le motif concentrique reprend l’orbite de l’unité, dans la couleur du salon. */
+.salons-carte::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 74px;
+  background: repeating-radial-gradient(ellipse at 92% 135%, transparent 0 11px, #ffffff30 12px, transparent 13px 22px),
+    linear-gradient(115deg, color-mix(in srgb, var(--teinte) 55%, #3b2534), var(--teinte));
+}
 .salons-carte .salons-icone { position: relative; width: 58px; height: 58px; margin-top: 20px; border: 4px solid #fff; border-radius: 18px; }
-.salons-carte h3 { margin: 0; font: 500 1.4rem/1.2 Georgia, serif; }
+.salons-carte h3 { overflow-wrap: anywhere; margin: 0; font: 500 1.4rem/1.2 Georgia, serif; }
 .espace .salons-carte h3 a { color: var(--encre); text-decoration: none; }
 .salons-carte p { flex: 1; margin: 0; color: var(--secondaire); font-size: .92rem; line-height: 1.5; }
-.salons-carte footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.salons-carte footer { flex-wrap: wrap; margin-top: 5px; padding-top: 14px; border-top: 1px solid var(--filet); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .salons-carte footer small { color: var(--secondaire); }
 
 /* ------------------------------------------------------------------ Pages Drupal dans la coquille (documents, demandes) */
@@ -379,15 +407,34 @@
   .salons-canaux { position: absolute; inset: 0 auto 0 0; z-index: 20; width: min(290px, 86%); transform: translateX(-102%); transition: transform .25s ease; box-shadow: 12px 0 40px rgba(0, 0, 0, .3); }
   .canaux-ouverts .salons-canaux { transform: none; }
   .salons-menu { display: grid; }
-  .salons-barre { padding: 10px 14px; gap: 10px; }
+  .salons-fermer-canaux {
+    display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin-left: auto; padding: 0;
+    border: 1px solid #ffffff60; border-radius: 10px; background: transparent; color: #fff; cursor: pointer;
+  }
+  .salons-entete { gap: 8px; padding-inline: 12px; }
+  .salons-entete > div { flex: 1; min-width: 0; }
+  .salons-barre { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+  .salons-barre h2 { flex: 1 1 auto; }
+  .salons-barre .salons-bouton { max-width: 100%; }
+  .salons-saisie { gap: 5px; }
   .salons-barre p { display: none; }
   .salons-message { padding-inline: 12px 14px; gap: 10px; grid-template-columns: 36px minmax(0, 1fr); }
   .salons-avatar { width: 36px; height: 36px; }
   .salons-composer { padding: 6px 10px 10px; }
-  .salons-aide { display: none; }
+  /* Les consignes de raccourcis sont superflues au tactile ; une erreur d’envoi doit rester lisible. */
+  .salons-aide { font-size: 0; gap: 0; margin: 0; }
+  .salons-aide kbd { display: none; }
+  .salons-aide .salons-erreur, .salons-aide .salons-envoi { margin: 4px 2px; font-size: .8rem; }
+  .salons-canaux { visibility: hidden; }
+  .canaux-ouverts .salons-canaux { visibility: visible; }
   .salons-defile { padding: 16px 12px 24px; }
   .salons-dialogue form { padding: 22px 18px; }
   .espace--membre .espace-limite { width: 94%; }
+}
+/* En paysage, tout le rail défile pour garder le compte et les outils accessibles. */
+@media (max-height: 530px) {
+  .rail { overflow-y: auto; scrollbar-width: thin; }
+  .rail-salons { flex: none; overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
   .espace *, .espace *::before, .espace *::after, .salons-dialogue { animation: none !important; transition: none !important; }

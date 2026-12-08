@@ -6,6 +6,7 @@ salons:
   css:
     theme:
       interface/salons.css: { weight: 51 }
+      interface/logos.css: { weight: 55 }
   js:
     interface/salons.js: {}
   dependencies:

@@ -440,9 +440,9 @@
             'dev_requirement' => false,
         ),
         'laravel/prompts' => array(
-            'pretty_version' => 'v0.3.28',
-            'version' => '0.3.28.0',
-            'reference' => '72247703c4d4ac1d6122955c90433aa9429bd236',
+            'pretty_version' => 'v0.3.29',
+            'version' => '0.3.29.0',
+            'reference' => '2620e1a43526a13e9e22a55fc5d3a681718e9ff2',
             'type' => 'library',
             'install_path' => __DIR__ . '/../laravel/prompts',
             'aliases' => array(),

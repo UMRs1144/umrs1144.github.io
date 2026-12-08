@@ -2,7 +2,7 @@ umrs1144.accueil:
   path: '/accueil'
   defaults:
     _controller: '\Drupal\umrs1144\Controller\Accueil::accueil'
-    _title: 'Bienvenue sur l''intranet'
+    _title: 'Intranet de l’UMR-S 1144'
   requirements:
     _permission: 'access content'
 umrs1144.documents:

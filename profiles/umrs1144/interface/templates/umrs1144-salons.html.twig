@@ -2,18 +2,25 @@
   Un salon : colonne des canaux (discussion, forum, fichiers, membres), scène centrale, colonne des membres.
   Les messages sont dessinés par salons.js à partir de drupalSettings.umrsSalons (texte inséré comme texte).
 #}
-{% set icone_forum %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg>{% endset %}
+{% set icone_forum %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-1.8V6a2 2 0 0 1 2-2zM9 17h6l5 3v-3a2 2 0 0 0 1-1.7V9"/></svg>{% endset %}
 {% set icone_fichier %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>{% endset %}
 {% set icone_membres %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>{% endset %}
 
 <div class="salons" data-salon="{{ salon.id }}" style="--teinte: {{ salon.couleur }}">
-  <aside class="salons-canaux" aria-label="Canaux du salon">
+  <aside id="salons-canaux" class="salons-canaux" aria-label="Canaux du salon">
     <header class="salons-entete">
-      <span class="salons-icone{{ salon.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ salon.icone ?: salon.initiales }}</span>
+      {% if salon.logo %}
+        <span class="salons-icone salon-marque" aria-hidden="true"><img src="{{ salon.logo }}" alt="" width="48" height="48"></span>
+      {% else %}
+        <span class="salons-icone{{ salon.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ salon.icone ?: salon.initiales }}</span>
+      {% endif %}
       <div>
         <h1>{{ salon.nom }}</h1>
         <small>{{ salon.acces == 'tous' ? 'Toute l’unité' : (salon.acces == 'prive' ? 'Privé' : 'Ouvert') }} · {{ salon.membres }} membre{{ salon.membres > 1 ? 's' }}</small>
       </div>
+      <button type="button" class="salons-fermer-canaux" data-basculer aria-label="Fermer les canaux">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
     </header>
     {% if salon.description %}<p class="salons-description">{{ salon.description }}</p>{% endif %}
     <nav class="salons-liens" aria-label="Canaux">
@@ -24,29 +31,29 @@
       <a href="{{ liens.membres }}"{% if vue == 'membres' %} class="actif" aria-current="page"{% endif %}>{{ icone_membres }}membres<em>{{ salon.membres }}</em></a>
     </nav>
     <div class="salons-gestion">
-      {% if peut.rejoindre %}<button type="button" class="salons-bouton salons-bouton--plein" data-umrs-action="rejoindre" data-salon="{{ salon.id }}">Rejoindre le salon</button>{% endif %}
-      {% if peut.inviter %}<button type="button" class="salons-bouton salons-bouton--plein" data-ouvrir="inviter">Inviter des membres</button>{% endif %}
-      {% if peut.gerer %}<button type="button" class="salons-bouton" data-ouvrir="reglages">Réglages du salon</button>{% endif %}
+      {% if peut.rejoindre %}<button type="button" class="salons-bouton salons-bouton--plein" data-umrs-action="rejoindre" data-salon="{{ salon.id }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/></svg> Rejoindre le salon</button>{% endif %}
+      {% if peut.inviter %}<button type="button" class="salons-bouton salons-bouton--plein" data-ouvrir="inviter"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 4 2m4-4v6m-3-3h6"/></svg> Inviter des membres</button>{% endif %}
+      {% if peut.gerer %}<button type="button" class="salons-bouton" data-ouvrir="reglages"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg> Réglages du salon</button>{% endif %}
       {% if peut.quitter %}<button type="button" class="salons-lien" data-umrs-action="quitter" data-salon="{{ salon.id }}" data-confirmer="{{ salon.acces == 'prive' and salon.membres <= 1 ? 'Vous êtes la dernière personne de « ' ~ salon.nom ~ ' » : en le quittant, le salon, ses messages et ses fichiers seront supprimés. Continuer ?' : 'Quitter « ' ~ salon.nom ~ ' » ?' }}">Quitter le salon</button>{% endif %}
     </div>
   </aside>
 
   <main id="main-content" tabindex="-1" class="salons-scene">
     <header class="salons-barre">
-      <button type="button" class="salons-menu" data-basculer aria-label="Afficher les canaux">
+      <button type="button" class="salons-menu" data-basculer aria-expanded="false" aria-controls="salons-canaux" aria-label="Afficher les canaux">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       {% if sujet %}
-        <a class="salons-retour" href="{{ liens.forum }}" aria-label="Retour au forum">←</a>
+        <a class="salons-retour" href="{{ liens.forum }}" aria-label="Retour au forum"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg></a>
         <h2>{{ sujet.titre }}</h2>
       {% elseif vue == 'forum' %}
         <h2>{{ icone_forum }} forum</h2><p>Les sujets restent au calme, loin du flot de la discussion.</p>
-        {% if peut.ecrire %}<button type="button" class="salons-bouton salons-bouton--plein" data-ouvrir="sujet">Nouveau sujet</button>{% endif %}
+        {% if peut.ecrire %}<button type="button" class="salons-bouton salons-bouton--plein" data-ouvrir="sujet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nouveau sujet</button>{% endif %}
       {% elseif vue == 'fichiers' %}
         <h2>{{ icone_fichier }} fichiers</h2><p>Tout ce qui a été partagé dans ce salon.</p>
         {% if peut.ecrire %}
           <label class="salons-bouton salons-bouton--plein">Partager un fichier
-            <input type="file" hidden data-envoi-direct data-salon="{{ salon.id }}" accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp">
+            <input type="file" class="salons-fichier-natif" data-envoi-direct data-salon="{{ salon.id }}" accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp">
           </label>
         {% endif %}
       {% elseif vue == 'membres' %}
@@ -64,14 +71,14 @@
           <input type="hidden" name="parent" value="{{ sujet ? sujet.id : 0 }}">
           <div class="salons-piece" data-piece hidden><span data-piece-nom></span><button type="button" data-piece-retirer aria-label="Retirer le fichier">×</button></div>
           <div class="salons-saisie">
-            <label class="salons-joindre" aria-label="Joindre un fichier">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              <input type="file" name="fichier" hidden accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp">
+            <label class="salons-joindre" title="Joindre un fichier">
+              {{ icone_fichier }}
+              <input type="file" name="fichier" class="salons-fichier-natif" aria-label="Joindre un fichier" accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp">
             </label>
             <textarea name="texte" rows="1" maxlength="4000" aria-label="Votre message"
               placeholder="{{ sujet ? 'Répondre au sujet…' : 'Écrire dans #discussion de ' ~ salon.nom ~ '…' }}"></textarea>
             <button type="submit" class="salons-envoyer" aria-label="Envoyer">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12l-11.7 1.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7 18-3.5-7.5L3 10zM10.5 13.5 21 3"/></svg>
             </button>
           </div>
           <p class="salons-aide"><kbd>Entrée</kbd> pour envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne<span class="salons-erreur" role="alert" data-erreur></span></p>
@@ -93,7 +100,7 @@
             <span class="salons-compteur" aria-label="{{ s.reponses }} réponse{{ s.reponses > 1 ? 's' }}">{{ icone_forum }} {{ s.reponses }}</span>
           </a>
         {% else %}
-          <div class="salons-accueil-vide"><span aria-hidden="true">💬</span><h3>Pas encore de sujet</h3>
+          <div class="salons-accueil-vide"><span aria-hidden="true">{{ icone_forum }}</span><h3>Pas encore de sujet</h3>
             <p>Une question de méthode, un protocole à discuter, un article à lire ensemble ? Ouvrez le premier sujet.</p></div>
         {% endfor %}
       </div>
@@ -108,7 +115,7 @@
               <strong>{{ f.nom }}</strong><small>{{ f.taille }} · {{ f.auteur }} · {{ f.date }}</small>
             </a>
           {% else %}
-            <div class="salons-accueil-vide"><span aria-hidden="true">📎</span><h3>Aucun fichier partagé</h3>
+            <div class="salons-accueil-vide"><span aria-hidden="true">{{ icone_fichier }}</span><h3>Aucun fichier partagé</h3>
               <p>Les fichiers joints aux messages apparaissent ici. Ils restent privés : seuls les lecteurs du salon peuvent les ouvrir.</p></div>
           {% endfor %}
         </div>
@@ -175,6 +182,7 @@
         <label class="salons-champ">Nom du salon<input name="nom" maxlength="60" required value="{{ salon.nom }}"></label>
         <label class="salons-champ">Description<input name="description" maxlength="200" value="{{ salon.description }}"></label>
         <fieldset class="salons-choix"><legend>Icône</legend>
+          {% if salon.logo and salon.acces != 'tous' %}<small>Le logo officiel s’affiche tant que ce salon porte le nom de l’équipe.</small>{% endif %}
           <label><input type="radio" name="icone" value=""{{ not salon.icone ? ' checked' }}><span class="salons-pastille-initiales">Aa</span></label>
           {% for i in icones %}<label><input type="radio" name="icone" value="{{ i }}"{{ salon.icone == i ? ' checked' }}><span>{{ i }}</span></label>{% endfor %}
         </fieldset>

@@ -133,6 +133,26 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     ];
   }
 
+  /** Emblème du salon commun ou logo d'une équipe reconnue par son nom complet. */
+  private static function logoSalon(object $salon): ?string {
+    if ($salon->acces === 'tous' && in_array($salon->icone, ['', '🧠'], TRUE)) {
+      $fichier = 'logo.svg';
+    }
+    else {
+      // Un ancien salon d'équipe peut déjà avoir un émoji. Son logo officiel
+      // est prioritaire pour ces seuls noms ; la valeur choisie reste en base.
+      $nom = str_replace('é', 'e', mb_strtolower($salon->nom));
+      $nom = trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', $nom));
+      $nom = preg_replace('/^salon (?:de l |de la |de |des )?/u', '', $nom);
+      $fichier = match ($nom) {
+        'equipe 2', 'team 2', 'mdot', 'equipe mdot', 'equipe 2 mdot', 'mdot equipe 2' => 'interface/equipes/equipe-2-logo.webp',
+        'equipe 5', 'team 5', 'transand', 'equipe transand', 'transand team', 'equipe 5 transand', 'transand equipe 5' => 'interface/equipes/equipe-5-logo.png',
+        default => NULL,
+      };
+    }
+    return $fichier ? base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/' . $fichier : NULL;
+  }
+
   /** Les champs d'un salon prêts pour l'affichage. */
   public static function presenter(object $salon): array {
     return [
@@ -140,6 +160,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'nom' => $salon->nom,
       'description' => $salon->description,
       'icone' => $salon->icone,
+      'logo' => self::logoSalon($salon),
       'couleur' => in_array($salon->couleur, self::COULEURS, TRUE) ? $salon->couleur : self::COULEURS[0],
       'acces' => $salon->acces,
       'initiales' => self::initiales($salon->nom),
