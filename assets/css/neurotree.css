@@ -1,86 +1,62 @@
-/* Only the small branch is visible until the reader opens the tree. */
-.nt-launch {
-  display: inline-grid; place-items: center; align-self: center;
-  width: 44px; height: 44px; padding: 0; margin: 0; border: 0; border-radius: 50%;
+.nt-launch, .nt-close {
+  display: inline-grid; place-items: center; flex: none; align-self: center;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; color: var(--muted); cursor: pointer;
 }
 .nt-launch svg { width: 17px; height: 17px; }
 .nt-launch:hover, .nt-launch:focus-visible, .nt-close:hover { color: var(--accent); background: var(--bg-soft); }
-.nt-launch:focus-visible, .nt-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nt-launch:focus-visible, .nt-modal :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .nt-modal {
-  width: min(46rem, calc(100% - 2rem)); max-width: none; max-height: 85vh; max-height: 85dvh;
-  padding: 0; margin: auto; border: 0; border-radius: 1rem; background: var(--bg);
-  color: var(--ink); box-shadow: 0 16px 72px #20101836; overflow: auto;
-}
-.nt-modal::backdrop { background: rgb(29 20 31 / .42); }
-.nt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-.nt-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0;
-  background: transparent; color: var(--ink-soft); border-radius: 50%; cursor: pointer; }
-/* A botanical plate in the colours of the member's team. The list follows the reading order. */
-.nt-panel {
-  container-type: inline-size;
   --nt-ink: var(--team, var(--accent));
-  --nt-line: color-mix(in srgb, var(--nt-ink) 50%, var(--line));
-  margin: 0;
-  padding: clamp(1.05rem, 3vw, 2rem);
-  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--nt-ink) 6%, transparent), transparent 68%), var(--bg-soft);
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  scroll-margin-top: calc(var(--header-h, 75px) + 1rem);
+  --nt-rule: color-mix(in srgb, var(--nt-ink) 35%, var(--line));
+  --nt-paper: color-mix(in srgb, var(--bg-soft) 55%, var(--bg));
+  width: min(52rem, calc(100% - 1.5rem)); max-width: none; max-height: 89vh; max-height: 89dvh;
+  padding: 0; margin: auto; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid var(--line); border-radius: 1rem; background: var(--nt-paper); color: var(--ink);
+  box-shadow: 0 20px 70px #20101835;
 }
-.nt-panel:focus-visible { outline: 2px solid var(--nt-ink); outline-offset: 3px; }
-.nt-panel h2 { font-size: clamp(1.55rem, 3vw, 2.2rem); margin: 0 0 1.2rem; }
-.nt-drawing { --axis: 1.35rem; }
-.nt-panel .nt-root {
-  display: flex; align-items: center; gap: .75rem; margin: 0;
-  font: 600 clamp(1.1rem, 2vw, 1.45rem)/1.25 var(--serif); color: var(--navy); overflow-wrap: anywhere;
-}
-.nt-root svg {
-  box-sizing: border-box; flex: none; width: calc(2 * var(--axis)); height: calc(2 * var(--axis));
-  padding: .48rem; color: var(--nt-ink); background: var(--bg); border: 1px solid var(--nt-line);
-  border-radius: 55% 45% 52% 48%;
-}
-.nt-group { position: relative; margin-inline-start: var(--axis); padding: .6rem 0 .05rem 1.75rem; }
-.nt-group::before, .nt-group li::before { content: ""; position: absolute; left: 0; }
-.nt-group::before { inset-block: 0; border-left: 1px solid var(--nt-line); }
-.nt-group h3 { margin: .3rem 0; color: var(--ink-soft); font: 600 .84rem/1.4 var(--font); }
-.nt-panel .nt-group ul { padding: 0; margin: 0; list-style: none; }
-.nt-group li { position: relative; margin: 0; padding: .2rem 0; overflow-wrap: anywhere; }
-.nt-group li::before { top: .96rem; left: -1.75rem; width: 1.25rem; border-top: 1px solid var(--nt-line); }
-.nt-bud { position: absolute; top: .76rem; left: -.75rem; width: .44rem; height: .29rem;
-  background: var(--nt-ink); border-radius: 95% 0 95% 0; transform: rotate(-18deg); }
-.nt-group a, .nt-source a { color: var(--accent); text-underline-offset: .18em; }
-.nt-group a { font: 600 1.08rem/1.4 var(--serif); }
-.nt-group small { display: block; font-size: .83rem; color: var(--muted); }
-.nt-collaborators::before { border-left-style: dashed; }
-.nt-collaborators li::before { border-top-style: dashed; }
-.nt-collaborators .nt-bud { border-radius: 50%; width: .32rem; height: .32rem; background: var(--bg); border: 1px solid var(--nt-line); }
-.nt-panel .nt-note { color: var(--muted); font-size: .88rem; margin: 1rem 0 0; }
-.nt-panel .nt-source { margin: 1.15rem 0 0; padding: .85rem 0 0; border-top: 1px solid var(--line); background: transparent; }
-.nt-source > a { font-weight: 650; }
-.nt-source > a svg { vertical-align: -.08em; }
-.nt-source small { display: block; line-height: 1.5; margin-top: .35rem; color: var(--muted); }
+.nt-modal::backdrop { background: rgb(26 19 29 / .46); }
+.nt-panel { --gutter: clamp(1rem, 3.8vw, 2.4rem); container-type: inline-size; padding: 0 var(--gutter) var(--gutter); }
+.nt-bar { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between;
+  padding-top: .25rem; min-height: 3.1rem; border-bottom: 1px solid var(--line); background: var(--nt-paper); }
+.nt-bar > span, .nt-caption span { color: var(--muted); font: 650 .74rem/1.35 var(--font); letter-spacing: .075em; text-transform: uppercase; }
+.nt-close { margin-right: -.45rem; color: var(--ink-soft); }
+.nt-head { display: flex; align-items: center; gap: .8rem; padding: clamp(1.05rem,3.8vw,1.9rem) 0; }
+.nt-head > svg { flex: none; width: clamp(1.7rem,5vw,2.4rem); height: auto; color: var(--nt-ink); }
+.nt-head h2 { margin: 0; color: var(--navy); font: 600 clamp(1.45rem,4vw,2.3rem)/1.13 var(--serif); overflow-wrap: anywhere; }
+.nt-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .85rem;
+  padding-bottom: .7rem; border-bottom: 1px solid var(--nt-rule); }
+.nt-panel h3 { margin: 0; font: 600 1.14rem/1.3 var(--serif); color: var(--ink-soft); }
+.nt-caption span { margin-left: auto; font-size: .68rem; }
+.nt-panel ul[role="list"] { list-style: none; padding: 0; margin: 0; }
+.nt-panel .nt-lineage li { position: relative; margin: 0; padding: 0; }
+.nt-atlas > .nt-lineage { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
+  gap: 1.3rem 2rem; padding-top: 1rem; }
+.nt-node { display: flex; position: relative; align-items: flex-start; gap: .48rem; padding-block: .28rem; }
+.nt-generation { flex: none; display: grid; place-items: center; height: 1.55rem; min-width: 1.5rem;
+  color: var(--nt-ink); background: var(--nt-paper); font: 500 .69rem/1 var(--serif); letter-spacing: .025em; }
+.nt-node a, .nt-related a { color: var(--ink-soft); text-decoration: underline; text-underline-offset: .20em;
+  text-decoration-color: var(--nt-rule); overflow-wrap: anywhere; font: 500 1.03rem/1.45 var(--serif); }
+.nt-atlas > ul > li > .nt-node a { color: var(--navy); font-size: 1.19rem; font-weight: 650; }
+.nt-atlas > ul > li > .nt-node .nt-generation { border: 1px solid var(--nt-rule); border-radius: 50%; }
+.nt-node a:hover, .nt-related a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.nt-node small { display: block; color: var(--muted); font-size: .79rem; line-height: 1.45; }
+.nt-panel .nt-lineage .nt-lineage { margin-left: .72rem; }
+.nt-lineage .nt-lineage > li { padding-left: clamp(.55rem,1.5vw,.95rem); }
+.nt-lineage .nt-lineage > li::before, .nt-lineage .nt-lineage > li::after {
+  content: ""; position: absolute; left: 0; pointer-events: none; }
+.nt-lineage .nt-lineage > li::before { top: 0; bottom: 0; border-left: 1px solid var(--nt-rule); }
+.nt-lineage .nt-lineage > li:last-child::before { display: none; }
+.nt-lineage .nt-lineage > li::after { top: 0; width: clamp(.55rem,1.5vw,.95rem); height: 1.06rem;
+  border: solid var(--nt-rule); border-width: 0 0 1px 1px; border-bottom-left-radius: .5rem; }
+.nt-related { margin-top: .8rem; }
+.nt-panel .nt-related ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .35rem; }
+.nt-panel .nt-note, .nt-source small { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.nt-panel .nt-source { margin-top: 1.2rem; padding: .8rem 0 0; border-top: 1px solid var(--line); background: transparent; }
+.nt-source > a { color: var(--accent); font-weight: 650; }
+.nt-source small { display: block; margin-top: .3rem; }
 .nt-source small a { color: inherit; }
-.nt-drawing { position: relative; isolation: isolate; padding-block: .35rem; }
-.nt-branches { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-.nt-branches path { fill: none; stroke: var(--nt-line); stroke-width: 1.4; stroke-linecap: round; }
-.nt-branches .nt-collaboration { stroke-dasharray: 2 4; }
-.nt-connected .nt-group::before, .nt-connected .nt-group li::before { display: none; }
-@container (min-width: 29rem) {
-  .nt-connected { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-    gap: .65rem clamp(2rem, 12%, 5rem); align-items: start; padding-block: 1rem; }
-  .nt-connected .nt-root { grid-area: 1 / 1 / span 3 / 2; align-self: center; flex-direction: column; text-align: center; }
-  .nt-connected .nt-root svg { width: 3.6rem; height: 3.6rem; padding: .7rem; }
-  .nt-connected .nt-group { grid-column: 2; margin: 0; padding-left: 0; }
+@media (max-width: 25rem) {
+  .nt-panel .nt-lineage .nt-lineage { margin-left: .55rem; }
+  .nt-generation { min-width: 1.22rem; }
 }
-.nt-lineages { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .7rem; }
-.nt-lineages summary { width: fit-content; padding: .45rem 0; cursor: pointer; color: var(--accent); font-weight: 650; }
-.nt-lineages > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.4rem; }
-.nt-panel .nt-lineages ul { list-style: none; margin: .5rem 0; padding: 0; }
-.nt-panel .nt-lineages li { position: relative; margin: 0; padding: 0; }
-.nt-lineages a { color: var(--ink-soft); text-decoration-color: var(--nt-line); text-underline-offset: .15em; overflow-wrap: anywhere; }
-.nt-lineages > ul > li > a { color: var(--navy); font: 650 1.09rem var(--serif); }
-.nt-panel .nt-lineages li ul { padding-inline-start: .9rem; margin: .25rem 0 .55rem .2rem; }
-.nt-lineages li li::before { content: ""; position: absolute; top: 0; bottom: 0; left: -.83rem; border-left: 1px solid var(--nt-line); }
-.nt-lineages li li:last-child::before { height: .68rem; }
-.nt-lineages li li::after { content: ""; position: absolute; top: .68rem; left: -.83rem; width: .59rem; border-top: 1px solid var(--nt-line); }
