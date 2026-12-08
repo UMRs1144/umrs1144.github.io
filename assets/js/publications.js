@@ -416,14 +416,14 @@
     var li = el("li", "pubx-item t" + a.equipes[0]);
     var when = el("div", "pubx-when");
     var month = Number((a.date || "").slice(5, 7));
-    when.appendChild(el("span", "pubx-when-d", month ? Number(a.date.slice(8, 10)) + " " + CONFIG.months[month - 1] : ""));
+    when.appendChild(el("span", "pubx-when-d", month ? (a.date.length >= 10 ? Number(a.date.slice(8, 10)) + " " : "") + CONFIG.months[month - 1] : ""));
     when.appendChild(el("span", "pubx-when-y", a.annee));
     li.appendChild(when);
 
     var body = el("div", "pubx-body");
     var h = el("h3", "pubx-title");
     var title = el("a");
-    title.href = "https://pubmed.ncbi.nlm.nih.gov/" + a.pmid + "/";
+    title.href = a.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + a.pmid + "/" : "https://doi.org/" + a.doi;
     highlighted(title, a.titre, words);
     h.appendChild(title);
     body.appendChild(h);
@@ -433,14 +433,17 @@
     var journal = el("cite", "pubx-journal");
     highlighted(journal, a.revue || a.revue_abr, words);
     meta.appendChild(journal);
+    if (a.volume && a.numero_article) { meta.appendChild(el("span", "", "vol. " + a.volume + ", art. " + a.numero_article)); }
     a.equipes.forEach(function (n) { meta.appendChild(el("span", "pubx-tag t" + n, "Équipe " + n)); });
     if (CONFIG.typeTags[a.type]) { meta.appendChild(el("span", "pubx-tag pubx-tag--type", CONFIG.typeTags[a.type])); }
     if (a.retire) { meta.appendChild(el("span", "pubx-tag pubx-tag--warn", "Article rétracté")); }
     var links = el("span", "pubx-links");
-    var pm = el("a", "", "PubMed");
-    pm.href = title.href;
-    pm.setAttribute("aria-label", "PubMed " + a.pmid);
-    links.appendChild(pm);
+    if (a.pmid) {
+      var pm = el("a", "", "PubMed");
+      pm.href = title.href;
+      pm.setAttribute("aria-label", "PubMed " + a.pmid);
+      links.appendChild(pm);
+    }
     if (a.doi) {
       var doi = el("a", "", "DOI");
       doi.href = "https://doi.org/" + a.doi;
@@ -654,7 +657,7 @@
     perPage.hidden = false;
     root.classList.add("is-ready");
     var updated = el("p", "pubfeed-updated pubx-updated",
-      "Source : PubMed" + (data.partiel ? " (flux récents des équipes seulement)" : "") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
+      (data.partiel ? "Source : flux PubMed récents des équipes" : "Sources : PubMed et notices des éditeurs") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
     root.querySelector(".pubx-main").insertBefore(updated, root.querySelector(".pubx-method"));
     render(false);
     followRail();

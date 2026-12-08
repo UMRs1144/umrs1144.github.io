@@ -275,6 +275,24 @@ def fetch(pmids, members, by_name, aliases):
     return out
 
 
+def ajouter_notices_doi(articles, membres):
+    """Complément éditorial pour les publications absentes de la recherche PubMed."""
+    par_doi = {a["doi"].casefold(): a for a in articles if a["doi"]}
+    with open(os.path.join(ROOT, "content", "publications-doi.json"), encoding="utf-8") as fh:
+        for notice in json.load(fh):
+            ids = [aid for _, aid, _ in notice["auteurs"] if aid]
+            equipes = {int(membres[aid]["equipe"]) for aid in ids}
+            existante = par_doi.get(notice["doi"].casefold())
+            if existante is not None:
+                existante["equipes"] = sorted(equipes.union(existante["equipes"]))
+                existante["membres"] = sorted(set(ids).union(existante["membres"]))
+                continue
+            article = dict(notice, pmid="", revue_abr="", n_auteurs=len(notice["auteurs"]),
+                           membres=ids, type="article", unite=None, retire=False, equipes=sorted(equipes))
+            articles.append(article)
+            par_doi[notice["doi"].casefold()] = article
+
+
 def previous_count():
     try:
         with open(OUT, encoding="utf-8") as fh:
@@ -312,6 +330,7 @@ def main():
             team_ids.update(int(everyone[mid]["equipe"]) for mid in item["membres"])
         item["equipes"] = sorted(team_ids)
         articles.append(item)
+    ajouter_notices_doi(articles, everyone)
     articles.sort(key=lambda a: (a["date"], a["pmid"]), reverse=True)
     used = {m for a in articles for m in a["membres"]}
     data = {
@@ -328,7 +347,7 @@ def main():
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
     per_team = {n: sum(int(n) in a["equipes"] for a in articles) for n in queries}
     print("publications: %d papers (per team %s), %d with a UMR-S 1144 affiliation, %d KB"
-          % (len(articles), per_team, sum(a["unite"] for a in articles), os.path.getsize(OUT) // 1024))
+          % (len(articles), per_team, sum(bool(a["unite"]) for a in articles), os.path.getsize(OUT) // 1024))
     return 0
 
 
