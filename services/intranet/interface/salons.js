@@ -197,8 +197,14 @@
     const fragment = document.createDocumentFragment();
     if (!messages.length) {
       const vide = el('div', 'salons-accueil-vide');
-      vide.append(el('span', null, '👋'), el('h3', null, 'Lancez la conversation'),
-        el('p', null, 'Un bonjour, une question, un article : le premier message donne le ton.'));
+      if (reglages().canal === 'annonces') {
+        vide.append(el('span', null, '📣'), el('h3', null, 'Pas encore d’annonce'),
+          el('p', null, 'Les informations importantes pour toute l’unité apparaîtront ici.'));
+      }
+      else {
+        vide.append(el('span', null, '👋'), el('h3', null, 'Lancez la conversation'),
+          el('p', null, 'Un bonjour, une question, un article : le premier message donne le ton.'));
+      }
       fragment.append(vide);
     }
     let precedent = null;
@@ -334,6 +340,7 @@
     const url = new URL(r.flux, window.location.origin);
     url.searchParams.set('salon', r.salon);
     url.searchParams.set('sujet', r.sujet || 0);
+    if (r.canal) url.searchParams.set('canal', r.canal);
     url.searchParams.set('sig', force ? '' : etat.sig);
     try {
       const reponse = await fetch(url, {cache: 'no-store', credentials: 'same-origin'});

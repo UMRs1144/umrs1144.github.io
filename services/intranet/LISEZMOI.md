@@ -88,7 +88,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 | `interface/espace.css` | Couleurs, polices, mise en page |
 | `interface/templates/` | Structure des pages : cadre général, rail des salons, accueil, salons |
 | `Accueil.php` | Accueil, liste des documents et liste des demandes |
-| `Salons.php`, `interface/salons.js`, `interface/salons.css` | Salons : discussion, forum, fichiers, membres |
+| `Salons.php`, `interface/salons.js`, `interface/salons.css` | Salons : annonces, discussion, forum, fichiers, membres |
 | `Equipe.php`, `Depot.php`, `ResponsablesEquipes.php`, `interface/equipe.js`, `interface/equipe.css` | Mon équipe : droits et validation, accès à GitHub, administration, éditeur et aperçu |
 | `umrs1144.links.yml`, `umrs1144.routing.yml` | Menu et adresses des pages |
 | `umrs1144.install` | Champs, formulaires, droits et mises à jour de la base |
@@ -96,7 +96,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 À respecter :
 
 - `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
-  en ligne, ajoutez la fonction suivante (`umrs1144_update_11007()`, puis 11008, etc.). Elle s'exécute toute seule,
+  en ligne, ajoutez la fonction suivante (`umrs1144_update_11008()`, puis 11009, etc.). Elle s'exécute toute seule,
   une seule fois. Ne renumérotez jamais une fonction déjà publiée.
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.
@@ -128,5 +128,8 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 - `umrs1144_update_11003` ajoute les salons (tables `umrs1144_salon`, `umrs1144_membre`, `umrs1144_reaction`, colonnes de
   `umrs1144_message`) et range les messages existants dans « Toute l’unité ». Elle n’ajoute que des tables et des
   colonnes et peut être rejouée sans effet. Tant qu’elle n’a pas tourné, les pages restent utilisables sans les salons.
+- **Annonces** : canal propre à « Toute l’unité ». Tous les membres le lisent et y réagissent ; seuls les gestionnaires et
+  les administrateurs y publient. `umrs1144_update_11007` ajoute la colonne `canal` de `umrs1144_message`, sans toucher
+  aux messages existants.
 - `construire.sh` reconstruit entièrement `profiles/umrs1144` : un fichier retiré ici disparaît aussi de la branche.
 - Une connexion dure 30 jours sur l'appareil. La déconnexion invalide immédiatement la session.

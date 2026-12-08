@@ -216,7 +216,8 @@ function umrs1144_demande($id, $titre, $description, array $champs) {
  * Implements hook_schema().
  *
  * Salons (groupes), leurs membres, leurs messages et les réactions. Un message sans titre ni parent appartient à la
- * discussion du salon ; un message avec titre ouvre un sujet de forum, dont les réponses portent l'identifiant.
+ * discussion du salon, ou à ses annonces selon « canal » ; un message avec titre ouvre un sujet de forum, dont les
+ * réponses portent l'identifiant.
  */
 function umrs1144_schema(): array {
   return [
@@ -230,6 +231,8 @@ function umrs1144_schema(): array {
         'parent' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
         'titre' => ['type' => 'varchar', 'length' => 150, 'not null' => FALSE],
         'fid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+        // Vide : discussion ou forum. « annonces » : canal des annonces du salon de toute l'unité.
+        'canal' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => ''],
       ],
       'primary key' => ['id'],
       'indexes' => ['salon_id' => ['salon', 'id'], 'parent' => ['parent']],
@@ -459,4 +462,15 @@ function umrs1144_update_11006() {
     $schema->createTable('umrs1144_chef', umrs1144_schema()['umrs1144_chef']);
   }
   return 'Mon équipe installé : désignez les responsables sur /admin/config/umrs1144/equipes.';
+}
+
+/**
+ * Canal « annonces » de « Toute l’unité ». N'ajoute qu'une colonne : les messages existants restent où ils sont.
+ */
+function umrs1144_update_11007() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('umrs1144_message', 'canal')) {
+    $schema->addField('umrs1144_message', 'canal', umrs1144_schema()['umrs1144_message']['fields']['canal']);
+  }
+  return 'Canal des annonces installé dans « Toute l’unité ».';
 }

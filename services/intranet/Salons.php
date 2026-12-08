@@ -27,6 +27,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * rejoindre) ou « prive » (lu et écrit par ses seuls membres, qui y invitent d'autres personnes).
  * Dans umrs1144_message, un message sans titre ni parent appartient à la discussion ; un message avec titre
  * ouvre un sujet de forum, et les réponses portent l'identifiant du sujet dans « parent ».
+ * Le canal « annonces » n'existe que dans le salon de toute l'unité : tous le lisent et y réagissent, seuls les
+ * gestionnaires et administrateurs y publient. Ses messages portent « annonces » dans la colonne « canal ».
  * Les fichiers joints sont privés (private://salons/N) : umrs1144_file_access() les réserve aux lecteurs du salon.
  */
 final class Salons extends ControllerBase implements TrustedCallbackInterface {
@@ -66,7 +68,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   /** Nombre de messages affichés dans un fil. */
   const FENETRE = 80;
 
-  const VUES = ['discussion', 'forum', 'fichiers', 'membres'];
+  const VUES = ['annonces', 'discussion', 'forum', 'fichiers', 'membres'];
 
   public static function trustedCallbacks(): array {
     return ['rail'];
@@ -79,14 +81,14 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   }
 
   /**
-   * Vrai quand la base est à jour (umrs1144_update_11003 passée).
+   * Vrai quand la base est à jour (umrs1144_update_11003 et 11007 passées).
    *
    * Sur l'hébergement, le nouveau code arrive quelques instants avant la mise à jour de la base : pendant ce temps,
    * les pages restent utilisables, sans salons.
    */
   public static function pret(): bool {
     static $pret = NULL;
-    return $pret ??= self::base()->schema()->tableExists('umrs1144_salon') && self::base()->schema()->fieldExists('umrs1144_message', 'salon');
+    return $pret ??= self::base()->schema()->tableExists('umrs1144_salon') && self::base()->schema()->fieldExists('umrs1144_message', 'canal');
   }
 
   /** Taille maximale réelle d'une pièce jointe : 25 Mo, ou moins si PHP l'impose sur l'hébergement. */
@@ -129,6 +131,11 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     }
     $adhesion = self::adhesion((int) $salon->id, (int) $compte->id());
     return $adhesion && $adhesion->role === 'admin';
+  }
+
+  /** Le canal des annonces est propre au salon de toute l'unité. */
+  public static function aAnnonces(object $salon): bool {
+    return $salon->acces === 'tous';
   }
 
   public static function initiales(string $nom): string {
@@ -253,14 +260,14 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       ->condition('salon', $salon->id)->condition('uid', $this->currentUser()->id())->condition('lu', $dernier, '<')->execute();
   }
 
-  /** Messages d'un fil : la discussion (sujet 0) ou un sujet de forum et ses réponses. */
-  private function fil(object $salon, int $sujet): array {
+  /** Messages d'un fil : la discussion (sujet 0), les annonces ou un sujet de forum et ses réponses. */
+  private function fil(object $salon, int $sujet, string $canal = ''): array {
     $requete = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('salon', $salon->id);
     if ($sujet) {
       $requete->condition($requete->orConditionGroup()->condition('id', $sujet)->condition('parent', $sujet));
     }
     else {
-      $requete->isNull('titre')->condition('parent', 0);
+      $requete->isNull('titre')->condition('parent', 0)->condition('canal', $canal);
     }
     $lignes = array_reverse($requete->orderBy('id', 'DESC')->range(0, self::FENETRE)->execute()->fetchAll());
     return $this->formater($lignes, $salon);
@@ -380,7 +387,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     ];
   }
 
-  /** Un salon : discussion, forum, fichiers ou membres. */
+  /** Un salon : annonces, discussion, forum, fichiers ou membres. */
   public function salon(Request $requete, $salon = 0): array {
     if (!self::pret()) {
       return ['#markup' => '<p class="salons-vide">Les salons arrivent : la mise à jour de l’intranet se termine. Revenez dans une minute.</p>', '#cache' => ['max-age' => 0]];
@@ -402,6 +409,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       throw new NotFoundHttpException();
     }
     $vue = in_array($requete->query->get('vue'), self::VUES, TRUE) ? $requete->query->get('vue') : 'discussion';
+    if ($vue === 'annonces' && !self::aAnnonces($ligne)) {
+      $vue = 'discussion';
+    }
     $sujet = NULL;
     if ($id = (int) $requete->query->get('sujet')) {
       $sujet = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('id', $id)->condition('salon', $ligne->id)
@@ -419,6 +429,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $s = self::presenter($ligne);
     $peut = [
       'ecrire' => $membre,
+      'annoncer' => self::aAnnonces($ligne) && self::gere($ligne, $compte),
       'inviter' => $membre && $ligne->acces !== 'tous',
       'rejoindre' => !$membre && $ligne->acces === 'ouvert',
       'quitter' => $membre && $ligne->acces !== 'tous',
@@ -434,11 +445,13 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'membres' => $membres,
       'peut' => $peut,
       'liens' => [
+        'annonces' => self::aAnnonces($ligne) ? $lien(['vue' => 'annonces']) : NULL,
         'discussion' => $lien(),
         'forum' => $lien(['vue' => 'forum']),
         'fichiers' => $lien(['vue' => 'fichiers']),
         'membres' => $lien(['vue' => 'membres']),
       ],
+      'compte_annonces' => (int) self::base()->query("SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND canal = 'annonces'", [':s' => $ligne->id])->fetchField(),
       'compte_sujets' => (int) self::base()->query('SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND parent = 0 AND titre IS NOT NULL', [':s' => $ligne->id])->fetchField(),
       'compte_fichiers' => (int) self::base()->query('SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND fid IS NOT NULL', [':s' => $ligne->id])->fetchField(),
       'sujets' => [],
@@ -462,9 +475,11 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     }
 
     $reglages = ['salon' => (int) $ligne->id, 'moi' => (int) $compte->id(), 'peutEcrire' => $membre, 'reactions' => self::REACTIONS];
-    if ($vue === 'discussion' || $sujet) {
-      $messages = $this->fil($ligne, $sujet ? (int) $sujet->id : 0);
+    if ($vue === 'discussion' || $vue === 'annonces' || $sujet) {
+      $canal = $vue === 'annonces' ? 'annonces' : '';
+      $messages = $this->fil($ligne, $sujet ? (int) $sujet->id : 0, $canal);
       $reglages += [
+        'canal' => $canal,
         'sujet' => $sujet ? (int) $sujet->id : 0,
         'flux' => Url::fromRoute('umrs1144.messages')->toString(),
         'messages' => $messages,
@@ -571,7 +586,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     if (!$salon || !self::peutLire($salon, $this->currentUser())) {
       return new JsonResponse(['erreur' => 'Salon introuvable.'], 404, $entetes);
     }
-    $messages = $this->fil($salon, (int) $requete->query->get('sujet'));
+    $canal = $requete->query->get('canal') === 'annonces' ? 'annonces' : '';
+    $messages = $this->fil($salon, (int) $requete->query->get('sujet'), $canal);
     $sig = md5(json_encode($messages));
     if (self::membre($salon, $this->currentUser())) {
       $this->marquerLu($salon);
@@ -647,6 +663,14 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $titre = trim(preg_replace('/\s+/u', ' ', (string) $requete->request->get('titre', '')));
     $parent = (int) $requete->request->get('parent', 0);
     $piece = $requete->files->get('fichier');
+    $canal = $requete->request->get('canal') === 'annonces' ? 'annonces' : '';
+    if ($canal) {
+      if (!self::aAnnonces($salon) || !self::gere($salon, $this->currentUser())) {
+        throw new \DomainException('Seuls les gestionnaires de l’intranet publient des annonces.');
+      }
+      $titre = '';
+      $parent = 0;
+    }
     if (mb_strlen($texte) > 4000) {
       throw new \InvalidArgumentException('Message trop long : 4 000 caractères au plus.');
     }
@@ -673,6 +697,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'body' => $texte,
       'salon' => $salon->id,
       'parent' => $parent,
+      'canal' => $canal,
       'titre' => $titre === '' ? NULL : $titre,
       'fid' => $fichier?->id(),
     ])->execute();
