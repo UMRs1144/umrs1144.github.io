@@ -25,11 +25,14 @@ function egal(nom, a, b) {
   while (i < a.length && a[i] === b[i]) i++;
   console.log('ÉCART ' + nom + '\n  js : ' + JSON.stringify(a.slice(Math.max(0, i - 60), i + 80)) + '\n  py : ' + JSON.stringify(b.slice(Math.max(0, i - 60), i + 80)));
 }
+const news = R.trierActus(fs.readdirSync(path.join(racine, 'content/actualites')).filter((f) => f.endsWith('.json'))
+  .map((f) => R.actualite(f.slice(0, -5), lire('content/actualites/' + f))));
 for (const [num, py] of Object.entries(attendu.equipes)) {
   const t = R.equipe(lire('content/equipes/equipe-' + num + '.json'));
   const flous = new Set([...py.entete.matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
   const ctx = R.contexte({portraits: py.portraits, flous});
   const rows = R.trier(fiches.filter((m) => m.equipe === num));
+  egal('équipe ' + num + ' vie', R.vieEquipe(t, news), py.vie);
   egal('équipe ' + num + ' entête', images(ctx.teamHero(t)), images(py.entete));
   egal('équipe ' + num + ' onglets', ctx.teamTabs(t, py.formation), py.onglets);
   egal('équipe ' + num + ' présentation', R.md(t.presentation || '', 'lead-p'), py.presentation);
@@ -39,8 +42,6 @@ for (const [num, py] of Object.entries(attendu.equipes)) {
 }
 for (const m of fiches) egal('biographie ' + m.id, R.md(m.presentation), attendu.membres[m.id]);
 // Page Actualités (liste et filtres), à partir des mêmes fiches.
-const news = R.trierActus(fs.readdirSync(path.join(racine, 'content/actualites')).filter((f) => f.endsWith('.json'))
-  .map((f) => R.actualite(f.slice(0, -5), lire('content/actualites/' + f))));
 const ctxActus = R.contexte({});
 egal('actualités liste', images(ctxActus.newsList(news)), images(attendu.actualites.liste));
 egal('actualités filtres', ctxActus.newsFilters(news), attendu.actualites.filtres);

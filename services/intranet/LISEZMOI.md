@@ -48,6 +48,8 @@ Bouton « Mon équipe » du rail de gauche (visible des seules personnes désign
 
 - **Page de l'équipe** : nom, présentation, axes de recherche (titre, numéro, responsables, description), bandeau d'images,
   image de la carte, logo, mots-clés, services associés.
+- **Calendrier** dans « Page de l’équipe » : ajouter, dater, modifier ou retirer un événement, puis publier. L’onglet « Actualités » alimente le fil défilant de cette équipe. Une actualité marquée comme événement apparaît aussi au calendrier. Le calendrier accepte une heure de Paris et un lieu facultatifs.
+- **Gérer les droits** : un responsable choisit un compte actif de l’intranet pour lui confier l’édition de cette page et peut retirer son droit à tout moment. La délégation reste dans Drupal. Elle ne donne ni la gestion des délégations ni la modification des fiches individuelles.
 - **Membres** : fiche de chaque membre (identité, grade, groupe, fonction, lieu, adresse, ORCID), **biographie** et
   **photo** (recadrée en portrait dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre, départ.
 - **Actualités** : rédiger, modifier ou retirer les actualités **de l'équipe** (titre, date, rubrique, événement,
@@ -108,7 +110,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 À respecter :
 
 - `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
-  en ligne, ajoutez la fonction suivante (`umrs1144_update_11008()`, puis 11009, etc.). Elle s'exécute toute seule,
+  en ligne, ajoutez la fonction suivante (`umrs1144_update_11009()`, puis 11010, etc.). Elle s'exécute toute seule,
   une seule fois. Ne renumérotez jamais une fonction déjà publiée.
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.

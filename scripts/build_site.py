@@ -138,7 +138,7 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -499,9 +499,27 @@ def section_icon(name):
             '<use href="assets/img/navigation.svg#%s"/></svg>' % name)
 
 
+def team_life(t, news):
+    def article(item):
+        day = item["date"]
+        details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
+        return ('<article><time datetime="%s">%s</time><h3>%s</h3>%s%s%s</article>'
+                % (esc(day), esc(day), esc(item["titre"]), "<small>%s</small>" % esc(details) if details else "",
+                   "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
+                   '<a href="actualites.html#%s">Lire l’actualité</a>' % esc(item["id"]) if item.get("id") else ""))
+
+    stories = [dict(n, texte=n.get("resume", "")) for n in news if n["equipe"] == str(t["num"])]
+    events = sorted([*t.get("calendrier", []), *(n for n in stories if n.get("evenement"))],
+                    key=lambda item: (item["date"], item.get("heure", "")))
+    return ('<umrs-vie-equipe><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements>%s'
+            '</div></section><section class="ve-actus"><h2>Actualités de l’équipe</h2><div data-actualites>%s'
+            '</div></section></umrs-vie-equipe>'
+            % ("".join(map(article, events)), "".join(map(article, stories)) or "<p>Aucune actualité publiée pour le moment.</p>"))
+
+
 def team_tabs(t, page_html):
     """In-page links to the sections that exist on this team page."""
-    tabs = []
+    tabs = [("vie-equipe", "Vie de l’équipe")]
     if t.get("presentation"):
         tabs.append(("presentation", "Présentation"))
     tabs.append(("axes", "Axes de recherche"))
@@ -510,7 +528,7 @@ def team_tabs(t, page_html):
         tabs.append(("formation", "Formation"))
     if t["publications_phares"]:                   # band placed after the main block (page order = tab order)
         tabs.append(("publications-phares", "Publications phares"))
-    icons = {"presentation": "institute", "axes": "network", "membres": "people", "publications": "book",
+    icons = {"vie-equipe": "news", "presentation": "institute", "axes": "network", "membres": "people", "publications": "book",
              "formation": "degree", "publications-phares": "feature"}
     return ('<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>%s</ul></div></nav>'
             % "".join('<li><a href="#%s">%s%s</a></li>' % (k, section_icon(icons[k]), esc(v)) for k, v in tabs))
@@ -1547,6 +1565,7 @@ def build():
         n = t["num"]
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
+        blocks["equipe-%d:vie" % n] = team_life(t, news)
         blocks["equipe-%d:entete" % n] = team_hero(t)
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
         blocks["equipe-%d:encart" % n] = team_aside(t, members)

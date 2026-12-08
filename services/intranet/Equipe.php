@@ -76,7 +76,23 @@ final class Equipe extends ControllerBase {
     if (!$base->schema()->tableExists('umrs1144_chef')) {
       return [];
     }
-    return array_map('intval', $base->query('SELECT equipe FROM {umrs1144_chef} WHERE uid = :u ORDER BY equipe', [':u' => $compte->id()])->fetchCol());
+    $equipes = $base->select('umrs1144_chef', 'c')->fields('c', ['equipe'])->condition('uid', $compte->id());
+    if ($base->schema()->tableExists('umrs1144_delegue')) {
+      $equipes->union($base->select('umrs1144_delegue', 'd')->fields('d', ['equipe'])->condition('uid', $compte->id()));
+    }
+    $numeros = array_unique(array_map('intval', $equipes->execute()->fetchCol()));
+    sort($numeros);
+    return $numeros;
+  }
+
+  public static function estChef(AccountInterface $account, int $num): bool {
+    return (bool) \Drupal::database()->select('umrs1144_chef', 'c')->condition('uid', $account->id())
+      ->condition('equipe', $num)->countQuery()->execute()->fetchField();
+  }
+
+  public static function accesDelegation(AccountInterface $account, $num): AccessResult {
+    return AccessResult::allowedIf($account->isAuthenticated() && in_array((int) $num, range(1, self::NB_EQUIPES), TRUE)
+      && ($account->hasPermission('administer users') || self::estChef($account, (int) $num)))->setCacheMaxAge(0);
   }
 
   public static function accesListe(AccountInterface $account): AccessResult {
@@ -110,6 +126,8 @@ final class Equipe extends ControllerBase {
       '#theme' => 'umrs1144_equipe',
       '#num' => $num,
       '#publication' => Depot::configure(),
+      '#fiches' => $compte->hasPermission('modifier toutes les equipes') || self::estChef($compte, $num),
+      '#delegation' => self::accesDelegation($compte, $num)->isAllowed() ? Url::fromRoute('umrs1144.equipe_delegation', ['num' => $num])->toString() : NULL,
       '#cache' => ['max-age' => 0],
       '#attached' => [
         'library' => ['umrs1144/equipe'],
@@ -239,6 +257,10 @@ final class Equipe extends ControllerBase {
       return new JsonResponse(['erreur' => 'Requête illisible.'], 400);
     }
     try {
+      if ((!empty($corps['membres']) || !empty($corps['retirer'])) && !$this->currentUser()->hasPermission('modifier toutes les equipes')
+          && !self::estChef($this->currentUser(), $num)) {
+        return new JsonResponse(['erreur' => 'La délégation concerne uniquement la page d’équipe.'], 403);
+      }
       [$ecrire, $images, $supprimer, $attendus, $resume] = $this->preparer($num, $corps);
       if (!$ecrire && !$supprimer) {
         return new JsonResponse(['erreur' => 'Aucune modification à publier.'], 400);
@@ -332,6 +354,9 @@ final class Equipe extends ControllerBase {
         if ($nouvelle['logo'] === '') {
           unset($nouvelle['logo']);
         }
+      }
+      if (array_key_exists('calendrier', $f)) {
+        $nouvelle['calendrier'] = self::calendrier($f['calendrier']);
       }
       // Axes.
       if (array_key_exists('axes', $f)) {
@@ -675,6 +700,29 @@ final class Equipe extends ControllerBase {
       }
     }
     return $t;
+  }
+
+  private static function calendrier($valeurs): array {
+    if (!is_array($valeurs) || !array_is_list($valeurs) || count($valeurs) > 100) {
+      throw new \InvalidArgumentException('Le calendrier accepte 100 événements au maximum.');
+    }
+    $entrees = [];
+    foreach ($valeurs as $i => $v) {
+      $champ = 'Calendrier · événement ' . ($i + 1);
+      $date = self::texte($v['date'] ?? '', 10, $champ);
+      $titre = self::texte($v['titre'] ?? '', 180, $champ, TRUE);
+      if (!$titre || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $d) || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])) {
+        throw new \InvalidArgumentException("$champ : indiquez un titre et une date valide.");
+      }
+      $entree = ['date' => $date, 'titre' => $titre, 'texte' => self::texte($v['texte'] ?? '', 1200, $champ)];
+      $entree['heure'] = self::texte($v['heure'] ?? '', 5, $champ);
+      if ($entree['heure'] !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $entree['heure'])) {
+        throw new \InvalidArgumentException("$champ : indiquez une heure valide.");
+      }
+      $entree['lieu'] = self::texte($v['lieu'] ?? '', 180, $champ, TRUE);
+      $entrees[] = $entree;
+    }
+    return $entrees;
   }
 
   private static function listeTextes($valeurs, int $n, int $max, string $champ): array {

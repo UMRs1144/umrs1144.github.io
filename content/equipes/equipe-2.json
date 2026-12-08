@@ -185,5 +185,14 @@
       "figure_label": "Figure 1",
       "figure_alt": "Figure 1 de l'article : The making of a lipid emulsion. Droplets have a monolayer of phospholipids as emulsifier, which separates the interior lipid phase from the exterior aqueous phase."
     }
+  ],
+  "calendrier": [
+    {
+      "date": "2027-01-26",
+      "titre": "Réunion de l’équipe 2 de l’UMR-S 1144",
+      "texte": "Accueil des étudiants de master 2. Réunion interne.",
+      "heure": "14:30",
+      "lieu": "Faculté de pharmacie de Paris"
+    }
   ]
 }

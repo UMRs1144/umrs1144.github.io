@@ -29,9 +29,11 @@ CAS = [
 
 equipes, membres = b.load_teams(), b.load_members()
 sortie = {"equipes": {}, "membres": {}, "cas": [[c, b.md(c)] for c in CAS]}
+news = b.load_news()
 for t in equipes:
     n = t["num"]
     sortie["equipes"][str(n)] = {
+        "vie": b.team_life(t, news),
         "entete": b.team_hero(t),
         "onglets": b.team_tabs(t, b.read("equipe-%d.html" % n)),
         "presentation": b.md(t.get("presentation", ""), "lead-p"),
@@ -43,6 +45,5 @@ for t in equipes:
     }
 for m in membres:
     sortie["membres"][m["id"]] = b.md(m["presentation"])
-news = b.load_news()
 sortie["actualites"] = {"liste": b.news_list(news), "filtres": b.news_filters(news)}
 json.dump(sortie, sys.stdout, ensure_ascii=True)

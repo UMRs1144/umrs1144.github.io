@@ -1,0 +1,38 @@
+.ve-section { margin-block:clamp(1.4rem,4vw,3.2rem); scroll-margin-top:6rem; }
+umrs-vie-equipe { display:grid; grid-template-columns:minmax(15rem, 0.8fr) minmax(0,1.5fr); color:#fff4ee; background:linear-gradient(120deg,#522039,#361726 65%); border-radius:1.1rem; overflow:hidden; }
+umrs-vie-equipe [hidden] { display:none!important; }
+umrs-vie-equipe section { min-width:0; padding:clamp(1.2rem,3.2vw,2.6rem); }
+umrs-vie-equipe h2 { font-family:var(--serif); font-size:clamp(1.4rem,2.8vw,2.1rem); line-height:1.12; margin:0 0 1.25rem; color:inherit; }
+umrs-vie-equipe article { overflow-wrap:anywhere; }
+umrs-vie-equipe article p { white-space:pre-line; margin:.7rem 0; color:inherit; }
+umrs-vie-equipe time, umrs-vie-equipe small { font-size:.82rem; }
+umrs-vie-equipe button { cursor:pointer; padding:.24rem .65rem; color:inherit; background:transparent; font:inherit; border:1px solid currentColor; border-radius:1rem; }
+umrs-vie-equipe button:focus-visible { outline:3px solid #efa749; outline-offset:2px; }
+.ve-mois, .ve-commandes { display:flex; align-items:center; gap:.55rem; }
+.ve-mois { justify-content:space-between; max-width:22rem; }
+.ve-mois strong { text-transform:capitalize; font-variant-numeric:tabular-nums; }
+.ve-grille { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; align-items:center; max-width:22rem; gap:.15rem; margin:.8rem 0; font-size:.9rem; font-variant-numeric:tabular-nums; }
+.ve-grille small { color:#eac9d4; }
+.ve-grille span, .ve-grille button { padding:.2rem 0; }
+.ve-grille [aria-current] { outline:1px solid #eac9d4; border-radius:2rem; }
+.ve-grille button { color:#391725; background:#f9d8ac; font-weight:700; }
+.ve-grille button[aria-pressed=true] { box-shadow:0 0 0 2px #fff; }
+.ve-agenda article { padding:.6rem 0; border-top:1px solid #97667a; }
+.ve-agenda article h3 { color:inherit; font-size:1.1rem; margin:.2rem 0; }
+.ve-agenda [data-evenements]>p { color:#f1d9df; font-size:.88rem; margin-bottom:0; }
+.ve-actus { align-self:stretch; background:#fbf3e9; color:#471b30; display:flex; flex-direction:column; border:1px solid #d4b8be; border-radius:0 1.1rem 1.1rem 0; }
+.ve-actus h2 { font:700 .8rem/1.3 var(--sans,sans-serif); letter-spacing:.12em; text-transform:uppercase; padding-bottom:.85rem; border-bottom:1px solid #d4b8be; }
+.ve-actus h3 { color:#511d32; font:600 clamp(1.5rem,3vw,2.6rem)/1.12 var(--serif); margin:.55rem 0; }
+.ve-actus p { color:#593b46; }
+.ve-commandes { justify-content:flex-end; margin-top:auto; padding-top:1rem; }
+.ve-commandes span { margin-right:auto; font-variant-numeric:tabular-nums; }
+@media (max-width:700px) {
+  umrs-vie-equipe { grid-template-columns:minmax(0,1fr); }
+  .ve-actus { border-radius:0 0 1.1rem 1.1rem; }
+}
+.ve-agenda article a { color:#ffdbad; }
+.ve-actus article a { color:#742448; font-weight:650; }
+@media (prefers-reduced-motion:no-preference) {
+  .ve-actus article:not([hidden]) { animation:ve-apparition .38s ease-out; }
+  @keyframes ve-apparition { from { opacity:.35; transform:translateX(.9rem); } to { opacity:1; transform:none; } }
+}

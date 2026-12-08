@@ -59,7 +59,7 @@ function umrs1144_theme() {
     'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => ''], 'path' => $templates],
     'umrs1144_salons' => ['variables' => $salon, 'path' => $templates],
     'umrs1144_explorer' => ['variables' => ['salons' => []], 'path' => $templates],
-    'umrs1144_equipe' => ['variables' => ['num' => 0, 'publication' => FALSE], 'path' => $templates],
+    'umrs1144_equipe' => ['variables' => ['num' => 0, 'publication' => FALSE, 'delegation' => NULL, 'fiches' => FALSE], 'path' => $templates],
     'umrs1144_equipes' => ['variables' => ['equipes' => []], 'path' => $templates],
   ];
 }
@@ -136,6 +136,11 @@ function umrs1144_file_download($uri) {
  */
 function umrs1144_user_delete(\Drupal\user\UserInterface $compte) {
   $base = \Drupal::database();
+  foreach (['umrs1144_chef', 'umrs1144_delegue'] as $table) {
+    if ($base->schema()->tableExists($table)) {
+      $base->delete($table)->condition('uid', $compte->id())->execute();
+    }
+  }
   if ($base->schema()->tableExists('umrs1144_membre')) {
     $base->delete('umrs1144_membre')->condition('uid', $compte->id())->execute();
     $base->delete('umrs1144_reaction')->condition('uid', $compte->id())->execute();

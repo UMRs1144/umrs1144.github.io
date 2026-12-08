@@ -220,7 +220,7 @@ function umrs1144_demande($id, $titre, $description, array $champs) {
  * réponses portent l'identifiant.
  */
 function umrs1144_schema(): array {
-  return [
+  $tables = [
     'umrs1144_message' => [
       'fields' => [
         'id' => ['type' => 'serial', 'not null' => TRUE],
@@ -280,6 +280,8 @@ function umrs1144_schema(): array {
       'indexes' => ['equipe' => ['equipe']],
     ],
   ];
+  $tables['umrs1144_delegue'] = $tables['umrs1144_chef'];
+  return $tables;
 }
 
 /**
@@ -473,4 +475,14 @@ function umrs1144_update_11007() {
     $schema->addField('umrs1144_message', 'canal', umrs1144_schema()['umrs1144_message']['fields']['canal']);
   }
   return 'Canal des annonces installé dans « Toute l’unité ».';
+}
+
+/**
+ * Délégations de modification, indépendantes des responsables déjà désignés.
+ */
+function umrs1144_update_11008() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('umrs1144_delegue')) {
+    $schema->createTable('umrs1144_delegue', umrs1144_schema()['umrs1144_delegue']);
+  }
 }

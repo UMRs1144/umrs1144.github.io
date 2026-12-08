@@ -314,3 +314,5 @@ details.eq-plie > summary::after { content: "+"; margin-left: auto; color: var(-
 details.eq-plie[open] > summary { margin-bottom: 10px; }
 details.eq-plie[open] > summary::after { content: "−"; }
 details.eq-plie > summary small { color: var(--secondaire); font-size: .78rem; }
+.eq-entree { min-width:0; margin:1rem 0; padding:1rem; border:1px solid #dbcbd0; border-radius:.65rem; }
+.eq-entree legend { padding:0 .4rem; font-weight:650; }
