@@ -165,6 +165,8 @@
 }
 .accueil-banniere .espace-index {
   align-self: start; overflow-wrap: anywhere; color: #fff1ed;
+  font: 500 clamp(1.4rem, 2.45vw, 2.35rem)/1.12 Georgia, serif;
+  letter-spacing: -.025em;
   text-shadow: 0 1px 3px #381322;
 }
 .accueil-banniere .espace-orbite {
