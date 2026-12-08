@@ -1,0 +1,28 @@
+{{ attach_library('umrs1144/espace') }}
+<div class="espace">
+  <header class="espace-barre">
+    <div class="espace-limite espace-nav">
+      {{ page.header }}
+      <div class="espace-menus">{{ page.primary_menu }}{{ page.secondary_menu }}</div>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1" class="espace-limite espace-main">
+    {{ page.hero }}{{ page.highlighted }}{{ page.breadcrumb }}
+    {% if not logged_in %}
+      <div class="espace-entree">
+        <div class="espace-photo">
+          <div><span class="espace-index">UMR-S 1144</span><h2>L’espace des <br><em>membres.</em></h2></div>
+          <figure><figcaption>Astrocytes de l’hippocampe<br><span>Marquage GFAP · Équipe 3</span></figcaption></figure>
+        </div>
+        <div class="espace-formulaire">{{ page.content_above }}{{ page.content }}</div>
+      </div>
+    {% else %}
+      {{ page.content_above }}{{ page.content }}
+    {% endif %}
+    {{ page.sidebar }}{{ page.content_below }}
+  </main>
+  <footer class="espace-pied"><div class="espace-limite"><span>UMR-S 1144 <b> / </b> Intranet</span>
+    <a href="https://umrs1144.fr/">Site public de l’unité <span aria-hidden="true">↗</span></a></div>
+    {{ page.social }}{{ page.footer_top }}{{ page.footer_bottom }}
+  </footer>
+</div>
