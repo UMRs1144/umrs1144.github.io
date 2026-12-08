@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Prépare la version du site publiée sur https://umrs1144.fr/ (hébergement OVHcloud).
+
+    python scripts/preparer_ovh.py DOSSIER
+
+DOSSIER contient une copie du site déjà construit (voir .github/workflows/ovh.yml).
+Le script remplace l'adresse github.io, adapte les mentions d'hébergement,
+retire les fichiers de travail et ajoute le fichier .htaccess.
+"""
+import shutil
+import sys
+from pathlib import Path
+
+ANCIENNE = "https://umrs1144.github.io"
+NOUVELLE = "https://umrs1144.fr"
+
+# Fichiers utiles à la construction, inutiles en ligne.
+A_RETIRER = ["content", "partials", "scripts", "services", "README.md", "admin/LISEZMOI.md",
+             ".github", ".nojekyll", ".gitignore", ".htmlvalidate.json", ".htmlvalidateignore"]
+
+TEXTES = {
+    "Site provisoire hébergé sur GitHub Pages pendant le déménagement du site de l'unité.":
+        "Site hébergé en France par OVHcloud.",
+    "Temporary website, hosted on GitHub Pages while the unit's website moves.":
+        "Website hosted in France by OVHcloud.",
+    "GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (service GitHub Pages).":
+        "OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (téléphone : 1007).",
+}
+
+HTACCESS = """\
+# Fichier produit par scripts/preparer_ovh.py : ne pas le modifier ici.
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset utf-8
+ErrorDocument 404 /404.html
+
+AddType image/webp .webp
+AddType image/svg+xml .svg
+AddType text/javascript .js .mjs
+
+RewriteEngine On
+# Dossier .git et autres fichiers cachés : jamais servis.
+RewriteRule "(^|/)\\.(?!well-known/)" - [R=404,L]
+# Une seule adresse : https://umrs1144.fr/
+RewriteCond %{HTTP_HOST} ^www\\.umrs1144\\.fr$ [NC]
+RewriteCond %{REQUEST_URI} !^/\\.well-known/
+RewriteRule ^ https://umrs1144.fr%{REQUEST_URI} [R=301,L,NE]
+RewriteCond %{HTTP_HOST} ^umrs1144\\.fr$ [NC]
+RewriteCond %{SERVER_PORT} =80
+RewriteCond %{REQUEST_URI} !^/\\.well-known/
+RewriteRule ^ https://umrs1144.fr%{REQUEST_URI} [R=301,L,NE]
+# « /membres/ » est un dossier sans page d'accueil : renvoyer vers l'annuaire.
+RewriteRule ^membres/?$ /membres.html [R=301,L]
+# Adresses sans « .html », comme sur GitHub Pages.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  <FilesMatch "\\.(html|json|xml|txt|yml)$">
+    Header set Cache-Control "max-age=600"
+  </FilesMatch>
+  <FilesMatch "\\.(css|js|svg|webp|jpg|png|pdf)$">
+    Header set Cache-Control "max-age=86400"
+  </FilesMatch>
+</IfModule>
+"""
+
+
+def main():
+    racine = Path(sys.argv[1])
+    if not (racine / "index.html").is_file():
+        sys.exit(f"{racine} ne contient pas le site (index.html absent).")
+    for nom in A_RETIRER:
+        chemin = racine / nom
+        if chemin.is_dir():
+            shutil.rmtree(chemin)
+        elif chemin.exists():
+            chemin.unlink()
+    vus = dict.fromkeys(TEXTES, 0)
+    fichiers = [f for ext in ("html", "xml", "txt", "yml") for f in racine.rglob("*." + ext)]
+    for fichier in fichiers:
+        avant = fichier.read_text(encoding="utf-8")
+        apres = avant.replace(ANCIENNE, NOUVELLE)
+        for texte, remplacement in TEXTES.items():
+            vus[texte] += apres.count(texte)
+            apres = apres.replace(texte, remplacement)
+        if apres != avant:
+            fichier.write_text(apres, encoding="utf-8", newline="\n")
+    (racine / ".htaccess").write_text(HTACCESS, encoding="utf-8", newline="\n")
+    for texte, nombre in vus.items():
+        if not nombre:
+            print(f"::warning::Texte introuvable, à revoir dans preparer_ovh.py : {texte}")
+    print(f"Version OVH prête : {len(fichiers)} fichiers texte examinés.")
+
+
+if __name__ == "__main__":
+    main()
