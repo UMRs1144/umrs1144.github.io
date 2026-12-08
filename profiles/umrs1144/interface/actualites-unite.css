@@ -1,0 +1,168 @@
+/* Calendrier et journal partagent la palette de l’agenda du site public. */
+.actu-unite {
+  --accent-agenda: #ffd5a1;
+  --filet-agenda: #e4bdca38;
+  display: grid;
+  grid-template-columns: clamp(215px, 23%, 270px) minmax(0, 1fr);
+  border: 1px solid #603447;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #fff5ed;
+  background: var(--fond-salon, #401b2b);
+  box-shadow: 0 6px 22px #401b2b15;
+}
+.actu-unite[hidden], .actu-unite [hidden], .actu-unite:not([hidden]) + .actu-repli { display: none; }
+.actu-calendrier {
+  align-self: stretch;
+  padding: clamp(14px, 1.7vw, 25px);
+  border-inline-end: 1px solid var(--filet-agenda);
+  background: #ffffff05;
+  font-variant-numeric: tabular-nums;
+}
+.actu-mois, .actu-entete, .actu-commandes, .actu-reperes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.actu-mois { justify-content: space-between; gap: 2px; }
+.actu-mois strong {
+  text-align: center;
+  white-space: nowrap;
+  font: 600 clamp(.95rem, 1.35vw, 1.15rem)/1.15 Georgia, serif;
+}
+.actu-mois strong::first-letter { text-transform: uppercase; }
+.actu-unite button {
+  display: inline-grid;
+  place-items: center;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.actu-mois button { width: 30px; height: 32px; flex: none; }
+.actu-unite .accueil-chevron { justify-self: center; color: inherit; }
+.actu-unite :is([data-actu="mois-avant"], [data-actu="precedent"]) svg { transform: rotate(180deg); }
+.actu-semaine, .actu-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.actu-semaine { margin: 8px 0 4px; font: 600 .68rem/1.65 metropolis, sans-serif; color: #ead2db; }
+.actu-jours > :is(span, button) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 26px;
+  font: 550 .8rem/1 metropolis, sans-serif;
+}
+.actu-jours .today { box-shadow: inset 0 0 0 1px #fff4eb88; border-radius: 7px; }
+.actu-jours .marked::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-agenda);
+}
+.actu-jours .selected {
+  color: #401b2b;
+  background: var(--accent-agenda);
+  border-radius: 7px;
+  font-weight: 750;
+}
+.actu-jours .selected::after { display: none; }
+.actu-journal {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(16px, 2.2vw, 32px);
+  overflow-wrap: anywhere;
+}
+.actu-entete { justify-content: space-between; flex-wrap: wrap; }
+.espace .espace-main .block-system-main-block .actu-entete h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff5ed;
+  margin: 0;
+  font: 650 .85rem/1.4 metropolis, Arial, sans-serif;
+  letter-spacing: .025em;
+}
+.actu-entete h2 svg { color: var(--accent-agenda); }
+/* Les sujets occupent la même cellule pour garder les salons immobiles pendant le défilement. */
+.actu-corps, .actu-mesures { display: grid; min-width: 0; }
+.actu-corps { flex: 1; }
+.actu-corps > *, .actu-mesures > * { grid-area: 1 / 1; min-width: 0; }
+.actu-mesures { visibility: hidden; pointer-events: none; }
+.actu-edition {
+  padding-inline-start: clamp(12px, 1.4vw, 20px);
+  border-inline-start: 2px solid #e7ae79;
+}
+.actu-reperes {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 6px;
+  color: #f4d3dc;
+  font: 550 .76rem/1.4 metropolis, sans-serif;
+}
+.actu-reperes > span { color: var(--accent-agenda); font-weight: 750; }
+.espace .actu-edition h3 {
+  color: #fff6ec;
+  margin: 0;
+  font: 500 clamp(1.4rem, 2.45vw, 2.35rem)/1.12 Georgia, serif;
+  letter-spacing: -.025em;
+}
+.actu-edition p { margin: 6px 0 0; color: #f2e3e4; font: 400 .92rem/1.48 metropolis, Arial, sans-serif; }
+.actu-edition p:empty { display: none; }
+.actu-edition .actu-lieu { color: #e3c9d0; font-size: .8rem; }
+.espace a.actu-source { display: inline-block; margin-top: 7px; font: 600 .81rem/1.5 metropolis, sans-serif; color: #ffdbad; text-underline-offset: 3px; }
+.espace a.actu-source[hidden] { display: none; }
+.actu-commandes { gap: 5px; justify-content: flex-end; }
+.actu-commandes small { margin-inline-end: 5px; color: #e3c9d0; font: 550 .74rem/1.4 metropolis, sans-serif; font-variant-numeric: tabular-nums; }
+.actu-commandes button, .actu-unite .actu-toutes {
+  min-width: 34px; min-height: 32px;
+  padding: 5px 8px;
+  border-color: #d5aab760;
+  color: #fff4ed;
+  font: 600 .76rem/1.35 metropolis, sans-serif;
+}
+.actu-commandes [data-actu="pause"] { min-width: 74px; }
+.actu-unite button:not(:disabled):hover { background: #794258; color: white; }
+.espace .actu-unite :is(button, a):focus-visible { outline: 2px solid #ffddb4; outline-offset: 1px; }
+.actu-ruban {
+  grid-column: 1 / -1;
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  overflow: hidden;
+  background: #28121f;
+  border-top: 1px solid var(--filet-agenda);
+  font: 500 .81rem/1.4 metropolis, sans-serif;
+}
+.actu-ruban > b {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 8px clamp(12px, 2vw, 25px);
+  background: #f1c79f;
+  color: #402234;
+  font-size: .76rem;
+}
+.actu-fenetre { overflow: hidden; min-width: 0; align-self: center; }
+.actu-piste { display: flex; width: max-content; animation: defilement-actualites var(--duree-ruban, 65s) linear infinite; }
+.actu-segment { display: flex; align-items: center; flex: none; white-space: nowrap; }
+.actu-segment > span { display: inline-flex; align-items: center; }
+.actu-segment > span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #e5af86; margin-inline: 15px; }
+@keyframes defilement-actualites { to { transform: translateX(-50%); } }
+.actu-unite:is([data-pause="true"], :hover, :focus-within) .actu-piste { animation-play-state: paused; }
+@media (max-width: 720px) {
+  .actu-unite { grid-template-columns: minmax(0, 1fr); }
+  .actu-calendrier { padding: 12px max(12px, calc((100% - 240px) / 2)); border-inline-end: 0; border-bottom: 1px solid var(--filet-agenda); }
+  .actu-jours > :is(span, button) { min-height: 24px; }
+  .actu-journal { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .actu-piste { animation: none; }
+}

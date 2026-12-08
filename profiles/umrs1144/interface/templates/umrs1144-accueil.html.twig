@@ -11,6 +11,46 @@
   </header>
 
   <div class="accueil-rubriques">
+    <section class="actu-unite" data-actualites-unite="{{ fil_actualites }}" aria-labelledby="actu-unite-titre" hidden>
+      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
+        <div class="actu-mois">
+          <button type="button" data-actu="mois-avant" aria-label="Mois précédent">{{ chevron }}</button>
+          <strong data-actu="mois"></strong>
+          <button type="button" data-actu="mois-apres" aria-label="Mois suivant">{{ chevron }}</button>
+        </div>
+        <div class="actu-semaine" aria-hidden="true">
+          {% for jour in ['L', 'M', 'M', 'J', 'V', 'S', 'D'] %}<span>{{ jour }}</span>{% endfor %}
+        </div>
+        <div class="actu-jours" data-actu="jours"></div>
+      </div>
+      <div class="actu-journal">
+        <header class="actu-entete">
+          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
+          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
+        </header>
+        <div class="actu-corps">
+          <article class="actu-edition" data-actu="edition">
+            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
+            <h3 data-actu="titre"></h3>
+            <p data-actu="detail"></p>
+            <p class="actu-lieu" data-actu="lieu"></p>
+            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
+        </div>
+        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
+          <small data-actu="position"></small>
+          <button type="button" data-actu="precedent" aria-label="Actualité précédente">{{ chevron }}</button>
+          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
+          <button type="button" data-actu="suivant" aria-label="Actualité suivante">{{ chevron }}</button>
+        </div>
+      </div>
+      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
+        <b>À suivre</b>
+        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
+      </div>
+    </section>
+    <a class="actu-repli" href="https://umrs1144.fr/actualites.html">Consulter les actualités et l’agenda de l’unité</a>
     {% if pret %}
     <section class="accueil-salons" aria-labelledby="titre-salons">
       <div class="accueil-intertitre">
