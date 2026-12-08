@@ -27,7 +27,7 @@ TEXTES = {
         "OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (téléphone : 1007).",
     # Le formulaire de candidature est traité sur umrs1144.fr (services/candidatures/candidature.php).
     "https://umrs1144-candidatures.nnjiva.workers.dev/": "/api/candidature.php",
-    "Ce site ne comporte ni formulaire, ni outil de mesure d'audience, ni publicité, et ne dépose aucun cookie.":
+    "Le site propose un formulaire de candidature professionnelle et des demandes de participation aux études. Il n’utilise ni outil de mesure d’audience ni publicité et ne dépose aucun cookie.":
         "Le formulaire de candidature transmet par courriel votre nom, votre adresse, votre message et vos deux PDF "
         "à l'équipe choisie ou au secrétariat de l'unité. Le site n'en conserve pas de copie ; il garde temporairement "
         "une empreinte technique de l'adresse IP et de l'envoi pour éviter les abus et les doublons. Pour toute question "
@@ -40,6 +40,9 @@ HTACCESS = """\
 # Fichier produit par scripts/preparer_ovh.py : ne pas le modifier ici.
 Options -Indexes
 DirectoryIndex index.html
+<Files "destinataires-etudes.json">
+  Require all denied
+</Files>
 AddDefaultCharset utf-8
 ErrorDocument 404 /404.html
 
@@ -86,6 +89,8 @@ def main():
     # Avant de retirer services/ : seul le traitement PHP des candidatures est mis en ligne.
     (racine / "api").mkdir(exist_ok=True)
     shutil.copyfile(racine / "services/candidatures/candidature.php", racine / "api/candidature.php")
+    shutil.copyfile(racine / "services/participation/participation.php", racine / "api/participation.php")
+    shutil.copyfile(racine / "services/participation/destinataires.json", racine / "api/destinataires-etudes.json")
     for nom in A_RETIRER:
         chemin = racine / nom
         if chemin.is_dir():

@@ -196,3 +196,16 @@ umrs1144.fiche:
     _permission: 'access content'
   options:
     no_cache: TRUE
+
+umrs1144.etudes:
+  path: '/mon-equipe/{num}/etudes/{id}'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\EtudesEquipe'
+    _title: 'Recrutement pour les études'
+    id: 'nouvelle'
+  requirements:
+    num: '[1-5]'
+    id: 'nouvelle|e[1-5]-[a-f0-9]{16}'
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesDelegation'
+  options:
+    no_cache: TRUE

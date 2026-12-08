@@ -21,6 +21,7 @@ from academic_tree import BRANCH, attach_trees
 from academic_tree_doctorates import doctoral_network
 from thesis_affiliation import ThesisDirectory, name_key
 
+from urllib.parse import urlsplit
 from datetime import date
 
 import glob
@@ -138,7 +139,7 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -1027,6 +1028,44 @@ def events(news):
         % (n["date"], n["date_fr"], esc(n["id"]), esc(n["titre"]), " · ".join(filter(None, (schedule_label(n), esc(n.get("auteurs", "")))))) for n in ev)
 
 
+def participation():
+    """Seules les annonces ouvertes sont publiées ; le relais vérifie aussi cette liste."""
+    modele = read("partials/participation-formulaire.html")
+    accord = "J’accepte que l’unité et son secrétariat utilisent mes coordonnées pour me recontacter"
+    general = modele.format(id="unite", accord=accord + " au sujet de futures études.")
+    collecte = bool(load_json(os.path.join(ROOT, "services", "participation", "destinataires.json")))
+    attente = '<p class="etude-vide">Le formulaire de contact ouvrira prochainement.</p>'
+    cartes, ouvertes = [], {}
+    for chemin in sorted(glob.glob(os.path.join(ROOT, "content", "etudes", "*.json"))):
+        identifiant = os.path.basename(chemin)[:-5]
+        nom = re.fullmatch(r"e([1-5])-[a-f0-9]{16}", identifiant)
+        fiche = load_json(chemin)
+        if not nom or type(fiche.get("ouverte")) is not bool:
+            raise ContentError("Annonce d’étude invalide : " + identifiant)
+        for champ in ("titre", "resume", "public", "lieu"):
+            need(fiche, champ, identifiant)
+        if not fiche["ouverte"]:
+            continue
+        url = fiche.get("formulaire", "")
+        if url:
+            parsed = urlsplit(url)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None or any(c.isspace() for c in url):
+                raise ContentError("Lien de candidature invalide : " + identifiant)
+            action = '<a class="btn btn-accent" rel="noreferrer" href="%s">Ouvrir le formulaire de l’étude</a>' % esc(url)
+        elif collecte:
+            ouvertes[identifiant] = fiche["titre"]
+            action = ('<details><summary>Proposer ma participation</summary>' +
+                      modele.format(id=identifiant, accord=accord + " au sujet de cette étude.") + '</details>')
+        else:
+            action = attente
+        cartes.append('<article class="etude-carte" id="%s"><span class="eyebrow">Équipe %s</span><h3>%s</h3>'
+                      '<p>%s</p><dl><dt>Qui peut participer ?</dt><dd>%s</dd><dt>Lieu</dt><dd>%s</dd></dl>%s</article>'
+                      % (identifiant, nom[1], esc(fiche["titre"]), esc(fiche["resume"]), esc(fiche["public"]), esc(fiche["lieu"]), action))
+    write("assets/data/etudes-ouvertes.json", json.dumps(ouvertes, ensure_ascii=False) + "\n")
+    return {"etudes:annonces": "\n".join(cartes) or '<p class="etude-vide">Aucune annonce de recrutement n’est publiée pour le moment.</p>',
+            "etudes:contact": general if collecte else attente}
+
+
 def offers(news):
     off = [n for n in news if n["categorie"] == "Annonce"]
     if not off:
@@ -1596,6 +1635,7 @@ def build():
             m.update(categorie="doctorant", doc=True, these_url=t["url"], fonction="Thèse : " + t["titre"],
                      direction_these=", ".join(d[0] for d in t["directeurs"]))
     blocks = {
+        **participation(),
         "fil:modele": read("partials/fil-actualites.html").strip(),
         "agenda": read("partials/agenda.html").strip(),
         "don:equipes": "\n".join(

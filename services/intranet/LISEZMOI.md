@@ -148,3 +148,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
   aux messages existants.
 - `construire.sh` reconstruit entièrement `profiles/umrs1144` : un fichier retiré ici disparaît aussi de la branche.
 - La case « Rester connecté sur cet appareil » mémorise la connexion pendant 90 jours à compter de l’identification. Par défaut, le cookie expire à la fermeture du navigateur. Le bouton « Se déconnecter » met immédiatement fin à la session.
+
+### Annonces de recrutement pour les études
+
+Dans **Mon équipe → Études et recrutement**, les responsables désignés et les administrateurs peuvent créer une annonce, la modifier ou décocher **Recrutement ouvert sur le site public** pour la retirer. La publication utilise le même accès GitHub que la page de l’équipe. Le dépôt ne contient que les annonces publiques, dans `content/etudes/`. Les demandes de contact passent par le relais du site public ou par le formulaire institutionnel indiqué pour l’étude.

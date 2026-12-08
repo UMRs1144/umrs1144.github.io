@@ -496,3 +496,8 @@ function umrs1144_update_11009() {
     $schema->addField('umrs1144_membre', 'notifie', umrs1144_schema()['umrs1144_membre']['fields']['notifie']);
   }
 }
+
+/** Enregistre la route du formulaire de recrutement sur les intranets existants. */
+function umrs1144_update_11010() {
+  \Drupal::service('router.builder')->setRebuildNeeded();
+}
