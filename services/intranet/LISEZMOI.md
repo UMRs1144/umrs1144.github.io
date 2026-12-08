@@ -122,7 +122,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
   Ceux du dossier `interface/` le sont déjà.
 - Le dépôt est public : aucun mot de passe, aucune donnée personnelle, aucun document interne.
 
-Le bouton « Mode sombre » sous l’accueil dans la barre latérale change l’apparence de toutes les pages de l’intranet. Le site suit le thème de l’appareil au premier affichage et mémorise ensuite le choix dans le navigateur.
+Le mode sombre est activé par défaut. Le bouton « Mode sombre » en haut à droite permet de changer de thème. Le navigateur mémorise le choix.
 
 ## En cas de croix rouge
 

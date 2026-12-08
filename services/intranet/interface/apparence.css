@@ -1,9 +1,14 @@
-.apparence-bouton {
-  cursor: pointer; min-height: 44px; padding: .4rem .8rem; border: 1px solid #bd8c9f;
-  border-radius: .65rem; background: #482132; color: #fff3f7; font: 600 .9rem/1.2 metropolis, sans-serif;
+.espace .apparence-bouton {
+  flex: none; align-self: flex-end; display: grid; place-items: center;
+  width: 36px; height: 32px; padding: 0; margin: 2px max(.4rem, env(safe-area-inset-right)) 0 0;
+  background: transparent; color: var(--secondaire); border: 0; border-radius: .5rem; cursor: pointer;
 }
-.espace .rail .apparence-bouton { font: 1.4rem/1 sans-serif; }
-.apparence-bouton[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #efb6c8; }
+.apparence-bouton::before {
+  content: ""; width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.apparence-bouton[aria-pressed="true"]::before { transform: rotate(180deg); }
+.espace .apparence-bouton:is(:hover, :focus-visible) { color: var(--accent); background: var(--papier); }
 
 html[data-apparence="sombre"] { background: #1c151b; color-scheme: dark; }
 [data-apparence="sombre"] .espace {
@@ -64,9 +69,8 @@ html[data-apparence="sombre"] { background: #1c151b; color-scheme: dark; }
     font-size: max(16px, 1rem);
   }
   .espace .page-title { font-size: 1.7rem; margin-bottom: 1rem; }
-  .espace .espace-main .block-system-main-block .accueil-banniere h2 { font-size: 1.75rem; }
   .espace .espace-main .block-system-main-block .accueil-intertitre h2 { font-size: 1.22rem; }
-  .espace .accueil-banniere .espace-cta, .espace .accueil-libelle strong { font-size: .88rem; }
+  .espace .accueil-libelle strong { font-size: .88rem; }
   .espace .actu-unite .actu-edition h3 { font-size: 1.15rem; line-height: 1.18; }
   .espace .actu-edition p { font-size: .85rem; line-height: 1.4; }
   .espace .actu-edition .actu-lieu { font-size: .78rem; }
