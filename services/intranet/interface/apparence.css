@@ -10,10 +10,14 @@
 .apparence-bouton[aria-pressed="true"]::before { transform: rotate(180deg); }
 .espace .apparence-bouton:is(:hover, :focus-visible) { color: var(--accent); background: var(--papier); }
 
-html[data-apparence="sombre"] { background: #1c151b; color-scheme: dark; }
+html[data-apparence="sombre"] {
+  --fond-bordeaux: #461629;
+  background: var(--fond-bordeaux); color-scheme: dark;
+}
 [data-apparence="sombre"] .espace {
-  --papier: #1c151b; --creme: #211a20; --surface: #30242d; --relief: #45303c;
-  --encre: #f7edf0; --secondaire: #d3bec8; --accent: #ffb3cb; --filet: #604753;
+  --creme: var(--fond-bordeaux); --papier: var(--fond-bordeaux); --nuit: #381322;
+  --surface: #552035; --relief: #682b43; --fond-salon: var(--surface);
+  --encre: #fff3ef; --secondaire: #e7cbd3; --accent: #ffb8cf; --filet: #aa7587;
   --color-text-neutral-loud: var(--encre); --color-text-primary-medium: var(--encre);
   --color-text-neutral-medium: var(--secondaire);
 }
