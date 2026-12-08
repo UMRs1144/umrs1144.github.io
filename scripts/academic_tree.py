@@ -42,6 +42,12 @@ TRAINING = {"0": "Stage de recherche", "1": "Formation de troisième cycle",
             "2": "Postdoctorat", "3": "Recherche encadrée"}
 
 
+def visible_mentors(people, levels=3):
+    if levels == 0:
+        return []
+    return [{**p, "mentors": visible_mentors(p.get("mentors", []), levels - 1)} for p in people]
+
+
 def ancestry_depth(people):
     return max((1 + ancestry_depth(p.get("mentors", [])) for p in people), default=0)
 
@@ -83,7 +89,7 @@ def extend_at_limit(nodes, previous, levels):
 def member_tree(member, profile, host, groups, attribution, doctoral=False):
     area = profile[0] if profile else "neurotree"
     url = member["academic_tree_link"]
-    mentors = groups["mentors"]
+    mentors = visible_mentors(groups["mentors"])
     depth = ancestry_depth(mentors)
     name = html.escape(member["nom_complet"])
     parts = ['<dialog class="nt-modal" id="neurotree" aria-labelledby="nt-heading"><div class="nt-panel">',

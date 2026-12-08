@@ -23,7 +23,6 @@
   const zoom = dialog.querySelector(".nt-zoom");
 
   const drawing = plate?.querySelector(".nt-botany");
-  const callouts = plate ? Array.from(plate.querySelectorAll(".nt-callout")) : [];
   const svgNS = "http://www.w3.org/2000/svg";
   const measure = document.createElement("canvas").getContext("2d");
   let lastWidth = 0;
@@ -52,81 +51,97 @@
     return lines;
   }
 
-  function annotate(force = false) {
+  function arrangeLeaves(force = false) {
     if (!drawing || !dialog.open) return;
     const width = Math.round(drawing.getBoundingClientRect().width);
     if (!width || (!force && width === lastWidth)) return;
     lastWidth = width;
-    const small = width < 510;
-    const font = small ? 13 : 15;
-    const lineHeight = font * 1.18;
-    const rail = Math.min(179, width * (small ? .31 : .235));
-    const gap = small ? 8 : 9;
-    const nodes = sprigs.map((sprig, i) => ({
-      i, x: Number(sprig.dataset.x), y: Number(sprig.dataset.y), name: sprig.dataset.name
+    const small = width < 560;
+    const font = small ? (width < 350 ? 15 : 16) : 20;
+    const gap = small ? 8 : 18;
+    const padding = small ? 4 : 20;
+    const usable = width - 2 * padding;
+    const columns = Math.max(1, Math.floor((usable + gap) / ((small ? 138 : 189) + gap)));
+    measure.font = "600 " + font + "px " + getComputedStyle(drawing).getPropertyValue("--serif");
+    drawing.style.setProperty("--nt-label-size", font + "px");
+    const nodes = sprigs.map((element, i) => ({
+      element, i, level: Number(element.dataset.level), name: element.dataset.name,
+      parent: element.dataset.parent === "" ? null : Number(element.dataset.parent)
     }));
-    measure.font = "500 " + font + "px " + getComputedStyle(drawing).getPropertyValue("--serif");
-    const sides = [[], []];
-    [...nodes].sort((a,b) => a.x-b.x).forEach((node, i) => {
-      node.lines = wrapName(node.name, rail - 8);
-      node.h = node.lines.length * lineHeight;
-      sides[i < Math.floor(nodes.length / 2) ? 0 : 1].push(node);
-    });
+    const depth = Math.max(...nodes.map(n => n.level));
+    let top = small ? 14 : 24;
+    for (let level = depth; level >= 1; level--) {
+      const tier = nodes.filter(n => n.level === level);
+      const cols = Math.min(tier.length, columns);
+      const lanes = Array.from({length: cols}, () => []);
+      const slot = usable / cols;
+      tier.forEach((node, i) => {
+        const column = Math.floor(i * cols / tier.length);
+        const maxWidth = Math.min(slot - gap, small ? 235 : 318);
+        node.lines = wrapName(node.name, maxWidth * .66);
+        const longest = Math.max(...node.lines.map(line => measure.measureText(line).width));
+        node.w = Math.min(maxWidth, Math.max(small ? 128 : 175, longest / .66 + 5));
+        node.h = Math.max(small ? 68 : 87, node.w * .41, node.lines.length * font * 1.22 + font * 1.95);
+        node.x = padding + slot * (column + .5);
+        if (cols === 1) {
+          const sway = Math.min(usable * .17, (usable - node.w) * .42);
+          node.x += (level % 2 === 1 ? 1 : -1) * sway;
+        }
+        node.side = node.x < width/2 ? -1 : 1;
+        lanes[column].push(node);
+      });
+      const rows = Math.max(...lanes.map(lane => lane.length));
+      for (let row = 0; row < rows; row++) {
+        const band = lanes.map(lane => lane[row]).filter(Boolean);
+        const height = Math.max(...band.map(node => node.h));
+        for (const node of band) {
+          const stagger = (node.i % 3 - 1) * (small ? 3 : 7);
+          node.y = top + height/2 + stagger;
+          node.tilt = -node.side * (node.i % 2 === 0 ? 7 : 4);
+        }
+        top += height + (small ? 10 : 16);
+      }
+      top += small ? 12 : 23;
+    }
 
-    const furthest = Math.max(175, ...nodes.map(node => Math.abs(node.x - 380) + 32));
-    const sx = Math.min(1.05, (width - 1.55 * rail) / (2 * furthest));
-    const required = Math.max(...sides.map(side => side.reduce((v, n) => v+n.h+gap, 0)));
-    const canopy = Math.max(required+18, small ? 148 : 215, sx * 283);
-    const sy = Math.min(canopy / 275, sx * (small ? 2.85 : 1.8));
-    const center = width/2;
-    const base = (canopy + 272*sy)/2;
-    const yOffset = base - 282*sy;
-    const xOffset = center - 380*sx;
-    const height = Math.ceil(Math.max(canopy, base + 135*sx) + 6);
+    const fork = {x: width / 2, y: top + (small ? 14 : 21)};
+    const rootScale = small ? .73 : .98;
+    const height = Math.ceil(fork.y + 131 * rootScale);
     drawing.setAttribute("viewBox", "0 0 " + width + " " + height);
     drawing.style.height = height + "px";
-    drawing.style.setProperty("--nt-label-size", font + "px");
-    drawing.querySelector(".nt-illustration").setAttribute("transform",
-      "translate(" + xOffset + " " + yOffset + ") scale(" + sx + " " + sy + ")");
     drawing.querySelector(".nt-ground").setAttribute("transform",
-      "translate(0 282) scale(1 " + (sx/sy) + ") translate(0 -282)");
-    drawing.style.setProperty("--nt-leaf-optics", Math.min(1, sx/sy*1.3));
-    for (const [side, list] of sides.entries()) {
-      list.sort((a,b) => a.y-b.y || (side ? b.x-a.x : a.x-b.x));
-      let cursor = 6;
-      for (const n of list) {
-        n.top = Math.max(cursor, yOffset+n.y*sy-n.h/2);
-        cursor = n.top+n.h+gap;
-      }
-      cursor = canopy;
-      for (const n of [...list].reverse()) {
-        n.top = Math.min(n.top, cursor-n.h);
-        cursor = n.top-gap;
-      }
-      for (const n of list) {
-        const group = callouts[n.i];
-        const text = group.querySelector("text");
-        const anchor = side ? width-3 : 3;
-        const x = xOffset+n.x*sx, y = yOffset+n.y*sy;
-        const middle = n.top+n.h/2;
-        text.setAttribute("text-anchor", side ? "end" : "start");
-        const spans = n.lines.map((value, row) => {
-          const span = document.createElementNS(svgNS, "tspan");
-          span.setAttribute("x", anchor);
-          span.setAttribute("y", n.top + font + row*lineHeight);
-          span.textContent = value;
-          return span;
-        });
-        text.replaceChildren(...spans);
-        const length = Math.max(...n.lines.map(line => measure.measureText(line).width));
-        const start = side ? width-length-8 : length+8;
-        const elbow = side ? Math.max(x+4, width-rail-7) : Math.min(x-4, rail+7);
-        group.querySelector("path").setAttribute("d",
-          "M"+start+" "+middle+" L"+elbow+" "+middle+" Q"+(x+elbow)/2+" "+middle+" "+x+" "+y);
-      }
+      "translate(" + fork.x + " " + fork.y + ") scale(" + rootScale + ") translate(-379 -282)");
+
+    for (const node of nodes) {
+      const angle = node.tilt * Math.PI / 180;
+      const baseX = -node.side * node.w/2;
+      const baseY = node.h * .04;
+      node.stem = {
+        x: node.x + baseX * Math.cos(angle) - baseY * Math.sin(angle),
+        y: node.y + baseX * Math.sin(angle) + baseY * Math.cos(angle)
+      };
+      node.joint = {x: node.stem.x - node.side * (small ? 4 : 9), y: node.stem.y + (small ? 9 : 15)};
+      const origin = node.parent === null ? fork : nodes[node.parent].joint;
+      const tip = node.joint;
+      const rise = origin.y - tip.y;
+      const bend = (tip.x - origin.x) * .25;
+      limbs[node.i].setAttribute("d", "M"+origin.x+" "+origin.y+" C"+(origin.x+bend)+" "+(origin.y-rise*.57)
+        +" "+(tip.x-node.side*6)+" "+(tip.y+rise*.22)+" "+tip.x+" "+tip.y
+        +" Q"+tip.x+" "+(tip.y-5)+" "+node.stem.x+" "+node.stem.y);
+      node.element.setAttribute("transform", "translate("+node.x+" "+node.y+")");
+      node.element.querySelector(".nt-leaf-shape").setAttribute("transform",
+        "rotate("+node.tilt+") scale("+(node.side*node.w/200)+" "+(node.h/100)+")");
+      const lineHeight = font * 1.14;
+      const spans = node.lines.map((line, row) => {
+        const span = document.createElementNS(svgNS, "tspan");
+        span.setAttribute("x", 0);
+        span.setAttribute("y", font*.29 + (row-(node.lines.length-1)/2)*lineHeight);
+        span.textContent = line;
+        return span;
+      });
+      node.element.querySelector(".nt-leaf-name").replaceChildren(...spans);
     }
   }
-
 
   function select(index, focus = false) {
     selected = (index + sprigs.length) % sprigs.length;
@@ -138,7 +153,6 @@
     sprigs.forEach((other, i) => {
       other.setAttribute("aria-pressed", String(i === selected));
       other.setAttribute("tabindex", i === selected ? "0" : "-1");
-      callouts[i].classList.toggle("is-selected", i === selected);
       limbs[i].classList.toggle("is-lineage", branch.has(i));
     });
     name.textContent = sprig.dataset.name;
@@ -167,9 +181,8 @@
   for (const button of dialog.querySelectorAll("[data-step]")) {
     button.addEventListener("click", () => select(selected + Number(button.dataset.step)));
   }
-  callouts.forEach((group, i) => group.addEventListener("click", () => select(i)));
-  if (drawing && window.ResizeObserver) new ResizeObserver(() => annotate()).observe(drawing);
-  if (drawing && document.fonts) document.fonts.ready.then(() => annotate(true));
+  if (drawing && window.ResizeObserver) new ResizeObserver(() => arrangeLeaves()).observe(drawing);
+  if (drawing && document.fonts) document.fonts.ready.then(() => arrangeLeaves(true));
   if (zoom) {
     zoom.addEventListener("click", () => {
       const enlarged = plate.classList.toggle("is-zoomed");
@@ -177,7 +190,7 @@
       const label = enlarged ? "Revoir l’arbre entier" : "Agrandir le dessin";
       zoom.setAttribute("aria-label", label);
       zoom.title = label;
-      annotate(true);
+      arrangeLeaves(true);
       if (enlarged) sprigs[selected].scrollIntoView({block: "nearest", inline: "nearest"});
       else plate.querySelector(".nt-canvas").scrollTo(0, 0);
     });
@@ -186,7 +199,7 @@
 
   trigger.addEventListener("click", () => {
     dialog.showModal();
-    annotate(true);
+    arrangeLeaves(true);
     trigger.setAttribute("aria-expanded", "true");
   });
   dialog.addEventListener("close", () => {
