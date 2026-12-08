@@ -7,6 +7,12 @@
       <span class="annuaire-initiales" aria-hidden="true">{{ m.initiales }}</span>
       {% if m.fonction %}<p>{{ m.fonction }}</p>{% endif %}
       {% if m.equipe or m.site %}<p>{{ [m.equipe, m.site]|filter(v => v)|join(' · ') }}</p>{% endif %}
+      {% if ecrire_en_prive %}
+        <button type="button" class="salons-bouton salons-bouton--plein annuaire-message" data-ecrire-a="{{ m.uid }}" aria-label="Envoyer un message à {{ m.nom }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4.6A7.5 7.5 0 1 1 20 11.5Z"/></svg>
+          Envoyer un message
+        </button>
+      {% endif %}
       {% if m.url %}<p><a href="{{ m.url }}">Consulter la fiche sur le site de l’unité</a></p>{% endif %}
       <h2>Salons en commun</h2>
       {% if commun %}<ul>{% for id, nom in commun %}<li><a href="{{ path('umrs1144.salon', {salon: id}) }}">{{ nom }}</a></li>{% endfor %}</ul>
