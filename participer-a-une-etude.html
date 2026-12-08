@@ -116,7 +116,18 @@
     <h2 id="titre-contact">Être recontacté pour une future étude</h2>
     <p>Vous êtes patient, patiente ou volontaire ? Laissez vos coordonnées à l’unité. Si une étude peut vous concerner, l’équipe vous expliquera son déroulement avant que vous décidiez d’y participer.</p>
     <!-- etudes:contact:debut -->
-<p class="etude-vide">Le formulaire de contact ouvrira prochainement.</p>
+<form class="etude-formulaire" action="https://umrs1144.fr/api/participation.php" method="post">
+  <input type="hidden" name="etude" value="unite">
+  <div class="etude-champs">
+    <label>Prénom et nom<input name="nom" autocomplete="name" maxlength="100" required></label>
+    <label>Adresse électronique<input type="email" name="courriel" autocomplete="email" maxlength="180" required></label>
+    <label>Téléphone (facultatif)<input type="tel" name="telephone" autocomplete="tel" maxlength="32"></label>
+  </div>
+  <p>Indiquez uniquement vos coordonnées. Les questions médicales pourront être abordées directement avec l’équipe de recherche.</p>
+  <label class="etude-accord"><input type="checkbox" name="accord" value="oui" required><span>J’accepte que l’unité et son secrétariat utilisent mes coordonnées pour me recontacter au sujet de futures études.</span></label>
+  <button type="submit" class="btn btn-accent">Envoyer ma demande</button>
+  <a class="etude-confidentialite" href="mentions-legales.html#participation">Utilisation de mes coordonnées</a>
+</form>
 <!-- etudes:contact:fin -->
   </section>
 </div>
