@@ -18,6 +18,8 @@ class Accueil extends ControllerBase {
     $nom = (string) $this->currentUser()->getDisplayName();
     return [
       '#theme' => 'umrs1144_accueil',
+      '#fil_actualites' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/fil-actualites.json',
+      '#attached' => ['library' => ['umrs1144/actualites_unite']],
       '#salons' => $salons,
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),

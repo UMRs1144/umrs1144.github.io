@@ -8,7 +8,14 @@ on:
   push:
     branches: [main]
     # build_site.py : l'aperçu de « Mon équipe » reproduit son rendu (comparaison ci-dessous).
-    paths: ["services/intranet/**", ".github/workflows/intranet.yml", "scripts/build_site.py"]
+    paths:
+      - "services/intranet/**"
+      - ".github/workflows/intranet.yml"
+      - "scripts/build_site.py"
+      - "assets/js/agenda-data.js"
+      - "assets/data/theses-unite.json"
+      - "content/soutenances-confirmees.json"
+      - "content/actualites/**"
   schedule:
     - cron: "41 2 * * *"
   workflow_dispatch:
@@ -45,6 +52,8 @@ jobs:
             echo "::warning title=Aperçu de Mon équipe::Le rendu de build_site.py a changé : reportez-le dans services/intranet/interface/equipe.js (RenduSite)."
             exit 1
           }
+      - name: Vérifier les dates et la sélection des annonces de l’unité
+        run: node --test services/intranet/tests/actualites-unite.test.js
       - name: Construire
         run: bash services/intranet/construire.sh ../intranet
       - name: Essayer l'installation

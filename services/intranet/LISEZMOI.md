@@ -34,6 +34,14 @@ Cochez la case du courriel pour envoyer à chaque personne son lien de première
 
 Les demandes sont aussi envoyées à secretariat@umrs1144.fr et sont effacées de l'intranet au bout d'un an.
 
+## Alimenter le bandeau d’actualités de l’accueil
+
+Le bandeau reprend les événements de l’agenda public (`assets/js/agenda-data.js`). Pour annoncer une soutenance, renseigner son horaire et reprendre le libellé « Soutenance de Prénom Nom ». Après la soutenance, enregistrer la confirmation dans `content/soutenances-confirmees.json`, ou attendre que la notice de theses.fr indique « soutenue ». Les félicitations s’affichent jusqu’au septième jour inclus après la soutenance.
+
+Les articles de la rubrique *Actualités* du site public alimentent aussi le bandeau. Pour annoncer un prix obtenu, choisir la catégorie *Prix et distinctions*, nommer la personne ou l’équipe lauréate et la récompense, puis citer l’annonce de l’organisme dans l’article. Utiliser la date de publication de l’annonce. Pour une distinction dont la source se trouve uniquement sur un site externe, ajouter une entrée dans `services/intranet/distinctions.json` avec la date de publication, le titre, un court texte et le lien HTTPS vers l’annonce. Saisir chaque distinction dans une seule de ces deux sources.
+
+La construction de l’intranet régénère automatiquement `profiles/umrs1144/interface/fil-actualites.json`. Pour vérifier le contenu avant publication, exécuter `php services/intranet/construire-actualites.php fil-actualites.json` depuis la racine du dépôt.
+
 ## Mon équipe : les chefs d'équipe modifient leur page du site public
 
 Bouton « Mon équipe » du rail de gauche (visible des seules personnes désignées), adresse `/mon-equipe`.

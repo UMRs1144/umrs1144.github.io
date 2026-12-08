@@ -53,7 +53,7 @@ function umrs1144_theme() {
     'compte_fichiers' => 0, 'sujets' => [], 'fichiers' => [], 'candidats' => [], 'icones' => [], 'couleurs' => []];
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
-    'umrs1144_accueil' => ['variables' => ['outils' => [], 'salons' => [], 'prenom' => '', 'pret' => FALSE], 'path' => $templates],
+    'umrs1144_accueil' => ['variables' => ['fil_actualites' => '', 'outils' => [], 'salons' => [], 'prenom' => '', 'pret' => FALSE], 'path' => $templates],
     'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
     'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => ''], 'path' => $templates],

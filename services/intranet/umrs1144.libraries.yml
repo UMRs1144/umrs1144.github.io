@@ -31,3 +31,12 @@ equipe:
   dependencies:
     - core/drupal
     - core/drupalSettings
+actualites_unite:
+  css:
+    theme:
+      interface/actualites-unite.css: { weight: 52 }
+  js:
+    interface/actualites-unite.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
