@@ -349,3 +349,17 @@
 @media (forced-colors: active) {
   .accueil-discussion, .accueil-outil-icone { border: 1px solid ButtonText; }
 }
+
+/* Tutoriels : les procédures restent lisibles au clavier et sans JavaScript. */
+.tutoriels { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); align-items: start; gap: clamp(1.25rem, 4vw, 3.5rem); }
+.tutoriels .espace-section { margin: 0 0 1rem; font-size: 1.7rem; }
+.tutoriels details { background: white; border: 1px solid var(--filet); border-radius: .75rem; margin: 0 0 .7rem; padding: 0 1.15rem; }
+.tutoriels details[open] { padding-bottom: 1.15rem; }
+.tutoriels summary { cursor: pointer; font-weight: 650; padding: 1rem 0; color: var(--accent); }
+.tutoriels summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.tutoriels ol { padding-inline-start: 1.5rem; margin: 0 0 1rem; }
+.tutoriels li { padding-inline-start: .25rem; margin-block: .5rem; }
+.tutoriels li::marker { color: var(--accent); font-weight: 700; }
+.tutoriels-equipe { padding: clamp(1.1rem, 2.5vw, 2rem); background: #fff; border-top: .25rem solid var(--accent); border-radius: .5rem; overflow-wrap: anywhere; }
+.tutoriels-equipe p { margin: .7rem 0; }
+@media (max-width: 800px) { .tutoriels { grid-template-columns: minmax(0, 1fr); } }
