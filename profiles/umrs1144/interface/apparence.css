@@ -71,6 +71,7 @@ html[data-apparence="sombre"] { background: #1c151b; color-scheme: dark; }
   .espace .page-title { font-size: 1.7rem; margin-bottom: 1rem; }
   .espace .espace-main .block-system-main-block .accueil-intertitre h2 { font-size: 1.22rem; }
   .espace .accueil-libelle strong { font-size: .88rem; }
+  .espace .accueil-banniere .espace-index,
   .espace .actu-unite .actu-edition h3 { font-size: 1.15rem; line-height: 1.18; }
   .espace .actu-edition p { font-size: .85rem; line-height: 1.4; }
   .espace .actu-edition .actu-lieu { font-size: .78rem; }
