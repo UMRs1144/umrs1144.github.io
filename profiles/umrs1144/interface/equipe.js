@@ -395,7 +395,7 @@ const RenduSite = (function () {
     const actualites = news.filter(n => n.equipe === String(t.num)).map(n => ({...n, texte: n.resume}));
     const agenda = [...(t.calendrier || []), ...actualites.filter(n => n.evenement)]
       .sort((a, b) => ((a.date || '') + (a.heure || '')).localeCompare((b.date || '') + (b.heure || '')));
-    return '<umrs-vie-equipe><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements>' + agenda.map(article).join('')
+    return '<umrs-vie-equipe data-equipe="' + esc(t.num) + '"><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements>' + agenda.map(article).join('')
       + '</div></section><section class="ve-actus"><h2>Actualités de l’équipe</h2><div data-actualites>' + (actualites.map(article).join('') || '<p>Aucune actualité publiée pour le moment.</p>')
       + '</div></section></umrs-vie-equipe>';
   }
@@ -818,17 +818,22 @@ if (typeof module !== 'undefined') {
   });
 
   // ------------------------------------------------------------------------------------------------- Interface
-  function dessiner() {
+  function dessiner(ouvrirPanneau = false) {
     const panneau = $('[data-eq-panneau]');
     panneau.replaceChildren(S.onglet === 'page' ? vuePage() : S.onglet === 'membres' ? (S.ouvert ? vueFiche(S.ouvert) : vueMembres())
       : S.onglet === 'actualites' ? (S.actuOuverte ? vueActu(S.actuOuverte) : vueActus()) : vueContacter());
     panneau.scrollTop = 0;
+    if (ouvrirPanneau && vueEtroite.matches) {
+      vueMobile(false);
+      panneau.focus({preventScroll: true});
+      panneau.scrollIntoView({block: 'start'});
+    }
   }
 
   function carte(titre, aide, cible, ...contenu) {
     return h('section.eq-carte', {}, h('header', {},
       h('h2', {}, titre),
-      cible ? h('button.eq-lien', {type: 'button', title: 'Voir dans l’aperçu', onclick: () => apercu(cible)}, icone('oeil', 16), 'Voir') : null),
+      cible ? h('button.eq-lien', {type: 'button', title: 'Voir dans l’aperçu', onclick: (e) => { if (vueEtroite.matches) vueMobile(true, e.currentTarget); apercu(cible); }}, icone('oeil', 16), 'Voir') : null),
     aide ? h('p.eq-aide', {}, aide) : null, ...contenu);
   }
 
@@ -1135,13 +1140,13 @@ if (typeof module !== 'undefined') {
 
   function ouvrirFiche(cle) {
     S.ouvert = cle;
-    dessiner();
+    dessiner(true);
     ouvrirApercu(cle);
   }
 
   function fermerFiche() {
     S.ouvert = null;
-    dessiner();
+    dessiner(true);
     ouvrirApercu('equipe').then(() => {});
   }
 
@@ -1228,14 +1233,14 @@ if (typeof module !== 'undefined') {
 
   function ouvrirActu(cle) {
     S.actuOuverte = cle;
-    dessiner();
+    dessiner(true);
     if (S.apercu !== 'actualites') ouvrirApercu('actualites');
     else apercu(cibleActu(cle));
   }
 
   function fermerActu() {
     S.actuOuverte = null;
-    dessiner();
+    dessiner(true);
   }
 
   /** Les champs de répétition restent attachés à une seule actualité, même après reprise du brouillon. */
@@ -1546,12 +1551,57 @@ if (typeof module !== 'undefined') {
     });
   }
 
+  const vueEtroite = window.matchMedia('(max-width: 1000px)');
+  let retourApercu = null;
+
+  function vueMobile(apercuOuvert, origine) {
+    const bouton = $('[data-eq-vue]');
+    $('[data-eq]').classList.toggle('eq--lecture', apercuOuvert);
+    bouton.setAttribute('aria-expanded', String(apercuOuvert));
+    bouton.textContent = apercuOuvert ? 'Revenir à l’édition' : 'Aperçu';
+    if (apercuOuvert && origine) {
+      retourApercu = origine;
+      bouton.focus();
+    }
+    else if (!apercuOuvert && retourApercu) {
+      if (retourApercu.isConnected) retourApercu.focus();
+      retourApercu = null;
+    }
+  }
+
+  function navigationMobile(racine) {
+    const espace = racine.closest('.espace');
+    const rail = espace?.querySelector('.rail');
+    if (!rail) return;
+    espace.classList.add('espace--editeur');
+    rail.id = 'eq-navigation';
+    const bouton = h('button.eq-menu', {type: 'button', 'aria-controls': rail.id, 'aria-expanded': 'false'}, 'Menu intranet');
+    const ouvrir = (actif) => {
+      bouton.setAttribute('aria-expanded', String(actif));
+      rail.classList.toggle('rail--ouvert', actif);
+    };
+    bouton.addEventListener('click', () => ouvrir(bouton.getAttribute('aria-expanded') === 'false'));
+    rail.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && rail.classList.contains('rail--ouvert')) {
+        ouvrir(false);
+        bouton.focus();
+      }
+    });
+    rail.before(bouton);
+  }
+
   // ------------------------------------------------------------------------------------------------- Démarrage
   function demarrer() {
     const racine = $('[data-eq]');
     if (!racine || racine.dataset.pret) return;
     racine.dataset.pret = '1';
+    navigationMobile(racine);
+    const bascule = $('[data-eq-vue]');
+    bascule.addEventListener('click', () => vueMobile(bascule.getAttribute('aria-expanded') === 'false'));
+    vueEtroite.addEventListener('change', () => vueMobile(false));
     document.querySelectorAll('[data-onglet]').forEach((b) => b.addEventListener('click', () => {
+      retourApercu = null;
+      vueMobile(false);
       S.onglet = b.dataset.onglet;
       const fiche = S.ouvert;
       S.ouvert = null;
