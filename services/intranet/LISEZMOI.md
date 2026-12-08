@@ -1,7 +1,7 @@
 # Intranet de l'unité (https://intranet.umrs1144.fr/)
 
 Drupal, réservé aux personnes connectées : salons de discussion (façon messagerie d'équipe), documents partagés,
-formulaires de demande et **Mon équipe**, où les chefs d'équipe modifient la page de leur équipe sur https://umrs1144.fr/.
+formulaires de demande et **Mon équipe**, où les chefs d'équipe modifient la page et les actualités de leur équipe sur https://umrs1144.fr/.
 
 ## Mettre à jour le contenu
 
@@ -42,6 +42,10 @@ Bouton « Mon équipe » du rail de gauche (visible des seules personnes désign
   image de la carte, logo, mots-clés, services associés.
 - **Membres** : fiche de chaque membre (identité, grade, groupe, fonction, lieu, adresse, ORCID), **biographie** et
   **photo** (recadrée en portrait dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre, départ.
+- **Actualités** : rédiger, modifier ou retirer les actualités **de l'équipe** (titre, date, rubrique, événement,
+  image, résumé, texte, version anglaise facultative). Elles paraissent sur la page Actualités, l'accueil (les trois plus
+  récentes) et, pour un événement, l'agenda des séminaires. Une mise en forme HTML déjà posée par l'administrateur
+  (références) peut être gardée ou supprimée, pas ajoutée. Les actualités de l'unité restent à l'administrateur.
 - **Contacter** : écrire à toute l'équipe ou à un groupe (adresses en copie cachée), ou copier les adresses.
 - **Aperçu** à droite : la vraie page de umrs1144.fr, en version ordinateur ou téléphone, mise à jour à chaque frappe.
   Rien n'est en ligne avant « Publier ». Le brouillon reste sur l'ordinateur tant qu'il n'est pas publié.
@@ -54,7 +58,7 @@ Bouton « Mon équipe » du rail de gauche (visible des seules personnes désign
 | Désigner les responsables d'une équipe (plusieurs possibles) | Administrateur | https://intranet.umrs1144.fr/admin/config/umrs1144/equipes |
 | Activer la publication (une fois, puis à l'expiration du jeton) | Administrateur | Même page, rubrique « Publication sur le site public » |
 | Ouvrir toutes les équipes à un gestionnaire | Administrateur | Droit « Modifier la page de toutes les équipes » |
-| Publications phares, flux PubMed, co-direction, doctorat annoncé | Administrateur du site | `/admin` du site ou `content/` sur GitHub |
+| Publications phares, flux PubMed, co-direction, doctorat annoncé, actualités de l'unité | Administrateur du site | `/admin` du site ou `content/` sur GitHub |
 
 **Jeton de publication.** GitHub > *Settings* > *Developer settings* > *Fine-grained tokens* > *Generate new token* :
 propriétaire `UMRs1144`, dépôt `umrs1144.github.io` seulement, droits *Contents : Read and write* et

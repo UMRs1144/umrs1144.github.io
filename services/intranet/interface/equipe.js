@@ -305,8 +305,53 @@ const RenduSite = (function () {
         + (m.site ? '<dt>Lieu de travail</dt><dd>' + m.site.split(' / ').map((x) => esc(x.trim())).join('<br>') + '</dd>' : '') + '</dl>';
     }
 
-    return {portraitSrc, avatar, carousel, teamHero, teamTabs, axesBlock, personLink, teamMembers, teamAside, memberHero, memberFacts};
+    /** news_figure() : image de l'actualité, ou bandeau bordeaux portant la rubrique. */
+    function newsFigure(n, lazy = true) {
+      if (n.image) return '<figure>' + pic(n.image, n.alt || '', lazy) + '</figure>';
+      return '<figure><div class="thumb placeholder" style="aspect-ratio:16/10;display:grid;place-items:center;'
+        + 'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">' + esc(n.categorie) + '</div></figure>';
+    }
+
+    /** news_list() : toutes les actualités de la page Actualités, préparées par actualite() et triées. */
+    function newsList(news) {
+      return news.map((n, i) => '<article class="news" id="' + esc(n.id) + '" data-categorie="' + esc(n.categorie) + '" data-equipe="' + esc(n.equipe) + '"'
+        + (n.evenement ? ' data-event' : '') + '>\n  ' + newsFigure(n, i > 0) + '\n  <div>\n'
+        + '    <div class="meta"><span class="badge">' + esc(n.categorie) + '</span><time datetime="' + n.date + '">' + n.date_fr + '</time>'
+        + (n.auteurs ? ' · ' + esc(n.auteurs) : '') + '</div>\n'
+        + '    <h2>' + esc(n.titre) + '</h2>\n' + n.corps_html + '\n  </div>\n</article>').join('');
+    }
+
+    /** news_filters() : pastilles de filtre (rubriques dans l'ordre d'apparition, équipes triées). */
+    function newsFilters(news) {
+      const chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">' + sectionIcon('teams') + 'Toutes</button>',
+        '<button type="button" class="chip" aria-pressed="false" data-events>' + sectionIcon('calendar') + 'Événements</button>'];
+      const icones = {'Vie de l’unité': 'people', 'Congrès scientifiques': 'science', 'Publications et médias': 'book'};
+      for (const c of new Set(news.map((n) => n.categorie))) {
+        chips.push('<button type="button" class="chip" aria-pressed="false" data-cat="' + esc(c) + '">' + sectionIcon(icones[c] || 'news') + esc(c) + '</button>');
+      }
+      for (const e of [...new Set(news.map((n) => n.equipe).filter(Boolean))].sort()) {
+        chips.push('<button type="button" class="chip" aria-pressed="false" data-eq="' + e + '">' + sectionIcon('people') + 'Équipe ' + e + '</button>');
+      }
+      return '<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités">' + chips.join('') + '</div>';
+    }
+
+    return {portraitSrc, avatar, carousel, teamHero, teamTabs, axesBlock, personLink, teamMembers, teamAside, memberHero, memberFacts, newsFigure, newsList, newsFilters};
   }
+
+  const sectionIcon = (nom) => '<svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#' + nom + '"/></svg>';
+
+  /** Actualité préparée comme load_news(). */
+  function actualite(id, fiche) {
+    const n = Object.assign({}, fiche, {id});
+    n.date = String(n.date || '').slice(0, 10);
+    n.date_fr = n.date.slice(8, 10) + '/' + n.date.slice(5, 7) + '/' + n.date.slice(0, 4);
+    n.equipe = String(n.equipe || '');
+    n.corps_html = md(n.corps || '');
+    return n;
+  }
+
+  /** Ordre de la page : (date, identifiant) décroissants. */
+  const trierActus = (liste) => liste.sort((a, b) => (a.date === b.date ? (a.id < b.id ? 1 : a.id > b.id ? -1 : 0) : a.date < b.date ? 1 : -1));
 
   /** Équipe préparée comme load_teams(). */
   function equipe(fiche) {
@@ -323,7 +368,7 @@ const RenduSite = (function () {
     return t;
   }
 
-  return {esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, CATEGORIES, TEAM_ROLES, GRADES};
+  return {esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -338,6 +383,7 @@ if (typeof module !== 'undefined') {
   const R = () => drupalSettings.umrsEquipe;
   const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
+  const CHAMPS_ACTU = ['titre', 'date', 'categorie', 'evenement', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
   const copie = (x) => JSON.parse(JSON.stringify(x));
   const pareil = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
 
@@ -346,6 +392,8 @@ if (typeof module !== 'undefined') {
     commit: '', origEquipe: null, origMembres: new Map(), equipe: null, membres: new Map(), nouveaux: [],
     retires: new Set(), images: {}, annuaire: [], portraits: [], flous: new Set(), onglet: 'page', ouvert: null, pages: {}, apercu: 'equipe',
     blocsVus: {}, cadrePret: false, publication: null,
+    // Actualités : toutes celles du site (aperçu) ; seules celles de l'équipe (modifiables) entrent dans le brouillon.
+    origActus: new Map(), actus: new Map(), actusNouvelles: [], actusRetirees: new Set(), actuOuverte: null,
   };
 
   // ------------------------------------------------------------------------------------------------- Petits outils
@@ -409,12 +457,18 @@ if (typeof module !== 'undefined') {
       S.nouveaux = [];
       S.retires = new Set();
       S.images = {};
+      d.actualites.forEach((a) => { a.fiche = normaliserActu(a.fiche); });
+      S.origActus = new Map(d.actualites.map((a) => [a.id, a]));
+      S.actus = new Map(d.actualites.map((a) => [a.id, copie(a.fiche)]));
+      S.actusNouvelles = [];
+      S.actusRetirees = new Set();
+      if (S.actuOuverte && !actuDe(S.actuOuverte)) S.actuOuverte = null;
       reprendreBrouillon();
       $('[data-eq-titre]').textContent = 'Équipe ' + R().num + ' · ' + (S.equipe.titre || '').replace(/\s*«.*$/, '');
       $('[data-eq-en-ligne]').href = R().site + 'equipe-' + R().num + '.html';
       dessiner();
       compteur();
-      await ouvrirApercu('equipe');
+      await ouvrirApercu(S.onglet === 'actualites' ? 'actualites' : 'equipe');
     }
     catch (e) {
       panneau.replaceChildren(h('div.eq-erreur', {role: 'alert'}, h('strong', {}, 'Le site public n’a pas pu être lu.'), h('p', {}, e.message),
@@ -432,10 +486,27 @@ if (typeof module !== 'undefined') {
     return f;
   }
 
+  /** Même forme pour l'origine et le brouillon d'une actualité (champs absents = vides). */
+  function normaliserActu(f) {
+    f = copie(f);
+    for (const k of CHAMPS_ACTU) if (k !== 'evenement') f[k] = f[k] ?? '';
+    f.evenement = !!f.evenement;
+    return f;
+  }
+
+  const actuModifiable = (id) => !!(S.origActus.get(id) || {}).modifiable;
+
   // ------------------------------------------------------------------------------------------------- Brouillon
   /** Les modifications, champ par champ, par rapport à ce qui est en ligne. */
   function differences() {
-    const d = {equipe: {}, membres: {}, nouveaux: S.nouveaux, retires: [...S.retires]};
+    const d = {equipe: {}, membres: {}, nouveaux: S.nouveaux, retires: [...S.retires], actus: {}, actusNouvelles: S.actusNouvelles, actusRetirees: [...S.actusRetirees]};
+    for (const [id, fiche] of S.actus) {
+      if (!actuModifiable(id) || S.actusRetirees.has(id)) continue;
+      const orig = S.origActus.get(id).fiche;
+      const champs = {};
+      for (const k of CHAMPS_ACTU) if (!pareil(fiche[k], orig[k])) champs[k] = fiche[k];
+      if (Object.keys(champs).length) d.actus[id] = champs;
+    }
     for (const k of CHAMPS_EQUIPE) {
       if (!pareil(S.equipe[k], S.origEquipe.fiche[k])) d.equipe[k] = S.equipe[k];
     }
@@ -449,7 +520,8 @@ if (typeof module !== 'undefined') {
   }
 
   function nombreModifs(d = differences()) {
-    return Object.keys(d.equipe).length + Object.values(d.membres).reduce((n, c) => n + Object.keys(c).length, 0) + d.nouveaux.length + d.retires.length;
+    return Object.keys(d.equipe).length + Object.values(d.membres).reduce((n, c) => n + Object.keys(c).length, 0) + d.nouveaux.length + d.retires.length
+      + Object.keys(d.actus).length + d.actusNouvelles.length + d.actusRetirees.length;
   }
 
   const cleBrouillon = () => 'umrs-equipe-' + R().num;
@@ -482,6 +554,9 @@ if (typeof module !== 'undefined') {
     }
     S.nouveaux = (b.d.nouveaux || []).filter((n) => n && n.fiche);
     for (const id of b.d.retires || []) if (S.membres.has(id)) S.retires.add(id);
+    for (const [id, champs] of Object.entries(b.d.actus || {})) if (S.actus.has(id) && actuModifiable(id)) Object.assign(S.actus.get(id), champs);
+    S.actusNouvelles = (b.d.actusNouvelles || []).filter((n) => n && n.fiche);
+    for (const id of b.d.actusRetirees || []) if (actuModifiable(id)) S.actusRetirees.add(id);
     notifier('Brouillon du ' + new Date(b.quand).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) + ' repris.', 'info');
   }
 
@@ -503,6 +578,20 @@ if (typeof module !== 'undefined') {
     for (const [id, fiche] of S.membres) if (!S.retires.has(id)) liste.push(RenduSite.membre(id, Object.assign({}, fiche, {equipe: String(R().num)})));
     for (const n of S.nouveaux) liste.push(Object.assign(RenduSite.membre(n.tmp, Object.assign({}, n.fiche, {equipe: String(R().num)})), {nouveau: true}));
     return RenduSite.trier(liste);
+  }
+
+  /** Actualités telles que la page les montrera après publication. */
+  function actusVisibles() {
+    const liste = [];
+    for (const [id, fiche] of S.actus) if (!S.actusRetirees.has(id)) liste.push(RenduSite.actualite(id, fiche));
+    for (const a of S.actusNouvelles) liste.push(RenduSite.actualite(a.tmp, Object.assign({}, a.fiche, {equipe: String(R().num)})));
+    return RenduSite.trierActus(liste);
+  }
+
+  function actuDe(cle) {
+    if (S.actus.has(cle) && actuModifiable(cle)) return S.actus.get(cle);
+    const a = S.actusNouvelles.find((x) => x.tmp === cle);
+    return a ? a.fiche : null;
   }
 
   function ficheDe(cle) {
@@ -548,7 +637,12 @@ if (typeof module !== 'undefined') {
     const cadre = $('[data-eq-cadre]');
     const titre = $('[data-eq-apercu-titre]');
     let html;
-    if (qui === 'equipe') {
+    if (qui === 'actualites') {
+      titre.textContent = 'Aperçu : page Actualités';
+      html = await pagePublique('actualites.html');
+      $('[data-eq-en-ligne]').href = R().site + 'actualites.html';
+    }
+    else if (qui === 'equipe') {
       titre.textContent = 'Aperçu : page de l’équipe';
       html = await pagePublique('equipe-' + R().num + '.html');
       S.flous = new Set([...(html || '').matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
@@ -615,6 +709,10 @@ if (typeof module !== 'undefined') {
     const ctx = RenduSite.contexte({portraits: S.portraits, source: sourceImage, flous: S.flous});
     const t = RenduSite.equipe(Object.assign({}, S.equipe));
     const n = R().num;
+    if (S.apercu === 'actualites') {
+      const news = actusVisibles();
+      return {'actualites:filtres': ctx.newsFilters(news), 'actualites:liste': ctx.newsList(news)};
+    }
     if (S.apercu === 'equipe') {
       const rows = membresVisibles();
       const page = S.pages['equipe-' + n + '.html'] || '';
@@ -678,13 +776,15 @@ if (typeof module !== 'undefined') {
       const enLigne = blocEnLigne(S.htmlApercu || '', k);
       if (enLigne !== null) S.blocsVus[k] = comparable(enLigne);
     }
-    apercu(null, false);
+    const actu = S.apercu === 'actualites' && S.actuOuverte ? cibleActu(S.actuOuverte) : null;
+    apercu(actu, !!actu);
   });
 
   // ------------------------------------------------------------------------------------------------- Interface
   function dessiner() {
     const panneau = $('[data-eq-panneau]');
-    panneau.replaceChildren(S.onglet === 'page' ? vuePage() : S.onglet === 'membres' ? (S.ouvert ? vueFiche(S.ouvert) : vueMembres()) : vueContacter());
+    panneau.replaceChildren(S.onglet === 'page' ? vuePage() : S.onglet === 'membres' ? (S.ouvert ? vueFiche(S.ouvert) : vueMembres())
+      : S.onglet === 'actualites' ? (S.actuOuverte ? vueActu(S.actuOuverte) : vueActus()) : vueContacter());
     panneau.scrollTop = 0;
   }
 
@@ -1026,6 +1126,100 @@ if (typeof module !== 'undefined') {
       [['Annuler', null], ['Retirer à la publication', () => { S.retires.add(id); S.ouvert = null; dessiner(); ouvrirApercu('equipe'); change('#membres'); }, 'danger']]);
   }
 
+  // ------------------------------------------------------------------------------------------------- Onglet Actualités
+  const cibleActu = (id) => '#' + CSS.escape(id);
+  const dateCourte = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'short', year: 'numeric'}) : 'Sans date');
+
+  function vueActus() {
+    const n = R().num;
+    const miennes = actusVisibles().filter((a) => a.equipe === String(n) && (actuModifiable(a.id) || S.actusNouvelles.some((x) => x.tmp === a.id)));
+    const cartes = miennes.map((a) => {
+      const nouvelle = !S.actus.has(a.id);
+      const modifiee = !nouvelle && CHAMPS_ACTU.some((k) => !pareil(S.actus.get(a.id)[k], S.origActus.get(a.id).fiche[k]));
+      const src = sourceImage(a.image || '');
+      return h('button.eq-actu', {type: 'button', onclick: () => ouvrirActu(a.id)},
+        h('span.eq-actu-image', {}, src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: '', loading: 'lazy'}) : h('span', {}, a.categorie)),
+        h('span.eq-actu-texte', {}, h('small', {}, dateCourte(a.date) + ' · ' + a.categorie + (a.evenement ? ' · événement' : '')), h('strong', {}, a.titre || 'Sans titre')),
+        nouvelle ? h('em.eq-badge.eq-badge--nouveau', {}, 'Nouvelle') : modifiee ? h('em.eq-badge', {}, 'Modifiée') : null);
+    });
+    const retirees = [...S.actusRetirees].map((id) => h('li', {}, S.actus.get(id).titre,
+      h('button.eq-lien', {type: 'button', onclick: () => { S.actusRetirees.delete(id); dessinerGarde(); change(cibleActu(id)); }}, 'Annuler le retrait')));
+    return h('div.eq-pile', {},
+      h('div.eq-membres-haut', {}, h('p.eq-aide', {}, 'Les actualités paraissent sur la page Actualités du site ; les trois plus récentes, sur l’accueil.'),
+        h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: ajouterActu}, icone('plus', 16), 'Rédiger une actualité')),
+      cartes.length ? h('div.eq-actus', {}, cartes)
+        : h('p.eq-vide', {}, 'Votre équipe n’a pas encore d’actualité sur le site. Séminaire, publication marquante, offre de poste : rédigez la première.'),
+      retirees.length ? carte('Retraits à publier', 'Ces actualités disparaîtront du site.', null, h('ul.eq-partis', {}, retirees)) : null,
+      h('p.eq-note', {}, 'Les actualités de l’unité et celles des autres équipes se modifient avec leurs responsables ou l’administrateur du site.'));
+  }
+
+  function ajouterActu() {
+    const tmp = 'nouvelle-actualite-' + Math.random().toString(36).slice(2, 8);
+    S.actusNouvelles.push({tmp, fiche: normaliserActu({date: new Date().toISOString().slice(0, 10), categorie: R().categoriesActu[0], equipe: String(R().num)})});
+    ouvrirActu(tmp);
+    change(cibleActu(tmp));
+  }
+
+  function ouvrirActu(cle) {
+    S.actuOuverte = cle;
+    dessiner();
+    if (S.apercu !== 'actualites') ouvrirApercu('actualites');
+    else apercu(cibleActu(cle));
+  }
+
+  function fermerActu() {
+    S.actuOuverte = null;
+    dessiner();
+  }
+
+  function vueActu(cle) {
+    const f = actuDe(cle);
+    if (!f) { S.actuOuverte = null; return vueActus(); }
+    const nouvelle = !S.actus.has(cle);
+    const cible = cibleActu(cle);
+    const orig = nouvelle ? null : S.origActus.get(cle).fiche;
+    const titre = h('h2', {}, f.titre || 'Nouvelle actualité');
+    const rubriques = R().categoriesActu.includes(f.categorie) || !f.categorie ? R().categoriesActu : [f.categorie].concat(R().categoriesActu);
+    // Texte déjà mis en forme par l'administrateur (références) : gardé tel quel, sans pouvoir en ajouter.
+    const avecHtml = orig && /<[A-Za-z\/]/.test(orig.corps || '');
+    return h('div.eq-pile', {},
+      h('div.eq-fiche-haut', {},
+        h('button.eq-bouton.eq-bouton--discret', {type: 'button', onclick: fermerActu}, icone('retour', 16), 'Toutes les actualités'),
+        titre),
+      carte('L’essentiel', null, cible,
+        champ('Titre', f, 'titre', {max: 200, cible, large: true, apres: (v) => { titre.textContent = v || 'Nouvelle actualité'; }}),
+        h('div.eq-grille', {},
+          champ('Date', f, 'date', {type: 'date', cible, aide: 'Pour un événement : le jour où il a lieu.'}),
+          choix('Rubrique', f, 'categorie', rubriques.map((c) => [c, c]), cible)),
+        h('label.eq-case', {}, h('input', {type: 'checkbox', checked: f.evenement, onchange: (ev) => { f.evenement = ev.target.checked; change(cible); }}),
+          'C’est un événement (séminaire, congrès, soutenance) : il apparaît aussi dans l’agenda du site.'),
+        champ('Auteurs ou contact', f, 'auteurs', {max: 300, cible, facultatif: true, placeholder: 'Équipe ' + R().num + ', Prénom Nom…'})),
+      carte('Image', null, cible,
+        h('div.eq-ligne.eq-ligne--images', {},
+          zoneImage('Image de l’actualité', f, 'image', 'carte', {retirable: true, cible, vide: 'Sans image : bandeau bordeaux avec la rubrique',
+            aide: 'Paysage conseillé. Vérifiez que vous avez le droit de la publier.'}),
+          champ('Description de l’image', f, 'alt', {max: 200, cible, facultatif: true, aide: 'Lue aux personnes malvoyantes. Vide : le titre.'}))),
+      carte('Texte', null, cible,
+        champ('Résumé', f, 'resume', {lignes: 2, max: 400, facultatif: true, aide: 'Affiché sur les cartes de l’accueil. Vide : le début du texte.'}),
+        champ('Texte de l’actualité', f, 'corps', {lignes: 12, max: 15000, markdown: true, cible}),
+        avecHtml ? h('p.eq-note', {}, 'Ce texte contient une mise en forme ajoutée par l’administrateur (références, liens). Vous pouvez la garder ou la supprimer, pas en ajouter.') : null),
+      h('details.eq-carte.eq-plie', {open: !!(f.titre_en || f.resume_en) || undefined},
+        h('summary', {}, h('h2', {}, 'Version anglaise'), h('small', {}, ' facultatif')),
+        h('p.eq-aide', {}, 'Pour l’accueil de la version anglaise du site. Les deux champs vont ensemble.'),
+        champ('Title', f, 'titre_en', {max: 200}),
+        champ('Summary', f, 'resume_en', {lignes: 2, max: 400})),
+      h('div.eq-zone-danger', {},
+        nouvelle
+          ? h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => { S.actusNouvelles = S.actusNouvelles.filter((a) => a.tmp !== cle); fermerActu(); change(); }}, icone('croix', 16), 'Abandonner ce brouillon')
+          : h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => confirmerRetraitActu(cle)}, icone('croix', 16), 'Retirer cette actualité du site')));
+  }
+
+  function confirmerRetraitActu(id) {
+    dialogue('Retirer « ' + (S.actus.get(id).titre || '') + ' » ?',
+      [h('p', {}, 'L’actualité disparaîtra du site à la publication. Vous pourrez annuler jusque-là.')],
+      [['Annuler', null], ['Retirer à la publication', () => { S.actusRetirees.add(id); S.actuOuverte = null; dessiner(); change(); }, 'danger']]);
+  }
+
   // ------------------------------------------------------------------------------------------------- Onglet Contacter
   function vueContacter() {
     const rows = membresVisibles().filter((m) => !m.nouveau);
@@ -1076,6 +1270,9 @@ if (typeof module !== 'undefined') {
     }
     for (const n of d.nouveaux) lignes.push('Nouveau membre : ' + ((n.fiche.prenom || '') + ' ' + (n.fiche.nom || '')).trim());
     for (const id of d.retires) lignes.push('Départ : ' + (S.membres.get(id).prenom || '') + ' ' + (S.membres.get(id).nom || ''));
+    for (const id of Object.keys(d.actus)) lignes.push('Actualité « ' + S.actus.get(id).titre + ' »');
+    for (const a of d.actusNouvelles) lignes.push('Nouvelle actualité : ' + (a.fiche.titre || 'sans titre'));
+    for (const id of d.actusRetirees) lignes.push('Actualité retirée : ' + S.actus.get(id).titre);
     return lignes;
   }
 
@@ -1087,6 +1284,13 @@ if (typeof module !== 'undefined') {
     const sansNom = S.nouveaux.find((n) => !(n.fiche.nom || '').trim());
     if (sansNom) {
       dialogue('Un nouveau membre n’a pas de nom', [h('p', {}, 'Complétez ou abandonnez la fiche avant de publier.')], [['Ouvrir la fiche', () => { S.onglet = 'membres'; activerOnglet(); ouvrirFiche(sansNom.tmp); }]]);
+      return;
+    }
+    const actuIncomplete = [...S.actusNouvelles.map((a) => [a.tmp, a.fiche]), ...Object.keys(differences().actus).map((id) => [id, S.actus.get(id)])]
+      .find(([, f]) => !(f.titre || '').trim() || !f.date || !((f.corps || '').trim() || (f.resume || '').trim()));
+    if (actuIncomplete) {
+      dialogue('Une actualité est incomplète', [h('p', {}, 'Il faut un titre, une date et quelques lignes de texte.')],
+        [['Ouvrir l’actualité', () => { S.onglet = 'actualites'; activerOnglet(); ouvrirActu(actuIncomplete[0]); }]]);
       return;
     }
     dialogue('Publier sur umrs1144.fr', [
@@ -1105,6 +1309,9 @@ if (typeof module !== 'undefined') {
       membres: Object.keys(d.membres).map((id) => ({id, sha: S.origMembres.get(id).sha, fiche: d.membres[id]}))
         .concat(S.nouveaux.map((n) => ({id: '', sha: '', fiche: ret(n.fiche)}))),
       retirer: d.retires.map((id) => ({id, sha: S.origMembres.get(id).sha})),
+      actualites: Object.keys(d.actus).map((id) => ({id, sha: S.origActus.get(id).sha, fiche: d.actus[id]}))
+        .concat(S.actusNouvelles.map((a) => ({id: '', sha: '', fiche: Object.fromEntries(CHAMPS_ACTU.map((k) => [k, a.fiche[k]]))}))),
+      retirer_actualites: d.actusRetirees.map((id) => ({id, sha: S.origActus.get(id).sha})),
       images: {},
     };
     for (const cle of new Set(JSON.stringify(corps).match(/nouvelle:[a-z0-9]+/g) || [])) {
@@ -1154,7 +1361,7 @@ if (typeof module !== 'undefined') {
     if (etat === 'en-ligne') {
       progression('en-ligne');
       S.pages = {};
-      if (!nombreModifs()) ouvrirApercu(S.ouvert || 'equipe');     // page en ligne fraîche, sans perdre une saisie en cours
+      if (!nombreModifs()) ouvrirApercu(S.onglet === 'actualites' ? 'actualites' : S.ouvert || 'equipe');     // page en ligne fraîche, sans perdre une saisie en cours
       return;
     }
     if (etat === 'echec') {
@@ -1178,7 +1385,8 @@ if (typeof module !== 'undefined') {
     let boutons = [];
     if (etape === 'en-ligne') {
       corps.push(h('p', {}, 'C’est publié. Rechargez la page publique si l’ancienne version s’affiche encore.'));
-      boutons = [['Voir la page', () => window.open(R().site + 'equipe-' + R().num + '.html', '_blank', 'noopener')], ['Fermer', null, 'plein']];
+      const page = S.onglet === 'actualites' ? 'actualites.html' : 'equipe-' + R().num + '.html';
+      boutons = [['Voir la page', () => window.open(R().site + page, '_blank', 'noopener')], ['Fermer', null, 'plein']];
     }
     else if (etape === 'echec') {
       corps.push(h('p', {}, 'Le site a refusé ces modifications : le site en ligne n’a pas changé. Prévenez l’administrateur du site'
@@ -1232,9 +1440,11 @@ if (typeof module !== 'undefined') {
       S.onglet = b.dataset.onglet;
       const fiche = S.ouvert;
       S.ouvert = null;
+      S.actuOuverte = null;
       activerOnglet();
       dessiner();
-      if (fiche || S.apercu !== 'equipe') ouvrirApercu('equipe');
+      const voulue = S.onglet === 'actualites' ? 'actualites' : 'equipe';
+      if (fiche || S.apercu !== voulue) ouvrirApercu(voulue);
       else apercu(S.onglet === 'membres' ? '#membres' : null);
     }));
     document.querySelectorAll('[data-largeur]').forEach((b) => b.addEventListener('click', () => {
@@ -1243,7 +1453,7 @@ if (typeof module !== 'undefined') {
     }));
     $('[data-eq-publier]').addEventListener('click', demanderPublication);
     $('[data-eq-annuler]').addEventListener('click', () => dialogue('Tout annuler ?', [h('p', {}, 'Le brouillon sera effacé et l’éditeur reviendra à ce qui est en ligne.')],
-      [['Garder mes modifications', null], ['Tout annuler', () => { localStorage.removeItem(cleBrouillon()); S.ouvert = null; charger(); }, 'danger']]));
+      [['Garder mes modifications', null], ['Tout annuler', () => { localStorage.removeItem(cleBrouillon()); S.ouvert = null; S.actuOuverte = null; charger(); }, 'danger']]));
     window.addEventListener('beforeunload', () => sauver());
     charger();
   }

@@ -11,7 +11,7 @@ Bienvenue sur le dépôt du site de l’UMR-S 1144, unité de recherche de l’I
 | Vous souhaitez changer… | Où aller | En ligne après |
 | --- | --- | --- |
 | Un membre, une équipe, une actualité du site public | [Administration du site](https://umrs1144.fr/admin/) | 1 à 2 minutes |
-| La page de son équipe, ses membres, leurs biographies et photos (chefs d’équipe) | [Mon équipe](https://intranet.umrs1144.fr/mon-equipe), sur l’intranet, avec aperçu ([mode d’emploi](services/intranet/LISEZMOI.md#mon-équipe--les-chefs-déquipe-modifient-leur-page-du-site-public)) | 2 à 3 minutes |
+| La page de son équipe, ses membres, leurs biographies et photos, ses actualités (chefs d’équipe) | [Mon équipe](https://intranet.umrs1144.fr/mon-equipe), sur l’intranet, avec aperçu ([mode d’emploi](services/intranet/LISEZMOI.md#mon-équipe--les-chefs-déquipe-modifient-leur-page-du-site-public)) | 2 à 3 minutes |
 | Le texte, le design ou le code du site public | Ce dépôt, branche `main` | 1 à 2 minutes |
 | Un document, un compte ou un formulaire de l’intranet | [L’intranet](https://intranet.umrs1144.fr/), une fois connecté | Tout de suite |
 | Le design ou le fonctionnement de l’intranet | Ce dépôt, dossier [services/intranet/](services/intranet/LISEZMOI.md) | 1 à 2 minutes |

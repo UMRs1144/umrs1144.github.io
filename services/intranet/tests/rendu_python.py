@@ -43,4 +43,6 @@ for t in equipes:
     }
 for m in membres:
     sortie["membres"][m["id"]] = b.md(m["presentation"])
+news = b.load_news()
+sortie["actualites"] = {"liste": b.news_list(news), "filtres": b.news_filters(news)}
 json.dump(sortie, sys.stdout, ensure_ascii=True)

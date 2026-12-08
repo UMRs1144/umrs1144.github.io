@@ -38,6 +38,12 @@ for (const [num, py] of Object.entries(attendu.equipes)) {
   egal('équipe ' + num + ' encart', images(ctx.teamAside(t, rows)), images(py.encart));
 }
 for (const m of fiches) egal('biographie ' + m.id, R.md(m.presentation), attendu.membres[m.id]);
+// Page Actualités (liste et filtres), à partir des mêmes fiches.
+const news = R.trierActus(fs.readdirSync(path.join(racine, 'content/actualites')).filter((f) => f.endsWith('.json'))
+  .map((f) => R.actualite(f.slice(0, -5), lire('content/actualites/' + f))));
+const ctxActus = R.contexte({});
+egal('actualités liste', images(ctxActus.newsList(news)), images(attendu.actualites.liste));
+egal('actualités filtres', ctxActus.newsFilters(news), attendu.actualites.filtres);
 // Cas limites de la mise en forme (rendus par Python dans rendu_python.py).
 for (const [texte, html] of attendu.cas) egal('cas ' + JSON.stringify(texte), R.md(texte), html);
 console.log(essais + ' blocs comparés, ' + echecs + ' écart(s).');

@@ -1,6 +1,6 @@
 {#
   Mon équipe : éditeur de la page publique d'une équipe (interface/equipe.js).
-  Gauche : formulaires (Page, Membres, Contacter). Droite : aperçu de la vraie page de umrs1144.fr avec le brouillon.
+  Gauche : formulaires (Page, Membres, Actualités, Contacter). Droite : aperçu de la vraie page de umrs1144.fr avec le brouillon.
 #}
 <div class="eq" data-eq data-num="{{ num }}">
   <header class="eq-barre">
@@ -11,6 +11,7 @@
     <nav class="eq-onglets" role="tablist" aria-label="Rubriques">
       <button type="button" role="tab" class="actif" aria-selected="true" data-onglet="page">Page de l’équipe</button>
       <button type="button" role="tab" aria-selected="false" data-onglet="membres">Membres <span class="eq-compte" data-eq-compte></span></button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="actualites">Actualités</button>
       <button type="button" role="tab" aria-selected="false" data-onglet="contacter">Contacter</button>
     </nav>
     <div class="eq-actions">
