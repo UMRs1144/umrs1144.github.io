@@ -28,3 +28,8 @@ umrs1144.discussion:
   route_name: umrs1144.discussion
   menu_name: main
   weight: 1
+umrs1144.responsables:
+  title: 'Mon équipe : responsables'
+  description: 'Qui modifie la page de chaque équipe sur le site public.'
+  route_name: umrs1144.responsables
+  parent: entity.user.collection

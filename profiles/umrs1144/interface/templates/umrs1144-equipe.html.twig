@@ -1,0 +1,52 @@
+{#
+  Mon équipe : éditeur de la page publique d'une équipe (interface/equipe.js).
+  Gauche : formulaires (Page, Membres, Contacter). Droite : aperçu de la vraie page de umrs1144.fr avec le brouillon.
+#}
+<div class="eq" data-eq data-num="{{ num }}">
+  <header class="eq-barre">
+    <div class="eq-titre">
+      <span class="eq-pastille t{{ num }}" aria-hidden="true">{{ num }}</span>
+      <div><p class="eq-surtitre">Mon équipe · site public</p><h1 data-eq-titre>Équipe {{ num }}</h1></div>
+    </div>
+    <nav class="eq-onglets" role="tablist" aria-label="Rubriques">
+      <button type="button" role="tab" class="actif" aria-selected="true" data-onglet="page">Page de l’équipe</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="membres">Membres <span class="eq-compte" data-eq-compte></span></button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="contacter">Contacter</button>
+    </nav>
+    <div class="eq-actions">
+      <span class="eq-etat" data-eq-etat role="status" aria-live="polite">Chargement…</span>
+      <button type="button" class="eq-bouton eq-bouton--discret" data-eq-annuler hidden>Tout annuler</button>
+      <button type="button" class="eq-bouton eq-bouton--plein" data-eq-publier disabled>Publier</button>
+    </div>
+  </header>
+
+  <div class="eq-corps">
+    <section class="eq-panneau" data-eq-panneau aria-label="Modifier">
+      <div class="eq-chargement"><span class="eq-roue" aria-hidden="true"></span>Lecture du site public…</div>
+    </section>
+
+    <section class="eq-apercu" aria-label="Aperçu">
+      <div class="eq-apercu-barre">
+        <div class="eq-apercu-page" data-eq-apercu-titre>Aperçu : page de l’équipe</div>
+        <div class="eq-segment" role="group" aria-label="Largeur de l’aperçu">
+          <button type="button" class="actif" data-largeur="ordinateur" aria-pressed="true" title="Ordinateur">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg><span class="visually-hidden">Ordinateur</span></button>
+          <button type="button" data-largeur="mobile" aria-pressed="false" title="Téléphone">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><span class="visually-hidden">Téléphone</span></button>
+        </div>
+        <a class="eq-lien-externe" data-eq-en-ligne href="#" target="_blank" rel="noopener">Page en ligne <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="eq-cadre-zone" data-eq-zone>
+        <iframe class="eq-cadre" data-eq-cadre title="Aperçu de la page publique" sandbox="allow-scripts"></iframe>
+      </div>
+    </section>
+  </div>
+
+  {% if not publication %}
+    <p class="eq-bandeau">Publication pas encore activée : vous pouvez tout préparer (le brouillon reste sur cet ordinateur), l’administrateur doit d’abord enregistrer l’accès au site.</p>
+  {% endif %}
+
+  <dialog class="eq-dialogue" data-eq-dialogue aria-labelledby="eq-dialogue-titre">
+    <div class="eq-dialogue-corps" data-eq-dialogue-corps></div>
+  </dialog>
+</div>

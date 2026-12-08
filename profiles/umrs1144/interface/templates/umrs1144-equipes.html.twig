@@ -1,0 +1,12 @@
+{#
+  Mon équipe : choix de l'équipe quand la personne en gère plusieurs (administrateurs, responsables de deux équipes).
+#}
+<div class="eq-choix">
+  <header><p class="eq-surtitre">Site public de l’unité</p><h1>Quelle équipe modifier ?</h1>
+    <p>Page de l’équipe, membres, biographies et illustrations, avec un aperçu avant publication sur umrs1144.fr.</p></header>
+  <div class="eq-choix-grille">
+    {% for e in equipes %}
+      <a class="eq-choix-carte t{{ e.num }}" href="{{ e.url }}"><span class="eq-choix-num">{{ e.num }}</span><strong>Équipe {{ e.num }}</strong><small>Ouvrir l’éditeur</small></a>
+    {% endfor %}
+  </div>
+</div>

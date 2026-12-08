@@ -22,3 +22,12 @@ documents:
   dependencies:
     - core/drupal
     - core/once
+equipe:
+  css:
+    theme:
+      interface/equipe.css: { weight: 52 }
+  js:
+    interface/equipe.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
