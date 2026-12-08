@@ -44,9 +44,7 @@ html[data-apparence="sombre"] {
   .eq-filtre, .eq-md button, .eq-depot, th, tbody tr:hover td
 ) { background-color: var(--relief); color: var(--encre); border-color: var(--filet); }
 [data-apparence="sombre"] .espace :is(.salons-liens a, .salons-corps header strong) { color: var(--encre); }
-[data-apparence="sombre"] .accueil-unite { --fond-salon: var(--fond-banniere); }
 [data-apparence="sombre"] .espace .accueil-unite .espace-salon { background: var(--fond-salon); }
-[data-apparence="sombre"] .accueil-unite :is(.actu-calendrier, .actu-ruban) { background: transparent; }
 [data-apparence="sombre"] .espace .button:not(.button--primary) { background: var(--relief); color: var(--accent); }
 [data-apparence="sombre"] .espace .button--primary { color: #fff; background: #76203e; }
 [data-apparence="sombre"] .espace :focus-visible { outline-color: #ffc891; }
