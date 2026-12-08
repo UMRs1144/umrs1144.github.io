@@ -18,3 +18,8 @@ umrs1144.import:
   description: 'Créer les comptes à partir d''une liste.'
   route_name: umrs1144.import
   parent: entity.user.collection
+umrs1144.discussion:
+  title: 'Discussion'
+  route_name: umrs1144.discussion
+  menu_name: main
+  weight: 1

@@ -1,0 +1,9 @@
+<section class="salon" data-flux="{{ flux }}" aria-labelledby="salon-titre">
+  <header><h2 id="salon-titre">Salon de l’unité</h2><p>Les 60 derniers messages sont visibles par tous les membres.</p></header>
+  <div class="salon-fil" role="log" aria-label="Messages du salon" tabindex="0">
+    {% for m in messages %}
+      <article data-id="{{ m.id }}"><strong>{{ m.nom }}</strong><small>{{ m.date }}</small><p>{{ m.texte }}</p></article>
+    {% else %}<p class="salon-vide">Ouvrez la discussion avec le premier message.</p>{% endfor %}
+  </div>
+  <span role="status" class="salon-etat"></span>
+</section>

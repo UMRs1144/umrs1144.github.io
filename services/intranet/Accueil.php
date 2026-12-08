@@ -13,16 +13,14 @@ use Symfony\Component\HttpFoundation\Request;
 class Accueil extends ControllerBase {
 
   public function accueil() {
-    $liens = [
-      [Url::fromRoute('umrs1144.documents'), 'Documents internes', 'Formulaires, protocoles, comptes rendus et modèles de l’unité.'],
-      [Url::fromRoute('umrs1144.demandes'), 'Faire une demande', 'Nouvel arrivant, problème d’équipement, question au secrétariat.'],
-      [Url::fromUri('https://umr1144.mygrr.net/'), 'Réserver une salle ou un appareil', 'Site de réservation GRR.'],
-      [Url::fromUri('https://umrs1144.fr/'), 'Site public de l’unité', 'umrs1144.fr'],
+    return [
+      '#theme' => 'umrs1144_accueil',
+      '#outils' => [
+        ['icone' => 'dossier', 'url' => Url::fromRoute('umrs1144.documents')->toString(), 'titre' => 'Documents partagés', 'texte' => 'Déposer un fichier ou retrouver un document de l’unité.'],
+        ['icone' => 'demande', 'url' => Url::fromRoute('umrs1144.demandes')->toString(), 'titre' => 'Faire une demande', 'texte' => 'Contacter le secrétariat, annoncer une arrivée ou signaler un problème.'],
+        ['icone' => 'calendrier', 'url' => 'https://umr1144.mygrr.net/', 'titre' => 'Réservations', 'texte' => 'Réserver une salle ou un appareil dans GRR.'],
+      ],
     ];
-    if ($this->currentUser()->hasPermission('create document content')) {
-      array_splice($liens, 1, 0, [[Url::fromRoute('node.add', ['node_type' => 'document']), 'Ajouter un document', 'Réservé aux gestionnaires.']]);
-    }
-    return $this->liste($liens) + ['#cache' => ['contexts' => ['user.permissions']]];
   }
 
   public function demandes() {
@@ -76,12 +74,12 @@ class Accueil extends ControllerBase {
       ],
       'recherche' => [
         '#type' => 'inline_template',
-        '#template' => '<form method="get" class="form-item"><label for="q" class="form-item__label">Rechercher un document</label> <input id="q" name="q" type="search" class="form-text form-element" value="{{ q }}"> <button type="submit" class="button button--primary">Rechercher</button></form>',
+        '#template' => '<form method="get" class="espace-recherche"><label for="q" class="form-item__label">Rechercher un document</label> <input id="q" name="q" type="search" class="form-text form-element" placeholder="Titre, fichier ou mot-clé" value="{{ q }}"> <button type="submit" class="button button--primary">Rechercher</button></form>',
         '#context' => ['q' => $cherche],
       ],
     ];
     if ($this->currentUser()->hasPermission('create document content')) {
-      $page['ajouter'] = Link::createFromRoute('Ajouter un document', 'node.add', ['node_type' => 'document'], ['attributes' => ['class' => ['button']]])->toRenderable();
+      $page['ajouter'] = Link::createFromRoute('Partager un document', 'node.add', ['node_type' => 'document'], ['attributes' => ['class' => ['button']]])->toRenderable();
     }
     if (!$groupes) {
       $page['vide'] = ['#markup' => '<p>' . ($cherche === '' ? 'Aucun document pour le moment.' : 'Aucun document ne correspond à cette recherche.') . '</p>'];
@@ -99,7 +97,7 @@ class Accueil extends ControllerBase {
     return [
       'liens' => [
         '#type' => 'inline_template',
-        '#template' => '{% for l in liens %}<h2><a href="{{ l.url }}">{{ l.titre }}</a></h2><p>{{ l.texte }}</p>{% else %}<p>Aucun formulaire disponible.</p>{% endfor %}',
+        '#template' => '<div class="espace-demandes">{% for l in liens %}<a href="{{ l.url }}"><strong>{{ l.titre }}</strong><small>{{ l.texte }}</small></a>{% else %}<p>Aucun formulaire disponible.</p>{% endfor %}</div>',
         '#context' => ['liens' => array_map(fn($l) => ['url' => $l[0]->toString(), 'titre' => $l[1], 'texte' => $l[2]], $liens)],
       ],
     ];

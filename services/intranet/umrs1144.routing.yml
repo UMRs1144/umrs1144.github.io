@@ -26,3 +26,23 @@ umrs1144.import:
     _title: 'Importer des membres (CSV)'
   requirements:
     _permission: 'administer users'
+umrs1144.discussion:
+  path: '/discussion'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Discussion'
+    _title: 'Discussion'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
+  options:
+    no_cache: TRUE
+umrs1144.messages:
+  path: '/discussion/messages'
+  defaults:
+    _controller: '\Drupal\umrs1144\Form\Discussion::flux'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
+  methods: [GET]
+  options:
+    no_cache: TRUE
