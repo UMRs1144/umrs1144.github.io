@@ -42,6 +42,10 @@ le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
 | **Actualités** | Page Actualités et les trois cartes de l'accueil. Case *Événement* : la page Colloques et séminaires. Catégorie *Annonce* : la page Rejoindre l'unité. |
 | **Intranet** | Lien vers l'espace de dépôt de documents (Fichiers, La Suite numérique) et raccourcis de la page Intranet. |
 
+**Arbre Neurotree.** La fiche affiche un bouton près de « Profil ORCID » lorsque l’identifiant ORCID correspond à un profil unique dans l’export AcademicTree, ou que le champ « Arbre Neurotree » contient un lien personnel vérifié. Pour un homonyme, vérifiez aussi l’établissement ou une publication commune. Laissez le champ vide si le rapprochement est incertain. La vue présente les liens directs et distingue l’encadrement des collaborations. Pour une fiche plus récente que l’export, le bouton ouvre l’arbre sur AcademicTree.
+
+La publication vérifie si [l’export officiel de Stephen V. David](https://doi.org/10.5281/zenodo.4247418) a changé. Le site inclut un extrait local, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), et garde un extrait utilisable si le service est indisponible. Pour l’actualiser manuellement, lancer `python3 scripts/fetch_academic_tree.py` puis `python3 scripts/build_site.py`. [Article de référence du projet](https://doi.org/10.1038/s41467-018-07034-y).
+
 Doctorants : la liste suit theses.fr (registre national des thèses). Le registre se met à jour depuis un
 ordinateur (`scripts/fetch_theses.py` puis `scripts/sync_doctorants.py`, voir le README), par exemple une fois
 par mois ; on peut aussi créer une fiche ici (catégorie *Doctorant*).

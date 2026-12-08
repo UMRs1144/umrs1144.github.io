@@ -94,6 +94,11 @@ collections:
         widget: string
         required: false
         pattern: ['^$|^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$', "Format attendu : 0000-0000-0000-0000"]
+      - name: academic_tree_url
+        label: « Arbre Neurotree » · lien AcademicTree
+        widget: string
+        required: false
+        hint: "Lien HTTPS personnel de l’arbre ou de la fiche sur AcademicTree (avec pid). Vérifier l’identité et l’affiliation avant de l’ajouter."
       - { name: site, label: "Lieu(x) de travail", widget: string, required: false, hint: "Plusieurs lieux : les séparer par « / »." }
       - name: email
         label: Adresse électronique professionnelle

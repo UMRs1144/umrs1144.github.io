@@ -16,6 +16,7 @@ Validation: if a content file is invalid (missing title, wrong date...), the scr
 with an explicit message and a non-zero exit code, so the publication is cancelled and
 the live site stays as it was. Standard library only.
 """
+from academic_tree import BRANCH, attach_trees
 from thesis_affiliation import ThesisDirectory, name_key
 
 from datetime import date
@@ -141,7 +142,7 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|publications|soutenir)\.css|js/(?:main|formations|tutoriels|membres|theses|soutenir|agenda|publications)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -1361,6 +1362,8 @@ def member_main(m, teams, members, feeds, orcid_records):
     buttons = [contact_button(m)]
     if m["orcid"]:
         buttons.append('<a class="btn btn-outline" href="https://orcid.org/%s">%sProfil ORCID</a>' % (m["orcid"], ORCID_ICON))
+    if m.get("academic_tree_link"):
+        buttons.append(f'<a class="btn btn-outline" href="{esc(m["academic_tree_link"])}">{BRANCH}{m["academic_tree_label"]}</a>')
     if m["these_url"]:
         buttons.append('<a class="btn btn-outline" href="%s">%sFiche theses.fr</a>' % (esc(m["these_url"]), SVG % INTRANET_ICONS["livre"]))
     pubs = [a for a in feeds if any(is_author(m, au) for au in a.get("auteurs", []))][:6]
@@ -1377,6 +1380,8 @@ def member_main(m, teams, members, feeds, orcid_records):
             '\n<p>Direction de thèse : %s.%s</p>' % (esc(m["direction_these"]),
                                                     ' Source : <a href="%s">theses.fr</a>, registre national des thèses.' % esc(m["these_url"]) if m["these_url"] else "")
             if m["direction_these"] else ""))
+    if m.get("academic_tree_figure"):
+        body.append(m["academic_tree_figure"])
     record = orcid_records.get(m["orcid"])
     if record is not None:
         body.append(orcid_bibliography(m["orcid"], record))
@@ -1431,6 +1436,9 @@ def member_page(m, teams, members, feeds, header, footer, orcid_records):
     body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
             '<script src="assets/js/main.js"></script>\n</body>\n</html>\n'
             % (h.rstrip("\n"), member_main(m, teams, members, feeds, orcid_records), footer.rstrip("\n")))
+    if m.get("academic_tree_figure"):
+        head = head.replace("</head>", '<link rel="stylesheet" href="../assets/css/neurotree.css">\n'
+                            '<script defer src="../assets/js/neurotree.js"></script>\n</head>')
     if m["orcid"] in orcid_records:
         head = head.replace("</head>", '<link rel="stylesheet" href="../assets/css/orcid.css">\n'
                             '<script defer src="../assets/js/orcid.js"></script>\n</head>')
@@ -1475,6 +1483,10 @@ def page_text(s):
 # ------------------------------------------------------------------ main
 def build():
     teams, members, news = load_teams(), load_members(), load_news()
+    try:
+        attach_trees(members, load_json(os.path.join(ROOT, "assets/data/academic-tree.json")))
+    except ValueError as error:
+        raise ContentError(str(error)) from error
     intranet = load_json(os.path.join(ROOT, "content", "intranet.json"))
     header, footer = read("partials/header.html"), read("partials/footer.html")
     english_header, english_footer = read("partials/header-en.html"), read("partials/footer-en.html")
