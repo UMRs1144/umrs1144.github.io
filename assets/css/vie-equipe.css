@@ -29,11 +29,37 @@ umrs-vie-equipe, umrs-fil-public { display:block; }
   }
   .team-updates .pubfeed-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
 }
-@media (max-width: 36rem) {
-  .team-layout .people-groups { --card: 8rem; }
-}
 
 @media screen and (max-width: 620px) {
+  .team-layout .people-groups { display: grid; gap: .85rem; }
+  .team-layout .people-group { width: 100%; min-width: 0; }
+  .team-layout .people-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 0 1rem;
+    margin-bottom: 0;
+  }
+  .team-layout .person-card {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: .7rem;
+    align-content: start;
+    margin: 0;
+    padding-block: .5rem;
+    border-top: 1px solid var(--line);
+  }
+  .team-layout .person-card > * { grid-column: 2; }
+  .team-layout .person-photo {
+    grid-area: 1 / 1 / span 4;
+    align-self: start;
+    width: 100%;
+    border-radius: .45rem;
+    box-shadow: none;
+  }
+  .team-layout .person-initials { font-size: 1rem; }
+  .team-layout .person-card-name { margin: 0; }
+  .team-layout .person-card-links { margin: .1rem 0 0; }
+  .team-layout .person-card-links a { display: inline-flex; align-items: center; min-height: 28px; }
+
   .actu-unite .actu-edition h3 { font-size: 1.2rem; }
   .actu-journal { gap: .45rem; padding: .75rem; }
 }
