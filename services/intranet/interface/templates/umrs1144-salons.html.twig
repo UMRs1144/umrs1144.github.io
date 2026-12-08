@@ -10,16 +10,21 @@
 {% set accepte = '.pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp' %}
 {% set icone_membres %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>{% endset %}
 
+{% set discussion = vue == 'discussion' and not sujet %}
+{% set icone_salon %}
+  {% if salon.logo %}
+    <span class="salons-icone salon-marque" aria-hidden="true"><img src="{{ salon.logo }}" alt="" width="48" height="48"></span>
+  {% elseif salon.pictogramme %}
+    <span class="salons-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ salon.pictogramme }}"></use></svg></span>
+  {% else %}
+    <span class="salons-icone" aria-hidden="true">{{ salon.initiales }}</span>
+  {% endif %}
+{% endset %}
+
 <div class="salons" data-salon="{{ salon.id }}" style="--teinte: {{ salon.couleur }}">
   <aside id="salons-canaux" class="salons-canaux" aria-label="Canaux du salon">
     <header class="salons-entete">
-      {% if salon.logo %}
-        <span class="salons-icone salon-marque" aria-hidden="true"><img src="{{ salon.logo }}" alt="" width="48" height="48"></span>
-      {% elseif salon.pictogramme %}
-        <span class="salons-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ salon.pictogramme }}"></use></svg></span>
-      {% else %}
-        <span class="salons-icone" aria-hidden="true">{{ salon.initiales }}</span>
-      {% endif %}
+      {{ icone_salon }}
       <div>
         <h1>{{ salon.nom }}</h1>
         <small>{{ salon.conversation ? (salon.conversation == 'p' ? 'Conversation privée' : 'Groupe privé') : (salon.acces == 'tous' ? 'Toute l’unité' : (salon.acces == 'prive' ? 'Privé' : 'Ouvert')) }} · {{ salon.membres }} membre{{ salon.membres > 1 ? 's' }}</small>
@@ -68,9 +73,14 @@
       <div class="salons-depot" data-depot hidden><div><span aria-hidden="true">📎</span><strong>Déposez vos fichiers</strong>
         <small>{{ vue == 'fichiers' ? 'Ils seront partagés dans ' ~ salon.nom ~ '.' : 'Ils seront joints à votre message.' }}</small></div></div>
     {% endif %}
-    <header class="salons-barre">
+    <header class="salons-barre{{ discussion ? ' salons-barre--discussion' }}">
       <button type="button" class="salons-menu" data-basculer aria-expanded="false" aria-controls="salons-canaux" aria-label="Afficher les canaux">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        {% if discussion %}
+          {{ icone_salon }}
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        {% else %}
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        {% endif %}
       </button>
       {% if sujet %}
         <a class="salons-retour" href="{{ liens.forum }}" aria-label="Retour au forum"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg></a>
@@ -90,9 +100,10 @@
       {% elseif vue == 'membres' %}
         <h2>{{ icone_membres }} membres</h2>
       {% else %}
+        <span class="salons-embleme">{{ icone_salon }}</span>
         <div class="salons-identite">
+          <h2>{% if canal %}{{ canal.nom }}{% else %}{{ salon.nom }}{% endif %}</h2>
           <small>{% if canal %}{{ salon.nom }}{% elseif salon.conversation == 'p' %}Conversation privée{% elseif salon.conversation %}Groupe privé{% else %}Discussion générale{% endif %}</small>
-          <h2>{% if canal %}<span class="salons-diese" aria-hidden="true">#</span>{{ canal.nom }}{% else %}{{ salon.nom }}{% endif %}</h2>
         </div>
         {% if canal and canal.description %}<p>{{ canal.description }}</p>
         {% elseif salon.conversation %}<p>Visible de {{ salon.conversation == 'p' ? 'vous deux' : 'vous ' ~ salon.participants }} seulement.</p>
