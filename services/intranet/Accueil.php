@@ -19,7 +19,17 @@ class Accueil extends ControllerBase {
     return [
       '#theme' => 'umrs1144_accueil',
       '#fil_actualites' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/fil-actualites.json',
-      '#attached' => ['library' => ['umrs1144/actualites_unite']],
+      '#attached' => [
+        'library' => ['umrs1144/actualites_unite'],
+        // Les rendez-vous internes sont transmis avec l’accueil authentifié.
+        'drupalSettings' => ['umrsVieUnite' => [
+          [
+            'date' => '2026-12-17',
+            'titre' => 'Fête de Noël de l’unité',
+            'texte' => 'Retrouvons-nous autour du repas de Noël, suivi d’animations. Les nouveaux doctorants sont les bienvenus !',
+          ],
+        ]],
+      ],
       '#salons' => $salons,
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),

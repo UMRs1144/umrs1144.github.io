@@ -72,3 +72,17 @@ test('Les soutenances à venir sont triées par date et partagent le fil avec le
   const bulletin = edition({...vide, evenements}, '2026-12-08T18:00:00Z');
   assert.deepEqual(bulletin.fil.map(item => item.titre), ['Première soutenance', 'Séminaire', 'Seconde soutenance']);
 });
+
+test('Un rendez-vous interne est à la une jusqu’à la fin de son jour parisien puis reste au calendrier', () => {
+  const fete = {date: '2026-12-17', titre: 'Fête de l’unité', texte: 'Repas et animations.'};
+  const donnees = {...vide, vieUnite: [fete], evenements: [{...seance, date: '2026-12-17T16:00:00+01:00'}]};
+  for (const instant of ['2026-12-08T12:00:00Z', '2026-12-17T22:59:59Z']) {
+    const {fil, calendrier} = edition(donnees, instant);
+    assert.equal(fil[0].titre, fete.titre);
+    assert.equal(fil[0].horaire, null);
+    assert.equal(calendrier.filter(item => item.jour === fete.date).length, 2);
+  }
+  const lendemain = edition(donnees, '2026-12-17T23:00:00Z');
+  assert.ok(lendemain.fil.every(item => item.titre !== fete.titre));
+  assert.ok(lendemain.calendrier.some(item => item.titre === fete.titre));
+});

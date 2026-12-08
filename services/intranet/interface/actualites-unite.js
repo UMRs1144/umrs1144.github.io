@@ -47,6 +47,7 @@
     let revision = prochainMinuit(jour);
     const calendrier = [];
     const annonces = [], felicitations = [], rendezVous = [], prix = [], articles = [];
+    const vieUnite = [];
     const horaires = new Map();
     const remplaces = new Set();
 
@@ -93,6 +94,18 @@
       }
     }
 
+    // Ces rendez-vous internes ont une date civile et restent à la une tout le jour indiqué.
+    for (const evenement of donnees.vieUnite || []) {
+      const item = {
+        id: 'unite|' + evenement.date + '|' + evenement.titre,
+        jour: evenement.date, horaire: null, type: 'Vie de l’unité',
+        titre: evenement.titre, texte: evenement.texte,
+      };
+      calendrier.push(item);
+      if (item.jour >= jour) vieUnite.push(item);
+    }
+    vieUnite.sort((a, b) => a.jour.localeCompare(b.jour));
+
     const depuis = decalerJour(jour, -JOURS_PUBLICATION);
     for (const publication of donnees.actualites) {
       if (publication.date > jour) continue;
@@ -114,7 +127,7 @@
     felicitations.sort(parRecence);
     // La dernière distinction reste consultable, sa date complète accompagne le titre.
     const distinctions = prix.sort(parRecence).filter((item, index) => !index || item.jour >= depuis).slice(0, 3);
-    const fil = alterner([annonces, felicitations, distinctions, rendezVous, articles.sort(parRecence).slice(0, 3)]);
+    const fil = alterner([vieUnite, annonces, felicitations, distinctions, rendezVous, articles.sort(parRecence).slice(0, 3)]);
     calendrier.sort((a, b) => a.jour.localeCompare(b.jour) || (a.horaire || 0) - (b.horaire || 0));
     return {jour, revision, fil, calendrier};
   }
@@ -163,7 +176,7 @@
       const destination = new URL(item?.url || site + 'actualites.html', site);
       source.href = ['https:', 'http:'].includes(destination.protocol) ? destination.href : site + 'actualites.html';
       source.textContent = item?.lien || 'Voir les actualités';
-      source.hidden = false;
+      source.hidden = Boolean(item && !item.url);
     }
 
     /** Les éditions superposées donnent à la grille sa hauteur intrinsèque, même après redimensionnement. */
@@ -371,7 +384,7 @@
 
   const instances = new WeakMap();
   Drupal.behaviors.actualitesUnite = {
-    attach(context) {
+    attach(context, settings) {
       for (const racine of once('actualites-unite', '[data-actualites-unite]', context)) {
         const chargement = new AbortController();
         instances.set(racine, () => chargement.abort());
@@ -381,7 +394,9 @@
             return reponse.json();
           })
           .then(donnees => {
-            if (racine.isConnected && !chargement.signal.aborted) instances.set(racine, installer(racine, donnees));
+            if (racine.isConnected && !chargement.signal.aborted) {
+              instances.set(racine, installer(racine, {...donnees, vieUnite: settings.umrsVieUnite}));
+            }
           })
           .catch(() => { /* L'accès au site public fourni par le gabarit reste disponible. */ });
       }
