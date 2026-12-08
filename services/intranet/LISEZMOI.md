@@ -2,13 +2,73 @@
 
 Drupal, réservé aux personnes connectées : salon de discussion commun, documents partagés et formulaires de demande.
 
-- **Code** : ce dossier. `.github/workflows/intranet.yml` construit le site, l'essaie, puis l'enregistre sur la
-  branche `intranet`, suivie par OVHcloud (dossier `intranet`). Les correctifs de sécurité sont repris chaque nuit.
-- **Contenu, comptes et mots de passe** : uniquement sur l'hébergement (base de données, dossier `intranet-prive`).
-- **Après une nouvelle version** : le workflow appelle `actualiser.php`, qui met la base à jour et vide le cache dès
-  l'arrivée du code. La tâche planifiée OVH `intranet/umrs1144/tache.php` (chaque heure) sert de secours et d'entretien.
-- **Comptes** : *Personnes > Importer des membres (CSV)*. Rôle `gestionnaire` : gère les documents et lit les demandes.
-- Les membres peuvent déposer un fichier et modifier leurs propres documents. Les fichiers restent dans le stockage privé Drupal.
-- Le salon affiche les 60 derniers messages et s’actualise toutes les cinq secondes lorsqu’il est ouvert.
-- Une connexion dure 30 jours sur l’appareil. La déconnexion invalide immédiatement la session.
-- La mise à jour `umrs1144_update_11001` crée la table du salon et applique les droits de partage aux installations existantes.
+## Mettre à jour le contenu
+
+Tout se fait sur l'intranet, une fois connecté. Les changements sont visibles tout de suite et rien ne passe par GitHub.
+
+| Pour… | Qui | Où |
+| --- | --- | --- |
+| Partager un document | Tous les membres | *Documents* > *Partager un document*. Titre, catégorie et fichier sont obligatoires. |
+| Modifier un document | Son auteur ou un gestionnaire | *Documents*, ouvrir le document, puis *Modifier* |
+| Supprimer un document | Gestionnaire | *Documents*, ouvrir le document, puis *Supprimer* |
+| Ajouter ou renommer une catégorie | Gestionnaire | https://intranet.umrs1144.fr/admin/structure/taxonomy/manage/categorie/overview |
+| Lire les demandes reçues | Gestionnaire | https://intranet.umrs1144.fr/admin/structure/webform |
+| Changer les questions d'un formulaire | Administrateur | Même adresse, puis ouvrir le formulaire |
+| Créer des comptes | Administrateur | https://intranet.umrs1144.fr/admin/people/importer |
+| Bloquer un compte après un départ | Administrateur | https://intranet.umrs1144.fr/admin/people |
+
+**Créer des comptes.** Collez une liste dont la première ligne donne les titres des colonnes, par exemple :
+
+```
+email;prenom;nom;role
+prenom.nom@u-pariscite.fr;Prénom;Nom;membre
+```
+
+Le rôle est `membre` ou `gestionnaire`. Cliquez d'abord sur *Vérifier sans rien créer*, puis sur *Créer les comptes*.
+Cochez la case du courriel pour envoyer à chaque personne son lien de première connexion.
+
+Les demandes sont aussi envoyées à secretariat@umrs1144.fr et sont effacées de l'intranet au bout d'un an.
+
+## Mettre à jour le design ou le fonctionnement
+
+1. Modifiez les fichiers de ce dossier, jamais la branche `intranet`, qui est réécrite à chaque mise à jour.
+2. Enregistrez sur `main`, directement ou par une pull request.
+3. Suivez [Mettre à jour l'intranet](https://github.com/UMRs1144/umrs1144.github.io/actions/workflows/intranet.yml).
+   La coche verte arrive en 1 à 2 minutes et veut dire que la nouvelle version est en ligne.
+4. Rechargez la page de l'intranet (Ctrl+F5 si l'ancienne version s'affiche encore).
+
+| Fichier | Contenu |
+| --- | --- |
+| `interface/espace.css` | Couleurs, polices, mise en page |
+| `interface/templates/` | Structure des pages : cadre général, accueil, salon |
+| `Accueil.php` | Accueil, liste des documents et liste des demandes |
+| `Discussion.php`, `interface/discussion.js` | Salon de discussion |
+| `umrs1144.links.yml`, `umrs1144.routing.yml` | Menu et adresses des pages |
+| `umrs1144.install` | Champs, formulaires, droits et mises à jour de la base |
+
+À respecter :
+
+- `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
+  en ligne, ajoutez une fonction `umrs1144_update_11002()`, puis 11003, etc. Elle s'exécute toute seule, une seule fois.
+- Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
+  Ceux du dossier `interface/` le sont déjà.
+- Le dépôt est public : aucun mot de passe, aucune donnée personnelle, aucun document interne.
+
+## En cas de croix rouge
+
+- **« Version reçue mais pas appliquée »** : le code est arrivé, mais la base ou le cache n'a pas suivi. La tâche planifiée
+  OVHcloud réessaie à l'heure suivante. Le détail est dans `intranet-prive/actualisation.log`, sur l'hébergement.
+- **« La nouvelle version n'est pas arrivée sur OVHcloud »** : espace client OVHcloud > *Hébergements web* > *Mes sites* >
+  menu ⋮ de l'intranet > *Déployer*, puis relancez le workflow avec *Re-run all jobs*.
+- **Erreur à une autre étape** : rien n'a changé en ligne. Corrigez, puis enregistrez de nouveau sur `main`.
+
+## Comment ça marche
+
+- `.github/workflows/intranet.yml` construit le site, l'essaie, l'enregistre sur la branche `intranet`, suivie par OVHcloud
+  (dossier `intranet`), puis appelle `actualiser.php`, qui met la base à jour et vide le cache.
+- Les correctifs de sécurité de Drupal sont repris chaque nuit de la même façon.
+- La tâche planifiée OVHcloud `intranet/umrs1144/tache.php` passe chaque heure, pour l'entretien et en secours.
+  OVHcloud ne permet pas une fréquence plus élevée.
+- Le contenu, les comptes et les mots de passe restent sur l'hébergement (base de données, dossier `intranet-prive`).
+- Le salon affiche les 60 derniers messages et s'actualise toutes les cinq secondes lorsqu'il est ouvert.
+- Une connexion dure 30 jours sur l'appareil. La déconnexion invalide immédiatement la session.
