@@ -15,7 +15,8 @@
       <button type="button" role="tab" aria-selected="false" data-onglet="contacter">Contacter</button>{% endif %}
     </nav>
     <div class="eq-actions">
-      {% if delegation %}<a class="eq-bouton" href="{{ delegation }}">Gérer les droits</a>{% endif %}
+      {% if delegation %}<a class="eq-bouton" href="{{ path('umrs1144.etudes', {num: num}) }}">Études et recrutement</a>
+      <a class="eq-bouton" href="{{ delegation }}">Gérer les droits</a>{% endif %}
       <span class="eq-etat" data-eq-etat role="status" aria-live="polite">Chargement…</span>
       <button type="button" class="eq-bouton eq-bouton--discret" data-eq-annuler hidden>Tout annuler</button>
       <button type="button" class="eq-bouton eq-bouton--plein" data-eq-publier disabled>Publier</button>
