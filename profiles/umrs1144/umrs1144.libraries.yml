@@ -26,6 +26,10 @@ documents:
   dependencies:
     - core/drupal
     - core/once
+choix_equipes:
+  css:
+    theme:
+      interface/choix-equipes.css: { weight: 52 }
 equipe:
   css:
     theme:

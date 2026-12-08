@@ -111,9 +111,21 @@ final class Equipe extends ControllerBase {
     if (count($equipes) === 1) {
       return new RedirectResponse(Url::fromRoute('umrs1144.equipe', ['num' => $equipes[0]])->toString());
     }
+    $dossier = \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/equipes';
+    $catalogue = json_decode(file_get_contents(\Drupal::root() . '/' . $dossier . '/catalogue.json'), TRUE, 512, JSON_THROW_ON_ERROR);
+    $choix = [];
+    foreach ($equipes as $num) {
+      $fiche = $catalogue[$num] ?? [];
+      $choix[] = [
+        'num' => $num,
+        'titre' => $fiche['titre'] ?? '',
+        'image' => isset($fiche['image']) ? base_path() . $dossier . '/' . $fiche['image'] : NULL,
+        'url' => Url::fromRoute('umrs1144.equipe', ['num' => $num])->toString(),
+      ];
+    }
     return [
       '#theme' => 'umrs1144_equipes',
-      '#equipes' => array_map(fn($n) => ['num' => $n, 'url' => Url::fromRoute('umrs1144.equipe', ['num' => $n])->toString()], $equipes),
+      '#equipes' => $choix,
       '#cache' => ['max-age' => 0],
     ];
   }
