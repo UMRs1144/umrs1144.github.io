@@ -70,6 +70,7 @@ function umrs1144_theme() {
     'compte_fichiers' => 0, 'sujets' => [], 'fichiers' => [], 'candidats' => [], 'icones' => [], 'couleurs' => []];
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
+    'umrs1144_annuaire' => ['variables' => ['detail' => FALSE, 'membres' => [], 'recherche' => '', 'total' => 0, 'commun' => [], 'pager' => NULL], 'path' => $templates],
     'umrs1144_accueil' => ['variables' => ['fil_actualites' => '', 'outils' => [], 'salons' => [], 'prenom' => '', 'pret' => FALSE], 'path' => $templates],
     'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
@@ -103,6 +104,7 @@ function umrs1144_preprocess_page(&$variables) {
     'umrs1144.salon' => (string) $route->getRawParameter('salon'),
     'umrs1144.discussion' => 'discussion',
     'umrs1144.explorer' => 'explorer',
+    'umrs1144.annuaire', 'umrs1144.fiche' => 'annuaire',
     'umrs1144.accueil' => 'accueil',
     'umrs1144.documents' => 'documents',
     'umrs1144.tutoriels' => 'tutoriels',
@@ -260,4 +262,43 @@ function umrs1144_entity_field_access($operation, $definition, $account, $items 
     }
   }
   return \Drupal\Core\Access\AccessResult::neutral();
+}
+
+/** Envoie un rappel groupé des nouvelles publications non lues par abonnement. */
+function umrs1144_cron() {
+  $db = \Drupal::database();
+  if (!$db->schema()->fieldExists('umrs1144_membre', 'notifie')) {
+    return;
+  }
+  // Drupal sérialise les exécutions de cron. Un échec de transport est réessayé.
+  $sql = 'SELECT a.uid, a.salon, a.notifie, MAX(m.id) AS dernier
+    FROM {umrs1144_membre} a INNER JOIN {umrs1144_message} m ON m.salon = a.salon
+    WHERE a.notifie IS NOT NULL AND m.id > a.notifie AND m.id > a.lu AND m.uid <> a.uid
+    GROUP BY a.uid, a.salon, a.notifie';
+  foreach ($db->query($sql)->fetchAll() as $avis) {
+    $compte = \Drupal\user\Entity\User::load($avis->uid);
+    if (!$compte || !$compte->isActive() || !$compte->getEmail()) {
+      continue;
+    }
+    $adhesion = \Drupal\umrs1144\Controller\Salons::adhesion($avis->salon, $avis->uid);
+    if (!isset($adhesion->notifie) || (int) $adhesion->notifie !== (int) $avis->notifie || $adhesion->lu >= $avis->dernier) {
+      continue;
+    }
+    $message = \Drupal::service('plugin.manager.mail')->mail('umrs1144', 'discussion', $compte->getEmail(),
+      $compte->getPreferredLangcode(), ['salon' => (int) $avis->salon]);
+    if (!empty($message['result'])) {
+      $db->update('umrs1144_membre')->fields(['notifie' => $avis->dernier])
+        ->condition('salon', $avis->salon)->condition('uid', $avis->uid)->condition('notifie', $avis->notifie)->execute();
+    }
+  }
+}
+
+/** Le nom du salon, les auteurs et les messages restent sur l’intranet. */
+function umrs1144_mail($key, &$message, $params) {
+  if ($key === 'discussion') {
+    $message['subject'] = 'Intranet UMR-S 1144 — nouveaux messages';
+    $chemin = \Drupal\Core\Url::fromRoute('umrs1144.salon', ['salon' => $params['salon']])->toString();
+    $message['body'][] = "De nouveaux messages vous attendent sur l’intranet.\n\nOuvrir le salon : https://intranet.umrs1144.fr" . $chemin;
+    $message['body'][] = 'Vous recevez ce courriel car vous avez activé les notifications de ce salon. Vous pouvez les désactiver dans le salon.';
+  }
 }

@@ -36,6 +36,7 @@ class Accueil extends ControllerBase {
       '#prenom' => str_contains($nom, '@') ? '' : strtok($nom, ' '),
       '#cache' => ['max-age' => 0],
       '#outils' => [
+        ['icone' => 'annuaire', 'url' => Url::fromRoute('umrs1144.annuaire')->toString(), 'titre' => 'Annuaire', 'texte' => 'Rechercher la fiche d’un membre de l’unité.'],
         ['icone' => 'dossier', 'url' => Url::fromRoute('umrs1144.documents')->toString(), 'titre' => 'Documents partagés', 'texte' => 'Déposer un fichier ou retrouver un document de l’unité.'],
         ['icone' => 'demande', 'url' => Url::fromRoute('umrs1144.demandes')->toString(), 'titre' => 'Faire une demande', 'texte' => 'Contacter le secrétariat, annoncer une arrivée ou signaler un problème.'],
         ['icone' => 'guide', 'url' => Url::fromRoute('umrs1144.tutoriels')->toString(), 'titre' => 'Tutoriels', 'texte' => 'Prendre en main l’intranet et consulter les guides de l’équipe.'],

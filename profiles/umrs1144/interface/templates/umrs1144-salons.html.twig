@@ -35,6 +35,13 @@
       <a href="{{ liens.membres }}"{% if vue == 'membres' %} class="actif" aria-current="page"{% endif %}>{{ icone_membres }}membres<em>{{ salon.membres }}</em></a>
     </nav>
     <div class="salons-gestion">
+      {% if peut.notifications %}
+        <button type="button" class="salons-bouton" data-umrs-action="{{ peut.abonne ? 'desabonner' : 'abonner' }}" data-salon="{{ salon.id }}" aria-pressed="{{ peut.abonne ? 'true' : 'false' }}" aria-describedby="notification-aide">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20c1 1.5 3 1.5 4 0"/></svg>
+          Notifications par courriel {{ peut.abonne ? 'activées' : 'désactivées' }}
+        </button>
+        <small id="notification-aide">Rappel horaire si de nouveaux messages restent à lire.</small>
+      {% endif %}
       {% if peut.rejoindre %}<button type="button" class="salons-bouton salons-bouton--plein" data-umrs-action="rejoindre" data-salon="{{ salon.id }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-5-5 5 5-5 5"/></svg> Rejoindre le salon</button>{% endif %}
       {% if peut.inviter %}<button type="button" class="salons-bouton salons-bouton--plein" data-ouvrir="inviter"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 4 2m4-4v6m-3-3h6"/></svg> Inviter des membres</button>{% endif %}
       {% if peut.gerer %}<button type="button" class="salons-bouton" data-ouvrir="reglages"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg> Réglages du salon</button>{% endif %}
