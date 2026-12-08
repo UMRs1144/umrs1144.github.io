@@ -8,6 +8,7 @@ mkdir -p "$cible/umrs1144" "$cible/profiles/umrs1144/src/Controller" "$cible/pro
 cp "$source/composer.json" "$cible/composer.json"
 cp "$source/reglages.php" "$cible/umrs1144/reglages.php"
 cp "$source/tache.php" "$cible/umrs1144/tache.php"
+cp "$source/actualiser.php" "$cible/actualiser.php"
 printf 'Require all denied\n' > "$cible/umrs1144/.htaccess"
 p="$cible/profiles/umrs1144"
 cp "$source/umrs1144.info.yml" "$source/umrs1144.install" "$source/umrs1144.profile" "$source/umrs1144.routing.yml" "$p/"
