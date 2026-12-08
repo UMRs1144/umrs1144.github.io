@@ -229,3 +229,54 @@ function umrs1144_update_11001() {
   }
   user_role_grant_permissions('authenticated', ['create document content', 'edit own document content']);
 }
+
+/**
+ * Transfère le dossier d'arrivée du site de l'unité vers les documents privés.
+ */
+function umrs1144_update_11002() {
+  $documents = [
+    'formulaire-nouveau-membre-2026.doc' => [
+      'Formulaire de nouveau membre',
+      'À remplir lors de votre arrivée et à remettre à votre responsable d’équipe.',
+      'bd31e1e686809733d79087f4c5dd5142683c04aec2e58a5c3535812f55b55ad6',
+    ],
+    'engagement-confidentialite-2026.docx' => [
+      'Engagement de confidentialité',
+      'À lire et à signer lors de votre arrivée dans l’unité.',
+      'c98bcb0f6d160d9f0afa540d4e1a1bf60ba84457f2b02ddd8a5880ca67b5b9d3',
+    ],
+  ];
+  $stockage = \Drupal::entityTypeManager();
+  $categories = $stockage->getStorage('taxonomy_term')->loadByProperties(['vid' => 'categorie', 'name' => 'Ressources humaines']);
+  $categorie = reset($categories);
+  $dossier = 'private://documents/arrivee';
+  if (!$categorie || !\Drupal::service('file_system')->prepareDirectory($dossier, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY)) {
+    throw new \RuntimeException('Impossible de préparer les documents d’arrivée.');
+  }
+
+  $noeuds = $stockage->getStorage('node');
+  foreach ($documents as $nom => [$titre, $description, $empreinte]) {
+    $uri = "$dossier/$nom";
+    $fichiers = $stockage->getStorage('file')->loadByProperties(['uri' => $uri]);
+    $fichier = reset($fichiers);
+    if (!$fichier || !is_file($uri) || hash_file('sha256', $uri) !== $empreinte) {
+      $reponse = \Drupal::httpClient()->get('https://umrs1144.fr/assets/docs/' . $nom, ['timeout' => 20]);
+      $octets = (string) $reponse->getBody();
+      if (hash('sha256', $octets) !== $empreinte) {
+        throw new \RuntimeException("Le fichier source $nom ne correspond pas à l’original.");
+      }
+      $fichier = \Drupal::service('file.repository')->writeData($octets, $uri, \Drupal\Core\File\FileExists::Replace);
+    }
+    if (hash_file('sha256', $uri) !== $empreinte) {
+      throw new \RuntimeException("La copie privée de $nom est incomplète.");
+    }
+    if (!$noeuds->loadByProperties(['type' => 'document', 'field_fichiers' => $fichier->id()])) {
+      $noeud = $noeuds->create([
+        'type' => 'document', 'title' => $titre, 'uid' => 1, 'status' => TRUE,
+        'field_categorie' => $categorie->id(), 'field_description' => $description,
+        'field_fichiers' => ['target_id' => $fichier->id(), 'display' => TRUE],
+      ]);
+      $noeud->save();
+    }
+  }
+}
