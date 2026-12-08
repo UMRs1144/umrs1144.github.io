@@ -50,13 +50,34 @@ jobs:
           sleep 3
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/user/login)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/documents)" = 403
+          php umrs1144/tache.php deploiement
       - name: Enregistrer sur la branche intranet
         run: |
           cd ../intranet
+          # version.txt : empreinte du contenu. Git l'écrit en dernier (ordre alphabétique).
+          rm -f version.txt
           git add -A
+          git write-tree > version.txt
+          git add version.txt
           if git diff --cached --quiet; then
             echo "Aucun changement."
           else
             git commit -qm "Intranet du $(date -u +'%d/%m/%Y') (Drupal $(php -r 'include "core/lib/Drupal.php"; echo Drupal::VERSION;'))"
             git push origin intranet
           fi
+      # OVHcloud reçoit la branche par webhook ; on applique alors la base et le cache sans attendre l'heure pleine.
+      - name: Appliquer la nouvelle version en ligne
+        run: |
+          version="$(cat ../intranet/version.txt)"
+          for essai in $(seq 1 40); do
+            reponse="$(curl -sS --max-time 170 "https://intranet.umrs1144.fr/actualiser.php?version=$version" || true)"
+            case "$reponse" in
+              a-jour) echo "Version en ligne."; exit 0 ;;
+              echec) echo "::error::Version reçue mais pas appliquée : voir intranet-prive/actualisation.log. La tâche OVH réessaiera à l'heure suivante."; exit 1 ;;
+              en-attente|en-cours) echo "$reponse" ;;
+              *) echo "pas encore de réponse" ;;
+            esac
+            sleep 5
+          done
+          echo "::error::La nouvelle version n'est pas arrivée sur OVHcloud (webhook ?)."
+          exit 1
