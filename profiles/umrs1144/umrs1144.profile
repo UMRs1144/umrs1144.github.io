@@ -49,7 +49,7 @@ function umrs1144_form_install_configure_form_alter(&$form) {
  */
 function umrs1144_theme() {
   $templates = \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/templates';
-  $salon = ['salon' => [], 'vue' => 'discussion', 'sujet' => NULL, 'membres' => [], 'peut' => [], 'liens' => [], 'compte_sujets' => 0,
+  $salon = ['salon' => [], 'vue' => 'discussion', 'sujet' => NULL, 'membres' => [], 'peut' => [], 'liens' => [], 'compte_annonces' => 0, 'compte_sujets' => 0,
     'compte_fichiers' => 0, 'sujets' => [], 'fichiers' => [], 'candidats' => [], 'icones' => [], 'couleurs' => []];
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],

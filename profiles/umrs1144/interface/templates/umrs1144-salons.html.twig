@@ -1,7 +1,8 @@
 {#
-  Un salon : colonne des canaux (discussion, forum, fichiers, membres), scène centrale, colonne des membres.
+  Un salon : colonne des canaux (annonces, discussion, forum, fichiers, membres), scène centrale, colonne des membres.
   Les messages sont dessinés par salons.js à partir de drupalSettings.umrsSalons (texte inséré comme texte).
 #}
+{% set icone_annonces %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 9 5.5-.4 9.3-4v14L10 15l-5.5-.4a1.5 1.5 0 0 1-1.4-1.5v-2.6A1.5 1.5 0 0 1 4.5 9ZM9.5 8.8v5.9m-3.3.2.9 5h3.2L9 15"/></svg>{% endset %}
 {% set icone_forum %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-1.8V6a2 2 0 0 1 2-2zM9 17h6l5 3v-3a2 2 0 0 0 1-1.7V9"/></svg>{% endset %}
 {% set icone_fichier %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>{% endset %}
 {% set icone_membres %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>{% endset %}
@@ -27,6 +28,7 @@
     {% if salon.description %}<p class="salons-description">{{ salon.description }}</p>{% endif %}
     <nav class="salons-liens" aria-label="Canaux">
       <span class="salons-rubrique">Canaux</span>
+      {% if liens.annonces %}<a href="{{ liens.annonces }}"{% if vue == 'annonces' %} class="actif" aria-current="page"{% endif %}>{{ icone_annonces }}annonces{% if compte_annonces %}<em>{{ compte_annonces }}</em>{% endif %}</a>{% endif %}
       <a href="{{ liens.discussion }}"{% if vue == 'discussion' %} class="actif" aria-current="page"{% endif %}><span class="salons-diese" aria-hidden="true">#</span>discussion</a>
       <a href="{{ liens.forum }}"{% if vue == 'forum' %} class="actif" aria-current="page"{% endif %}>{{ icone_forum }}forum{% if compte_sujets %}<em>{{ compte_sujets }}</em>{% endif %}</a>
       <a href="{{ liens.fichiers }}"{% if vue == 'fichiers' %} class="actif" aria-current="page"{% endif %}>{{ icone_fichier }}fichiers{% if compte_fichiers %}<em>{{ compte_fichiers }}</em>{% endif %}</a>
@@ -48,6 +50,8 @@
       {% if sujet %}
         <a class="salons-retour" href="{{ liens.forum }}" aria-label="Retour au forum"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m5-5-5 5 5 5"/></svg></a>
         <h2>{{ sujet.titre }}</h2>
+      {% elseif vue == 'annonces' %}
+        <h2>{{ icone_annonces }} annonces</h2><p>Les informations officielles de l’unité, publiées par les gestionnaires.</p>
       {% elseif vue == 'forum' %}
         <h2>{{ icone_forum }} forum</h2><p>Les sujets restent au calme, loin du flot de la discussion.</p>
         {% if peut.ecrire %}<button type="button" class="salons-bouton salons-bouton--plein" data-ouvrir="sujet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nouveau sujet</button>{% endif %}
@@ -65,12 +69,13 @@
       {% endif %}
     </header>
 
-    {% if vue == 'discussion' or sujet %}
+    {% if vue == 'discussion' or vue == 'annonces' or sujet %}
       <div class="salons-fil" data-fil role="log" aria-label="Messages" tabindex="0"></div>
-      {% if peut.ecrire %}
+      {% if vue == 'annonces' ? peut.annoncer : peut.ecrire %}
         <form class="salons-composer" data-composer>
           <input type="hidden" name="salon" value="{{ salon.id }}">
           <input type="hidden" name="parent" value="{{ sujet ? sujet.id : 0 }}">
+          {% if vue == 'annonces' %}<input type="hidden" name="canal" value="annonces">{% endif %}
           <div class="salons-piece" data-piece hidden><span data-piece-nom></span><button type="button" data-piece-retirer aria-label="Retirer le fichier">×</button></div>
           <div class="salons-saisie">
             <label class="salons-joindre" title="Joindre un fichier">
@@ -78,13 +83,15 @@
               <input type="file" name="fichier" class="salons-fichier-natif" aria-label="Joindre un fichier" accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp">
             </label>
             <textarea name="texte" rows="1" maxlength="4000" aria-label="Votre message"
-              placeholder="{{ sujet ? 'Répondre au sujet…' : 'Écrire dans #discussion de ' ~ salon.nom ~ '…' }}"></textarea>
+              placeholder="{{ sujet ? 'Répondre au sujet…' : vue == 'annonces' ? 'Publier une annonce pour toute l’unité…' : 'Écrire dans #discussion de ' ~ salon.nom ~ '…' }}"></textarea>
             <button type="submit" class="salons-envoyer" aria-label="Envoyer">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7 18-3.5-7.5L3 10zM10.5 13.5 21 3"/></svg>
             </button>
           </div>
           <p class="salons-aide"><kbd>Entrée</kbd> pour envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne<span class="salons-erreur" role="alert" data-erreur></span></p>
         </form>
+      {% elseif vue == 'annonces' %}
+        <p class="salons-lecture">Seuls les gestionnaires publient ici. Pour répondre ou poser une question, passez par la discussion.</p>
       {% elseif peut.rejoindre %}
         <p class="salons-lecture">Vous lisez ce salon en visite. <button type="button" class="salons-bouton salons-bouton--plein" data-umrs-action="rejoindre" data-salon="{{ salon.id }}">Rejoindre pour écrire</button></p>
       {% endif %}
