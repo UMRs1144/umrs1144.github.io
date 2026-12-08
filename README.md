@@ -6,6 +6,17 @@ Bienvenue sur le dépôt du site de l’UMR-S 1144, unité de recherche de l’I
 
 [Rencontrer les équipes](https://umrs1144.fr/equipes.html) · [Trouver un membre](https://umrs1144.fr/membres.html#explorateur) · [Lire les publications](https://umrs1144.fr/publications.html) · [Suivre les thèses](https://umrs1144.fr/theses.html)
 
+## Où faire une modification
+
+| Vous souhaitez changer… | Où aller | En ligne après |
+| --- | --- | --- |
+| Un membre, une équipe, une actualité du site public | [Administration du site](https://umrs1144.fr/admin/) | 1 à 2 minutes |
+| Le texte, le design ou le code du site public | Ce dépôt, branche `main` | 1 à 2 minutes |
+| Un document, un compte ou un formulaire de l’intranet | [L’intranet](https://intranet.umrs1144.fr/), une fois connecté | Tout de suite |
+| Le design ou le fonctionnement de l’intranet | Ce dépôt, dossier [services/intranet/](services/intranet/LISEZMOI.md) | 1 à 2 minutes |
+
+Il n’y a rien à faire chez OVHcloud. Les branches `ovh` et `intranet` sont réécrites automatiquement, il ne faut donc pas les modifier.
+
 ## Mettre à jour le site
 
 Vous avez un portrait à ajouter, une actualité à partager ou un axe de recherche à préciser ? L’équipe éditoriale peut le faire depuis l’[administration du site](https://umrs1144.fr/admin/). Pour une première connexion, suivez le [guide d’administration](admin/LISEZMOI.md).
@@ -15,7 +26,7 @@ Vous avez un portrait à ajouter, une actualité à partager ou un axe de recher
 | Ajouter un portrait ou corriger une fonction | **Membres**. La fiche alimente aussi l’annuaire et la page de l’équipe. |
 | Présenter un projet ou ajouter une photo au diaporama | **Équipes**. Ouvrez la fiche de l’équipe concernée. |
 | Annoncer un séminaire ou une offre | **Actualités**. La case *Événement* alimente l’agenda et la catégorie *Annonce* alimente la page *Rejoindre l’unité*. |
-| Changer le lien vers un outil interne | **Intranet**. Les documents internes restent dans l’espace Fichiers de La Suite numérique. |
+| Changer un lien de la page Intranet du site | **Intranet**. Cette page est publique. Les documents internes se déposent sur l’[intranet](https://intranet.umrs1144.fr/). |
 
 L’enregistrement nécessite un accès en écriture au dépôt. Les contenus sont publics. Pour les portraits, demandez l’accord des personnes photographiées.
 
@@ -32,12 +43,18 @@ Modifiez les fiches dans [content/](content/). Le menu et le pied de page se tro
 
 ## Comment les changements arrivent en ligne
 
-Chaque modification de `main` déclenche **Publier le site** sur GitHub Actions. Ce workflow actualise les données, génère les pages et publie la copie GitHub Pages. **Préparer la version OVH** en reprend ensuite les fichiers pour alimenter la branche `ovh`, utilisée par OVHcloud pour servir **umrs1144.fr**. Les contributions se font sur `main`. En cas d’erreur, le détail figure dans le [journal des publications](https://github.com/UMRs1144/umrs1144.github.io/actions).
+**Le site public.** Chaque modification de `main` déclenche **Publier le site** sur GitHub Actions. Ce workflow actualise les publications (PubMed et ORCID), génère les pages et publie la copie GitHub Pages. **Préparer la version OVH** en reprend ensuite les fichiers pour alimenter la branche `ovh`, utilisée par OVHcloud pour servir **umrs1144.fr**.
+
+**L’intranet.** Une modification de `services/intranet/` déclenche **Mettre à jour l’intranet**, qui teste la nouvelle version, l’envoie à OVHcloud, puis met à jour la base et vide le cache.
+
+**Vérifier que c’est en ligne.** Ouvrez le [journal des publications](https://github.com/UMRs1144/umrs1144.github.io/actions). Pour le site public, attendez la coche verte de **Publier le site**, puis celle de **Préparer la version OVH**. Pour l’intranet, une seule coche suffit, celle de **Mettre à jour l’intranet**. Une croix rouge signale une erreur, dont le détail est dans le journal. La croix « Workers Builds: umrs1144-candidatures » vient d’un ancien service Cloudflare et ne bloque rien.
+
+**Ce qui attend la nuit.** Les généalogies AcademicTree demandent plusieurs minutes. Elles sont donc actualisées une fois par jour, vers 6 h ou 7 h. Pour ne pas attendre, par exemple après l’ajout d’un membre, ouvrez [Publier le site](https://github.com/UMRs1144/umrs1144.github.io/actions/workflows/pages.yml) et cliquez sur **Run workflow**.
 
 <details>
 <summary><strong>Repères pour la maintenance</strong></summary>
 
-**Publications et thèses.** Une actualisation quotidienne interroge PubMed, ORCID et theses.fr. Pour reporter les changements du registre des thèses dans l’annuaire, lancez `python3 scripts/fetch_theses.py`, puis `python3 scripts/sync_doctorants.py` pour examiner les ajouts, mises à jour et retraits proposés. L’option `--appliquer` les enregistre. Le rattachement à une équipe doit être vérifiable. Les [HDR documentées](content/hdr.json), les [soutenances confirmées](content/soutenances-confirmees.json) et les [arrivées annoncées](content/theses-en-attente.json) complètent l’arbre doctoral.
+**Publications et thèses.** PubMed et ORCID sont interrogés à chaque publication. Le registre theses.fr ne répond pas aux serveurs de GitHub et s’actualise depuis un ordinateur. Pour reporter les changements du registre des thèses dans l’annuaire, lancez `python3 scripts/fetch_theses.py`, puis `python3 scripts/sync_doctorants.py` pour examiner les ajouts, mises à jour et retraits proposés. L’option `--appliquer` les enregistre. Le rattachement à une équipe doit être vérifiable. Les [HDR documentées](content/hdr.json), les [soutenances confirmées](content/soutenances-confirmees.json) et les [arrivées annoncées](content/theses-en-attente.json) complètent l’arbre doctoral.
 
 **Import de l’annuaire.** Pour fusionner une liste Excel avec les fiches existantes, utilisez `python3 scripts/import_membres.py "liste.xlsx"` avec le module `openpyxl`. Le script conserve les fonctions déjà saisies dans l’administration.
 
