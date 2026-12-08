@@ -1,0 +1,25 @@
+{# Salons ouverts : chacun peut les visiter et les rejoindre. #}
+<section class="salons-explorer">
+  <header class="espace-banniere espace-banniere--compacte">
+    <div><span class="espace-index">Salons ouverts</span><h2>Trouvez votre <em>groupe.</em></h2>
+      <button type="button" class="espace-cta" data-ouvrir="creer">Créer un salon <span aria-hidden="true">↗</span></button></div>
+    <div class="espace-orbite" aria-hidden="true"></div>
+  </header>
+  <div class="salons-galerie">
+    {% for s in salons %}
+      <article class="salons-carte" style="--teinte: {{ s.couleur }}">
+        <span class="salons-icone{{ s.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+        <h3><a href="{{ s.url }}">{{ s.nom }}</a></h3>
+        <p>{{ s.description ?: 'Un salon ouvert à toute l’unité.' }}</p>
+        <footer>
+          <small>{{ s.effectif }} membre{{ s.effectif > 1 ? 's' }}</small>
+          {% if s.membre %}<a class="salons-bouton" href="{{ s.url }}">Ouvrir</a>
+          {% else %}<button type="button" class="salons-bouton salons-bouton--plein" data-umrs-action="rejoindre" data-salon="{{ s.id }}">Rejoindre</button>{% endif %}
+        </footer>
+      </article>
+    {% else %}
+      <div class="salons-accueil-vide"><span aria-hidden="true">🧭</span><h3>Aucun salon ouvert pour le moment</h3>
+        <p>Lancez le premier : une équipe, un projet, un journal club, la pause café…</p></div>
+    {% endfor %}
+  </div>
+</section>

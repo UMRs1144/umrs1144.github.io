@@ -2,7 +2,9 @@
 
 /**
  * @file
- * Construit l'intranet à l'installation : accès, documents, demandes, présentation.
+ * Construit l'intranet à l'installation : accès, documents, demandes, salons, présentation.
+ *
+ * hook_install ne s'exécute qu'une fois : toute évolution passe aussi par une fonction umrs1144_update_N.
  */
 
 use Drupal\block\Entity\Block;
@@ -154,6 +156,9 @@ function umrs1144_install() {
     'access webform overview', 'view any webform submission',
   ]);
   Role::create(['id' => 'administrator', 'label' => 'Administrateur', 'weight' => 3, 'is_admin' => TRUE])->save();
+
+  // Salons : celui de toute l'unité existe dès le départ.
+  umrs1144_salons_initialiser();
 }
 
 /**
@@ -206,17 +211,80 @@ function umrs1144_demande($id, $titre, $description, array $champs) {
 
 /**
  * Implements hook_schema().
+ *
+ * Salons (groupes), leurs membres, leurs messages et les réactions. Un message sans titre ni parent appartient à la
+ * discussion du salon ; un message avec titre ouvre un sujet de forum, dont les réponses portent l'identifiant.
  */
 function umrs1144_schema(): array {
-  return ['umrs1144_message' => [
-    'fields' => [
-      'id' => ['type' => 'serial', 'not null' => TRUE],
-      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
-      'created' => ['type' => 'int', 'not null' => TRUE],
-      'body' => ['type' => 'text', 'not null' => TRUE],
+  return [
+    'umrs1144_message' => [
+      'fields' => [
+        'id' => ['type' => 'serial', 'not null' => TRUE],
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'created' => ['type' => 'int', 'not null' => TRUE],
+        'body' => ['type' => 'text', 'not null' => TRUE],
+        'salon' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'parent' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'titre' => ['type' => 'varchar', 'length' => 150, 'not null' => FALSE],
+        'fid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+      ],
+      'primary key' => ['id'],
+      'indexes' => ['salon_id' => ['salon', 'id'], 'parent' => ['parent']],
     ],
-    'primary key' => ['id'],
-  ]];
+    'umrs1144_salon' => [
+      'fields' => [
+        'id' => ['type' => 'serial', 'not null' => TRUE],
+        'nom' => ['type' => 'varchar', 'length' => 60, 'not null' => TRUE],
+        'description' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE, 'default' => ''],
+        'icone' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE, 'default' => ''],
+        'couleur' => ['type' => 'varchar', 'length' => 7, 'not null' => TRUE, 'default' => '#8a1538'],
+        'acces' => ['type' => 'varchar', 'length' => 8, 'not null' => TRUE, 'default' => 'ouvert'],
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+    ],
+    'umrs1144_membre' => [
+      'fields' => [
+        'salon' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'role' => ['type' => 'varchar', 'length' => 8, 'not null' => TRUE, 'default' => 'membre'],
+        'lu' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'rejoint' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['salon', 'uid'],
+      'indexes' => ['uid' => ['uid']],
+    ],
+    'umrs1144_reaction' => [
+      'fields' => [
+        'message' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        // Position dans Salons::REACTIONS (un entier : les interclassements MySQL confondent les émojis).
+        'emoji' => ['type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'not null' => TRUE],
+      ],
+      'primary key' => ['message', 'uid', 'emoji'],
+    ],
+  ];
+}
+
+/**
+ * Crée le salon de toute l'unité et y range les messages sans salon. Sans effet s'il existe déjà.
+ */
+function umrs1144_salons_initialiser(): void {
+  $base = \Drupal::database();
+  $id = $base->query("SELECT id FROM {umrs1144_salon} WHERE acces = 'tous' ORDER BY id")->fetchField();
+  if (!$id) {
+    $id = $base->insert('umrs1144_salon')->fields([
+      'nom' => 'Toute l’unité',
+      'description' => 'Le salon de tous les membres de l’UMR-S 1144 : nouvelles, questions et entraide.',
+      'icone' => '🧠',
+      'couleur' => '#8a1538',
+      'acces' => 'tous',
+      'uid' => 0,
+      'created' => \Drupal::time()->getRequestTime(),
+    ])->execute();
+  }
+  $base->update('umrs1144_message')->fields(['salon' => $id])->condition('salon', 0)->execute();
 }
 
 /**
@@ -279,4 +347,31 @@ function umrs1144_update_11002() {
       $noeud->save();
     }
   }
+}
+
+/**
+ * Salons, forums et fichiers partagés : les messages déjà écrits rejoignent le salon « Toute l’unité ».
+ *
+ * Ne fait qu'ajouter des tables et des colonnes : aucun message, compte, réglage ni bloc existant n'est modifié.
+ */
+function umrs1144_update_11003() {
+  $schema = \Drupal::database()->schema();
+  $tables = umrs1144_schema();
+  foreach (['umrs1144_salon', 'umrs1144_membre', 'umrs1144_reaction'] as $table) {
+    if (!$schema->tableExists($table)) {
+      $schema->createTable($table, $tables[$table]);
+    }
+  }
+  foreach (['salon', 'parent', 'titre', 'fid'] as $colonne) {
+    if (!$schema->fieldExists('umrs1144_message', $colonne)) {
+      $schema->addField('umrs1144_message', $colonne, $tables['umrs1144_message']['fields'][$colonne]);
+    }
+  }
+  foreach ($tables['umrs1144_message']['indexes'] as $nom => $colonnes) {
+    if (!$schema->indexExists('umrs1144_message', $nom)) {
+      $schema->addIndex('umrs1144_message', $nom, $colonnes, $tables['umrs1144_message']);
+    }
+  }
+  umrs1144_salons_initialiser();
+  return 'Salons, forums et fichiers partagés installés. Les messages existants sont dans « Toute l’unité ».';
 }
