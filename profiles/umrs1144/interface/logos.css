@@ -1,11 +1,13 @@
-/* Un fond blanc conserve les couleurs des marques sur toutes les surfaces. */
+/* Les trois marques utilisent leurs tracés et leurs couleurs institutionnelles. */
 .espace .salons-icone.salon-marque,
 .espace .rail-icone.salon-marque {
+  position: relative;
   display: grid;
   place-items: center;
+  overflow: hidden;
   padding: 3px;
-  background: #fff;
   box-sizing: border-box;
+  background: #fff;
 }
 .rail-icone.salon-marque {
   width: 100%;
@@ -19,4 +21,45 @@
   min-width: 0;
   min-height: 0;
   object-fit: contain;
+}
+
+/* Le cerveau bicolore conserve un support sombre sur le rail et dans les cartes. */
+.espace .salon-marque:has(img[src$="/unite.svg"]) {
+  padding: 5px;
+  background: #692640;
+  box-shadow: inset 0 0 0 1px #ffffff32;
+}
+
+/* Dans les vignettes, isoler la signature MDOT et le symbole Transand.
+   Les cadrages suivent les tracés d'origine ; l'en-tête conserve le logo entier. */
+:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-2-logo.webp"],
+:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-5-logo.png"] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: auto;
+  max-width: none;
+}
+:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-2-logo.webp"] {
+  width: 250%;
+  transform: translate(-52.5%, -75%);
+  clip-path: inset(70.8% 31.6% 21.2% 36.8%);
+}
+:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-5-logo.png"] {
+  width: 116%;
+  transform: translate(-72.2%, -50%);
+  clip-path: inset(0 0 0 46.5%);
+}
+
+
+/* L'en-tête offre assez d'espace pour présenter le sceau et le mot-symbole complets. */
+.salons-entete .salons-icone.salon-marque:has(img[src*="/equipe-"]) {
+  width: 68px;
+  height: 68px;
+}
+@media (max-width: 760px) {
+  .salons-entete .salons-icone.salon-marque:has(img[src*="/equipe-"]) {
+    width: 60px;
+    height: 60px;
+  }
 }
