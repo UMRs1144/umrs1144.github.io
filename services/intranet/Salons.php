@@ -136,7 +136,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   /** Emblème du salon commun ou logo d'une équipe reconnue par son nom complet. */
   private static function logoSalon(object $salon): ?string {
     if ($salon->acces === 'tous' && in_array($salon->icone, ['', '🧠'], TRUE)) {
-      $fichier = 'logo.svg';
+      $fichier = 'interface/equipes/unite.svg';
     }
     else {
       // Un ancien salon d'équipe peut déjà avoir un émoji. Son logo officiel

@@ -3,7 +3,9 @@
  * forum, fichiers, fenêtres. Bordeaux profond pour la navigation, papier clair pour la lecture.
  */
 .espace {
-  --nuit: #24151f;
+  --nuit: #1e0a12;
+  /* Les cartes reprennent le fond du calendrier des soutenances du site public. */
+  --fond-salon: radial-gradient(ellipse at 2% 5%, #713047, transparent 56%), linear-gradient(120deg, #401b2b, #241720 80%);
   --vin: #502139;
   --vin-survol: #5d3447;
   --creme: #faf8f4;
@@ -28,7 +30,7 @@
 /* ------------------------------------------------------------------ Rail */
 .rail {
   position: sticky; top: var(--haut); z-index: 30; flex: none; width: 76px;
-  height: calc(100svh - var(--haut)); background: linear-gradient(180deg, #402134, var(--nuit) 54%);
+  height: calc(100svh - var(--haut)); background: var(--nuit);
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0;
 }
 .rail-salons { display: flex; flex-direction: column; align-items: center; gap: 8px; overflow-y: auto; scrollbar-width: none; padding: 2px 14px; margin-inline: -14px; flex: 0 1 auto; min-height: 0; }
@@ -63,7 +65,7 @@
   font: 800 .68rem/16px metropolis, sans-serif; text-align: center; animation: rail-pop .35s cubic-bezier(.3, 1.6, .5, 1);
 }
 @keyframes rail-pop { from { transform: scale(.3); } to { transform: scale(1); } }
-.espace .rail-ajout { background: #492d3f; color: #ffe8dc; box-shadow: inset 0 0 0 1px #76546a; }
+.espace .rail-ajout { background: #2e1019; color: var(--rose); box-shadow: inset 0 0 0 1px #684052; }
 .espace .rail-ajout:hover, .espace .rail-ajout.actif { background: var(--rose); color: var(--nuit); }
 .espace .rail-outil { background: transparent; color: #e5cfd9; }
 .espace .rail-outil:hover, .espace .rail-outil.actif { background: var(--vin-survol); color: #fff; }
@@ -356,22 +358,34 @@ label.salons-bouton { position: relative; }
 .espace-banniere--compacte { padding: clamp(22px, 3vw, 40px) clamp(24px, 4vw, 52px); }
 .espace-banniere--compacte h2 { font-size: clamp(2.3rem, 4.4vw, 3.8rem); }
 .espace-banniere--compacte .espace-orbite { min-height: 150px; }
-.salons-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 24px; }
+.salons-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); gap: 16px; margin-top: 24px; }
 .salons-galerie > .salons-accueil-vide { grid-column: 1 / -1; }
-.salons-carte { position: relative; display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding: 20px; border: 1px solid var(--filet); border-radius: 20px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
-.salons-carte:hover { transform: translateY(-2px); box-shadow: var(--ombre); }
-/* Le motif concentrique reprend l’orbite de l’unité, dans la couleur du salon. */
-.salons-carte::before {
-  content: ''; position: absolute; inset: 0 0 auto; height: 74px;
-  background: repeating-radial-gradient(ellipse at 92% 135%, transparent 0 11px, #ffffff30 12px, transparent 13px 22px),
-    linear-gradient(115deg, color-mix(in srgb, var(--teinte) 55%, #3b2534), var(--teinte));
+.salons-carte {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 16px;
+  border: 1px solid #603447;
+  border-radius: 13px;
+  color: #fff5ed;
+  background: var(--fond-salon);
 }
-.salons-carte .salons-icone { position: relative; width: 58px; height: 58px; margin-top: 20px; border: 4px solid #fff; border-radius: 18px; }
-.salons-carte h3 { overflow-wrap: anywhere; margin: 0; font: 500 1.4rem/1.2 Georgia, serif; }
-.espace .salons-carte h3 a { color: var(--encre); text-decoration: none; }
-.salons-carte p { flex: 1; margin: 0; color: var(--secondaire); font-size: .92rem; line-height: 1.5; }
-.salons-carte footer { flex-wrap: wrap; margin-top: 5px; padding-top: 14px; border-top: 1px solid var(--filet); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.salons-carte footer small { color: var(--secondaire); }
+.salons-carte h3 { margin: 0; font: 650 1.05rem/1.3 metropolis, sans-serif; overflow-wrap: anywhere; }
+.espace .salons-carte h3 a { color: inherit; text-decoration: none; }
+.salons-carte h3 a:hover { text-decoration: underline; }
+.salons-carte h3 { color: #fff5ed; }
+.salons-carte p { grid-column: 1 / -1; align-self: start; margin: 0; color: #ead8dd; font-size: .86rem; line-height: 1.45; overflow-wrap: anywhere; }
+.salons-carte footer {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding-top: 9px; border-top: 1px solid #815664;
+}
+.salons-carte footer small { color: #ead8dd; }
+.espace .salons-carte .salons-bouton { min-height: 44px; color: #402333; background: #fff1e5; border-color: transparent; }
+.espace .salons-carte .salons-bouton:hover { background: #ffdab1; }
+.espace .salons-carte :is(a, button):focus-visible { outline-color: #ffd5a1; }
 
 /* ------------------------------------------------------------------ Pages Drupal dans la coquille (documents, demandes) */
 .espace--membre .espace-main .block-system-main-block h2 { margin: 34px 0 12px; color: var(--encre); font: 500 1.75rem/1.2 Georgia, serif; letter-spacing: -.025em; }

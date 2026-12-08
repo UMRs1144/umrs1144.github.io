@@ -21,10 +21,16 @@ cp "$source/Umrs1144ServiceProvider.php" "$p/src/"
 cp "$source/umrs1144.libraries.yml" "$p/"
 cp -R "$source/interface" "$p/"
 mkdir -p "$p/interface/equipes"
+cp "$source/../../assets/img/brand/emblem-light.svg" "$p/interface/equipes/unite.svg"
 cp "$source/../../assets/img/equipes/equipe-2-logo.webp" "$source/../../assets/img/equipes/equipe-5-logo.png" "$p/interface/equipes/"
-cp "$source/../../assets/img/astrocytes-gfap.webp" "$p/interface/"
 cp "$source/../../assets/img/brand/courtyard-light.svg" "$p/interface/"
 cp "$source/../../assets/img/brand/hero-planet.svg" "$p/logo.svg"
+# Le navigateur ne transmet pas toujours la préférence de mouvement aux SVG de fond.
+# Garder la même composition au repos pour les deux couches de la bannière.
+for dessin in courtyard-light hero-planet; do
+  sed 's|</svg>|<style>*{animation:none!important}</style></svg>|' \
+    "$source/../../assets/img/brand/$dessin.svg" > "$p/interface/$dessin-fixe.svg"
+done
 cd "$cible"
 COMPOSER_ROOT_VERSION=1.0.0 COMPOSER_ALLOW_SUPERUSER=1 composer update --no-dev --with-all-dependencies --no-interaction --no-progress --optimize-autoloader
 # Les dépôts et listes d'exclusion des paquets empêcheraient de tout enregistrer dans la branche.
