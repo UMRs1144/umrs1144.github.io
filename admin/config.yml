@@ -1,0 +1,305 @@
+# Configuration de l'interface d'administration (Sveltia CMS 0.268.0).
+# Chaque rubrique (« collection ») correspond à un dossier de content/.
+# Après chaque enregistrement, GitHub Actions régénère les pages (scripts/build_site.py)
+# puis publie le site ; si un contenu est invalide, la publication est annulée et le
+# site en ligne reste inchangé (le message d'erreur figure dans l'onglet Actions du dépôt).
+
+backend:
+  name: github
+  repo: UMRs1144/umrs1144.github.io
+  branch: main
+  auth_methods: [token]          # connexion par jeton GitHub personnel, sans serveur OAuth
+  commit_messages:
+    create: "Administration : ajout {{collection}} « {{slug}} »"
+    update: "Administration : modification {{collection}} « {{slug}} »"
+    delete: "Administration : suppression {{collection}} « {{slug}} »"
+    uploadMedia: "Administration : ajout du fichier {{path}}"
+    deleteMedia: "Administration : suppression du fichier {{path}}"
+
+site_url: https://umrs1144.fr
+display_url: https://umrs1144.fr
+media_folder: assets/img/uploads
+public_folder: /assets/img/uploads
+
+collections:
+  # ------------------------------------------------------------------ Membres
+  - name: membres
+    label: Membres
+    label_singular: Membre
+    description: >-
+      Une fiche par personne. Elle produit la page personnelle du membre (membres/<identifiant>.html)
+      et alimente l'annuaire, les pages d'équipe et la page « Venir à l'UMR1144 ».
+      L'adresse électronique sert au bouton « Contacter » (masquée aux robots, mais le dépôt est public).
+    folder: content/membres
+    media_folder: /assets/img/membres
+    public_folder: /assets/img/membres
+    extension: json
+    format: json
+    create: true
+    delete: true
+    identifier_field: nom
+    slug: "{{prenom}}-{{nom}}"
+    summary: "{{nom}} {{prenom}} · équipe {{equipe}} · {{grade}}"
+    sortable_fields: [nom, equipe, grade, categorie]
+    fields:
+      - { name: prenom, label: Prénom, widget: string }
+      - { name: nom, label: Nom, widget: string, hint: "En majuscules, comme dans la liste de l'unité (ex. DECLEVES)." }
+      - name: equipe
+        label: Équipe
+        widget: select
+        required: false
+        options:
+          - { label: "Équipe 1", value: "1" }
+          - { label: "Équipe 2", value: "2" }
+          - { label: "Équipe 3", value: "3" }
+          - { label: "Équipe 4", value: "4" }
+          - { label: "Équipe 5", value: "5" }
+        hint: "Laisser vide pour les personnels de l'unité sans équipe (gestion, direction…)."
+      - name: categorie
+        label: Catégorie
+        widget: select
+        required: false
+        options:
+          - { label: "Personnel permanent", value: "permanent" }
+          - { label: "Personnel non permanent", value: "non-permanent" }
+          - { label: "Arrivée en doctorat annoncée", value: "doctorat-annonce" }
+          - { label: "Doctorant ou doctorante", value: "doctorant" }
+          - { label: "Post-doctorant ou post-doctorante", value: "postdoc" }
+          - { label: "Étudiant ou étudiante (master, stage)", value: "etudiant" }
+        hint: "Sert aux filtres de l'annuaire (Permanents, Doctorants et post-doctorants)."
+      - name: role_equipe
+        label: "Rôle dans l'équipe (colonne de droite des pages d'équipe)"
+        widget: select
+        required: false
+        options:
+          - { label: "Chef d'équipe", value: "chef" }
+          - { label: "Chercheur ou chercheuse", value: "chercheur" }
+          - { label: "Enseignant-chercheur ou enseignante-chercheuse", value: "enseignant-chercheur" }
+          - { label: "Praticien ou praticienne hospitalier", value: "praticien" }
+          - { label: "Doctorant ou doctorante", value: "doctorant" }
+          - { label: "Étudiant ou étudiante", value: "etudiant" }
+          - { label: "Technicien, technicienne, ingénieur ou ingénieure", value: "ingenieur-technicien" }
+          - { label: "Gestionnaire", value: "gestionnaire" }
+          - { label: "Autre", value: "autre" }
+        hint: "Laisser vide : rôle déduit automatiquement (co-direction de l'équipe, puis catégorie, puis grade)."
+      - { name: grade, label: Grade, widget: string, required: false, hint: "Sigle tel qu'utilisé par l'unité : PUPH, MCF, DR2, IE, Postdoc…" }
+      - { name: libelle_grade, label: Intitulé complet du grade, widget: string, required: false }
+      - name: fonction
+        label: Fonction
+        widget: string
+        required: false
+        hint: "Ex. « Directeur de l'unité », « Co-direction de l'équipe 2 », « Thèse : titre ». Une fonction qui commence par « Direct » place la personne dans le filtre Direction."
+      - name: orcid
+        label: ORCID
+        widget: string
+        required: false
+        pattern: ['^$|^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$', "Format attendu : 0000-0000-0000-0000"]
+      - { name: site, label: "Lieu(x) de travail", widget: string, required: false, hint: "Plusieurs lieux : les séparer par « / »." }
+      - name: email
+        label: Adresse électronique professionnelle
+        widget: string
+        required: false
+        pattern: ['^$|^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$', "Adresse électronique invalide"]
+        hint: "Utilisée par le bouton « Contacter ». Vide : le bouton mène à la page Contact de l'unité."
+      - { name: photo, label: Photo, widget: image, required: false, hint: "Portrait vertical (format 4/5), au moins 600 px de haut. Uniquement avec l'accord de la personne." }
+      - { name: presentation, label: "Présentation (page du membre)", widget: markdown, required: false }
+      - { name: direction_prevue, label: "Encadrant d’une arrivée annoncée", widget: relation, collection: membres, search_fields: [nom, prenom], display_fields: [prenom, nom], value_field: "{{slug}}", required: false }
+      - { name: direction_these, label: "Direction de thèse (doctorants)", widget: string, required: false }
+      - { name: these_url, label: "Fiche theses.fr (doctorants)", widget: string, required: false, hint: "Ex. https://theses.fr/s369184" }
+
+  # ------------------------------------------------------------------ Équipes
+  - name: equipes
+    label: Équipes
+    label_singular: Équipe
+    description: "Contenu des cinq pages d'équipe (les membres se gèrent dans la rubrique Membres)."
+    folder: content/equipes
+    extension: json
+    format: json
+    create: false
+    delete: false
+    identifier_field: titre
+    summary: "Équipe {{num}} · {{titre}}"
+    sortable_fields: [num]
+    fields:
+      - { name: num, label: "Numéro de l'équipe", widget: number, value_type: int, hint: "Ne pas modifier." }
+      - { name: titre, label: Intitulé, widget: string }
+      - name: codirection
+        label: Co-direction
+        widget: list
+        required: false
+        field: { name: personne, label: Personne, widget: string }
+        hint: "Une ligne par personne, ex. « Pr Bruno Mégarbane (PU-PH) »."
+      - { name: resume, label: "Résumé (page Nos équipes)", widget: text, required: false }
+      - { name: presentation, label: "Présentation (haut de la page d'équipe)", widget: markdown, required: false }
+      - name: axes
+        label: Axes de recherche
+        label_singular: Axe
+        widget: list
+        summary: "{{fields.titre}}"
+        fields:
+          - { name: libelle, label: "Libellé (ex. Axe 1, Support 1)", widget: string, required: false, hint: "Vide : numérotation 2.N.x de l'arborescence." }
+          - { name: titre, label: Intitulé de l'axe, widget: string }
+          - name: responsables
+            label: Responsables scientifiques
+            widget: list
+            required: false
+            field: { name: personne, label: Personne, widget: string }
+            hint: "Ex. « L. Chevillard ». Le nom devient un lien vers la page du membre s'il correspond à un seul membre."
+          - { name: texte, label: Description, widget: markdown, required: false }
+      - name: services
+        label: Services associés
+        widget: list
+        required: false
+        field: { name: service, label: Service, widget: string }
+      - name: mots_cles
+        label: Mots-clés
+        widget: list
+        required: false
+        field: { name: mot, label: Mot-clé, widget: string }
+      - name: publications
+        label: "Liens de publications (en plus du flux PubMed)"
+        widget: list
+        required: false
+        fields:
+          - { name: titre, label: Libellé, widget: string }
+          - { name: url, label: Adresse, widget: string }
+      - { name: flux, label: "Flux RSS PubMed de l'équipe", widget: string, required: false }
+      - { name: illustration, label: Illustration, widget: image, hint: "Image horizontale (16/9), 720 px de large environ." }
+      - { name: logo, label: "Logo de l'équipe", widget: image, required: false, hint: "Image carrée, 480 px environ." }
+      - name: publications_phares
+        label: Publications phares
+        label_singular: Publication
+        widget: list
+        required: false
+        summary: "{{fields.annee}} · {{fields.titre}}"
+        hint: "Figure : uniquement si la licence de l'article le permet (Creative Commons), avec le crédit. Résumé : copié tel quel, sans traduction."
+        fields:
+          - { name: titre, label: Titre (langue d'origine), widget: string }
+          - { name: auteurs, label: Auteurs, widget: text }
+          - { name: auteurs_courts, label: "Auteurs, forme courte (crédit de la figure)", widget: string, required: false }
+          - { name: revue, label: Revue, widget: string }
+          - { name: annee, label: Année, widget: number, value_type: int }
+          - { name: lien, label: "Lien (DOI)", widget: string }
+          - { name: pmid, label: PMID, widget: string, required: false }
+          - { name: langue, label: "Langue du titre et du résumé (en, fr)", widget: string, default: en, required: false }
+          - { name: resume, label: "Résumé (verbatim, articles en licence libre)", widget: text, required: false, hint: "Texte brut ; **gras** accepté ; une ligne vide sépare les paragraphes." }
+          - { name: description, label: "Principaux résultats (rédigés, articles sous licence de l'éditeur)", widget: text, required: false, hint: "Texte brut, **gras** accepté. Utilisé quand le résumé ne peut pas être reproduit. Rédiger d'après l'article." }
+          - name: acces
+            label: Accès
+            widget: select
+            required: false
+            default: ouvert
+            options:
+              - { label: Accès ouvert (licence Creative Commons), value: ouvert }
+              - { label: "Licence de l'éditeur", value: editeur }
+          - { name: figure, label: Figure clé, widget: image, required: false }
+          - { name: figure_label, label: "Numéro de la figure (ex. Figure 1)", widget: string, required: false }
+          - { name: figure_alt, label: "Description de la figure (accessibilité)", widget: string, required: false }
+          - { name: licence, label: "Licence (ex. CC BY 4.0)", widget: string, required: false }
+          - { name: licence_url, label: Lien de la licence, widget: string, required: false }
+      - name: diaporama
+        label: "Diaporama (haut de la page d'équipe)"
+        label_singular: Image
+        widget: list
+        required: false
+        summary: "{{fields.legende}}"
+        fields:
+          - { name: image, label: Image, widget: image }
+          - { name: legende, label: "Légende (affichée sur l'image)", widget: string, required: false, hint: "Texte affiché en bas de l'image et lu par les lecteurs d'écran. Laisser vide pour ne rien afficher." }
+          - { name: conceptuelle, label: "Illustration conceptuelle (image générée, pas une photo)", widget: boolean, default: false, required: false }
+          - name: ajustement
+            label: Cadrage
+            widget: select
+            required: false
+            default: couvrir
+            options:
+              - { label: "Remplir le cadre (photo)", value: couvrir }
+              - { label: "Image entière (figure, schéma)", value: contenir }
+          - name: point_focal
+            label: "Partie à garder visible (photos recadrées)"
+            widget: select
+            required: false
+            default: centre
+            options:
+              - { label: Haut (visages en haut de la photo), value: haut }
+              - { label: Centre, value: centre }
+              - { label: Bas, value: bas }
+
+  # ------------------------------------------------------------------ Actualités
+  - name: actualites
+    label: Actualités
+    label_singular: Actualité
+    description: >-
+      Une fiche par actualité. Les trois plus récentes apparaissent sur l'accueil ;
+      « Événement » les ajoute à la page Colloques et séminaires ; la catégorie « Annonce »
+      les ajoute aux offres de la page Rejoindre l'unité.
+    folder: content/actualites
+    extension: json
+    format: json
+    create: true
+    delete: true
+    identifier_field: titre
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    summary: "{{date}} · {{titre}}"
+    sortable_fields: [date, titre, categorie]
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - { name: titre_en, label: Titre anglais, widget: string, required: false }
+      - { name: resume_en, label: Résumé pour l’accueil anglais, widget: text, required: false }
+      - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", time_format: false }
+      - name: categorie
+        label: Catégorie
+        widget: select
+        options:
+          - "Vie du laboratoire"
+          - "Publications et médias"
+          - "Congrès scientifiques"
+          - "Séminaire"
+          - "Annonce"
+          - "Prix et distinctions"
+          - "Hommage"
+      - name: equipe
+        label: Équipe concernée
+        widget: select
+        required: false
+        options:
+          - { label: "Équipe 1", value: "1" }
+          - { label: "Équipe 2", value: "2" }
+          - { label: "Équipe 3", value: "3" }
+          - { label: "Équipe 4", value: "4" }
+          - { label: "Équipe 5", value: "5" }
+      - { name: auteurs, label: "Auteurs ou équipe (affiché après la date)", widget: string, required: false }
+      - { name: image, label: Image, widget: image, required: false }
+      - { name: alt, label: "Description de l'image (accessibilité)", widget: string, required: false }
+      - { name: resume, label: "Résumé (carte de l'accueil)", widget: text, required: false, hint: "Sinon, le début du texte est utilisé." }
+      - { name: evenement, label: "Événement (colloque, séminaire…)", widget: boolean, default: false, required: false }
+      - { name: corps, label: Texte, widget: markdown }
+
+  # ------------------------------------------------------------------ Intranet
+  - name: pages
+    label: Intranet
+    files:
+      - name: intranet
+        label: Page Intranet
+        file: content/intranet.json
+        fields:
+          - { name: presentation, label: Présentation, widget: markdown }
+          - name: depot
+            label: Dépôt de documents
+            widget: object
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: url, label: "Adresse du dossier partagé (Fichiers, La Suite numérique)", widget: string }
+              - { name: texte, label: Description, widget: text }
+          - name: liens
+            label: Liens
+            widget: list
+            fields:
+              - { name: titre, label: Titre, widget: string }
+              - { name: url, label: Adresse, widget: string }
+              - { name: description, label: Description, widget: string, required: false }
+              - name: icone
+                label: Icône
+                widget: select
+                required: false
+                options: [dossier, calendrier, personnes, livre, courrier, lien, reglages]

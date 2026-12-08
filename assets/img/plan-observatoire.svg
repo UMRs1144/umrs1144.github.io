@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">
+<desc>Repérage géographique adapté des plans de andrianarivelo.github.io. Arrondissements : Ville de Paris. Voirie et bâtiments : © OpenStreetMap contributors, ODbL.</desc>
+<style>
+text{font:30px Georgia,serif;fill:#441b2b;paint-order:stroke;stroke:#fbf6ef;stroke-width:6px;stroke-linejoin:round}.station text{font:25px system-ui,sans-serif}
+.arr{fill:#eddece;stroke:#aa8e83;stroke-width:1.6}.arr.is-home{fill:#bd6179;stroke:#81213e}.map__seine{fill:none;stroke:#69939b;stroke-width:6}
+.hood__parks{fill:#d7dfca}.hood__trees{fill:#96ae90}.street{fill:none;stroke:#c8b7aa;stroke-width:3}.street--major{stroke:#bda89a;stroke-width:6}
+.hood__campus{fill:#e2c7af;stroke:#95695e;stroke-width:2}.wall{fill:#c7978a;stroke:#8b6156}.wall--side{fill:#ad8177}.roof{fill:#845864;stroke:#704553}.lawn{fill:#a6b69b}.station circle{fill:#fff6e9;stroke:#882944;stroke-width:5}
+@media(max-width:500px){text{font-size:38px}.station text{font-size:33px}}
+.bed,.tree{fill:#82a581}.glass{fill:#d7e9db;stroke:#537466;stroke-width:.7}.flower{fill:#c45c70}.f1{fill:#f4c27a}.f2{fill:#f5ece1}.lawn{fill:#a8be9f}
+.street-label{font:italic 24px Georgia,serif;fill:#705847;stroke-width:4px}
+</style>
+<g class="hood__parks">
+<path d="M524.7 -207.5 L528.1 -207.5 L529 -192.3 L532.8 -184.3 L539.5 -177.7 L547.5 -174.1 L635.1 -171.3 L641.4 -174.3 L648.1 -180.9 L652.6 -187.4 L654.9 -194.2 L658.9 -292.3 L673.6 -283.8 L687.4 -272.5 L701.7 -254.3 L767.6 -137.9 L774.2 -123.1 L779 -107.8 L781.2 -94.8 L781.8 -81 L779.2 -57.5 L753.3 16.1 L698.9 -3.4 L692.9 -3.8 L687.2 -2.4 L679.9 3.2 L676.5 10.1 L675.3 26.8 L666.8 26.5 L619.6 69 L615.1 161.6 L613.9 163.7 L605.5 163.5 L605.2 159.6 L603.3 155.9 L597 152.4 L555.1 151.2 L548.7 154.4 L545.9 161.1 L315.9 152.7 L310.6 150.2 L285.9 112.8 L283.9 106.1 L297.6 -219.4 L308.9 -218.5 L312 -221.8 L314.1 -254.4 L440.5 -292 L439.7 -270.2 L437 -270.2 L435.8 -256.7 L436.4 -253.7 L439.3 -253.1 L494 -252.1 L492.6 -276.9 L524.8 -278.3 L524.9 -277.2 L526.7 -277.2 L527.8 -271.5 L527.4 -259.2 L525.4 -249.9 L525.2 -237 L522.1 -237.1 L521.4 -233.3 L520.8 -220.9 L524.9 -210.1 Z"/>
+<path d="M596.7 332.7 L603 183.4 L546.8 181.5 L540.4 330.7 Z"/>
+<path d="M539.8 348.2 L534.6 462.3 L540.6 486.9 L543.6 493.3 L548.5 498.5 L554 501.7 L564.9 502.7 L574.2 499.1 L580.9 491.5 L590.8 464.1 L595.6 350.2 Z"/>
+</g><g class="hood__streets">
+<path class="street street--major" d="M541.1 170.6 L527 479.9"/>
+<path class="street street--major" d="M607.5 459.5 L598.5 448.6 L602.5 341.9"/>
+<path class="street street--major" d="M602.5 341.9 L609.4 172.9"/>
+<path class="street street--major" d="M593.3 496.1 L585.7 503.8 L569.4 529.1 L556.8 545.6"/>
+<path class="street street--major" d="M569.7 554.7 L585 519.3"/>
+<path class="street street--major" d="M556.8 545.6 L550.8 559 L547.4 572.8"/>
+<path class="street street--major" d="M585 519.3 L593.3 496.1"/>
+<path class="street street--major" d="M546.6 623.3 L551.8 658"/>
+<path class="street street--major" d="M585.7 503.8 L571.6 508.3 L564.1 509.7 L557.4 509.5"/>
+<path class="street street--major" d="M558 616.4 L557.8 603.3 L559 588.7 L561.3 579.5"/>
+<path class="street street--major" d="M527 479.9 L516.8 485.8"/>
+<path class="street street--major" d="M556.9 624.2 L558 616.4"/>
+<path class="street street--major" d="M545.7 616.1 L546.6 623.3"/>
+<path class="street street--major" d="M607.5 459.5 L624 417.1"/>
+<path class="street street--major" d="M624 417.1 L700.8 203.9"/>
+<path class="street street--major" d="M618.9 410.9 L639.1 355.7"/>
+<path class="street street--major" d="M604.1 451 L608.3 442.7 L616.5 418"/>
+<path class="street street--major" d="M616.5 418 L618.9 410.9"/>
+<path class="street street--major" d="M700.8 203.9 L764.8 24.2"/>
+<path class="street street--major" d="M780.7 -22 L798.6 -69.1"/>
+<path class="street street--major" d="M764.8 24.2 L780.7 -22"/>
+<path class="street street--major" d="M746 693.8 L633.3 647.7"/>
+<path class="street street--major" d="M610.6 638.4 L558 616.4"/>
+<path class="street street--major" d="M633.3 647.7 L610.6 638.4"/>
+<path class="street street--major" d="M545.7 610 L302.3 487 L207.9 440.9 L-100.5 284.6 L-226.1 223.4 L-238.2 223.8"/>
+<path class="street street--major" d="M-229.9 234.3 L-212.4 243.9 L-100.4 299.8 L-17.2 339.9 L126.6 413.8 L433.5 568.5 L520.3 611.4 L546.6 623.3"/>
+<path class="street street--major" d="M558 616.4 L545.7 610"/>
+<path class="street street--major" d="M546.6 623.3 L554.2 622.3 L558 616.4"/>
+<path class="street" d="M541.1 170.6 L311.1 161.3"/>
+<path class="street" d="M541.1 170.6 L609.4 172.9"/>
+<path class="street" d="M609.4 172.9 L700.8 203.9"/>
+<path class="street" d="M421.8 335.6 L416.6 338.3 L291.4 428.7"/>
+<path class="street" d="M321.5 459.4 L386.9 398 L436.9 359.7"/>
+<path class="street" d="M421.8 335.6 L533.4 339.8"/>
+<path class="street" d="M533.4 339.8 L602.5 341.9"/>
+<path class="street" d="M602.5 341.9 L649.8 343.9"/>
+<path class="street" d="M166.5 199.9 L188.7 227 L223.9 280.1 L260.9 387.5 L268.8 404.2 L273.1 410.5 L342.2 479.8 L378.9 498.6 L520.1 561.7 L547.4 572.8"/>
+<path class="street" d="M50.4 96 L86.3 125.2 L131.3 163.9 L151.1 181.6 L166.5 199.9"/>
+<path class="street" d="M-42.4 -34 L-19 23.6 L-1.8 53.5 L19.5 69.9"/>
+<path class="street" d="M19.5 69.9 L34.3 82.7"/>
+<path class="street" d="M547.4 572.8 L561.3 579.5"/>
+<path class="street" d="M37 94.4 L46.4 92.7 L50.4 96"/>
+<path class="street street--major" d="M311.1 161.3 L421.8 335.6"/>
+<path class="street street--major" d="M421.8 335.6 L436.9 359.7"/>
+<path class="street street--major" d="M436.9 359.7 L516.8 485.8"/>
+<path class="street street--major" d="M569.7 554.7 L556.8 545.6"/>
+<path class="street street--major" d="M185.1 -34.3 L193.2 -21.8"/>
+<path class="street street--major" d="M193.2 -21.8 L199.1 -12.7"/>
+<path class="street street--major" d="M179.6 -42.8 L182 -39.2"/>
+<path class="street" d="M459.1 394.5 L531 396.6"/>
+<path class="street" d="M624 417.1 L827.3 503.8"/>
+</g><g class="hood__trees">
+<circle cx="547.9" cy="189" r="4.6"/>
+<circle cx="562.9" cy="189" r="4.6"/>
+<circle cx="577.9" cy="189" r="4.6"/>
+<circle cx="592.9" cy="189" r="4.6"/>
+<circle cx="547.9" cy="204" r="4.6"/>
+<circle cx="562.9" cy="204" r="4.6"/>
+<circle cx="577.9" cy="204" r="4.6"/>
+<circle cx="592.9" cy="204" r="4.6"/>
+<circle cx="547.9" cy="219" r="4.6"/>
+<circle cx="562.9" cy="219" r="4.6"/>
+<circle cx="577.9" cy="219" r="4.6"/>
+<circle cx="592.9" cy="219" r="4.6"/>
+<circle cx="547.9" cy="234" r="4.6"/>
+<circle cx="562.9" cy="234" r="4.6"/>
+<circle cx="577.9" cy="234" r="4.6"/>
+<circle cx="592.9" cy="234" r="4.6"/>
+<circle cx="547.9" cy="249" r="4.6"/>
+<circle cx="577.9" cy="249" r="4.6"/>
+<circle cx="592.9" cy="249" r="4.6"/>
+<circle cx="562.9" cy="264" r="4.6"/>
+<circle cx="577.9" cy="264" r="4.6"/>
+<circle cx="592.9" cy="264" r="4.6"/>
+<circle cx="547.9" cy="279" r="4.6"/>
+<circle cx="562.9" cy="279" r="4.6"/>
+<circle cx="577.9" cy="279" r="4.6"/>
+<circle cx="592.9" cy="279" r="4.6"/>
+<circle cx="547.9" cy="294" r="4.6"/>
+<circle cx="562.9" cy="294" r="4.6"/>
+<circle cx="577.9" cy="294" r="4.6"/>
+<circle cx="592.9" cy="294" r="4.6"/>
+<circle cx="547.9" cy="309" r="4.6"/>
+<circle cx="562.9" cy="309" r="4.6"/>
+<circle cx="577.9" cy="309" r="4.6"/>
+<circle cx="592.9" cy="309" r="4.6"/>
+<circle cx="547.9" cy="324" r="4.6"/>
+<circle cx="562.9" cy="324" r="4.6"/>
+<circle cx="577.9" cy="324" r="4.6"/>
+<circle cx="592.9" cy="324" r="4.6"/>
+<circle cx="542.1" cy="355.7" r="4.6"/>
+<circle cx="557.1" cy="355.7" r="4.6"/>
+<circle cx="572.1" cy="355.7" r="4.6"/>
+<circle cx="587.1" cy="355.7" r="4.6"/>
+<circle cx="542.1" cy="370.7" r="4.6"/>
+<circle cx="557.1" cy="370.7" r="4.6"/>
+<circle cx="572.1" cy="370.7" r="4.6"/>
+<circle cx="587.1" cy="370.7" r="4.6"/>
+<circle cx="542.1" cy="385.7" r="4.6"/>
+<circle cx="557.1" cy="385.7" r="4.6"/>
+<circle cx="587.1" cy="385.7" r="4.6"/>
+<circle cx="542.1" cy="400.7" r="4.6"/>
+<circle cx="557.1" cy="400.7" r="4.6"/>
+<circle cx="572.1" cy="400.7" r="4.6"/>
+<circle cx="587.1" cy="400.7" r="4.6"/>
+<circle cx="542.1" cy="415.7" r="4.6"/>
+<circle cx="557.1" cy="415.7" r="4.6"/>
+<circle cx="572.1" cy="415.7" r="4.6"/>
+<circle cx="587.1" cy="415.7" r="4.6"/>
+<circle cx="542.1" cy="430.7" r="4.6"/>
+<circle cx="557.1" cy="430.7" r="4.6"/>
+<circle cx="572.1" cy="430.7" r="4.6"/>
+<circle cx="587.1" cy="430.7" r="4.6"/>
+<circle cx="542.1" cy="445.7" r="4.6"/>
+<circle cx="557.1" cy="445.7" r="4.6"/>
+<circle cx="572.1" cy="445.7" r="4.6"/>
+<circle cx="542.1" cy="460.7" r="4.6"/>
+<circle cx="557.1" cy="460.7" r="4.6"/>
+<circle cx="572.1" cy="460.7" r="4.6"/>
+<circle cx="587.1" cy="460.7" r="4.6"/>
+<circle cx="542.1" cy="475.7" r="4.6"/>
+<circle cx="572.1" cy="475.7" r="4.6"/>
+<circle cx="557.1" cy="490.7" r="4.6"/>
+<circle cx="572.1" cy="490.7" r="4.6"/>
+<circle cx="300.6" cy="10.2" r="4.5"/>
+<circle cx="355.2" cy="12.5" r="5.9"/>
+<circle cx="384.7" cy="14.5" r="6"/>
+<circle cx="422.1" cy="18.6" r="5"/>
+<circle cx="475.4" cy="11.8" r="4.7"/>
+<circle cx="508.7" cy="15.9" r="4.2"/>
+<circle cx="573.4" cy="16.9" r="5.4"/>
+<circle cx="657.8" cy="14" r="5.5"/>
+<circle cx="747.3" cy="10.5" r="4.5"/>
+<circle cx="325.4" cy="42.5" r="4.9"/>
+<circle cx="388.5" cy="44.8" r="4.4"/>
+<circle cx="479.2" cy="41.5" r="4.3"/>
+<circle cx="540.8" cy="42.6" r="4.5"/>
+<circle cx="333.8" cy="79.6" r="4.6"/>
+<circle cx="356.2" cy="72" r="5.4"/>
+<circle cx="392.9" cy="78.4" r="5.5"/>
+<circle cx="571.1" cy="71.7" r="4.5"/>
+<circle cx="602.9" cy="78.1" r="5.9"/>
+<circle cx="302.1" cy="102.1" r="4.8"/>
+<circle cx="326.3" cy="105.9" r="5"/>
+<circle cx="355.2" cy="109.1" r="5.1"/>
+<circle cx="389.7" cy="109" r="6"/>
+<circle cx="418.9" cy="105.3" r="4.2"/>
+<circle cx="448.3" cy="101.8" r="5.8"/>
+<circle cx="509.4" cy="103.3" r="5.3"/>
+<circle cx="333.3" cy="138.4" r="4.4"/>
+<circle cx="358.3" cy="130.7" r="4.3"/>
+<circle cx="476.1" cy="139.5" r="5.2"/>
+<circle cx="513.8" cy="138.3" r="5.1"/>
+<circle cx="539" cy="133.4" r="4.8"/>
+<circle cx="598.3" cy="130.2" r="5.4"/>
+</g><g><path class="hood__campus" d="M528.4 330.2 L421.5 325.7 L399.9 291.7 L401.8 290.5 L399.7 287.2 L396.9 286.9 L361.7 231.7 L532.2 239.1 Z"/><g class="hood__garden" transform="translate(429.9 292.6)"><path class="bed" d="M-34 -30 Q 0 -40 30 -26 Q 40 2 28 30 Q -4 40 -32 28 Q -42 0 -34 -30 Z"/><path class="glass" d="M-22 -16 h 26 v 13 h -26 Z M-22 -16 l 13 -7 l 13 7"/><circle class="flower f0" cx="17.9" cy="20.4" r="2.6"/><circle class="flower f1" cx="-17.1" cy="22.4" r="3"/><circle class="flower f2" cx="8.2" cy="5.8" r="2.3"/><circle class="flower f0" cx="7.7" cy="12.5" r="2.3"/><circle class="flower f1" cx="19.2" cy="16.7" r="3.3"/><circle class="flower f2" cx="-20.1" cy="21.1" r="2.3"/><circle class="flower f0" cx="15.7" cy="13.1" r="2.7"/><circle class="flower f1" cx="1.4" cy="22.5" r="2.6"/><circle class="flower f2" cx="-18.1" cy="14.5" r="2.5"/><circle class="flower f0" cx="-19" cy="7.2" r="2.3"/><circle class="flower f1" cx="-14.7" cy="10.2" r="2.6"/><circle class="tree" cx="14" cy="-8" r="8"/><circle class="tree" cx="-2" cy="16" r="6"/></g><g class="hood__building"><g class="walls"><path class="wall" d="M502.2 237.8 L361.7 231.7 L361.7 211.7 L502.2 217.8 Z"/><path class="wall" d="M509.6 238.1 L502.4 237.8 L502.4 217.8 L509.6 218.1 Z"/><path class="wall" d="M532.2 239.1 L517.7 238.4 L517.7 218.4 L532.2 219.1 Z"/><path class="wall" d="M486.9 241.2 L502 241.6 L502 221.6 L486.9 221.2 Z"/><path class="wall wall--side" d="M502 241.6 L502.2 237.8 L502.2 217.8 L502 221.6 Z"/><path class="wall wall--side" d="M517.7 238.4 L517.7 241.8 L517.7 221.8 L517.7 218.4 Z"/><path class="wall wall--side" d="M517.7 241.8 L519 243.1 L519 223.1 L517.7 221.8 Z"/><path class="wall" d="M519 243.1 L524 243.4 L524 223.4 L519 223.1 Z"/><path class="wall wall--side" d="M361.7 231.7 L370.6 245.6 L370.6 225.6 L361.7 211.7 Z"/><path class="wall wall--side" d="M486.6 249.2 L486.9 241.2 L486.9 221.2 L486.6 229.2 Z"/><path class="wall" d="M501.9 249.6 L486.6 249.2 L486.6 229.2 L501.9 229.6 Z"/><path class="wall wall--side" d="M502.4 237.8 L501.9 249.6 L501.9 229.6 L502.4 217.8 Z"/><path class="wall" d="M370.6 245.6 L479.4 250.1 L479.4 230.1 L370.6 225.6 Z"/><path class="wall" d="M479.3 253.6 L475.2 253.4 L475.2 233.4 L479.3 233.6 Z"/><path class="wall wall--side" d="M479.4 250.1 L479.3 253.6 L479.3 233.6 L479.4 230.1 Z"/><path class="wall" d="M474.2 253.6 L399.8 250.6 L399.8 230.6 L474.2 233.6 Z"/><path class="wall wall--side" d="M524 243.4 L523.6 253.9 L523.6 233.9 L524 223.4 Z"/><path class="wall" d="M523.6 253.9 L524.5 253.9 L524.5 233.9 L523.6 233.9 Z"/><path class="wall wall--side" d="M475.2 253.4 L475.1 255.9 L475.1 235.9 L475.2 233.4 Z"/><path class="wall wall--side" d="M474.1 256.1 L474.2 253.6 L474.2 233.6 L474.1 236.1 Z"/><path class="wall" d="M475.1 255.9 L474.1 256.1 L474.1 236.1 L475.1 235.9 Z"/><path class="wall wall--side" d="M508.8 257.2 L509.6 238.1 L509.6 218.1 L508.8 237.2 Z"/><path class="wall" d="M524.4 257.8 L508.8 257.2 L508.8 237.2 L524.4 237.8 Z"/><path class="wall wall--side" d="M524.5 253.9 L524.4 257.8 L524.4 237.8 L524.5 233.9 Z"/><path class="wall wall--side" d="M399.8 250.6 L399.3 263.2 L399.3 243.2 L399.8 230.6 Z"/><path class="wall" d="M399.3 263.2 L450.6 265.5 L450.6 245.5 L399.3 243.2 Z"/><path class="wall" d="M462.1 266 L473.6 266.6 L473.6 246.6 L462.1 246 Z"/><path class="wall" d="M473.5 268.2 L465.6 267.8 L465.6 247.8 L473.5 248.2 Z"/><path class="wall wall--side" d="M473.6 266.6 L473.5 268.2 L473.5 248.2 L473.6 246.6 Z"/><path class="wall" d="M485.8 268.2 L488.3 268.3 L488.3 248.3 L485.8 248.2 Z"/><path class="wall" d="M450.5 268.5 L449.7 268.5 L449.7 248.5 L450.5 248.5 Z"/><path class="wall wall--side" d="M450.6 265.5 L450.5 268.5 L450.5 248.5 L450.6 245.5 Z"/><path class="wall" d="M495.1 268.6 L497.3 268.7 L497.3 248.7 L495.1 248.6 Z"/><path class="wall" d="M509.2 269.2 L531.1 270.1 L531.1 250.1 L509.2 249.2 Z"/><path class="wall wall--side" d="M531.1 270.1 L532.2 239.1 L532.2 219.1 L531.1 250.1 Z"/><path class="wall wall--side" d="M449.7 268.5 L449.6 270.4 L449.6 250.4 L449.7 248.5 Z"/><path class="wall" d="M449.6 270.4 L450.5 270.4 L450.5 250.4 L449.6 250.4 Z"/><path class="wall wall--side" d="M462.3 271.4 L462.1 266 L462.1 246 L462.3 251.4 Z"/><path class="wall wall--side" d="M465.6 267.8 L462.3 271.4 L462.3 251.4 L465.6 247.8 Z"/><path class="wall" d="M450.2 276.4 L449.3 276.4 L449.3 256.4 L450.2 256.4 Z"/><path class="wall wall--side" d="M450.5 270.4 L450.2 276.4 L450.2 256.4 L450.5 250.4 Z"/><path class="wall wall--side" d="M449.3 276.4 L449.3 278.1 L449.3 258.1 L449.3 256.4 Z"/><path class="wall" d="M449.3 278.1 L450.1 278.1 L450.1 258.1 L449.3 258.1 Z"/><path class="wall" d="M449.9 284.2 L449 284.2 L449 264.2 L449.9 264.2 Z"/><path class="wall wall--side" d="M450.1 278.1 L449.9 284.2 L449.9 264.2 L450.1 258.1 Z"/><path class="wall wall--side" d="M449 284.2 L449 285.8 L449 265.8 L449 264.2 Z"/><path class="wall" d="M449 285.8 L449.8 285.8 L449.8 265.8 L449 265.8 Z"/><path class="wall wall--side" d="M488.3 268.3 L487.3 286 L487.3 266 L488.3 248.3 Z"/><path class="wall" d="M487.3 286 L489.6 286 L489.6 266 L487.3 266 Z"/><path class="wall" d="M492.1 286.1 L494.5 286.1 L494.5 266.1 L492.1 266.1 Z"/><path class="wall wall--side" d="M494.5 286.1 L495.1 268.6 L495.1 248.6 L494.5 266.1 Z"/><path class="wall wall--side" d="M489.6 286 L489.6 287.5 L489.6 267.5 L489.6 266 Z"/><path class="wall" d="M489.6 287.5 L492 287.6 L492 267.6 L489.6 267.5 Z"/><path class="wall wall--side" d="M492 287.6 L492.1 286.1 L492.1 266.1 L492 267.6 Z"/><path class="wall wall--side" d="M484.9 288.7 L485.8 268.2 L485.8 248.2 L484.9 268.7 Z"/><path class="wall" d="M496.4 289.1 L484.9 288.7 L484.9 268.7 L496.4 269.1 Z"/><path class="wall wall--side" d="M497.3 268.7 L496.4 289.1 L496.4 269.1 L497.3 248.7 Z"/><path class="wall" d="M449.5 292 L448.7 292 L448.7 272 L449.5 272 Z"/><path class="wall wall--side" d="M449.8 285.8 L449.5 292 L449.5 272 L449.8 265.8 Z"/><path class="wall wall--side" d="M448.7 292 L448.7 293.8 L448.7 273.8 L448.7 272 Z"/><path class="wall" d="M448.7 293.8 L449.4 293.8 L449.4 273.8 L448.7 273.8 Z"/><path class="wall" d="M484.7 295.9 L496.1 296.3 L496.1 276.3 L484.7 275.9 Z"/><path class="wall" d="M449.2 299.8 L448.4 299.8 L448.4 279.8 L449.2 279.8 Z"/><path class="wall wall--side" d="M449.4 293.8 L449.2 299.8 L449.2 279.8 L449.4 273.8 Z"/><path class="wall wall--side" d="M448.4 299.8 L448.4 301.6 L448.4 281.6 L448.4 279.8 Z"/><path class="wall" d="M448.4 301.6 L449.2 301.6 L449.2 281.6 L448.4 281.6 Z"/><path class="wall wall--side" d="M449.2 301.6 L448.9 307.7 L448.9 287.7 L449.2 281.6 Z"/><path class="wall" d="M448.9 307.7 L448 307.7 L448 287.7 L448.9 287.7 Z"/><path class="wall wall--side" d="M448 307.7 L447.9 309.4 L447.9 289.4 L448 287.7 Z"/><path class="wall" d="M447.9 309.4 L448.8 309.5 L448.8 289.5 L447.9 289.4 Z"/><path class="wall wall--side" d="M448.8 309.5 L448.7 314.3 L448.7 294.3 L448.8 289.5 Z"/><path class="wall" d="M448.7 314.3 L451.1 314.4 L451.1 294.4 L448.7 294.3 Z"/><path class="wall" d="M451.7 314.4 L457 314.6 L457 294.6 L451.7 294.4 Z"/><path class="wall wall--side" d="M460.2 315.1 L460.7 311.4 L460.7 291.4 L460.2 295.1 Z"/><path class="wall wall--side" d="M460.7 311.4 L463.5 315.1 L463.5 295.1 L460.7 291.4 Z"/><path class="wall wall--side" d="M451.1 314.4 L451.1 315.2 L451.1 295.2 L451.1 294.4 Z"/><path class="wall wall--side" d="M451.1 315.2 L451.7 314.4 L451.7 294.4 L451.1 295.2 Z"/><path class="wall" d="M463.5 315.1 L476.6 315.3 L476.6 295.3 L463.5 295.1 Z"/><path class="wall" d="M457 315.5 L460.2 315.1 L460.2 295.1 L457 295.5 Z"/><path class="wall wall--side" d="M457 314.6 L457 315.5 L457 295.5 L457 294.6 Z"/><path class="wall wall--side" d="M483.8 316.4 L484.7 295.9 L484.7 275.9 L483.8 296.4 Z"/><path class="wall" d="M495 316.9 L483.8 316.4 L483.8 296.4 L495 296.9 Z"/><path class="wall wall--side" d="M496.1 296.3 L495 316.9 L495 296.9 L496.1 276.3 Z"/><path class="wall wall--side" d="M507.4 317.3 L509.2 269.2 L509.2 249.2 L507.4 297.3 Z"/><path class="wall" d="M529.1 318.3 L507.4 317.3 L507.4 297.3 L529.1 298.3 Z"/><path class="wall wall--side" d="M476.6 315.3 L476.3 328.2 L476.3 308.2 L476.6 295.3 Z"/><path class="wall" d="M476.3 328.2 L528.4 330.2 L528.4 310.2 L476.3 308.2 Z"/><path class="wall wall--side" d="M528.4 330.2 L529.1 318.3 L529.1 298.3 L528.4 310.2 Z"/></g><path class="lawn" d="M464.8 267 L470.5 267.3 L470.5 268.1 L466.5 267.9 L464.9 269.7 Z"/><path class="lawn" d="M488.4 274.6 L489.7 274.6 L489.2 283.4 L490.3 283.5 L490.3 284.2 L491.5 284.2 L491.6 283.5 L492.8 283.5 L493.1 274.7 L494.2 274.8 L493.7 285 L488 284.8 Z"/><path class="lawn" d="M487.3 301.2 L493 301.3 L492.4 311.6 L486.9 311.4 Z"/><path class="roof" fill-rule="evenodd" d="M361.7 211.7 L370.6 225.6 L479.4 230.1 L479.3 233.6 L475.2 233.4 L475.1 235.9 L474.1 236.1 L474.2 233.6 L399.8 230.6 L399.3 243.2 L450.6 245.5 L450.5 248.5 L449.7 248.5 L449.6 250.4 L450.5 250.4 L450.2 256.4 L449.3 256.4 L449.3 258.1 L450.1 258.1 L449.9 264.2 L449 264.2 L449 265.8 L449.8 265.8 L449.5 272 L448.7 272 L448.7 273.8 L449.4 273.8 L449.2 279.8 L448.4 279.8 L448.4 281.6 L449.2 281.6 L448.9 287.7 L448 287.7 L447.9 289.4 L448.8 289.5 L448.7 294.3 L451.1 294.4 L451.1 295.2 L451.7 294.4 L457 294.6 L457 295.5 L460.2 295.1 L460.7 291.4 L463.5 295.1 L476.6 295.3 L476.3 308.2 L528.4 310.2 L529.1 298.3 L507.4 297.3 L509.2 249.2 L531.1 250.1 L532.2 219.1 L517.7 218.4 L517.7 221.8 L519 223.1 L524 223.4 L523.6 233.9 L524.5 233.9 L524.4 237.8 L508.8 237.2 L509.6 218.1 L502.4 217.8 L501.9 229.6 L486.6 229.2 L486.9 221.2 L502 221.6 L502.2 217.8 Z M462.1 246 L473.6 246.6 L473.5 248.2 L465.6 247.8 L462.3 251.4 Z M485.8 248.2 L488.3 248.3 L487.3 266 L489.6 266 L489.6 267.5 L492 267.6 L492.1 266.1 L494.5 266.1 L495.1 248.6 L497.3 248.7 L496.4 269.1 L484.9 268.7 Z M484.7 275.9 L496.1 276.3 L495 296.9 L483.8 296.4 Z"/></g></g>
+
+<g class="station">
+<circle cx="752" cy="56" r="8"/><text x="731" y="63" text-anchor="end">RER B · Luxembourg</text>
+<circle cx="578" cy="585" r="8"/><text x="599" y="594">RER B · Port-Royal</text>
+</g>
+<text x="540" y="136" text-anchor="middle" font-style="italic">Jardin du Luxembourg</text>
+<g class="street-names">
+<text class="street-label" transform="translate(522 475) rotate(-87)">Av. de l’Observatoire</text>
+<text class="street-label" transform="translate(278 150) rotate(2)">Rue Auguste-Comte</text>
+<text class="street-label" transform="translate(311 199) rotate(57)">Rue d’Assas</text>
+<text class="street-label" transform="translate(65 398) rotate(26)">Bd du Montparnasse</text>
+<text class="street-label" transform="translate(656 381) rotate(-69)">Bd Saint-Michel</text>
+</g>
+<path d="M485 306l-43 50h-53" fill="none" stroke="#882944" stroke-width="2.5"/>
+<circle cx="485" cy="306" r="7" fill="#882944"/>
+<text x="375" y="376" text-anchor="end">Faculté</text>
+</svg>

@@ -1,0 +1,17 @@
+/* Each year opens onto a compact, journal-style reference list. */
+.orcid-works { min-width: 0; overflow-wrap: anywhere; }
+.orcid-works h2 { margin-bottom: .35rem; }
+.works-source, .filter-count { color: var(--muted); font-size: .92rem; }
+.works-source { margin: 0 0 1.4rem; }
+.works-filter { margin-bottom: 1.4rem; }
+.works-filter label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.works-filter input { width: 100%; background: var(--bg); color: var(--ink); font: inherit; border: 1px solid var(--muted); border-radius: .35rem; padding: .65rem .85rem; }
+.works-year { border-top: 1px solid var(--line); }
+.works-year:last-child { border-bottom: 1px solid var(--line); }
+.works-year summary { cursor: pointer; color: var(--navy); font: 600 1.35rem var(--serif); padding: .85rem .25rem; }
+.works-year small { float: right; color: var(--muted); font: .9rem var(--font); padding-top: .2rem; }
+.prose .works-year ul { list-style: none; padding: 0 0 .4rem 1.25rem; margin: 0; }
+.prose .works-year li { margin: 0; padding: .8rem 0; border-top: 1px solid var(--line); }
+.works-year li a { color: var(--ink); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.works-year li a:hover { color: var(--accent); }
+.works-year cite { display: block; margin-top: .2rem; font: italic 1rem var(--serif); color: var(--muted); }

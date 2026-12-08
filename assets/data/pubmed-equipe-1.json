@@ -1,0 +1,257 @@
+{
+ "equipe": 1,
+ "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1Li5J1cBG7VNyJOCgyd6a5mvirBE3EAcMDhYeaJHCpX6qAyopR/?limit=15&utm_campaign=pubmed-2&fc=20261101103712",
+ "mis_a_jour": "2026-12-08T10:19Z",
+ "articles": [
+  {
+   "pmid": "43099891",
+   "titre": "Evaluation of the M444/Solanidine Metabolic Ratio for CYP2D6 Activity Assessment: Comparison With Dextromethorphan Phenotyping",
+   "revue": "Fundamental & clinical pharmacology",
+   "date": "2026-11-27",
+   "auteurs": [
+    "Deborah Montmeat",
+    "Samir Nakib",
+    "Xavier Declèves",
+    "Clément Delage",
+    "Laurence Labat",
+    "Vanessa Bloch"
+   ],
+   "et_al": true,
+   "doi": "10.1111/fcp.70119",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43099891/"
+  },
+  {
+   "pmid": "43059428",
+   "titre": "Valproic acid, but not lithium, alters telomere homeostasis and telomerase activity in a neuronal in vitro model",
+   "revue": "Journal of psychopharmacology (Oxford, England)",
+   "date": "2026-11-20",
+   "auteurs": [
+    "Johanna Thurin",
+    "Arthna Rathes",
+    "Lou-Ann Marivin",
+    "Alicja Puszkiel",
+    "Xavier Decleves",
+    "Frank Bellivier"
+   ],
+   "et_al": true,
+   "doi": "10.1177/02698811261504443",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43059428/"
+  },
+  {
+   "pmid": "42841250",
+   "titre": "Using multi-trait polygenic scores to predict lithium responsiveness in patients with bipolar disorder",
+   "revue": "The British journal of psychiatry : the journal of mental science",
+   "date": "2026-10-07",
+   "auteurs": [
+    "Nigussie T Sharew",
+    "Scott R Clark",
+    "Simon Hartmann",
+    "Sergi Papiol",
+    "Urs Heilbronner",
+    "Franziska Degenhardt"
+   ],
+   "et_al": true,
+   "doi": "10.1192/bjp.2026.10776",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42841250/"
+  },
+  {
+   "pmid": "42685131",
+   "titre": "Psychiatric Severity and Resilience in Outpatients Seeking Treatment for Cocaine Use Disorder",
+   "revue": "Journal of dual diagnosis",
+   "date": "2026-09-02",
+   "auteurs": [
+    "Jade Bochereau",
+    "Emily Karsinti",
+    "Vanessa Bloch",
+    "El-Hadi Zerdazi",
+    "Beatriz Belforte",
+    "Delphine Moisan"
+   ],
+   "et_al": true,
+   "doi": "10.1080/15504263.2026.2726791",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42685131/"
+  },
+  {
+   "pmid": "42676222",
+   "titre": "Ageism and Self-Reported Attitudes Toward Older Adults Following a Multidisciplinary Educational Program Among Health Students: Implications for Geriatric Dentistry Education",
+   "revue": "Gerodontology",
+   "date": "2026-09-01",
+   "auteurs": [
+    "A Braud",
+    "V Bloch",
+    "P Maillot",
+    "S Prissette"
+   ],
+   "et_al": false,
+   "doi": "10.1111/ger.70120",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42676222/"
+  },
+  {
+   "pmid": "42578538",
+   "titre": "Prescription Trends for Bipolar Disorder With and Without Comorbid Substance Use and Anxiety Disorders: A Global Bipolar Cohort Collaborative Study",
+   "revue": "Bipolar disorders",
+   "date": "2026-08-11",
+   "auteurs": [
+    "Anastasia K Yocum",
+    "Martin Alda",
+    "Bruno Aouizerate",
+    "Valerie Aubin",
+    "Frank Bellivier",
+    "Raoul Belzeaux"
+   ],
+   "et_al": true,
+   "doi": "10.1111/bdi.70167",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42578538/"
+  },
+  {
+   "pmid": "42429210",
+   "titre": "Essential Information About Chronobiology and Chronotherapy for the Optimal Care of People With Bipolar Disorders: An Expert Consensus",
+   "revue": "Bipolar disorders",
+   "date": "2026-07-10",
+   "auteurs": [
+    "Jacob J Crouse",
+    "Victoria Loblay",
+    "Anthony Jorm",
+    "Timothy R Wong",
+    "Zsofi de Haan",
+    "Carla Gorban"
+   ],
+   "et_al": true,
+   "doi": "10.1111/bdi.70141",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42429210/"
+  },
+  {
+   "pmid": "42070965",
+   "titre": "Longitudinal Study of Plasma NFL and GFAP as Biomarkers of Alcohol Withdrawal-Associated Brain Injury",
+   "revue": "Addiction biology",
+   "date": "2026-05-03",
+   "auteurs": [
+    "Virgile Clergue-Duval",
+    "Frank Questel",
+    "Alexandra Dereux",
+    "Elodie Bouaziz-Amar",
+    "Julien Azuar",
+    "Romain Icick"
+   ],
+   "et_al": true,
+   "doi": "10.1111/adb.70157",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42070965/"
+  },
+  {
+   "pmid": "41984351",
+   "titre": "Examining the associations between manic symptoms and cognitive performance in bipolar disorders: evidence from a cross-sectional replication study in the FACE-BD cohort",
+   "revue": "International journal of bipolar disorders",
+   "date": "2026-04-15",
+   "auteurs": [
+    "Nathan Vidal",
+    "Eric Brunet-Gouet",
+    "Solène Frileux",
+    "Raoul Belzeaux",
+    "Philippe Courtet",
+    "Thierry D'Amato"
+   ],
+   "et_al": true,
+   "doi": "10.1186/s40345-026-00420-2",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41984351/"
+  },
+  {
+   "pmid": "41309559",
+   "titre": "The influence of CHRNA5 and D398N missense variation on social and emotional behaviors in rodents and humans",
+   "revue": "Translational psychiatry",
+   "date": "2025-11-27",
+   "auteurs": [
+    "F de Chaumont",
+    "R Icick",
+    "P Gorwood",
+    "S Granon",
+    "B Forget",
+    "C Bouarab"
+   ],
+   "et_al": true,
+   "doi": "10.1038/s41398-025-03725-5",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41309559/"
+  },
+  {
+   "pmid": "41265904",
+   "titre": "Association Between Metabolic Syndrome, Obesity, and Cognitive Performances in Individuals With Bipolar Disorders: Cross-Sectional and Longitudinal Analyses in the FACE-BD Cohort",
+   "revue": "Acta psychiatrica Scandinavica",
+   "date": "2025-11-20",
+   "auteurs": [
+    "I Palimaru",
+    "B Etain",
+    "M Leboyer",
+    "Y Dansou",
+    "P Favre",
+    "S Gard"
+   ],
+   "et_al": true,
+   "doi": "10.1111/acps.70048",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41265904/"
+  },
+  {
+   "pmid": "40887790",
+   "titre": "Peripheral blood telomerase activity and telomerase reverse transcriptase gene expression in psychiatric disorders: a systematic review and meta-analysis",
+   "revue": "European psychiatry : the journal of the Association of European Psychiatrists",
+   "date": "2025-09-01",
+   "auteurs": [
+    "Johanna Thurin",
+    "Cynthia Marie-Claire",
+    "Bruno Etain"
+   ],
+   "et_al": false,
+   "doi": "10.1192/j.eurpsy.2025.10099",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40887790/"
+  },
+  {
+   "pmid": "40715078",
+   "titre": "Polygenic risk scores for severe psychiatric disorders in bipolar disorders: associations with the clinical and dimensional expression, interactions with childhood maltreatment and mediation models",
+   "revue": "Translational psychiatry",
+   "date": "2025-07-27",
+   "auteurs": [
+    "Bruno Etain",
+    "Mohamed Lajnef",
+    "Ophélia Godin",
+    "Cynthia Marie-Claire",
+    "Frank Bellivier",
+    "Elisa Courtois"
+   ],
+   "et_al": true,
+   "doi": "10.1038/s41398-025-03466-5",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40715078/"
+  },
+  {
+   "pmid": "40692483",
+   "titre": "Staging of suicidality in bipolar disorder: Findings from the FACE-BD cohort (FondaMental Advanced Centers of Expertise for Bipolar Disorders)",
+   "revue": "European psychiatry : the journal of the Association of European Psychiatrists",
+   "date": "2025-07-22",
+   "auteurs": [
+    "Anna Maria Auxilia",
+    "Emilie Olié",
+    "Jonathan Dubois",
+    "Enrico Capuzzi",
+    "Valérie Aubin",
+    "Bruno Aouizerate"
+   ],
+   "et_al": true,
+   "doi": "10.1192/j.eurpsy.2025.10068",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40692483/"
+  },
+  {
+   "pmid": "40585074",
+   "titre": "Essential information about chronobiology and chronotherapy for the optimal care of people with bipolar disorders: an international expert consensus",
+   "revue": "medRxiv : the preprint server for health sciences",
+   "date": "2025-06-30",
+   "auteurs": [
+    "Jacob J Crouse",
+    "Victoria Loblay",
+    "Anthony Jorm",
+    "Timothy Wong",
+    "Zsofi de Haan",
+    "Carla Gorban"
+   ],
+   "et_al": true,
+   "doi": "10.1101/2025.06.17.25329750",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40585074/"
+  }
+ ]
+}

@@ -1,0 +1,260 @@
+{
+ "equipe": 3,
+ "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&utm_campaign=pubmed-2&fc=20261101110136",
+ "mis_a_jour": "2026-12-08T10:19Z",
+ "articles": [
+  {
+   "pmid": "43099891",
+   "titre": "Evaluation of the M444/Solanidine Metabolic Ratio for CYP2D6 Activity Assessment: Comparison With Dextromethorphan Phenotyping",
+   "revue": "Fundamental & clinical pharmacology",
+   "date": "2026-11-27",
+   "auteurs": [
+    "Deborah Montmeat",
+    "Samir Nakib",
+    "Xavier Declèves",
+    "Clément Delage",
+    "Laurence Labat",
+    "Vanessa Bloch"
+   ],
+   "et_al": true,
+   "doi": "10.1111/fcp.70119",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43099891/"
+  },
+  {
+   "pmid": "42765693",
+   "titre": "Simpson Grading and Risk of Recurrence in 4074 Meningioma Patients With Gross Total Resection",
+   "revue": "Neurosurgery",
+   "date": "2026-09-21",
+   "auteurs": [
+    "Christian Mirian",
+    "Lasse Rehné Jensen",
+    "Adam Gorm Hoffmann",
+    "Andrea Daniela Maier",
+    "Tareq A Juratli",
+    "Sverre H Torp"
+   ],
+   "et_al": true,
+   "doi": "10.1227/neu.0000000000004213",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42765693/"
+  },
+  {
+   "pmid": "42663731",
+   "titre": "Variation in meningioma recurrence risk estimates across observational cohorts: the influence of calendar time, WHO classifications, geographical settings, and healthcare systems",
+   "revue": "Journal of neuro-oncology",
+   "date": "2026-08-28",
+   "auteurs": [
+    "Christian Mirian",
+    "Lasse Rehné Jensen",
+    "Adam Gorm Hoffmann",
+    "Tareq A Juratli",
+    "Anders Broechner",
+    "Sverre H Torp"
+   ],
+   "et_al": true,
+   "doi": "10.1007/s11060-026-05753-7",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42663731/"
+  },
+  {
+   "pmid": "42116231",
+   "titre": "A Deep-Red-Absorbing Osmium(II) Complex as a Photosensitizer for Photodynamic Therapy Inducing Immunogenic Cell Death",
+   "revue": "Angewandte Chemie (International ed. in English)",
+   "date": "2026-05-12",
+   "auteurs": [
+    "Yiyi Zhang",
+    "Pierre Mesdom",
+    "Eduardo Izquierdo-García",
+    "João P M António",
+    "Ruonan Gao",
+    "Bruno Saubaméa"
+   ],
+   "et_al": true,
+   "doi": "10.1002/anie.8677989",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42116231/"
+  },
+  {
+   "pmid": "41942766",
+   "titre": "The Ki-67 proliferation index and recurrence risk of intracranial meningioma: a multicenter, retrospective cohort study of 5,050 patients",
+   "revue": "Acta neurochirurgica",
+   "date": "2026-04-06",
+   "auteurs": [
+    "Christian Mirian",
+    "Lasse Rehné Jensen",
+    "Tareq A Juratli",
+    "Andrea Daniela Maier",
+    "Anders Broechner",
+    "Sverre H Torp"
+   ],
+   "et_al": true,
+   "doi": "10.1007/s00701-026-06846-y",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41942766/"
+  },
+  {
+   "pmid": "41899390",
+   "titre": "Correction: Ficany et al. Epistaxis Prevention, Treatment, and Future Perspectives for Hereditary Hemorrhagic Telangiectasia. J. Clin. Med. 2025, 14, 7724",
+   "revue": "Journal of clinical medicine",
+   "date": "2026-03-28",
+   "auteurs": [
+    "Anthony Ficany",
+    "Marta Del Alamo",
+    "Carmelo Bernabeu",
+    "Claire L Shovlin",
+    "Elisa Rossi"
+   ],
+   "et_al": false,
+   "doi": "10.3390/jcm15062153",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41899390/"
+  },
+  {
+   "pmid": "41661453",
+   "titre": "Fractionated radiotherapy adjuvant to surgery of WHO-2 meningioma with and without gross total resection: a multicenter, retrospective cohort study of 1,452 patients",
+   "revue": "Journal of neuro-oncology",
+   "date": "2026-02-09",
+   "auteurs": [
+    "Christian Mirian",
+    "Lasse Rehné Jensen",
+    "Adam Gorm Hoffmann",
+    "Tareq A Juratli",
+    "Andrea Daniela Maier",
+    "Pernilla Lindner"
+   ],
+   "et_al": true,
+   "doi": "10.1007/s11060-025-05349-7",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41661453/"
+  },
+  {
+   "pmid": "41652222",
+   "titre": "Exposure-response relationship of nivolumab and ipilimumab in patients with metastatic renal cell carcinoma from the randomised phase 2 BIONIKK study",
+   "revue": "British journal of cancer",
+   "date": "2026-02-06",
+   "auteurs": [
+    "Benoit Blanchet",
+    "Alicja Puszkiel",
+    "Anne Jouinot",
+    "Mostefa Bennamoun",
+    "Denis Maillet",
+    "Delphine Borchiellini"
+   ],
+   "et_al": true,
+   "doi": "10.1038/s41416-026-03340-1",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41652222/"
+  },
+  {
+   "pmid": "41636506",
+   "titre": "Continuous Intrathecal Infusion of Nivolumab in Advanced Melanoma With Concomitant Leptomeningeal Disease: Efficacy, Safety, and Pharmacokinetics",
+   "revue": "Neurosurgery",
+   "date": "2026-02-04",
+   "auteurs": [
+    "Matthieu Faillot",
+    "Lauriane Goldwirt",
+    "Fanélie Jouenne",
+    "Nora Kramkimel",
+    "Barouyr Baroudjian",
+    "Adrien Ortiz-Carle"
+   ],
+   "et_al": true,
+   "doi": "10.1227/neu.0000000000003924",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41636506/"
+  },
+  {
+   "pmid": "41367131",
+   "titre": "Defining Optimally Safe and Effective Blood Levels of Hydroxychloroquine in Lupus: An Important Step Toward Precision Drug Monitoring",
+   "revue": "Arthritis & rheumatology (Hoboken, N.J.)",
+   "date": "2025-12-10",
+   "auteurs": [
+    "Shivani Garg",
+    "Benoît Blanchet",
+    "Yann Nguyen",
+    "Fauzia Hollnagel",
+    "Ada Clarke",
+    "Michelle Petri"
+   ],
+   "et_al": true,
+   "doi": "10.1002/art.70010",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41367131/"
+  },
+  {
+   "pmid": "41290585",
+   "titre": "Meningococci drive host membrane tubulation to recruit their signaling receptors",
+   "revue": "Nature communications",
+   "date": "2025-11-25",
+   "auteurs": [
+    "Audrey Laurent-Granger",
+    "Kévin Sollier",
+    "Bruno Saubamea",
+    "Virginie Mignon",
+    "Nicolas Goudin",
+    "Yaëlle Wormser"
+   ],
+   "et_al": true,
+   "doi": "10.1038/s41467-025-65436-1",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41290585/"
+  },
+  {
+   "pmid": "41251906",
+   "titre": "Executive summary of the 15th HHT international scientific conference",
+   "revue": "Angiogenesis",
+   "date": "2025-11-18",
+   "auteurs": [
+    "Freya Droege",
+    "Alexandre Guilhem",
+    "Nicolas Ricard",
+    "Edda Spiekerkoetter",
+    "Ruben Hermann",
+    "Elisa Rossi"
+   ],
+   "et_al": true,
+   "doi": "10.1007/s10456-025-09997-1",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41251906/"
+  },
+  {
+   "pmid": "41227119",
+   "titre": "Epistaxis Prevention, Treatment, and Future Perspectives for Hereditary Hemorrhagic Telangiectasia",
+   "revue": "Journal of clinical medicine",
+   "date": "2025-11-13",
+   "auteurs": [
+    "Anthony Ficany",
+    "Marta Del Alamo",
+    "Carmelo Bernabeu",
+    "Claire L Shovlin",
+    "Elisa Rossi"
+   ],
+   "et_al": false,
+   "doi": "10.3390/jcm14217724",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41227119/"
+  },
+  {
+   "pmid": "40783397",
+   "titre": "F-actin disassembly by the oxidoreductase MICAL1 promotes mechano-dependent VWF-GPIbα interaction in platelets",
+   "revue": "Nature communications",
+   "date": "2025-08-09",
+   "auteurs": [
+    "Jean Solarz",
+    "Christelle Soukaseum",
+    "Stéphane Frémont",
+    "Sébastien Eymieux",
+    "Camilia Nabli",
+    "Christelle Repérant"
+   ],
+   "et_al": true,
+   "doi": "10.1038/s41467-025-62487-2",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40783397/"
+  },
+  {
+   "pmid": "40760312",
+   "titre": "The concept, intention, and evaluation of the term treatment-refractory meningioma",
+   "revue": "Journal of neuro-oncology",
+   "date": "2025-08-05",
+   "auteurs": [
+    "Lasse Rehné Jensen",
+    "Andrea Daniela Maier",
+    "Tareq A Juratli",
+    "Stéphane Goutagny",
+    "Luca Bertero",
+    "Thomas Graillon"
+   ],
+   "et_al": true,
+   "doi": "10.1007/s11060-025-05154-2",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40760312/"
+  }
+ ]
+}

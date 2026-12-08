@@ -1,0 +1,253 @@
+{
+ "equipe": 2,
+ "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&utm_campaign=pubmed-2&fc=20261104053520",
+ "mis_a_jour": "2026-12-08T10:19Z",
+ "articles": [
+  {
+   "pmid": "43099891",
+   "titre": "Evaluation of the M444/Solanidine Metabolic Ratio for CYP2D6 Activity Assessment: Comparison With Dextromethorphan Phenotyping",
+   "revue": "Fundamental & clinical pharmacology",
+   "date": "2026-11-27",
+   "auteurs": [
+    "Deborah Montmeat",
+    "Samir Nakib",
+    "Xavier Declèves",
+    "Clément Delage",
+    "Laurence Labat",
+    "Vanessa Bloch"
+   ],
+   "et_al": true,
+   "doi": "10.1111/fcp.70119",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43099891/"
+  },
+  {
+   "pmid": "42936449",
+   "titre": "Artificial intelligence and the evaluation of scientific articles: promise and caution",
+   "revue": "Medecine tropicale et sante internationale",
+   "date": "2026-10-27",
+   "auteurs": [
+    "Bastien Sélarréché"
+   ],
+   "et_al": false,
+   "doi": "10.48327/mtsi.v6i3.2026.862",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42936449/"
+  },
+  {
+   "pmid": "42841932",
+   "titre": "Efficacy and safety of switching to once-daily oral doravirine plus raltegravir in virologically suppressed people with HIV-1: a randomized, open-label, multicentre phase 2 study (DORAL)",
+   "revue": "The Journal of antimicrobial chemotherapy",
+   "date": "2026-10-07",
+   "auteurs": [
+    "Romain Palich",
+    "Minh P Lê",
+    "Antonella Castagna",
+    "Clotilde Allavena",
+    "Andrea Antinori",
+    "Diana Canetti"
+   ],
+   "et_al": true,
+   "doi": "10.1093/jac/dkag336",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42841932/"
+  },
+  {
+   "pmid": "42827222",
+   "titre": "Simple telemonitoring to bridge the vulnerability gap after emergency department discharge",
+   "revue": "CJEM",
+   "date": "2026-10-02",
+   "auteurs": [
+    "Ali Afdjei",
+    "Bruno Mégarbane"
+   ],
+   "et_al": false,
+   "doi": "10.1007/s43678-026-01291-3",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42827222/"
+  },
+  {
+   "pmid": "42756941",
+   "titre": "Indian Society of Critical Care Medicine Position Statement on the Management of Paraquat Poisoning",
+   "revue": "Indian journal of critical care medicine : peer-reviewed, official publication of Indian Society of Critical Care Medicine",
+   "date": "2026-09-18",
+   "auteurs": [
+    "Parshotam Lal Gautam",
+    "Lakshmi R Takkellapati",
+    "Ashish Bhalla",
+    "John V Peter",
+    "Rubina K Mahajan",
+    "M Ravi Krishna"
+   ],
+   "et_al": true,
+   "doi": "10.5005/jp-journals-10071-25250",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42756941/"
+  },
+  {
+   "pmid": "42706486",
+   "titre": "Short-Term Effect of Air Pollutants on Sudden Unexpected Death in Infancy: A Case-Crossover Study Based on the French National Registry",
+   "revue": "Paediatric and perinatal epidemiology",
+   "date": "2026-09-08",
+   "auteurs": [
+    "Emmanuel Bourdet",
+    "Noémie Letellier",
+    "Tarik Benmarhnia",
+    "Johanna Lepeule",
+    "Bénédicte Jacquemin",
+    "Karine Levieux"
+   ],
+   "et_al": true,
+   "doi": "10.1111/ppe.70196",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42706486/"
+  },
+  {
+   "pmid": "42686208",
+   "titre": "Performance Assessment of Staclot-LA Assay on Fully Automated Coagulation Analyser for Lupus Anticoagulant Testing Using Internal and External Quality Controls",
+   "revue": "International journal of laboratory hematology",
+   "date": "2026-09-02",
+   "auteurs": [
+    "V Siguret",
+    "G Jourdi",
+    "S Melicine",
+    "L Goubeau",
+    "Q Pomorski",
+    "B Joly-Laffargue"
+   ],
+   "et_al": true,
+   "doi": "10.1111/ijlh.70241",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42686208/"
+  },
+  {
+   "pmid": "42476976",
+   "titre": "Cerebellar activity is triggered by reach endpoint during learning of a complex locomotor task",
+   "revue": "Nature communications",
+   "date": "2026-07-20",
+   "auteurs": [
+    "Andry Andrianarivelo",
+    "Heike Stein",
+    "Jeremy Gabillet",
+    "Clarisse Batifol",
+    "Abdelali Jalil",
+    "N Alex Cayco Gajic"
+   ],
+   "et_al": true,
+   "doi": "10.1038/s41467-026-74823-1",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42476976/"
+  },
+  {
+   "pmid": "42384933",
+   "titre": "Is drug facilitated sexual assault changing? About a case involving 4-bromomethcathinone",
+   "revue": "Journal of analytical toxicology",
+   "date": "2026-07-01",
+   "auteurs": [
+    "Thomas Schiestel",
+    "Romain Magny",
+    "Hilary Fadi Minka",
+    "Jérôme Langrand",
+    "Pascal Houzé",
+    "Laurence Labat"
+   ],
+   "et_al": false,
+   "doi": "10.1093/jat/bkag058",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42384933/"
+  },
+  {
+   "pmid": "42340273",
+   "titre": "Deliberate self-poisoning in four European countries: retrospective analysis of poison centre data",
+   "revue": "Clinical toxicology (Philadelphia, Pa.)",
+   "date": "2026-06-24",
+   "auteurs": [
+    "Arjen Koppen",
+    "Katrin Faber",
+    "Laura Hondebrink",
+    "Mark Lawrence Zammit",
+    "French Poison Control Center Research Group",
+    "Maren Hermanns-Clausen"
+   ],
+   "et_al": true,
+   "doi": "10.1080/15563650.2026.2680175",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42340273/"
+  },
+  {
+   "pmid": "42221451",
+   "titre": "Evaluation of the Efficacy and Tolerance of Tranexamic Acid Combined with InoserpTM PAN-AFRICA Antivenom in the Treatment of Hemorrhagic Syndrome during Envenomation by Echis ocellatus in Benin",
+   "revue": "Medecine tropicale et sante internationale",
+   "date": "2026-06-01",
+   "auteurs": [
+    "Sébastien Larréché",
+    "Noé Sodjinou",
+    "Naryanan Tourita",
+    "Seidou Alassane Ouorou",
+    "Éric Ganhouingnon",
+    "Édith Aloukoutou Layo"
+   ],
+   "et_al": true,
+   "doi": "10.48327/mtsi.v6i1.2026.745",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42221451/"
+  },
+  {
+   "pmid": "42200460",
+   "titre": "A comprehensive multicenter study assessing the impact of abelacimab, asundexian, and milvexian on coagulation assays",
+   "revue": "Blood advances",
+   "date": "2026-05-27",
+   "auteurs": [
+    "Laurie Goubeau",
+    "Emmanuel Curis",
+    "Xavier Delavenne",
+    "Isabelle Gouin-Thibault",
+    "Sophie Hodin",
+    "Adrien Genin"
+   ],
+   "et_al": true,
+   "doi": "10.1182/bloodadvances.2026020472",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42200460/"
+  },
+  {
+   "pmid": "42170807",
+   "titre": "External Evaluation of Population Pharmacokinetic Models of Cabotegravir, During Its Oral and Intramuscular Administration in HIV-Infected Patients",
+   "revue": "CPT: pharmacometrics & systems pharmacology",
+   "date": "2026-05-22",
+   "auteurs": [
+    "Quentin Renou",
+    "Nadège Néant",
+    "Alexandre Destere",
+    "Jennifer Lagoutte-Renosi",
+    "Matthieu Grégoire",
+    "François Parant"
+   ],
+   "et_al": true,
+   "doi": "10.1002/psp4.70180",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42170807/"
+  },
+  {
+   "pmid": "42084333",
+   "titre": "Evaluation of oral fluid microsampling as a urine surrogate matrix in substance use disorder care: clinical applicability and analytical performance",
+   "revue": "Clinical toxicology (Philadelphia, Pa.)",
+   "date": "2026-05-05",
+   "auteurs": [
+    "Pauline Thiebot",
+    "Virgile Clergue Duval",
+    "Neila Djaker",
+    "Alexandre Kononov",
+    "Thomas Schiestel",
+    "Florence Vorspan"
+   ],
+   "et_al": true,
+   "doi": "10.1080/15563650.2026.2657990",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42084333/"
+  },
+  {
+   "pmid": "41804921",
+   "titre": "Specific Features of Cerebral Venous Thrombosis Associated With Iron Deficiency Anemia",
+   "revue": "Journal of the American Heart Association",
+   "date": "2026-03-10",
+   "auteurs": [
+    "Diana Doukhi",
+    "Agnes Aghetti",
+    "Virginie Siguret",
+    "Julien Labreuche",
+    "Maxime Delrue",
+    "Peggy Reiner"
+   ],
+   "et_al": true,
+   "doi": "10.1161/JAHA.125.046478",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41804921/"
+  }
+ ]
+}

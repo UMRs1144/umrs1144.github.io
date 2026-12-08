@@ -1,0 +1,262 @@
+{
+ "equipe": 5,
+ "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1nGQFE-05Nk25i-6kMvhTqev0tLg4vozQY9cu9geXvEUxfpkOp/?limit=15&utm_campaign=pubmed-2&fc=20261101104918",
+ "mis_a_jour": "2026-12-08T10:19Z",
+ "articles": [
+  {
+   "pmid": "43127704",
+   "titre": "The Nationwide SoPsy-Depression Cohort: Study Rationale, Design, and Baseline Patient Characteristics",
+   "revue": "Journal of sleep research",
+   "date": "2026-12-03",
+   "auteurs": [
+    "Héloïse Rach",
+    "Julia Maruani",
+    "Renaud Cornic",
+    "Stéphanie Bioulac",
+    "Patrice Bourgin",
+    "Emmanuel Cognat"
+   ],
+   "et_al": true,
+   "doi": "10.1111/jsr.70533",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43127704/"
+  },
+  {
+   "pmid": "42879727",
+   "titre": "Validity and Performance of Blood Biomarkers for Alzheimer Disease to Predict Dementia Risk in a Large Clinic-Based Cohort",
+   "revue": "Neurology",
+   "date": "2026-10-15",
+   "auteurs": [
+    "Vincent Planche",
+    "Vincent Bouteloup",
+    "Isabelle Pellegrin",
+    "Jean-Francois Mangin",
+    "Bruno Dubois",
+    "Pierre-Jean Ousset"
+   ],
+   "et_al": true,
+   "doi": "10.1212/WNL.0000000000218790",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42879727/"
+  },
+  {
+   "pmid": "42070965",
+   "titre": "Longitudinal Study of Plasma NFL and GFAP as Biomarkers of Alcohol Withdrawal-Associated Brain Injury",
+   "revue": "Addiction biology",
+   "date": "2026-05-03",
+   "auteurs": [
+    "Virgile Clergue-Duval",
+    "Frank Questel",
+    "Alexandra Dereux",
+    "Elodie Bouaziz-Amar",
+    "Julien Azuar",
+    "Romain Icick"
+   ],
+   "et_al": true,
+   "doi": "10.1111/adb.70157",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/42070965/"
+  },
+  {
+   "pmid": "41114883",
+   "titre": "Evaluating how different versions of ChatGPT align with expert opinions on geriatric script concordance tests",
+   "revue": "European geriatric medicine",
+   "date": "2025-10-20",
+   "auteurs": [
+    "Matthieu Lilamand",
+    "Théodore Decaix",
+    "Pierre-Antoine Gourraud",
+    "Richard Dufour",
+    "Gaëtan Gavazzi",
+    "Jacques Boaddaert"
+   ],
+   "et_al": true,
+   "doi": "10.1007/s41999-025-01334-5",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/41114883/"
+  },
+  {
+   "pmid": "40488351",
+   "titre": "Violent Behaviors in Frontotemporal Dementia",
+   "revue": "Journal of geriatric psychiatry and neurology",
+   "date": "2025-06-09",
+   "auteurs": [
+    "Othman Mounir Alaoui",
+    "Alexandra Fayel",
+    "Emmanuel Morain",
+    "Dominique De Blanchard",
+    "Claire Paquet",
+    "Emmanuel Cognat"
+   ],
+   "et_al": false,
+   "doi": "10.1177/08919887251348933",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40488351/"
+  },
+  {
+   "pmid": "40084665",
+   "titre": "Domestic violence in Lewy body dementia: A national study",
+   "revue": "Journal of Alzheimer's disease : JAD",
+   "date": "2025-03-14",
+   "auteurs": [
+    "Emmanuel Morain",
+    "Alexandra Fayel",
+    "Philippe De Linares",
+    "Julien Dumurgier",
+    "Emmanuel Cognat",
+    "Claire Paquet"
+   ],
+   "et_al": false,
+   "doi": "10.1177/13872877251325584",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/40084665/"
+  },
+  {
+   "pmid": "39739252",
+   "titre": "Brain 18FDG-PET pattern in cognitively impaired elderly patients with bipolar disorder",
+   "revue": "International journal of bipolar disorders",
+   "date": "2024-12-31",
+   "auteurs": [
+    "Nouredine Saleh",
+    "Capucine Blaise",
+    "Amina Daoudi",
+    "Matthieu Queneau",
+    "Karim Fard",
+    "Julien Dumurgier"
+   ],
+   "et_al": true,
+   "doi": "10.1186/s40345-024-00366-3",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/39739252/"
+  },
+  {
+   "pmid": "38830138",
+   "titre": "Association of Plasma Amyloid, P-Tau, GFAP, and NfL With CSF, Clinical, and Cognitive Features in Patients With Dementia With Lewy Bodies",
+   "revue": "Neurology",
+   "date": "2024-06-03",
+   "auteurs": [
+    "Katharina Bolsewig",
+    "Annemartijn A J M van Unnik",
+    "Elena R Blujdea",
+    "Maria C Gonzalez",
+    "Nicholas J Ashton",
+    "Dag Aarsland"
+   ],
+   "et_al": true,
+   "doi": "10.1212/WNL.0000000000209418",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/38830138/"
+  },
+  {
+   "pmid": "37508955",
+   "titre": "A Confirmatory and an Exploratory Factor Analysis of the Cohen-Mansfield Agitation Inventory (CMAI) in a European Case Series of Patients with Dementia: Results from the RECage Study",
+   "revue": "Brain sciences",
+   "date": "2023-07-29",
+   "auteurs": [
+    "Bruno Mario Cesana",
+    "Eleni Poptsi",
+    "Magda Tsolaki",
+    "Sverre Bergh",
+    "Alfonso Ciccone",
+    "Emmanuel Cognat"
+   ],
+   "et_al": true,
+   "doi": "10.3390/brainsci13071025",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/37508955/"
+  },
+  {
+   "pmid": "37208788",
+   "titre": "Response to the Comment on \"Plasma Leptin Is Associated With Amyloid CSF Biomarkers and Alzheimer's Disease Diagnosis in Cognitively Impaired Patients\"",
+   "revue": "The journals of gerontology. Series A, Biological sciences and medical sciences",
+   "date": "2023-05-19",
+   "auteurs": [
+    "Matthieu Lilamand",
+    "Elodie Bouaziz-Amar",
+    "Julien Dumurgier",
+    "Emmanuel Cognat",
+    "Claire Hourregue",
+    "François Mouton-Liger"
+   ],
+   "et_al": true,
+   "doi": "10.1093/gerona/glad094",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/37208788/"
+  },
+  {
+   "pmid": "36976436",
+   "titre": "Lumbar puncture training with healthcare simulation improves self-confidence and practical skills of French medical residents in geriatrics",
+   "revue": "European geriatric medicine",
+   "date": "2023-03-28",
+   "auteurs": [
+    "Matthieu Lilamand",
+    "Agathe Vrillon",
+    "Laurent Gonzales-Marabal",
+    "Louise Sindzingre",
+    "Karl Götze",
+    "Jacques Boddaert"
+   ],
+   "et_al": true,
+   "doi": "10.1007/s41999-023-00769-y",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/36976436/"
+  },
+  {
+   "pmid": "36441007",
+   "titre": "Plasma Leptin Is Associated With Amyloid CSF Biomarkers and Alzheimer's Disease Diagnosis in Cognitively Impaired Patients",
+   "revue": "The journals of gerontology. Series A, Biological sciences and medical sciences",
+   "date": "2022-11-28",
+   "auteurs": [
+    "Matthieu Lilamand",
+    "Elodie Bouaziz-Amar",
+    "Julien Dumurgier",
+    "Emmanuel Cognat",
+    "Claire Hourregue",
+    "François Mouton-Liger"
+   ],
+   "et_al": true,
+   "doi": "10.1093/gerona/glac234",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/36441007/"
+  },
+  {
+   "pmid": "36362275",
+   "titre": "Cerebrospinal Fluid Alpha-Synuclein Improves the Differentiation between Dementia with Lewy Bodies and Alzheimer's Disease in Clinical Practice",
+   "revue": "International journal of molecular sciences",
+   "date": "2022-11-11",
+   "auteurs": [
+    "Matthieu Lilamand",
+    "Josué Clery",
+    "Agathe Vrillon",
+    "François Mouton-Liger",
+    "Emmanuel Cognat",
+    "Sinead Gaubert"
+   ],
+   "et_al": true,
+   "doi": "10.3390/ijms232113488",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/36362275/"
+  },
+  {
+   "pmid": "35970577",
+   "titre": "A Pragmatic, Data-Driven Method to Determine Cutoffs for CSF Biomarkers of Alzheimer Disease Based on Validation Against PET Imaging",
+   "revue": "Neurology",
+   "date": "2022-08-15",
+   "auteurs": [
+    "Julien Dumurgier",
+    "Séverine Sabia",
+    "Henrik Zetterberg",
+    "Charlotte E Teunissen",
+    "Bernard Hanseeuw",
+    "Adelina Orellana"
+   ],
+   "et_al": true,
+   "doi": "10.1212/WNL.0000000000200735",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/35970577/"
+  },
+  {
+   "pmid": "34834535",
+   "titre": "Characteristics of Bipolar Patients with Cognitive Impairment of Suspected Neurodegenerative Origin: A Multicenter Cohort",
+   "revue": "Journal of personalized medicine",
+   "date": "2021-11-27",
+   "auteurs": [
+    "Esteban Munoz Musat",
+    "Emeline Marlinge",
+    "Mélanie Leroy",
+    "Emilie Olié",
+    "Eloi Magnin",
+    "Florence Lebert"
+   ],
+   "et_al": true,
+   "doi": "10.3390/jpm11111183",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/34834535/"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="13 221.46 1527.58 289.56">
+  <!-- Architectural accents registered to the original courtyard drawing. -->
+  <defs>
+    <g id="court-sculptures" stroke-width=".75" stroke-linejoin="round" stroke-linecap="round">
+      <g fill="#f2c4cf" fill-opacity=".12">
+        <path d="M1 29 Q3 23 3.5 17 Q2 14 4 10 L3 8 Q3.5 6 6 5.5 L8.8 6 Q11 7 11 11 L9.4 15 Q10 19 10.7 23 L10 29 Q6 30 1 29Z"/>
+        <ellipse cx="7" cy="3.3" rx="2.1" ry="2.8" transform="rotate(-9 7 3.3)"/>
+        <path d="M11 29 Q12 23 11.6 18 L12 13 Q11 12 11 10 L12.2 7 Q14 5.3 16.4 6 Q19 6.5 19.5 11 L20 16 L18.6 17 Q18 22 20 29 Q15 30 11 29Z"/>
+        <ellipse cx="15.3" cy="3.5" rx="2" ry="2.65" transform="rotate(8 15.3 3.5)"/>
+      </g>
+      <path d="M4.6 9 Q4.8 12 8.6 11 L11.6 10 M9 7 Q8.7 9 7 10 M8.7 14 Q5.6 18 4 26 M8 18 L7 28 M13 8 Q13.4 11 17.8 13 L19 12 M17 15 Q14.6 19 13.4 26 M17 18 L17.7 28 M0 30 H21 V32 H0Z" fill="none"/>
+    </g>
+  </defs>
+  <g fill="none" stroke="#f2c4cf" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Paired stone figures frame the carved tablet above the portico. -->
+    <g opacity=".56">
+      <use href="#court-sculptures" transform="translate(712 325)"/>
+      <use href="#court-sculptures" transform="translate(834 325) scale(-1 1)"/>
+      <path d="M737 353.5 Q772 354.6 809 353 M739 355.2 Q772 356.3 807 354.8" stroke-width=".7"/>
+    </g>
+    <g fill="#fbf6ef" stroke="none" opacity=".54" text-anchor="middle" font-family="Georgia, serif">
+      <text x="773" y="338.5" font-size="5.8" letter-spacing=".8">FACULTÉ DE</text>
+      <text x="773" y="348" font-size="8" letter-spacing=".7">PHARMACIE</text>
+    </g>
+    <!-- Clock, Ionic volutes and the doorway occupy the centre of the existing bays. -->
+    <g stroke="#fbf6ef" opacity=".58">
+      <ellipse cx="771" cy="399.1" rx="7.6" ry="4.65" fill="#fbf6ef" fill-opacity=".15" stroke-width=".8"/>
+      <path d="M771 395.2v.8 M777.4 399.1h-.9 M771 403v-.8 M764.5 399.1h.9 M767.7 397.6l3.3 1.5 2.2-2.7" stroke-width=".9"/>
+    </g>
+    <g opacity=".43" stroke-width=".85">
+      <path id="court-capital" d="M707 382 q.3-2.4 2.6-1.6 q1.5.8.4 2 q-1 .9-1.6-.3 M710 380.9h5 M715 382 q-.2-2.4 2.1-1.6 q1.7.7.7 2 q-1 .9-1.7-.2"/>
+      <use href="#court-capital" x="22.5"/>
+      <use href="#court-capital" x="94"/>
+      <use href="#court-capital" x="119"/>
+    </g>
+    <g opacity=".46" stroke-width="1.15">
+      <path d="M749 502 V469 Q750 461 770 460 Q791 461 792 469 V502Z" fill="#2a0c18" fill-opacity=".48"/>
+      <path d="M752 502 V469 Q769 458 789 469 V502 M752 470H789 M770.5 470V502"/>
+      <path d="M755 474h12v17h-12z M774 474h12v17h-12z M755 494h12v6h-12z M774 494h12v6h-12z M744 505h54" stroke-width=".8"/>
+    </g>
+    <!-- Narrow joints follow the pitch of the zinc roof on either side of the dormer. -->
+    <path d="M667 288l-5 23 M683 287l-5 24 M698 286l-5 24 M714 285l-4 25 M840 284l3 25 M855 285l3 25 M870 286l4 24 M885 287l4 24" opacity=".18" stroke-width=".85"/>
+  </g>
+</svg>

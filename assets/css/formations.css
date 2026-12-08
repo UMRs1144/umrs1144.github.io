@@ -1,0 +1,183 @@
+/* Formations : en-tête, Faculté, études de pharmacie, recherche précoce, licences, masters, écoles doctorales.
+   Les couleurs viennent des variables de style.css ; --surface n'existe qu'en mode sombre, d'où le repli sur --bg. */
+
+/* En-tête : sommaire de la page en pastilles */
+.formation-hero .eyebrow, .faculte-grid .eyebrow { color: var(--accent); font-size: .78rem; margin-bottom: .5rem; }
+.formation-jump { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.4rem; }
+.formation-jump a {
+  display: inline-flex; align-items: center; min-height: 40px;
+  padding: .35rem .85rem; border: 1px solid var(--line); border-radius: 2rem;
+  background: var(--surface, var(--bg)); color: var(--accent);
+  font-size: .88rem; font-weight: 600; text-decoration: none;
+}
+.formation-jump a:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* Sections : rythme vertical et ancrage sous l'en-tête collant */
+.formation-section { scroll-margin-top: 5rem; }
+.formation-section h2, .formation-faculte h2 { margin-top: 0; }
+.formation-head { max-width: 74ch; margin-bottom: 1.8rem; }
+.formation-head p:last-child { color: var(--ink-soft); margin-bottom: 0; }
+.formation-head .eyebrow { margin-bottom: .45rem; }
+.formation-sub { font: 600 clamp(1.15rem, 2vw, 1.35rem)/1.25 var(--serif); margin: 2.4rem 0 1rem; }
+#candidature, #tutoriels { scroll-margin-top: 5rem; }
+
+/* La Faculté : texte et chiffres clés */
+.formation-faculte { border-bottom: 1px solid var(--line); }
+.faculte-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.faculte-grid p { color: var(--ink-soft); max-width: 68ch; }
+.formation-source { font-size: .82rem; color: var(--muted) !important; margin: 0; }
+.faculte-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.faculte-facts div { background: var(--surface, var(--bg)); padding: 1.1rem 1.15rem; }
+.faculte-facts dt { font: 600 clamp(1.45rem, 2.6vw, 1.85rem)/1.1 var(--serif); color: var(--navy); }
+.faculte-facts dt::after { content: ""; display: inline-block; width: .22em; height: .22em; margin-left: .1em; border-radius: 50%; background: var(--dot); }
+.faculte-facts dd { margin: .35rem 0 0; font-size: .86rem; line-height: 1.4; color: var(--ink-soft); }
+
+/* Cursus de pharmacie : frise horizontale, verticale sur mobile */
+.cursus { --dot-size: 2.1rem; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; counter-reset: etape; position: relative; }
+.cursus::before { content: ""; position: absolute; top: calc(var(--dot-size) / 2); left: 1rem; right: 1rem; height: 2px; background: linear-gradient(90deg, var(--brand-rose), var(--accent)); }
+.cursus li { position: relative; counter-increment: etape; padding-top: calc(var(--dot-size) + .9rem); }
+.cursus li::before {
+  content: counter(etape); position: absolute; top: 0; left: 0;
+  display: grid; place-items: center; width: var(--dot-size); height: var(--dot-size);
+  border-radius: 50%; background: var(--accent); color: var(--bg);
+  font-weight: 700; font-size: .9rem; box-shadow: 0 0 0 5px var(--bg);
+}
+.cursus-year { display: block; font-size: .82rem; font-weight: 700; letter-spacing: .02em; color: var(--accent); }
+.cursus h3 { margin: .2rem 0 .45rem; font-size: 1.02rem; }
+.cursus p { margin: 0; font-size: .9rem; line-height: 1.55; color: var(--ink-soft); }
+
+/* Parcours d'orientation professionnelle */
+.pop-grid, .research-grid, .degree-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.pop-card, .research-card, .degree-card {
+  display: flex; flex-direction: column; min-width: 0;
+  padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface, var(--bg));
+}
+.pop-card { border-top: 3px solid var(--accent); }
+.pop-card h4 { margin: 0 0 .5rem; font: 600 1.08rem/1.3 var(--serif); }
+.pop-card p, .research-card p, .degree-card p { margin: 0 0 .7rem; font-size: .92rem; line-height: 1.55; color: var(--ink-soft); }
+
+.pop-length, .research-fact { margin: auto 0 0 !important; padding-top: .8rem; border-top: 1px solid var(--line); font-size: .86rem !important; color: var(--muted) !important; }
+.pop-length strong, .research-fact strong { font: 600 1.25rem/1 var(--serif); color: var(--navy); margin-right: .15rem; }
+.research-fact + .research-more { margin-top: .7rem; }
+
+/* Liens officiels en bas de section */
+.formation-links { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 1.5rem 0 0; font-size: .92rem; }
+.formation-links a, .research-more, .degree-more { font-weight: 600; text-decoration: none; }
+.formation-links a::after, .research-more::after, .degree-more::after { content: " \2197"; font-weight: 400; }
+.formation-links a:hover, .research-more:hover, .degree-more:hover { text-decoration: underline; }
+
+/* Recherche pendant les études */
+.research-tag { align-self: flex-start; margin-bottom: .6rem; padding: .15rem .6rem; border-radius: 2rem; background: var(--accent-soft); color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .03em; }
+.research-card h3, .degree-card h3 { margin: 0 0 .5rem; font: 600 1.12rem/1.3 var(--serif); }
+.pir-list { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.pir-list li { padding: .2rem .6rem; border: 1px solid var(--line); border-radius: 2rem; font-size: .78rem; color: var(--ink-soft); }
+.research-more, .degree-more { margin-top: auto; padding-top: .3rem; font-size: .9rem; }
+
+/* Licences */
+.degree-card .degree-parcours { font-size: .84rem; font-weight: 600; color: var(--navy); }
+.degree-links { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.degree-links a { display: block; padding: .5rem 0; border-top: 1px solid var(--line); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.degree-links li:first-child a { border-top: 0; }
+.degree-links a::after { content: " \2197"; font-weight: 400; }
+.degree-links a:hover { text-decoration: underline; }
+
+/* Masters mis en avant et écoles doctorales : cartes-liens de style.css */
+.master-featured, .ed-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.ed-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.master-featured a, .ed-list a { height: 100%; padding-block: 1rem; }
+.link-note { display: block; margin-top: .45rem; color: var(--ink-soft); font-size: .9rem; font-weight: 400; line-height: 1.5; }
+.master-level, .ed-num {
+  display: inline-block; margin-right: .5rem; padding: .05rem .45rem; border-radius: .35rem;
+  background: var(--accent-soft); color: var(--accent); font-size: .74rem; font-weight: 700; letter-spacing: .04em; vertical-align: .1em;
+}
+
+/* Toute l'offre de master */
+.mention-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); gap: 1.1rem; align-items: start; }
+.mention { padding: 1.15rem 1.3rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface, var(--bg)); }
+.mention h4 { margin: 0 0 .7rem; font: 600 1.05rem/1.3 var(--serif); }
+.mention h4 a { color: var(--navy); text-decoration: none; }
+.mention h4 a::after { content: " \2197"; font-family: var(--font); font-weight: 400; color: var(--accent); }
+.mention h4 a:hover { text-decoration: underline; }
+.mention-level { margin: .8rem 0 .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mention ul { list-style: none; margin: 0; padding: 0; }
+.mention li a { display: block; padding: .38rem 0; border-top: 1px solid var(--line); font-size: .89rem; line-height: 1.4; text-decoration: none; }
+.mention li a:hover { text-decoration: underline; }
+
+/* Candidature */
+.formation-tail { padding-top: clamp(1rem, 3vw, 2rem); }
+
+@media (max-width: 1100px) {
+  .cursus { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 1.6rem; }
+  .cursus::before { display: none; }
+  .mention-grid { display: block; columns: 2; column-gap: 1.1rem; }
+  .mention { break-inside: avoid; margin-bottom: 1.1rem; }
+}
+@media (max-width: 860px) {
+  .faculte-grid, .pop-grid, .research-grid, .degree-grid, .ed-list { grid-template-columns: 1fr; }
+  .formation-hero .hero-illu { display: none; }
+}
+@media (max-width: 680px) {
+  .cursus { grid-template-columns: 1fr; row-gap: .85rem; }
+  .cursus li:not(:last-child) { border-block-end: 1px solid var(--line); }
+  .cursus li { padding: 0 0 1.3rem calc(var(--dot-size) + 1rem); }
+  .master-featured { grid-template-columns: 1fr; }
+  .mention-grid { columns: 1; }
+  .faculte-facts dd { font-size: .8rem; }
+}
+.formation-apply {
+  padding: clamp(1.05rem, 4vw, 2.5rem);
+  border-radius: .75rem;
+  background: var(--bg-soft);
+}
+.formation-apply h2 { margin-top: 0; }
+.formation-apply > p { max-width: 76ch; }
+.formation-apply details.fold { background: var(--bg); }
+.formation-apply summary { gap: 1rem; }
+.formation-apply .fold-body { overflow-wrap: anywhere; }
+.dossier-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.25rem;
+}
+.dossier-fields label { display: grid; align-content: start; gap: .35rem; font-weight: 600; min-width: 0; }
+.dossier-wide { grid-column: 1 / -1; }
+.dossier-fields .dossier-contact { margin: 0; color: var(--ink-soft); font-size: .92rem; }
+.dossier-fields :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid var(--muted);
+  border-radius: .55rem;
+  padding: .6rem;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--bg);
+}
+.dossier-fields textarea { resize: vertical; }
+.formation-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  max-width: 100%;
+  padding: .75rem 1.05rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.formation-button .section-icon { margin: 0; }
+.formation-button:disabled { opacity: .7; cursor: default; }
+@media (max-width: 480px) {
+  .formation-button { width: 100%; }
+}
+.formation-button:hover:enabled { background: var(--brand-deep); }
+#dossier-status:empty { margin: 0; }
+#dossier-result { border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
