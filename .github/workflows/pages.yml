@@ -1,7 +1,10 @@
-# Publie le site sur GitHub Pages à chaque modification de la branche main,
-# et chaque jour à 5 h 17 (UTC) pour rafraîchir les flux PubMed des équipes.
-# Avant la publication : images et PDF manquants récupérés depuis archive.org,
-# puis flux PubMed téléchargés (en cas d'échec, la version précédente est conservée).
+# Publie le site sur GitHub Pages :
+# - à chaque modification de la branche main : publication rapide (PubMed et ORCID actualisés, environ 40 s) ;
+#   les généalogies AcademicTree déjà en ligne sont reprises telles quelles ;
+# - chaque jour à 5 h 17 (UTC) ou avec le bouton « Run workflow » : publication complète, avec AcademicTree
+#   et theses.fr, qui prennent plusieurs minutes.
+# Une modification de l'intranet seul ne republie pas le site (voir intranet.yml).
+# Images et PDF manquants récupérés depuis archive.org. Si un service ne répond pas, ses données précédentes restent.
 # Deux étapes séparées (préparation puis publication), comme dans le modèle officiel de GitHub.
 # Remarque : GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans commit ;
 # un commit (même minime) ou un lancement manuel (onglet Actions) les réactive.
@@ -10,6 +13,7 @@ name: Publier le site
 on:
   push:
     branches: [main]
+    paths-ignore: ["services/intranet/**", ".github/workflows/intranet.yml"]
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
@@ -42,17 +46,22 @@ jobs:
       - name: Actualiser les bibliographies publiques ORCID
         run: python3 scripts/fetch_orcid.py
         continue-on-error: true
-      - name: Actualiser les généalogies AcademicTree
+      # Sans cette reprise, les arbres trouvés la nuit disparaîtraient du site : un échec arrête la publication.
+      - name: Reprendre les généalogies déjà en ligne
         run: |
-          previous="$RUNNER_TEMP/academic-tree-live.json"
-          if git fetch --depth 1 origin ovh && git cat-file -e FETCH_HEAD:assets/data/academic-tree-live.json; then
-            git show FETCH_HEAD:assets/data/academic-tree-live.json > "$previous"
-          fi
-          python3 scripts/fetch_academic_tree.py --previous-live "$previous"
+          git fetch --depth 1 origin ovh
+          git show FETCH_HEAD:assets/data/academic-tree-live.json > "$RUNNER_TEMP/academic-tree-live.json"
+          git show FETCH_HEAD:assets/data/academic-tree.json > "$RUNNER_TEMP/academic-tree.json"
+          cp "$RUNNER_TEMP/academic-tree.json" assets/data/academic-tree.json
+          python3 scripts/fetch_academic_tree.py --restore-only --previous-live "$RUNNER_TEMP/academic-tree-live.json"
+      - name: Actualiser les généalogies AcademicTree
+        if: github.event_name != 'push'
+        run: python3 scripts/fetch_academic_tree.py
         continue-on-error: true
       # theses.fr ne répond pas aux serveurs de GitHub (constaté le 30/11/2026) : l'étape échoue sans gravité
       # et le fichier assets/data/theses-unite.json du dépôt est conservé (mise à jour depuis un ordinateur).
       - name: Mettre à jour le registre des thèses (theses.fr)
+        if: github.event_name != 'push'
         run: python3 scripts/fetch_theses.py
         continue-on-error: true
       # Régénère les pages à partir de content/ (modifications faites dans /admin).
