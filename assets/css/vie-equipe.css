@@ -2,3 +2,33 @@
 umrs-vie-equipe, umrs-fil-public { display:block; }
 .fil-pret > :is(.ve-agenda, .ve-actus, [data-repli]) { display:none; }
 .actu-calendrier [data-actu="prochain"] { margin-top:.75rem; }
+
+/* L’annuaire accompagne le texte de présentation. Le fil et les publications
+   occupent leur propre rangée sur toute la largeur de la page d’équipe. */
+.team-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "corps" "actualites" "annuaire";
+  gap: clamp(1.5rem, 3vw, 3rem);
+}
+.team-layout > .team-body { grid-area: corps; }
+.team-layout > .team-updates { grid-area: actualites; }
+.team-layout > .aside-card { grid-area: annuaire; min-width: 0; }
+.team-layout > .prose { min-width: 0; max-width: none; overflow-wrap: anywhere; }
+.team-layout :is(.team-body > p, .axe > p, .axe > ul, .team-updates > p) { max-width: 78ch; }
+.team-updates .ve-section { margin-top: 0; }
+.team-layout .people-groups { --card: 10rem; gap: 1rem clamp(1rem, 2vw, 2rem); }
+.team-layout .people-group .team-members-sub { white-space: normal; }
+.team-layout .people-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card)), 1fr)); }
+.team-layout .person-card-topic { display: block; overflow: visible; }
+.team-layout .person-card { min-width: 0; }
+.team-layout .team-updates .pubfeed:has(.pubfeed-list) { min-height: 0; }
+@media (min-width: 68rem) {
+  .team-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 23%, 18rem);
+    grid-template-areas: "corps annuaire" "actualites actualites";
+  }
+  .team-updates .pubfeed-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+}
+@media (max-width: 36rem) {
+  .team-layout .people-groups { --card: 8rem; }
+}
