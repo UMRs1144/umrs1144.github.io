@@ -32,3 +32,8 @@ umrs-vie-equipe, umrs-fil-public { display:block; }
 @media (max-width: 36rem) {
   .team-layout .people-groups { --card: 8rem; }
 }
+
+@media screen and (max-width: 620px) {
+  .actu-unite .actu-edition h3 { font-size: 1.2rem; }
+  .actu-journal { gap: .45rem; padding: .75rem; }
+}

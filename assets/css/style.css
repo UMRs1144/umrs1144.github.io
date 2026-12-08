@@ -975,8 +975,8 @@ html.js .featured-abstract.is-open { max-height: none; overflow: visible; paddin
 @media (max-width: 620px) {
   /* Accueil : l'emblème n'occupe plus tout un écran de téléphone */
   .home .hero .tutelles { display: none; }
-  .hero-grid { gap: 1.6rem; }
-  .hero-figure { width: min(60%, 220px); transform: translateY(-14px); }
+  .hero-grid { gap: .75rem; }
+  .hero-figure { width: clamp(6.5rem, 29vw, 9.5rem); margin: 0; }
   /* Annuaire : cartes plus compactes */
   .members { gap: .55rem; }
   .member { padding: .8rem .9rem; gap: .2rem .85rem; }
@@ -1271,3 +1271,47 @@ details.fold { background: var(--surface); }
   background: white;
 }
 .team-title:has(.team-eyebrow.t5) .team-logo img { object-fit: contain; }
+
+/* Sur téléphone, privilégier la place du contenu et conserver des commandes tactiles. */
+@media screen and (max-width: 620px) {
+  body { line-height: 1.5; }
+  .container, .container-wide { width: calc(100% - 2rem); }
+  h1 { font-size: clamp(1.55rem, 6.5vw, 1.85rem); line-height: 1.16; }
+  h2 { font-size: 1.3rem; }
+  h3 { font-size: 1.08rem; }
+
+  .header-inner { min-height: 3.5rem; gap: .6rem; }
+  .brand { gap: .5rem; }
+  .brand-mark { width: 2.4rem; }
+  .brand-text strong { font-size: 1.05rem; }
+  .nav-toggle, .btn-reserve { min-width: 44px; min-height: 44px; }
+  .btn-reserve { justify-content: center; }
+
+  .hero { padding-block: 1.5rem 1rem; }
+  .hero p.lead, .page-hero p { font-size: 1rem; }
+  .btn-row { gap: .45rem; margin-top: 1rem; }
+  .btn { min-height: 44px; font-size: .875rem; padding: .45rem .8rem; }
+  .page-hero { padding-block: 1.4rem; }
+  section.block { padding-block: 1.65rem; }
+  .section-head { margin-bottom: 1rem; gap: .5rem 1rem; }
+  .home .section-head h2 { font-size: 1.55rem; }
+  .statement { padding-block: 1rem; }
+  .statement-text { font-size: 1.05rem; line-height: 1.45; }
+  .home-tools > .container { gap: .55rem; padding-block: .75rem; }
+  .home .pub-title { font-size: 1.05rem; }
+  .grid, .info-strip, .team-features { gap: .85rem; }
+  .card:not(.news-card), .news-card .body { padding: 1rem; }
+  .info .ico { width: 2.25rem; height: 2.25rem; }
+
+  .tf-media { height: clamp(6.5rem, 29vw, 9rem); }
+  .tf-badge { width: 2.25rem; height: 2.25rem; left: .85rem; bottom: -.875rem; font-size: 1.15rem; }
+  .tf-body { padding: 1.3rem .9rem .85rem; gap: .35rem; }
+  .tf-title { font-size: 1.05rem; }
+  .tf-foot { flex-wrap: wrap; gap: .25rem .75rem; padding-top: .5rem; }
+
+  .team-banner .carousel-slide picture { height: clamp(9rem, 38vw, 12rem); }
+  .team-hero-text { padding-block: 1rem; }
+  .team-title { margin-top: .6rem; gap: .55rem; }
+  .team-title .team-logo { width: 4rem; height: 4rem; }
+  .team-title:has(.team-eyebrow.t5) .team-logo { width: 4.25rem; height: auto; }
+}
