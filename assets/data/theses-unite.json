@@ -1,6 +1,6 @@
 {
  "source": "theses.fr (ABES)",
- "mis_a_jour": "2026-12-04T09:06Z",
+ "mis_a_jour": "2026-12-08T16:16Z",
  "theses": [
   {
    "id": "s448448",
@@ -18,6 +18,23 @@
    ],
    "etablissement": "Université Paris Cité",
    "url": "https://theses.fr/s448448"
+  },
+  {
+   "id": "s447038",
+   "prenom": "Chloe",
+   "nom": "Dugast",
+   "statut": "en cours",
+   "inscription": "2026-11-10",
+   "soutenance": "",
+   "titre": "Intelligence artificielle et robotique sociale dans les soins à domicile : co-conception, déploiement et évaluation multidimensionnelle de cas d'usage auprès des patients, des aidants et des professionnels",
+   "directeurs": [
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s447038"
   },
   {
    "id": "s447025",
@@ -187,6 +204,27 @@
    ],
    "etablissement": "Université Paris Cité",
    "url": "https://theses.fr/2026UNIP5031"
+  },
+  {
+   "id": "s357985",
+   "prenom": "Lauriane",
+   "nom": "Blavette",
+   "statut": "en cours",
+   "inscription": "2023-01-06",
+   "soutenance": "2026-05-06",
+   "titre": "Robots sociaux et d'assistance en hôpital gériatrique : étude multidimensionnelle de l'acceptabilité, de l'utilisabilité et des conditions organisationnelles, éthiques et sociales liées à leur implémentation",
+   "directeurs": [
+    {
+     "prenom": "Anne-sophie",
+     "nom": "Rigaud"
+    },
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s357985"
   },
   {
    "id": "2026UNIP5016",
@@ -380,6 +418,27 @@
    "url": "https://theses.fr/2025UNIP5016"
   },
   {
+   "id": "s410770",
+   "prenom": "Sebastien",
+   "nom": "Da cunha",
+   "statut": "en cours",
+   "inscription": "2025-01-24",
+   "soutenance": "",
+   "titre": "Implémentation et évaluation multidimensionnelle de l’impact des robots Mirokaï en milieu hospitalier : impacts cliniques et enjeux éthiques",
+   "directeurs": [
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    },
+    {
+     "prenom": "Anne-sophie",
+     "nom": "Rigaud"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s410770"
+  },
+  {
    "id": "s410264",
    "prenom": "Diane",
    "nom": "Guyot",
@@ -437,6 +496,27 @@
    ],
    "etablissement": "Université Paris Cité",
    "url": "https://theses.fr/2024UNIP5298"
+  },
+  {
+   "id": "s406739",
+   "prenom": "Jeanne",
+   "nom": "Cattoni",
+   "statut": "en cours",
+   "inscription": "2024-11-27",
+   "soutenance": "",
+   "titre": "ANITA : Développement d’interfaces adaptatives pour des services numériques accessibles et inclusifs pour les personnes âgées",
+   "directeurs": [
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    },
+    {
+     "prenom": "Mohamed",
+     "nom": "Chetouani"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s406739"
   },
   {
    "id": "2024UNIP5193",
@@ -1032,6 +1112,23 @@
    ],
    "etablissement": "Université Paris Cité",
    "url": "https://theses.fr/2021UNIP5025"
+  },
+  {
+   "id": "s253535",
+   "prenom": "Matthieu",
+   "nom": "Piccoli",
+   "statut": "en cours",
+   "inscription": "2020-09-27",
+   "soutenance": "",
+   "titre": "Le syndrome de Diogène chez les personnes âgées de plus de 60 ans : problématiques éthiques et perspectives face à une séance unique d'une tâche de tri en réalité virtuelle",
+   "directeurs": [
+    {
+     "prenom": "Anne-sophie",
+     "nom": "Rigaud"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s253535"
   },
   {
    "id": "2020UNIP5001",
