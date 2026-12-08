@@ -15,8 +15,10 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=665e7e011c">
-<link rel="stylesheet" href="assets/css/agenda.css?v=2">
-<script type="module" src="assets/js/agenda.js?v=b25d4eed6f"></script>
+<link rel="stylesheet" href="assets/css/fil-actualites.css?v=c4c7aa963c">
+<link rel="stylesheet" href="assets/css/vie-equipe.css?v=38138f9f8e">
+<script defer src="assets/js/fil-actualites.js?v=3e703c10fc"></script>
+<script defer src="assets/js/vie-equipe.js?v=7940894f0f"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -165,27 +167,51 @@
 <section class="block">
   <div class="container">
     <div class="section-head"><div><p class="eyebrow">Vie de l'unité</p><h2>Actualités</h2></div><a href="actualites.html">Toutes les actualités →</a></div>
-<!-- agenda:debut -->
-<section class="defense-agenda" hidden aria-label="Agenda scientifique">
-      <div class="agenda-calendar" aria-hidden="true">
-        <div class="agenda-month" data-agenda="month"></div>
-        <div class="agenda-grid agenda-week"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-        <div class="agenda-grid" data-agenda="days"></div>
+<!-- fil:modele:debut -->
+<template id="modele-fil-actualites">
+    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
+      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
+        <div class="actu-mois">
+          <button type="button" data-actu="mois-avant" aria-label="Mois précédent"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <strong data-actu="mois"></strong>
+          <button type="button" data-actu="mois-apres" aria-label="Mois suivant"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="actu-semaine" aria-hidden="true">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="actu-jours" data-actu="jours"></div>
       </div>
-      <div>
-        <article class="agenda-bubble" data-agenda="bubble">
-          <div class="agenda-folio" aria-hidden="true"><b data-agenda="folio"></b><span data-agenda="shortmonth"></span></div>
-          <time data-agenda="when"></time><h3 data-agenda="name"></h3>
-          <p data-agenda="topic"></p><small class="agenda-room" data-agenda="room"></small>
-        </article>
-        <div class="agenda-controls" data-agenda="controls">
-          <small data-agenda="count"></small><button type="button" data-agenda="prev" aria-label="Événement précédent">←</button>
-          <button type="button" data-agenda="pause">Pause</button>
-          <button type="button" data-agenda="next" aria-label="Événement suivant">→</button>
+      <div class="actu-journal">
+        <header class="actu-entete">
+          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
+          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
+        </header>
+        <div class="actu-corps">
+          <article class="actu-edition" data-actu="edition">
+            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
+            <h3 data-actu="titre"></h3>
+            <p data-actu="detail"></p>
+            <p class="actu-lieu" data-actu="lieu"></p>
+            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
+        </div>
+        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
+          <small data-actu="position"></small>
+          <button type="button" data-actu="precedent" aria-label="Actualité précédente"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
+          <button type="button" data-actu="suivant" aria-label="Actualité suivante"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
       </div>
+      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
+        <b>À suivre</b>
+        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
+      </div>
     </section>
-<!-- agenda:fin -->
+</template>
+<!-- fil:modele:fin -->
+<umrs-fil-public data-unite>
+<div data-repli>
     <!-- actualites:accueil:debut -->
 <div class="grid grid-3"><a class="card news-card" href="actualites.html#reunion-unite-novembre-2026" style="text-decoration:none;color:inherit">
   <div class="thumb placeholder">Vie de l’unité</div>
@@ -213,6 +239,8 @@
   </div>
 </a></div>
 <!-- actualites:accueil:fin -->
+</div>
+</umrs-fil-public>
   </div>
 </section>
 

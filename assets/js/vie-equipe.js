@@ -1,119 +1,100 @@
-/* Le contenu éditorial est déjà dans la page. Le calendrier et la lecture automatique
-   sont également initialisés quand l’aperçu de l’intranet remplace ce composant. */
-class VieEquipe extends HTMLElement {
-  connectedCallback() {
-    if (this.demarre) return;
-    this.demarre = true;
-    const bouton = (texte, nom, action) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = texte;
-      b.setAttribute('aria-label', nom);
-      b.addEventListener('click', action);
-      return b;
-    };
-    const zone = (nom, parent) => {
-      const el = document.createElement('div');
-      el.className = nom;
-      parent.append(el);
-      return el;
-    };
-    const format = (date, options) => date.toLocaleDateString('fr-FR', options);
-    const jourISO = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
-    const aujourd = new Date();
-    let mois = new Date(aujourd.getFullYear(), aujourd.getMonth(), 1);
-    let jour = '';
-    const agenda = this.querySelector('.ve-agenda');
-    const evenements = this.querySelector('[data-evenements]');
-    const dates = [...evenements.querySelectorAll('article')].map(article => ({article, date: article.querySelector('time').dateTime}));
-    for (const t of this.querySelectorAll('time')) {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(t.dateTime)) t.textContent = format(new Date(t.dateTime + 'T12:00'), {day:'numeric', month:'long', year:'numeric'});
-    }
-    const calendrier = zone('ve-calendrier', agenda);
-    agenda.insertBefore(calendrier, evenements);
-    const barre = zone('ve-mois', calendrier);
-    const titre = document.createElement('strong');
-    titre.setAttribute('aria-live', 'polite');
-    const tourner = pas => { mois.setMonth(mois.getMonth() + pas); jour = ''; rendre(); };
-    barre.append(bouton('‹', 'Mois précédent', () => tourner(-1)), titre, bouton('›', 'Mois suivant', () => tourner(1)));
-    const grille = zone('ve-grille', calendrier);
-    const vide = document.createElement('p');
-    vide.textContent = 'Aucun événement annoncé ce mois-ci.';
-    evenements.append(vide);
-    const prochain = dates.find(e => e.date >= jourISO(aujourd));
-    const aller = bouton('Prochain événement', 'Afficher le prochain événement', () => {
-      mois = new Date(prochain.date.slice(0, 7) + '-01T12:00');
-      jour = prochain.date;
-      rendre();
-      grille.querySelector('[aria-pressed="true"]')?.focus();
-    });
-    calendrier.append(aller);
-    function rendre() {
-      const prefixe = jourISO(mois).slice(0, 7);
-      titre.textContent = format(mois, {month:'long', year:'numeric'});
-      aller.hidden = !prochain || prochain.date.startsWith(prefixe);
-      grille.replaceChildren();
-      for (const nom of ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di']) {
-        const el = document.createElement('small');
-        el.textContent = nom;
-        grille.append(el);
-      }
-      const total = new Date(mois.getFullYear(), mois.getMonth() + 1, 0).getDate();
-      for (let n = 1; n <= total; n++) {
-        const date = prefixe + '-' + String(n).padStart(2, '0');
-        const presents = dates.filter(e => e.date === date);
-        let el;
-        if (presents.length) {
-          el = bouton(n, format(new Date(date + 'T12:00'), {day:'numeric',month:'long'}) + ' · ' + presents.map(e => e.article.querySelector('h3').textContent).join(', '), () => {
-            jour = jour === date ? '' : date;
-            rendre();
-            grille.querySelector('[data-date="' + date + '"]').focus();
-          });
-          el.dataset.date = date;
-          el.setAttribute('aria-pressed', String(jour === date));
-        } else {
-          el = document.createElement('span');
-          el.textContent = n;
-        }
-        if (n === 1) el.style.gridColumnStart = String((mois.getDay() + 6) % 7 + 1);
-        if (date === jourISO(aujourd)) el.setAttribute('aria-current', 'date');
-        grille.append(el);
-      }
-      for (const e of dates) e.article.hidden = jour ? e.date !== jour : !e.date.startsWith(prefixe);
-      vide.hidden = dates.some(e => !e.article.hidden);
-    }
-    rendre();
+/* Le site et Drupal partagent le même rendu. Seules les sources éditoriales changent. */
+(() => {
+  'use strict';
+  const formatJour = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit'});
+  const formatHeure = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'});
 
-    const fil = this.querySelector('[data-actualites]');
-    const actus = [...fil.querySelectorAll('article')];
-    if (actus.length < 2) return;
-    let index = 0;
-    const mouvement = matchMedia('(prefers-reduced-motion: reduce)');
-    let pause = mouvement.matches;
-    const controles = zone('ve-commandes', this.querySelector('.ve-actus'));
-    const compteur = document.createElement('span');
-    const lecture = bouton('', '', () => { pause = !pause; afficher(0); });
-    const avancer = pas => { pause = true; afficher(pas); };
-    controles.append(compteur, bouton('←', 'Actualité précédente', () => avancer(-1)), lecture, bouton('→', 'Actualité suivante', () => avancer(1)));
-    function afficher(pas) {
-      index = (index + pas + actus.length) % actus.length;
-      actus.forEach((article, i) => { article.hidden = i !== index; });
-      compteur.textContent = (index + 1) + ' / ' + actus.length;
-      lecture.textContent = pause ? 'Reprendre' : 'Pause';
-      lecture.setAttribute('aria-label', pause ? 'Reprendre le défilement' : 'Mettre le défilement en pause');
-      fil.setAttribute('aria-live', pause ? 'polite' : 'off');
-    }
-    afficher(0);
-    this.changerMouvement = () => { pause = mouvement.matches; afficher(0); };
-    mouvement.addEventListener('change', this.changerMouvement);
-    this.minuteur = setInterval(() => {
-      if (!pause && !document.hidden && !fil.parentElement.matches(':hover, :focus-within')) afficher(1);
-    }, 9000);
+  function lireArticle(article, type) {
+    const jour = article.querySelector('time').dateTime;
+    const titre = article.querySelector('h3').textContent;
+    const details = article.querySelector('small');
+    const lien = article.matches('a') ? article : article.querySelector('a');
+    return {
+      id: lien?.href || [jour, details?.dataset.heure, titre].join('|'),
+      jour, titre, type,
+      texte: article.querySelector('p')?.textContent || '',
+      lieu: details?.dataset.lieu || '', heureLocale: details?.dataset.heure || '',
+      url: lien?.href, lien: type === 'Publication' ? 'Lire sur PubMed' : 'Lire l’actualité',
+    };
   }
 
-  disconnectedCallback() {
-    clearInterval(this.minuteur);
-    if (this.changerMouvement) matchMedia('(prefers-reduced-motion: reduce)').removeEventListener('change', this.changerMouvement);
+  function evenementPublic([date, titre, texte, lieu]) {
+    const horaire = Date.parse(date);
+    const these = titre.startsWith('Soutenance de ');
+    return {id: date + '|' + titre, jour: date.slice(0, 10), horaire, titre, texte, lieu,
+      type: these ? 'Soutenance' : 'Agenda', url: new URL(these ? 'theses.html' : 'actualites.html', document.baseURI).href,
+      lien: these ? 'Voir les thèses' : 'Voir les actualités'};
   }
-}
-customElements.define('umrs-vie-equipe', VieEquipe);
+
+  function preparer(actualites, evenements, publications, maintenant) {
+    const jour = formatJour.format(maintenant);
+    const heure = formatHeure.format(maintenant);
+    const nouvelles = actualites.filter(a => a.jour <= jour);
+    const prochains = evenements.filter(a => a.horaire ? a.horaire > maintenant :
+      (a.jour > jour || (a.jour === jour && (!a.heureLocale || a.heureLocale >= heure))));
+    const unique = items => [...new Map(items.map(a => [a.id, a])).values()];
+    const fil = [];
+    for (let i = 0; i < Math.max(prochains.length, nouvelles.length); i++) {
+      if (prochains[i]) fil.push(prochains[i]);
+      if (nouvelles[i]) fil.push(nouvelles[i]);
+    }
+    const sujets = unique(fil);
+    const complement = sujets.length < 2 ? publications.filter(a => a.jour <= jour) : [];
+    const calendrier = unique([...evenements, ...nouvelles, ...complement]).sort((a, b) =>
+      a.jour.localeCompare(b.jour) || (a.heureLocale || '').localeCompare(b.heureLocale || ''));
+    // Rafraîchit les dates locales même si le visiteur laisse la page ouverte.
+    const revision = Math.min(maintenant - maintenant % 60000 + 60000, ...prochains.filter(a => a.horaire).map(a => a.horaire));
+    return {jour, revision, fil: unique([...sujets, ...complement]), calendrier, prochain: prochains[0]};
+  }
+
+  class FilPublic extends HTMLElement {
+    connectedCallback() {
+      // Les fragments de l’aperçu sont insérés avec leurs enfants déjà présents.
+      this.chargement = new AbortController();
+      this.afficher(this.chargement.signal);
+    }
+    async afficher(signal) {
+      const unite = this.hasAttribute('data-unite');
+      const modele = document.querySelector('#modele-fil-actualites');
+      if (!modele || !window.UMRSFilActualites) return;
+      const articles = (racine, selecteur, type) =>
+        [...racine.querySelectorAll(selecteur)].map(article => lireArticle(article, type));
+      const actualites = articles(this, unite ? '.news-card' : '[data-actualites] article', 'Actualité');
+      let evenements = articles(this, '[data-evenements] article', 'Agenda');
+      if (unite) {
+        try {
+          const {events} = await import('./agenda-data.js?v=2');
+          evenements = events.map(evenementPublic).sort((a, b) => a.horaire - b.horaire);
+        } catch { /* Le fil des nouvelles reste accessible si l’agenda est indisponible. */ }
+      }
+      if (signal.aborted) return;
+      const supplement = document.querySelector('#fil-publications');
+      const publications = !unite && supplement ? articles(supplement.content, 'article', 'Publication') : [];
+      const panneau = modele.content.firstElementChild.cloneNode(true);
+      if (!unite) {
+        const prochain = document.createElement('button');
+        prochain.type = 'button';
+        prochain.dataset.actu = 'prochain';
+        prochain.className = 'actu-toutes';
+        prochain.textContent = 'Prochain événement';
+        prochain.hidden = true;
+        panneau.querySelector('.actu-calendrier').append(prochain);
+      }
+      const nom = unite ? 'de l’unité' : 'de l’équipe';
+      panneau.querySelector('.actu-entete h2').lastChild.textContent = 'Actualités ' + nom;
+      panneau.querySelector('.actu-calendrier').setAttribute('aria-label', 'Calendrier ' + nom);
+      panneau.dataset.vide = 'Aucune actualité publiée pour le moment';
+      this.prepend(panneau);
+      this.arreter = window.UMRSFilActualites.installer(panneau, instant => preparer(actualites, evenements, publications, instant));
+      this.classList.add('fil-pret');
+    }
+    disconnectedCallback() {
+      this.chargement.abort();
+      this.arreter?.();
+      this.querySelector('.actu-unite')?.remove();
+      this.classList.remove('fil-pret');
+    }
+  }
+  customElements.define('umrs-fil-public', FilPublic);
+  customElements.define('umrs-vie-equipe', class extends FilPublic {});
+})();

@@ -15,8 +15,10 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=665e7e011c">
-<link rel="stylesheet" href="assets/css/vie-equipe.css?v=5d7d3724fe">
-<script defer src="assets/js/vie-equipe.js?v=991fc0ec4f"></script>
+<link rel="stylesheet" href="assets/css/fil-actualites.css?v=c4c7aa963c">
+<link rel="stylesheet" href="assets/css/vie-equipe.css?v=38138f9f8e">
+<script defer src="assets/js/fil-actualites.js?v=3e703c10fc"></script>
+<script defer src="assets/js/vie-equipe.js?v=7940894f0f"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -111,6 +113,52 @@
 <nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul><li><a href="#vie-equipe"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>Vie de l’équipe</a></li><li><a href="#presentation"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg>Présentation</a></li><li><a href="#axes"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#network"/></svg>Axes de recherche</a></li><li><a href="#membres"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Membres</a></li><li><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications récentes</a></li><li><a href="#formation"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg>Formation</a></li><li><a href="#publications-phares"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#feature"/></svg>Publications phares</a></li></ul></div></nav>
 <!-- equipe-3:onglets:fin -->
 <div class="container ve-section" id="vie-equipe">
+<!-- fil:modele:debut -->
+<template id="modele-fil-actualites">
+    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
+      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
+        <div class="actu-mois">
+          <button type="button" data-actu="mois-avant" aria-label="Mois précédent"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <strong data-actu="mois"></strong>
+          <button type="button" data-actu="mois-apres" aria-label="Mois suivant"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="actu-semaine" aria-hidden="true">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="actu-jours" data-actu="jours"></div>
+      </div>
+      <div class="actu-journal">
+        <header class="actu-entete">
+          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
+          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
+        </header>
+        <div class="actu-corps">
+          <article class="actu-edition" data-actu="edition">
+            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
+            <h3 data-actu="titre"></h3>
+            <p data-actu="detail"></p>
+            <p class="actu-lieu" data-actu="lieu"></p>
+            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
+        </div>
+        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
+          <small data-actu="position"></small>
+          <button type="button" data-actu="precedent" aria-label="Actualité précédente"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
+          <button type="button" data-actu="suivant" aria-label="Actualité suivante"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
+        <b>À suivre</b>
+        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
+      </div>
+    </section>
+</template>
+<!-- fil:modele:fin -->
+<!-- equipe-3:fil-publications:debut -->
+<template id="fil-publications"><article><time datetime="2026-11-27"></time><h3>Evaluation of the M444/Solanidine Metabolic Ratio for CYP2D6 Activity Assessment: Comparison With Dextromethorphan Phenotyping</h3><p>Fundamental &amp; clinical pharmacology</p><a href="https://pubmed.ncbi.nlm.nih.gov/43099891/">Lire sur PubMed</a></article><article><time datetime="2026-09-21"></time><h3>Simpson Grading and Risk of Recurrence in 4074 Meningioma Patients With Gross Total Resection</h3><p>Neurosurgery</p><a href="https://pubmed.ncbi.nlm.nih.gov/42765693/">Lire sur PubMed</a></article><article><time datetime="2026-08-28"></time><h3>Variation in meningioma recurrence risk estimates across observational cohorts: the influence of calendar time, WHO classifications, geographical settings, and healthcare systems</h3><p>Journal of neuro-oncology</p><a href="https://pubmed.ncbi.nlm.nih.gov/42663731/">Lire sur PubMed</a></article></template>
+<!-- equipe-3:fil-publications:fin -->
 <!-- equipe-3:vie:debut -->
 <umrs-vie-equipe><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements></div></section><section class="ve-actus"><h2>Actualités de l’équipe</h2><div data-actualites><p>Aucune actualité publiée pour le moment.</p></div></section></umrs-vie-equipe>
 <!-- equipe-3:vie:fin -->
