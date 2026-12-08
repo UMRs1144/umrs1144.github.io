@@ -1,0 +1,62 @@
+# Intranet (Drupal) : construit le code à partir de services/intranet/, l'installe dans une base d'essai,
+# puis l'enregistre sur la branche « intranet », que l'hébergement OVHcloud suit (https://intranet.umrs1144.fr/).
+# Chaque nuit, les correctifs de sécurité de Drupal sont repris de la même façon.
+# Aucun contenu, compte ni mot de passe ne passe par GitHub : ils restent sur l'hébergement.
+name: Mettre à jour l'intranet
+
+on:
+  push:
+    branches: [main]
+    paths: ["services/intranet/**", ".github/workflows/intranet.yml"]
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intranet
+  cancel-in-progress: false
+
+jobs:
+  intranet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reprendre la version en ligne
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin intranet; then
+            git worktree add -B intranet ../intranet FETCH_HEAD
+          else
+            git worktree add --detach ../intranet
+            cd ../intranet
+            git checkout --orphan intranet
+            git rm -rfq .
+          fi
+      - name: Construire
+        run: bash services/intranet/construire.sh ../intranet
+      - name: Essayer l'installation
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "create database essai character set utf8mb4"
+          cp -a ../intranet ../essai
+          cd ../essai
+          rm -f .git
+          php vendor/bin/drush.php site:install umrs1144 --locale=fr --db-url=mysql://root:root@127.0.0.1/essai --account-mail=essai@example.org -y
+          php -S 127.0.0.1:8090 .ht.router.php > ../serveur.log 2>&1 &
+          sleep 3
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/user/login)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/documents)" = 403
+      - name: Enregistrer sur la branche intranet
+        run: |
+          cd ../intranet
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement."
+          else
+            git commit -qm "Intranet du $(date -u +'%d/%m/%Y') (Drupal $(php -r 'include "core/lib/Drupal.php"; echo Drupal::VERSION;'))"
+            git push origin intranet
+          fi
