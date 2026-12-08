@@ -52,6 +52,8 @@ jobs:
       # en ligne reste dans son état précédent. Le message d'erreur est dans le journal.
       - name: Générer les pages à partir des contenus
         run: python3 scripts/build_site.py
+      - name: Désigner umrs1144.fr comme adresse officielle
+        run: find . -name '*.html' -exec sed -i '/rel="canonical"/s|//umrs1144.github.io/|//umrs1144.fr/|' {} +
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
