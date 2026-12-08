@@ -50,6 +50,8 @@ jobs:
           sleep 3
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/user/login)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/documents)" = 403
+          # Taille non annoncée, sinon chaque page attend 5 secondes sur OVHcloud (voir Umrs1144ServiceProvider.php).
+          test "$(curl -s -o /dev/null -D - http://127.0.0.1:8090/user/login | grep -ci '^content-length:')" = 0
           # Salons : fermés aux visiteurs, en lecture comme en écriture.
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/discussion)" = 403
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8090/discussion/messages?salon=1')" = 403
