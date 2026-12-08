@@ -19,12 +19,13 @@
 }
 .eq-titre { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 260px; }
 .eq-titre h1 { margin: 0; font: 650 1.05rem/1.25 metropolis, sans-serif; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-titre > div { min-width: 0; }   /* le nom long de l'équipe se tronque au lieu de passer sous les onglets */
 .eq-surtitre { margin: 0 0 1px; font: 650 .7rem/1.2 metropolis, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--secondaire); }
 .eq-pastille {
   flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
   font: 700 1.15rem/1 Georgia, serif; color: #fff; background: linear-gradient(150deg, var(--team), color-mix(in srgb, var(--team) 60%, #000));
 }
-.eq-onglets { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f4ece8; }
+.eq-onglets { flex: none; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #f4ece8; }
 .eq-onglets button {
   border: 0; background: transparent; color: var(--secondaire); font: 600 .88rem/1 metropolis, sans-serif;
   padding: 9px 14px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: background .15s, color .15s;
@@ -286,3 +287,30 @@ small.eq-aide { margin: 0; display: block; }
   .eq-onglets { width: 100%; }
   .eq-onglets button { flex: 1; justify-content: center; padding-inline: 8px; }
 }
+
+/* Actualités de l'équipe */
+.eq-membres-haut > .eq-aide { flex: 1; margin: 0; align-self: center; }
+.eq-actus { display: grid; gap: 8px; }
+.eq-actu {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px; text-align: left; cursor: pointer;
+  border: 1px solid #eadfe0; border-radius: 14px; background: #fff; font: inherit; color: inherit;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.eq-actu:hover { border-color: #d4bcc2; box-shadow: 0 6px 16px rgba(52, 23, 34, .08); transform: translateY(-1px); }
+.eq-actu:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eq-actu-image {
+  flex: none; width: 96px; aspect-ratio: 16 / 10; border-radius: 9px; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(135deg, #5e0f27, #8a1538); color: #fff; font: 700 .6rem/1.2 metropolis, sans-serif; text-align: center; padding: 0;
+}
+.eq-actu-image span { padding: 4px; }
+.eq-actu-image img { width: 100%; height: 100%; object-fit: cover; }
+.eq-actu-texte { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.eq-actu-texte small { color: var(--secondaire); font-size: .74rem; letter-spacing: .02em; }
+.eq-actu-texte strong { font-weight: 600; font-size: .92rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.eq-vide { margin: 0; padding: 26px 20px; text-align: center; color: var(--secondaire); font-size: .88rem; line-height: 1.5; border: 1px dashed #dcc9ce; border-radius: 14px; background: #fffdfb; }
+details.eq-plie > summary { display: flex; align-items: baseline; gap: 6px; cursor: pointer; list-style: none; }
+details.eq-plie > summary::-webkit-details-marker { display: none; }
+details.eq-plie > summary::after { content: "+"; margin-left: auto; color: var(--secondaire); font-size: 1.2rem; line-height: 1; }
+details.eq-plie[open] > summary { margin-bottom: 10px; }
+details.eq-plie[open] > summary::after { content: "−"; }
+details.eq-plie > summary small { color: var(--secondaire); font-size: .78rem; }

@@ -54,6 +54,15 @@ final class Equipe extends ControllerBase {
   /** Champs simples de la fiche d'équipe => longueur maximale (axes, diaporama, listes : traités à part). */
   const CHAMPS_EQUIPE = ['titre' => 220, 'resume' => 700, 'presentation' => 10000, 'illustration' => 200, 'logo' => 200];
 
+  /** Rubriques des actualités proposées aux équipes (filtres de la page Actualités du site). */
+  const CATEGORIES_ACTU = ['Vie de l’unité', 'Congrès scientifiques', 'Publications et médias', 'Annonce', 'Hommage'];
+
+  /** Champs texte d'une actualité => [longueur maximale, une seule ligne]. */
+  const CHAMPS_ACTU = [
+    'titre' => [200, TRUE], 'titre_en' => [200, TRUE], 'resume_en' => [400, TRUE], 'auteurs' => [300, TRUE],
+    'alt' => [200, TRUE], 'resume' => [400, TRUE], 'corps' => [15000, FALSE],
+  ];
+
   const IMAGE_MAX = 4 * 1024 * 1024;
 
   // ------------------------------------------------------------------------------------------------ Droits
@@ -117,6 +126,7 @@ final class Equipe extends ControllerBase {
           'categories' => self::CATEGORIES,
           'roles' => self::ROLES,
           'grades' => self::GRADES,
+          'categoriesActu' => self::CATEGORIES_ACTU,
         ]],
       ],
     ];
@@ -134,7 +144,14 @@ final class Equipe extends ControllerBase {
       $commit = Depot::tete();
       $equipes = Depot::dossier($commit, 'content/equipes');
       $membres = Depot::dossier($commit, 'content/membres');
+      $actualites = Depot::dossier($commit, 'content/actualites');
       $chemins = ["content/equipes/equipe-$num.json" => $equipes["equipe-$num.json"] ?? ''];
+      // Toutes les actualités : l'aperçu montre la page Actualités entière ; seules celles de l'équipe sont modifiables.
+      foreach ($actualites as $nom => $empreinte) {
+        if (str_ends_with($nom, '.json')) {
+          $chemins['content/actualites/' . $nom] = $empreinte;
+        }
+      }
       foreach ($membres as $nom => $empreinte) {
         if (str_ends_with($nom, '.json')) {
           $chemins['content/membres/' . $nom] = $empreinte;
@@ -154,7 +171,13 @@ final class Equipe extends ControllerBase {
     }
     $equipeMembres = [];
     $annuaire = [];
+    $actus = [];
     foreach ($fiches as $chemin => $fiche) {
+      if (str_starts_with($chemin, 'content/actualites/')) {
+        $actus[] = ['id' => basename($chemin, '.json'), 'sha' => $chemins[$chemin], 'fiche' => $fiche,
+          'modifiable' => (string) ($fiche['equipe'] ?? '') === (string) $num];
+        continue;
+      }
       if (!str_starts_with($chemin, 'content/membres/')) {
         continue;
       }
@@ -170,13 +193,14 @@ final class Equipe extends ControllerBase {
       'membres' => $equipeMembres,
       'annuaire' => $annuaire,
       'portraits' => array_map(fn($n) => 'assets/img/portraits/' . $n, $portraits),
+      'actualites' => $actus,
     ], 200, ['Cache-Control' => 'no-store']);
   }
 
   /** Page publique servie à l'aperçu : pages d'équipe et de membre, et le jeu d'icônes du site (intégré à l'aperçu). */
   public function page(Request $requete): Response {
     $chemin = (string) $requete->query->get('chemin', '');
-    if (!preg_match('#^((equipe-[1-9]|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
+    if (!preg_match('#^((equipe-[1-9]|actualites|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
       return new Response('', 404);
     }
     $html = Depot::pagePublique($chemin);
@@ -205,6 +229,7 @@ final class Equipe extends ControllerBase {
    *   equipe : {sha, fiche} ou null si inchangée ;
    *   membres : [{id, sha, fiche}] modifiés (id vide et sha vide pour un nouveau membre) ;
    *   retirer : [{id, sha}] ;
+   *   actualites : [{id, sha, fiche}] modifiées (id et sha vides pour une nouvelle) ; retirer_actualites : [{id, sha}] ;
    *   images : {clé « nouvelle:xxxx » => JPEG en base64}, clés utilisées à la place des chemins dans les fiches.
    */
   public function publier(Request $requete, $num): JsonResponse {
@@ -478,8 +503,145 @@ final class Equipe extends ControllerBase {
         }
       }
     }
+    $this->preparerActualites($num, $corps, $commit, $image, $ecrire, $supprimer, $attendus, $resume);
     // Une image envoyée mais plus utilisée n'est pas enregistrée.
     return [$ecrire, $images, $supprimer, $attendus, $resume];
+  }
+
+  /**
+   * Actualités de l'équipe : création, modification, retrait. Une actualité de l'unité ou d'une autre équipe est
+   * refusée. Le HTML déjà présent dans un texte (références mises en forme par l'administrateur) peut être gardé
+   * ou supprimé, jamais ajouté.
+   */
+  private function preparerActualites(int $num, array $corps, string $commit, callable $image, array &$ecrire, array &$supprimer, array &$attendus, array &$resume): void {
+    $modifiees = array_slice((array) ($corps['actualites'] ?? []), 0, 50);
+    $retirees = array_slice((array) ($corps['retirer_actualites'] ?? []), 0, 50);
+    if (!$modifiees && !$retirees) {
+      return;
+    }
+    $liste = Depot::dossier($commit, 'content/actualites');
+    $lire = [];
+    foreach (array_merge($modifiees, $retirees) as $a) {
+      $id = (string) ($a['id'] ?? '');
+      if ($id !== '') {
+        if (!preg_match('/^[a-z0-9-]{1,100}$/', $id) || !isset($liste["$id.json"])) {
+          throw new \InvalidArgumentException("Actualité « $id » introuvable.");
+        }
+        $lire["content/actualites/$id.json"] = $liste["$id.json"];
+      }
+    }
+    $actuelles = $lire ? Depot::lireJson($commit, $lire) : [];
+    $verifier = function (string $id, $sha) use ($actuelles, $liste, $num): array {
+      $fiche = $actuelles["content/actualites/$id.json"] ?? NULL;
+      if (!$fiche || (string) ($fiche['equipe'] ?? '') !== (string) $num) {
+        throw new \InvalidArgumentException("L’actualité « $id » n’est pas celle de l’équipe $num : elle se modifie avec l’administrateur du site.");
+      }
+      if ((string) $sha !== $liste["$id.json"]) {
+        throw new ConflitException("content/actualites/$id.json");
+      }
+      return $fiche;
+    };
+    $pris = array_map(fn($n) => basename($n, '.json'), array_keys($liste));
+
+    foreach ($modifiees as $a) {
+      $id = (string) ($a['id'] ?? '');
+      $actuelle = $id !== '' ? $verifier($id, $a['sha'] ?? '')
+        : ['titre' => '', 'date' => '', 'categorie' => '', 'equipe' => (string) $num, 'auteurs' => '', 'image' => '', 'alt' => '', 'resume' => '', 'evenement' => FALSE, 'corps' => ''];
+      $f = (array) ($a['fiche'] ?? []);
+      $nouvelle = $actuelle;
+      $nom = 'Actualité « ' . mb_substr(trim((string) ($f['titre'] ?? $actuelle['titre'] ?? '')), 0, 60) . ' »';
+      foreach (self::CHAMPS_ACTU as $champ => [$max, $ligne]) {
+        if (array_key_exists($champ, $f)) {
+          preg_match_all('/<[^>]*>/', (string) ($actuelle[$champ] ?? ''), $balises);
+          $nouvelle[$champ] = self::texte($f[$champ], $max, "$nom : $champ", $ligne, $balises[0]);
+        }
+      }
+      if (array_key_exists('date', $f)) {
+        $nouvelle['date'] = trim((string) $f['date']);
+      }
+      if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) ($nouvelle['date'] ?? ''), $d) || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])) {
+        throw new \InvalidArgumentException("$nom : date manquante ou invalide.");
+      }
+      if (array_key_exists('categorie', $f)) {
+        $categorie = trim((string) $f['categorie']);
+        // Une rubrique ancienne reste acceptée telle quelle ; sinon, une des rubriques proposées.
+        if (!in_array($categorie, self::CATEGORIES_ACTU, TRUE) && $categorie !== (string) ($actuelle['categorie'] ?? '')) {
+          throw new \InvalidArgumentException("$nom : rubrique inconnue.");
+        }
+        $nouvelle['categorie'] = $categorie;
+      }
+      if (array_key_exists('evenement', $f)) {
+        $nouvelle['evenement'] = !empty($f['evenement']);
+      }
+      $nouvelle['equipe'] = (string) $num;
+      if (trim((string) ($nouvelle['titre'] ?? '')) === '' || trim((string) ($nouvelle['categorie'] ?? '')) === '') {
+        throw new \InvalidArgumentException("$nom : le titre et la rubrique sont obligatoires.");
+      }
+      if (trim((string) ($nouvelle['corps'] ?? '')) === '' && trim((string) ($nouvelle['resume'] ?? '')) === '') {
+        throw new \InvalidArgumentException("$nom : écrivez au moins quelques lignes de texte.");
+      }
+      // Version anglaise : les deux champs vont ensemble (l'accueil anglais n'affiche que les actualités complètes).
+      $en = [trim((string) ($nouvelle['titre_en'] ?? '')), trim((string) ($nouvelle['resume_en'] ?? ''))];
+      if (($en[0] === '') !== ($en[1] === '')) {
+        throw new \InvalidArgumentException("$nom : version anglaise, le titre et le résumé vont ensemble.");
+      }
+      if ($en[0] === '') {
+        unset($nouvelle['titre_en'], $nouvelle['resume_en']);
+      }
+      if ($id === '') {
+        $id = self::identifiantActu($nouvelle, $pris);
+        $pris[] = $id;
+      }
+      if (array_key_exists('image', $f)) {
+        $nouvelle['image'] = $image($f['image'], array_filter([$actuelle['image'] ?? '']), 'assets/img/actualites', $id, "$nom : image");
+      }
+      if (($nouvelle['image'] ?? '') === '') {
+        $nouvelle['alt'] = '';
+      }
+      elseif (trim((string) ($nouvelle['alt'] ?? '')) === '') {
+        $nouvelle['alt'] = $nouvelle['titre'];                // usage du site : le titre décrit l'image
+      }
+      $titre = trim((string) $nouvelle['titre']);
+      if (!isset($actuelles["content/actualites/$id.json"])) {
+        $attendus["content/actualites/$id.json"] = '';
+        $ecrire["content/actualites/$id.json"] = self::json($nouvelle);
+        $resume[] = "nouvelle actualité : $titre";
+      }
+      elseif (self::json($nouvelle) !== self::json($actuelle)) {
+        $attendus["content/actualites/$id.json"] = $liste["$id.json"];
+        $ecrire["content/actualites/$id.json"] = self::json($nouvelle);
+        $resume[] = "actualité : $titre";
+      }
+    }
+    foreach ($retirees as $a) {
+      $id = (string) ($a['id'] ?? '');
+      $fiche = $verifier($id, $a['sha'] ?? '');
+      if (isset($ecrire["content/actualites/$id.json"])) {
+        unset($ecrire["content/actualites/$id.json"]);
+      }
+      $supprimer[] = "content/actualites/$id.json";
+      $attendus["content/actualites/$id.json"] = $liste["$id.json"];
+      $resume[] = 'actualité retirée : ' . trim((string) ($fiche['titre'] ?? $id));
+    }
+  }
+
+  /** Identifiant d'une nouvelle actualité : début du titre et année (ex. seminaire-equipe-1-2026), unique. */
+  private static function identifiantActu(array $fiche, array $pris): string {
+    $base = \Drupal::transliteration()->transliterate((string) $fiche['titre'], 'fr');
+    $base = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($base)), '-') ?: 'actualite';
+    if (strlen($base) > 60) {
+      $base = substr($base, 0, 60);
+      $base = str_contains($base, '-') ? substr($base, 0, strrpos($base, '-')) : $base;
+    }
+    $annee = substr((string) $fiche['date'], 0, 4);
+    if (!str_ends_with($base, "-$annee")) {
+      $base .= "-$annee";
+    }
+    $id = $base;
+    for ($i = 2; in_array($id, $pris, TRUE); $i++) {
+      $id = "$base-$i";
+    }
+    return $id;
   }
 
   // ------------------------------------------------------------------------------------------------ Outils
@@ -487,8 +649,9 @@ final class Equipe extends ControllerBase {
   /**
    * Texte vérifié : longueur, caractères de contrôle, pas de HTML ni de lien autre que http(s), mailto ou relatif.
    * $ligne : une seule ligne (les retours à la ligne sont remplacés par des espaces).
+   * $balisesPermises : balises HTML exactes déjà présentes dans le texte publié (gardées, jamais ajoutées).
    */
-  public static function texte($valeur, int $max, string $champ, bool $ligne = FALSE): string {
+  public static function texte($valeur, int $max, string $champ, bool $ligne = FALSE, array $balisesPermises = []): string {
     if (!is_scalar($valeur) && $valeur !== NULL) {
       throw new \InvalidArgumentException("$champ : valeur non reconnue.");
     }
@@ -500,7 +663,8 @@ final class Equipe extends ControllerBase {
     if (mb_strlen($t) > $max) {
       throw new \InvalidArgumentException("$champ : $max caractères au plus.");
     }
-    if (preg_match('/<\s*[A-Za-z\/!?]/', $t)) {
+    // $balisesPermises : balises déjà présentes dans le texte en ligne, qu'on peut garder telles quelles.
+    if (preg_match('/<\s*[A-Za-z\/!?]/', $balisesPermises ? str_replace($balisesPermises, '', $t) : $t)) {
       throw new \InvalidArgumentException("$champ : le HTML n’est pas accepté. Utilisez **gras**, *italique*, [texte](https://adresse) et les listes « - ».");
     }
     if (preg_match_all('/\]\(([^)\s]+)\)/', $t, $liens)) {
