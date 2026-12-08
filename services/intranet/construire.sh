@@ -21,5 +21,9 @@ COMPOSER_ROOT_VERSION=1.0.0 COMPOSER_ALLOW_SUPERUSER=1 composer update --no-dev 
 find . -mindepth 2 \( -name .git -o -name .gitignore \) -prune -exec rm -rf {} +
 rm -f INSTALL.txt README.md
 find core modules/contrib -type d -name tests -prune -exec rm -rf {} +
+# OVHcloud interdit l'accès direct au cache PHP (opcache.restrict_api) : sans cette condition, Drupal affiche
+# des avertissements qui bloquent l'installation et les mises à jour.
+sed -i "s/if (function_exists('opcache_invalidate')) {/if (function_exists('opcache_invalidate') \&\& !ini_get('opcache.restrict_api')) {/" core/lib/Drupal/Component/Utility/OpCodeCache.php
+grep -q "opcache.restrict_api" core/lib/Drupal/Component/Utility/OpCodeCache.php
 # Fichiers propres au serveur : jamais dans la branche, jamais touchés par une mise à jour.
 printf '/sites/default/settings.php\n/sites/default/files/\n' > .gitignore
