@@ -429,6 +429,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $s = self::presenter($ligne);
     $peut = [
       'ecrire' => $membre,
+      'notifications' => $membre && self::base()->schema()->fieldExists('umrs1144_membre', 'notifie'),
+      'abonne' => isset(self::adhesion((int) $ligne->id, (int) $compte->id())->notifie),
       'annoncer' => self::aAnnonces($ligne) && self::gere($ligne, $compte),
       'inviter' => $membre && $ligne->acces !== 'tous',
       'rejoindre' => !$membre && $ligne->acces === 'ouvert',
@@ -611,6 +613,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'reagir' => 'reagir',
       'creer' => 'creer',
       'modifier' => 'modifier',
+      'abonner' => 'notifications',
+      'desabonner' => 'notifications',
       'inviter' => 'inviter',
       'rejoindre' => 'rejoindre',
       'quitter' => 'quitter',
@@ -644,6 +648,25 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       throw new \DomainException('Salon introuvable.');
     }
     return $salon;
+  }
+
+  /** Préférence personnelle, liée à l’adhésion et supprimée quand on quitte le salon. */
+  private function notifications(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    $uid = (int) $this->currentUser()->id();
+    if (!self::adhesion((int) $salon->id, $uid)) {
+      throw new \DomainException('Rejoignez le salon pour recevoir ses notifications.');
+    }
+    $abonner = $requete->attributes->get('action') === 'abonner';
+    $maj = self::base()->update('umrs1144_membre')->condition('salon', $salon->id)->condition('uid', $uid);
+    if ($abonner) {
+      $maj->isNull('notifie')->fields(['notifie' => self::dernierMessage((int) $salon->id)]);
+    }
+    else {
+      $maj->fields(['notifie' => NULL]);
+    }
+    $maj->execute();
+    return [];
   }
 
   private function messageDemande(Request $requete): object {

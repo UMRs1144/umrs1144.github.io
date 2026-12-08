@@ -1,0 +1,29 @@
+{{ attach_library('umrs1144/documents') }}
+<div class="doc-bibliotheque annuaire">
+  {% if detail %}
+    {% set m = membres|first %}
+    <a href="{{ path('umrs1144.annuaire') }}">← Retour à l’annuaire</a>
+    <section class="doc-carte annuaire-fiche" aria-label="Fiche du membre">
+      <span class="annuaire-initiales" aria-hidden="true">{{ m.initiales }}</span>
+      {% if m.fonction %}<p>{{ m.fonction }}</p>{% endif %}
+      {% if m.equipe or m.site %}<p>{{ [m.equipe, m.site]|filter(v => v)|join(' · ') }}</p>{% endif %}
+      {% if m.url %}<p><a href="{{ m.url }}">Consulter la fiche sur le site de l’unité</a></p>{% endif %}
+      <h2>Salons en commun</h2>
+      {% if commun %}<ul>{% for id, nom in commun %}<li><a href="{{ path('umrs1144.salon', {salon: id}) }}">{{ nom }}</a></li>{% endfor %}</ul>
+      {% else %}<p>Vous ne partagez aucun salon avec ce membre.</p>{% endif %}
+    </section>
+  {% else %}
+    <div class="doc-outils"><form method="get" action="{{ path('umrs1144.annuaire') }}" role="search">
+      <label for="annuaire-q">Rechercher un membre de l’unité</label>
+      <div class="doc-saisie"><input id="annuaire-q" type="search" name="q" value="{{ recherche }}" maxlength="100" placeholder="Nom, prénom, fonction ou équipe"><button>Rechercher</button></div>
+    </form></div>
+    <div class="doc-bilan"><p>{{ total }} membre{{ total > 1 ? 's' }}{% if recherche %} pour « {{ recherche }} »{% endif %}</p>
+      {% if recherche %}<a href="{{ path('umrs1144.annuaire') }}">Effacer la recherche</a>{% endif %}</div>
+    {% if membres %}<ul class="doc-grille">{% for m in membres %}
+      <li><a class="annuaire-carte" href="{{ path('umrs1144.fiche', {uid: m.uid}) }}">
+        <span class="annuaire-initiales" aria-hidden="true">{{ m.initiales }}</span>
+        <span><strong>{{ m.nom }}</strong>{% if m.equipe or m.fonction %}<small>{{ [m.equipe, m.fonction]|filter(v => v)|join(' · ') }}</small>{% endif %}</span>
+      </a></li>{% endfor %}</ul>{{ pager }}
+    {% else %}<p class="doc-vide">Aucun membre trouvé. Essayez avec une partie du nom.</p>{% endif %}
+  {% endif %}
+</div>

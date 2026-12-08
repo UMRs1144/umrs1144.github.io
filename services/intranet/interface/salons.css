@@ -141,6 +141,8 @@
 .salons-liens em { margin-left: auto; padding: 2px 8px; border-radius: 10px; background: #fffaf7; color: #594952; font: 700 .72rem/1.5 metropolis, sans-serif; }
 .salons-diese { flex: none; display: inline-block; width: 18px; text-align: center; color: inherit; font: 500 1.2rem/1 metropolis, sans-serif; }
 .salons-gestion { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-top: 1px solid var(--filet); }
+.salons-gestion [aria-pressed="true"] { color: #681432; background: #f6e3e9; border-color: #c49daa; }
+.salons-gestion small { line-height: 1.45; }
 .salons-gestion .salons-lien { color: #744457; }
 
 .salons-scene { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--creme); outline: 0; }

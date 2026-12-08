@@ -256,6 +256,8 @@ function umrs1144_schema(): array {
         'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
         'role' => ['type' => 'varchar', 'length' => 8, 'not null' => TRUE, 'default' => 'membre'],
         'lu' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        // NULL : aucun courriel. Sinon, dernier identifiant déjà pris en compte.
+        'notifie' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
         'rejoint' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
       ],
       'primary key' => ['salon', 'uid'],
@@ -484,5 +486,13 @@ function umrs1144_update_11008() {
   $schema = \Drupal::database()->schema();
   if (!$schema->tableExists('umrs1144_delegue')) {
     $schema->createTable('umrs1144_delegue', umrs1144_schema()['umrs1144_delegue']);
+  }
+}
+
+/** Ajoute les abonnements facultatifs sans modifier les adhésions existantes. */
+function umrs1144_update_11009() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('umrs1144_membre', 'notifie')) {
+    $schema->addField('umrs1144_membre', 'notifie', umrs1144_schema()['umrs1144_membre']['fields']['notifie']);
   }
 }
