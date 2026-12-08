@@ -8,6 +8,7 @@ window.UMRSFilActualites = (() => {
   const dateLongue = new Intl.DateTimeFormat('fr-FR', {timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
   const moisLong = new Intl.DateTimeFormat('fr-FR', {timeZone: 'UTC', month: 'long', year: 'numeric'});
   const site = 'https://umrs1144.fr/';
+  const cadences = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
 
   /** Installe le calendrier et le ruban sur une page publique ou sur l’intranet. */
   function installer(racine, preparerEdition) {
@@ -18,6 +19,7 @@ window.UMRSFilActualites = (() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     let etat = preparerEdition(Date.now());
     let filtre = '', id = null, mois = etat.jour.slice(0, 7);
+    let moisCalcule = mois;
     let pause = media.matches, survol = false, lienActif = false;
     let minuterie, sortie, versionCalendrier = '', versionRuban = '', versionMesures = '', editionAffichee = '';
     let prochainTitre = Date.now() + ROTATION;
@@ -30,7 +32,7 @@ window.UMRSFilActualites = (() => {
     /** Le titre affiché et les sujets de mesure utilisent strictement le même rendu. */
     function remplirArticle(article, item) {
       const element = nom => article.querySelector('[data-actu="' + nom + '"]');
-      element('type').textContent = item?.type || 'Agenda';
+      element('type').textContent = [item?.type || 'Agenda', cadences[item?.recurrence?.frequence]].filter(Boolean).join(' · ');
       element('titre').textContent = item?.titre || (filtre ? 'Aucune actualité ce mois-ci' : (racine.dataset.vide || 'Aucune annonce récente'));
       for (const [nom, contenu] of [['detail', item?.texte], ['lieu', item?.lieu]]) {
         const paragraphe = element(nom);
@@ -148,13 +150,17 @@ window.UMRSFilActualites = (() => {
     }
 
     function afficher(animer = false) {
+      mois = filtre ? filtre.slice(0, 7) : etat.jour.slice(0, 7);
+      if (moisCalcule !== mois) {
+        etat = preparerEdition(Date.now(), mois);
+        moisCalcule = mois;
+      }
       dimensionner();
       const items = liste();
       let index = items.findIndex(item => item.id === id);
       if (index < 0) index = 0;
       const item = items[index];
       id = item?.id || null;
-      if (!filtre) mois = etat.jour.slice(0, 7);
       afficherCalendrier(item?.jour);
       const cle = item ? item.id + '|' + item.type : 'vide|' + filtre;
       if (editionAffichee !== cle) {
@@ -209,7 +215,8 @@ window.UMRSFilActualites = (() => {
     function reveiller() {
       const maintenant = Date.now();
       if (maintenant >= etat.revision || paris.format(maintenant) !== etat.jour) {
-        etat = preparerEdition(maintenant);
+        etat = preparerEdition(maintenant, filtre ? mois : undefined);
+        moisCalcule = filtre ? mois : etat.jour.slice(0, 7);
         afficher();
       }
       if (!gele() && maintenant >= prochainTitre) avancer(1);

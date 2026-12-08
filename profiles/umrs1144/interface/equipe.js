@@ -318,7 +318,7 @@ const RenduSite = (function () {
         + (n.evenement ? ' data-event' : '') + '>\n  ' + newsFigure(n, i > 0) + '\n  <div>\n'
         + '    <div class="meta"><span class="badge">' + esc(n.categorie) + '</span><time datetime="' + n.date + '">' + n.date_fr + '</time>'
         + (n.auteurs ? ' · ' + esc(n.auteurs) : '') + '</div>\n'
-        + '    <h2>' + esc(n.titre) + '</h2>\n' + n.corps_html + '\n  </div>\n</article>').join('');
+        + '    <h2>' + esc(n.titre) + '</h2>\n' + (horaireActu(n) ? '<p class="meta">' + horaireActu(n) + '</p>\n' : '') + n.corps_html + '\n  </div>\n</article>').join('');
     }
 
     /** news_filters() : pastilles de filtre (rubriques dans l'ordre d'apparition, équipes triées). */
@@ -368,9 +368,28 @@ const RenduSite = (function () {
     return t;
   }
 
+  /** Métadonnées de la série, identiques au rendu des fiches du site public. */
+  function attributsRecurrence(item) {
+    const regle = item.recurrence;
+    if (!regle?.frequence) return '';
+    const attributs = {frequence: regle.frequence, fin: regle.fin, heure: item.heure, lieu: item.lieu};
+    return Object.entries(attributs).filter(([, valeur]) => valeur)
+      .map(([nom, valeur]) => ' data-' + nom + '="' + esc(valeur) + '"').join('');
+  }
+
+  function horaireActu(item, details = true) {
+    if (!item.evenement) return '';
+    const regle = item.recurrence;
+    const frequences = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
+    let cadence = frequences[regle?.frequence] || '';
+    if (cadence && regle.fin) cadence += ' jusqu’au ' + regle.fin.split('-').reverse().join('/');
+    return (details ? [cadence, item.heure, item.lieu] : [cadence]).filter(Boolean).map(esc).join(' · ');
+  }
+
   function vieEquipe(t, news) {
-    const article = (item) => '<article><time datetime="' + esc(item.date || '') + '">' + esc(item.date || '') + '</time><h3>' + esc(item.titre || '') + '</h3>'
+    const article = (item) => '<article' + attributsRecurrence(item) + '><time datetime="' + esc(item.date || '') + '">' + esc(item.date || '') + '</time><h3>' + esc(item.titre || '') + '</h3>'
       + (item.heure || item.lieu ? '<small data-heure="' + esc(item.heure) + '" data-lieu="' + esc(item.lieu) + '">' + esc([item.heure, item.lieu].filter(Boolean).join(' · ')) + '</small>' : '')
+      + (horaireActu(item, false) ? '<span class="meta">' + horaireActu(item, false) + '</span>' : '')
       + (item.texte ? '<p>' + esc(item.texte) + '</p>' : '')
       + (item.id ? '<a href="actualites.html#' + esc(item.id) + '">Lire l’actualité</a>' : '') + '</article>';
     const actualites = news.filter(n => n.equipe === String(t.num)).map(n => ({...n, texte: n.resume}));
@@ -396,7 +415,8 @@ if (typeof module !== 'undefined') {
   const R = () => drupalSettings.umrsEquipe;
   const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
-  const CHAMPS_ACTU = ['titre', 'date', 'categorie', 'evenement', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
+  const CHAMPS_ACTU = ['titre', 'date', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
+  const FREQUENCES = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
   const copie = (x) => JSON.parse(JSON.stringify(x));
   const pareil = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
 
@@ -502,7 +522,8 @@ if (typeof module !== 'undefined') {
   /** Même forme pour l'origine et le brouillon d'une actualité (champs absents = vides). */
   function normaliserActu(f) {
     f = copie(f);
-    for (const k of CHAMPS_ACTU) if (k !== 'evenement') f[k] = f[k] ?? '';
+    for (const k of CHAMPS_ACTU) if (k !== 'evenement' && k !== 'recurrence') f[k] = f[k] ?? '';
+    f.recurrence = f.recurrence || null;
     f.evenement = !!f.evenement;
     return f;
   }
@@ -1054,10 +1075,15 @@ if (typeof module !== 'undefined') {
     return section;
   }
 
-  function choix(label, obj, cle, options, cible) {
+  function choix(label, obj, cle, options, cible, apres) {
     const id = 'eq-' + Math.random().toString(36).slice(2, 9);
     return h('div.eq-champ', {}, h('label', {for: id}, label),
-      h('select', {id, onchange: (ev) => { obj[cle] = ev.target.value || undefined; if (!ev.target.value) delete obj[cle]; change(cible); }},
+      h('select', {id, onchange: (ev) => {
+        if (ev.target.value) obj[cle] = ev.target.value;
+        else delete obj[cle];
+        if (apres) apres(ev.target.value);
+        change(cible);
+      }},
         options.map(([v, t]) => h('option', {value: v, selected: (obj[cle] || '') === v || undefined}, t))));
   }
 
@@ -1179,7 +1205,7 @@ if (typeof module !== 'undefined') {
       const src = sourceImage(a.image || '');
       return h('button.eq-actu', {type: 'button', onclick: () => ouvrirActu(a.id)},
         h('span.eq-actu-image', {}, src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: '', loading: 'lazy'}) : h('span', {}, a.categorie)),
-        h('span.eq-actu-texte', {}, h('small', {}, dateCourte(a.date) + ' · ' + a.categorie + (a.evenement ? ' · événement' : '')), h('strong', {}, a.titre || 'Sans titre')),
+        h('span.eq-actu-texte', {}, h('small', {}, [dateCourte(a.date), a.categorie, a.evenement ? (FREQUENCES[a.recurrence?.frequence] || 'Événement') : ''].filter(Boolean).join(' · ')), h('strong', {}, a.titre || 'Sans titre')),
         nouvelle ? h('em.eq-badge.eq-badge--nouveau', {}, 'Nouvelle') : modifiee ? h('em.eq-badge', {}, 'Modifiée') : null);
     });
     const retirees = [...S.actusRetirees].map((id) => h('li', {}, S.actus.get(id).titre,
@@ -1212,6 +1238,45 @@ if (typeof module !== 'undefined') {
     dessiner();
   }
 
+  /** Les champs de répétition restent attachés à une seule actualité, même après reprise du brouillon. */
+  function optionsEvenement(f, cible) {
+    const options = h('div');
+    function afficherOptions() {
+      options.replaceChildren();
+      if (!f.evenement) return;
+      const fin = h('div');
+      function afficherFin() {
+        fin.replaceChildren();
+        if (!f.recurrence?.frequence) return;
+        const limite = champ('Répéter jusqu’au', f.recurrence, 'fin', {type: 'date', cible, facultatif: true,
+          aide: 'Cette date est incluse. Laissez le champ vide pour poursuivre sans date de fin.',
+          apres: (v) => { if (!v) delete f.recurrence.fin; }});
+        fin.append(limite);
+        if (f.recurrence.frequence === 'mensuelle') {
+          fin.append(h('p.eq-aide', {}, 'La séance revient au même numéro de jour. Les mois sans ce jour sont sautés.'));
+        }
+      }
+      const frequence = choix('Répétition', {...f.recurrence}, 'frequence', [['', 'Une seule fois'], ...Object.entries(FREQUENCES)], cible, (valeur) => {
+        f.recurrence = valeur ? {...f.recurrence, frequence: valeur} : null;
+        afficherFin();
+      });
+      afficherFin();
+      options.append(h('div.eq-grille', {},
+        champ('Heure de Paris', f, 'heure', {type: 'time', cible, facultatif: true}),
+        champ('Lieu', f, 'lieu', {max: 180, cible, facultatif: true}),
+        frequence, fin));
+    }
+    afficherOptions();
+    return h('div', {},
+      h('label.eq-case', {}, h('input', {type: 'checkbox', checked: f.evenement, onchange: (ev) => {
+        f.evenement = ev.target.checked;
+        if (!f.evenement) { f.recurrence = null; f.heure = ''; f.lieu = ''; }
+        afficherOptions();
+        change(cible);
+      }}), 'Ajouter cet événement au calendrier'),
+      options);
+  }
+
   function vueActu(cle) {
     const f = actuDe(cle);
     if (!f) { S.actuOuverte = null; return vueActus(); }
@@ -1229,10 +1294,9 @@ if (typeof module !== 'undefined') {
       carte('L’essentiel', null, cible,
         champ('Titre', f, 'titre', {max: 200, cible, large: true, apres: (v) => { titre.textContent = v || 'Nouvelle actualité'; }}),
         h('div.eq-grille', {},
-          champ('Date', f, 'date', {type: 'date', cible, aide: 'Pour un événement : le jour où il a lieu.'}),
+          champ('Date', f, 'date', {type: 'date', cible, aide: 'Pour une série, choisissez la date de la première séance.'}),
           choix('Rubrique', f, 'categorie', rubriques.map((c) => [c, c]), cible)),
-        h('label.eq-case', {}, h('input', {type: 'checkbox', checked: f.evenement, onchange: (ev) => { f.evenement = ev.target.checked; change(cible); }}),
-          'C’est un événement (séminaire, congrès, soutenance) : il apparaît aussi dans l’agenda du site.'),
+        optionsEvenement(f, cible),
         champ('Auteurs ou contact', f, 'auteurs', {max: 300, cible, facultatif: true, placeholder: 'Équipe ' + R().num + ', Prénom Nom…'})),
       carte('Image', null, cible,
         h('div.eq-ligne.eq-ligne--images', {},
@@ -1255,8 +1319,11 @@ if (typeof module !== 'undefined') {
   }
 
   function confirmerRetraitActu(id) {
+    const message = S.origActus.get(id).fiche.recurrence || S.actus.get(id).recurrence
+      ? 'L’actualité et toutes ses séances disparaîtront du site à la publication. Vous pourrez annuler jusque-là.'
+      : 'L’actualité disparaîtra du site à la publication. Vous pourrez annuler jusque-là.';
     dialogue('Retirer « ' + (S.actus.get(id).titre || '') + ' » ?',
-      [h('p', {}, 'L’actualité disparaîtra du site à la publication. Vous pourrez annuler jusque-là.')],
+      [h('p', {}, message)],
       [['Annuler', null], ['Retirer à la publication', () => { S.actusRetirees.add(id); S.actuOuverte = null; dessiner(); change(); }, 'danger']]);
   }
 
@@ -1326,12 +1393,20 @@ if (typeof module !== 'undefined') {
       dialogue('Un nouveau membre n’a pas de nom', [h('p', {}, 'Complétez ou abandonnez la fiche avant de publier.')], [['Ouvrir la fiche', () => { S.onglet = 'membres'; activerOnglet(); ouvrirFiche(sansNom.tmp); }]]);
       return;
     }
-    const actuIncomplete = [...S.actusNouvelles.map((a) => [a.tmp, a.fiche]), ...Object.keys(differences().actus).map((id) => [id, S.actus.get(id)])]
-      .find(([, f]) => !(f.titre || '').trim() || !f.date || !((f.corps || '').trim() || (f.resume || '').trim()));
-    if (actuIncomplete) {
-      dialogue('Une actualité est incomplète', [h('p', {}, 'Il faut un titre, une date et quelques lignes de texte.')],
-        [['Ouvrir l’actualité', () => { S.onglet = 'actualites'; activerOnglet(); ouvrirActu(actuIncomplete[0]); }]]);
-      return;
+    const actus = [...S.actusNouvelles.map((a) => [a.tmp, a.fiche]), ...Object.keys(differences().actus).map((id) => [id, S.actus.get(id)])];
+    for (const [id, f] of actus) {
+      let erreur;
+      if (!(f.titre || '').trim() || !f.date || !((f.corps || '').trim() || (f.resume || '').trim())) {
+        erreur = 'Il faut un titre, une date et quelques lignes de texte.';
+      }
+      else if (f.evenement && f.recurrence?.fin && f.recurrence.fin < f.date) {
+        erreur = 'La fin de la répétition doit tomber le jour de la première séance ou après.';
+      }
+      if (erreur) {
+        dialogue('Actualité à vérifier', [h('p', {}, erreur)],
+          [['Ouvrir l’actualité', () => { S.onglet = 'actualites'; activerOnglet(); ouvrirActu(id); }]]);
+        return;
+      }
     }
     dialogue('Publier sur umrs1144.fr', [
       h('p', {}, 'Ces modifications seront visibles par tous sur le site public dans environ deux minutes :'),

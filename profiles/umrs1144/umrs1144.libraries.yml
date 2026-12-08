@@ -36,6 +36,7 @@ actualites_unite:
     theme:
       interface/actualites-unite.css: { weight: 52 }
   js:
+    interface/recurrence.js: {}
     interface/fil-actualites.js: {}
     interface/actualites-unite.js: {}
   dependencies:
