@@ -69,14 +69,16 @@ function umrs1144_theme() {
   $salon = ['salon' => [], 'vue' => 'discussion', 'sujet' => NULL, 'membres' => [], 'peut' => [], 'liens' => [], 'compte_annonces' => 0, 'compte_sujets' => 0,
     'compte_fichiers' => 0, 'sujets' => [], 'fichiers' => [], 'candidats' => [], 'icones' => [], 'couleurs' => [],
     // Discussion ouverte (NULL : la principale) et autres discussions du salon.
-    'canal' => NULL, 'canaux' => []];
+    'canal' => NULL, 'canaux' => [],
+    // Personne connectée (pour « Écrire en privé » à côté des autres membres).
+    'moi' => 0];
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
     'umrs1144_annuaire' => ['variables' => ['detail' => FALSE, 'membres' => [], 'recherche' => '', 'total' => 0, 'commun' => [], 'pager' => NULL], 'path' => $templates],
     'umrs1144_accueil' => ['variables' => ['fil_actualites' => '', 'outils' => [], 'salons' => [], 'prenom' => '', 'pret' => FALSE], 'path' => $templates],
     'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
-    'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => ''], 'path' => $templates],
+    'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => '', 'conversations' => FALSE], 'path' => $templates],
     'umrs1144_salons' => ['variables' => $salon, 'path' => $templates],
     'umrs1144_explorer' => ['variables' => ['salons' => []], 'path' => $templates],
     'umrs1144_equipe' => ['variables' => ['num' => 0, 'publication' => FALSE, 'delegation' => NULL, 'fiches' => FALSE], 'path' => $templates],

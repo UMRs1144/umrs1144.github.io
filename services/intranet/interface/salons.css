@@ -553,3 +553,25 @@ label.salons-bouton { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   .salons-emojis, .salons-depot span, .salons-pieces .salons-piece { animation: none; }
 }
+
+/* ============================================================== Conversations privées */
+
+/* Rail : une conversation est un rond (un salon garde ses coins arrondis), à la teinte de l'interlocuteur. */
+.rail-filet--conversations { margin-top: 4px; }
+.espace .rail-conversation { border-radius: 50%; background: var(--teinte); color: #fff; }
+.espace .rail-conversation:is(:hover, :focus-visible, .actif) { border-radius: 50%; background: var(--teinte); box-shadow: 0 0 0 3px rgba(255, 255, 255, .85); }
+.espace .rail-conversation .rail-icone { font-size: .82rem; }
+.rail .rail-conversation.en-ligne::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 11px; height: 11px; border: 2px solid #2c0f1b; border-radius: 50%; background: #3ba55d; }
+.rail .rail-groupe { position: absolute; right: 1px; bottom: 1px; min-width: 18px; height: 18px; padding: 0 4px; border: 2px solid #2c0f1b; border-radius: 9px; background: #fff; color: #2c0f1b; font: 800 .62rem/14px metropolis, sans-serif; text-align: center; }
+
+/* « Écrire en privé » à côté d'un membre : discret, visible au survol de la ligne ou au clavier. */
+.salons-mp { flex: none; width: 28px; height: 28px; margin-left: auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--accent); cursor: pointer; opacity: 0; transition: opacity .15s, background-color .15s; }
+li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
+.salons-mp:hover, .salons-mp:focus-visible { background: #fde8ed; }
+@media (hover: none) { .salons-mp { opacity: 1; } }
+
+/* Dans les fenêtres, l'attribut hidden l'emporte sur l'affichage des champs et des personnes (filtre, nom de groupe). */
+.salons-dialogue [hidden] { display: none !important; }
+
+/* Fenêtre « nouvelle conversation ». */
+.salons-chargement { color: var(--secondaire); font-style: italic; }

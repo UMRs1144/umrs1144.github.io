@@ -249,8 +249,11 @@ function umrs1144_schema(): array {
         'acces' => ['type' => 'varchar', 'length' => 8, 'not null' => TRUE, 'default' => 'ouvert'],
         'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
         'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        // Conversation privée : « p:12-34 » à deux (unique), « g:… » en groupe, NULL pour un salon.
+        'conversation' => ['type' => 'varchar', 'length' => 32, 'not null' => FALSE],
       ],
       'primary key' => ['id'],
+      'unique keys' => ['conversation' => ['conversation']],
     ],
     'umrs1144_membre' => [
       'fields' => [
@@ -535,4 +538,18 @@ function umrs1144_update_11011() {
     $schema->addIndex('umrs1144_message', 'salon_canal', ['salon', 'canal', 'id'], $tables['umrs1144_message']);
   }
   return 'Discussions multiples prêtes : les messages existants restent dans la discussion principale de leur salon.';
+}
+
+/**
+ * Conversations privées entre membres : colonne « conversation » des salons, avec son index unique.
+ *
+ * N'ajoute qu'une colonne vide : les salons existants ne changent pas. Rejouable sans effet.
+ */
+function umrs1144_update_11012() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('umrs1144_salon', 'conversation')) {
+    $schema->addField('umrs1144_salon', 'conversation', umrs1144_schema()['umrs1144_salon']['fields']['conversation'],
+      ['unique keys' => ['conversation' => ['conversation']]]);
+  }
+  return 'Conversations privées prêtes.';
 }

@@ -143,6 +143,30 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     return $prets ??= self::base()->schema()->tableExists('umrs1144_canal') && self::base()->schema()->fieldExists('umrs1144_message', 'canal');
   }
 
+  /**
+   * Vrai quand les conversations privées existent en base (umrs1144_update_11012 passée).
+   *
+   * Une conversation est un salon privé (acces = 'prive') dont la colonne « conversation » est remplie : les règles
+   * des salons privés s'y appliquent telles quelles (lecture, fichiers, explorateur, gestionnaires exclus).
+   */
+  public static function conversationsPretes(): bool {
+    static $pretes = NULL;
+    return $pretes ??= self::base()->schema()->fieldExists('umrs1144_salon', 'conversation');
+  }
+
+  /** Type de conversation : « p » à deux, « g » en groupe, chaîne vide pour un salon ordinaire. */
+  public static function typeConversation(object $salon): string {
+    return substr((string) ($salon->conversation ?? ''), 0, 1);
+  }
+
+  /** Participants d'un salon (uids), mis en cache pour la requête en cours. */
+  private static array $participants = [];
+
+  private static function participants(int $salon): array {
+    return self::$participants[$salon] ??= array_map('intval', self::base()->select('umrs1144_membre', 'm')->fields('m', ['uid'])
+      ->condition('salon', $salon)->orderBy('rejoint')->orderBy('uid')->execute()->fetchCol());
+  }
+
   /** Une discussion de CE salon (jamais d'un autre), ou NULL. 0 désigne la discussion principale. */
   private static function canal(object $salon, int $id): ?object {
     if ($id <= 0 || !self::canauxPrets()) {
@@ -206,6 +230,10 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
 
   /** Gérer : renommer, supprimer des messages, supprimer le salon. */
   public static function gere(object $salon, AccountInterface $compte): bool {
+    // Conversation privée : personne ne la gère (chacun supprime ses propres messages).
+    if (self::typeConversation($salon) !== '') {
+      return FALSE;
+    }
     if ($salon->acces !== 'prive' && self::moderateur($compte)) {
       return TRUE;
     }
@@ -275,7 +303,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   /** Les champs d'un salon prêts pour l'affichage. */
   public static function presenter(object $salon): array {
     $pictogramme = self::PICTOGRAMMES[$salon->icone] ?? NULL;
-    return [
+    $vue = [
       'id' => (int) $salon->id,
       'nom' => $salon->nom,
       'description' => $salon->description,
@@ -286,7 +314,38 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'acces' => $salon->acces,
       'initiales' => self::initiales($salon->nom),
       'url' => Url::fromRoute('umrs1144.salon', ['salon' => $salon->id])->toString(),
+      'conversation' => self::typeConversation($salon),
     ];
+    return $vue['conversation'] === '' ? $vue : self::presenterConversation($salon, $vue);
+  }
+
+  /**
+   * Une conversation vue par la personne connectée : le nom de son interlocuteur (à deux), ou le nom donné au groupe,
+   * à défaut les prénoms des autres participants.
+   */
+  private static function presenterConversation(object $salon, array $vue): array {
+    $moi = (int) \Drupal::currentUser()->id();
+    $autres = array_values(array_filter(self::participants((int) $salon->id), fn($uid) => $uid !== $moi));
+    $comptes = \Drupal::entityTypeManager()->getStorage('user')->loadMultiple($autres);
+    $personnes = array_map(fn($uid) => self::personne($comptes[$uid] ?? NULL, $uid), $autres);
+    $vue = ['participants' => count($autres) + 1, 'logo' => NULL, 'pictogramme' => NULL, 'icone' => '', 'description' => ''] + $vue;
+    if ($vue['conversation'] === 'p') {
+      $autre = $personnes[0] ?? self::personne(NULL, 0);
+      return ['nom' => $autre['nom'], 'initiales' => $autre['initiales'], 'couleur' => $autre['couleur'], 'en_ligne' => $autre['actif']] + $vue;
+    }
+    $prenoms = array_map(fn($p) => explode(' ', $p['nom'])[0], $personnes);
+    $nom = trim((string) $salon->nom);
+    if ($nom === '') {
+      $nom = match (TRUE) {
+        !$prenoms => 'Groupe',
+        count($prenoms) === 1 => $prenoms[0],
+        count($prenoms) <= 3 => implode(', ', array_slice($prenoms, 0, -1)) . ' et ' . end($prenoms),
+        default => implode(', ', array_slice($prenoms, 0, 3)) . ' et ' . (count($prenoms) - 3) . ' autres',
+      };
+    }
+    $initiales = trim((string) $salon->nom) !== '' ? self::initiales($nom)
+      : (mb_strtoupper(implode('', array_map(fn($p) => mb_substr($p, 0, 1), array_slice($prenoms, 0, 2)))) ?: 'G');
+    return ['nom' => $nom, 'initiales' => $initiales, 'couleur' => self::COULEURS[(int) $salon->id % count(self::COULEURS)], 'en_ligne' => FALSE] + $vue;
   }
 
   private static function dernierMessage(int $salon = 0): int {
@@ -318,11 +377,24 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $requete->innerJoin('umrs1144_membre', 'm', 'm.salon = s.id AND m.uid = :moi', [':moi' => $uid]);
     $requete->addField('m', 'role');
     $nonlus = self::salonsNonLus($uid);
-    $salons = [];
-    foreach ($requete->execute() as $ligne) {
-      $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => isset($nonlus[$ligne->id])];
+    $lignes = $requete->execute()->fetchAll();
+    // Conversations : participants et dernière activité lus en deux requêtes pour toutes.
+    $ids = array_map(fn($l) => (int) $l->id, array_filter($lignes, fn($l) => self::typeConversation($l) !== ''));
+    $activite = [];
+    if ($ids) {
+      $participants = array_fill_keys($ids, []);
+      foreach ($base->query('SELECT salon, uid FROM {umrs1144_membre} WHERE salon IN (:ids[]) ORDER BY rejoint, uid', [':ids[]' => $ids]) as $r) {
+        $participants[(int) $r->salon][] = (int) $r->uid;
+      }
+      self::$participants = $participants + self::$participants;
+      $activite = $base->query('SELECT salon, MAX(id) FROM {umrs1144_message} WHERE salon IN (:ids[]) GROUP BY salon', [':ids[]' => $ids])->fetchAllKeyed();
     }
-    usort($salons, fn($a, $b) => [$a['acces'] !== 'tous', mb_strtolower($a['nom'])] <=> [$b['acces'] !== 'tous', mb_strtolower($b['nom'])]);
+    $salons = [];
+    foreach ($lignes as $ligne) {
+      $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => isset($nonlus[$ligne->id]), 'activite' => (int) ($activite[$ligne->id] ?? 0)];
+    }
+    usort($salons, fn($a, $b) => [$a['conversation'] !== '', $a['acces'] !== 'tous', -$a['activite'], mb_strtolower($a['nom'])]
+      <=> [$b['conversation'] !== '', $b['acces'] !== 'tous', -$b['activite'], mb_strtolower($b['nom'])]);
     return $salons;
   }
 
@@ -453,6 +525,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       '#icones' => self::choixPictogrammes(),
       '#couleurs' => self::COULEURS,
       '#equipe' => Equipe::equipesDe($compte) ? Url::fromRoute('umrs1144.equipes')->toString() : '',
+      '#conversations' => self::conversationsPretes(),
       '#attached' => [
         'library' => ['umrs1144/salons'],
         'drupalSettings' => ['umrsSalons' => [
@@ -489,11 +562,13 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       throw new NotFoundHttpException();
     }
     $vue = in_array($requete->query->get('vue'), self::VUES, TRUE) ? $requete->query->get('vue') : 'discussion';
-    if ($vue === 'annonces' && !self::aAnnonces($ligne)) {
+    $conversation = self::typeConversation($ligne);
+    // Pas de forum dans une conversation, pas d'annonces hors du salon de toute l'unité.
+    if (($conversation !== '' && $vue === 'forum') || ($vue === 'annonces' && !self::aAnnonces($ligne))) {
       $vue = 'discussion';
     }
     $sujet = NULL;
-    if ($id = (int) $requete->query->get('sujet')) {
+    if ($conversation === '' && ($id = (int) $requete->query->get('sujet'))) {
       $sujet = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('id', $id)->condition('salon', $ligne->id)
         ->condition('parent', 0)->isNotNull('titre')->execute()->fetchObject();
       if (!$sujet) {
@@ -521,12 +596,15 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'notifications' => $membre && self::base()->schema()->fieldExists('umrs1144_membre', 'notifie'),
       'abonne' => isset(self::adhesion((int) $ligne->id, (int) $compte->id())->notifie),
       'annoncer' => self::aAnnonces($ligne) && self::gere($ligne, $compte),
-      'inviter' => $membre && $ligne->acces !== 'tous',
+      // Une conversation garde ses participants : pour ajouter quelqu'un, on en ouvre une autre (historique protégé).
+      'inviter' => $membre && $ligne->acces !== 'tous' && $conversation === '',
       'rejoindre' => !$membre && $ligne->acces === 'ouvert',
-      'quitter' => $membre && $ligne->acces !== 'tous',
+      // Une conversation à deux ne se quitte pas ; un groupe, si.
+      'quitter' => $membre && $ligne->acces !== 'tous' && $conversation !== 'p',
+      'ecrire_en_prive' => self::conversationsPretes(),
       'gerer' => self::gere($ligne, $compte),
       'supprimer' => self::gere($ligne, $compte) && $ligne->acces !== 'tous',
-      'creer_canal' => $membre && self::canauxPrets(),
+      'creer_canal' => $membre && self::canauxPrets() && $conversation === '',
       // Renommer : la personne qui a ouvert la discussion (si elle est membre) ou un responsable du salon.
       'regler_canal' => $canal && ((((int) $canal->uid === (int) $compte->id()) && $membre) || self::gere($ligne, $compte)),
       // Supprimer (avec les messages et fichiers des autres) : responsables du salon seulement.
@@ -546,6 +624,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
         'actif' => $canal && (int) $canal->id === (int) $c->id,
       ], self::canaux($ligne)),
       'membres' => $membres,
+      'moi' => (int) $compte->id(),
       'peut' => $peut,
       'liens' => [
         'annonces' => self::aAnnonces($ligne) ? $lien(['vue' => 'annonces']) : NULL,
@@ -598,7 +677,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       ];
     }
     return [
-      '#title' => $ligne->nom,
+      '#title' => $s['nom'],
       '#theme' => 'umrs1144_salons',
       '#icones' => self::choixPictogrammes(),
       '#couleurs' => self::COULEURS,
@@ -735,6 +814,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'creer-canal' => 'creerCanal',
       'modifier-canal' => 'modifierCanal',
       'supprimer-canal' => 'supprimerCanal',
+      'personnes' => 'personnes',
+      'conversation' => 'ouvrirConversation',
     ];
     if (!isset($actions[$action])) {
       return new JsonResponse(['erreur' => 'Action inconnue.'], 404);
@@ -818,6 +899,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     }
     if ($texte === '' && !$piece) {
       throw new \InvalidArgumentException('Écrivez un message ou joignez un fichier.');
+    }
+    if (self::typeConversation($salon) !== '' && ($titre !== '' || $parent)) {
+      throw new \InvalidArgumentException('Une conversation privée n’a pas de forum.');
     }
     if ($titre !== '') {
       if (mb_strlen($titre) > 150) {
@@ -980,6 +1064,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     if (!self::membre($salon, $this->currentUser())) {
       throw new \DomainException('Rejoignez le salon pour y ouvrir une discussion.');
     }
+    if (self::typeConversation($salon) !== '') {
+      throw new \DomainException('Une conversation privée n’a qu’un seul fil.');
+    }
     if (!self::canauxPrets()) {
       throw new \DomainException('Mise à jour de l’intranet en cours : réessayez dans une minute.');
     }
@@ -1053,6 +1140,10 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
 
   private function modifier(Request $requete): array {
     $salon = $this->salonDemande($requete);
+    // Sans ce refus, le formulaire d'un salon pourrait rendre une conversation « ouverte » à tous.
+    if (self::typeConversation($salon) !== '') {
+      throw new \DomainException('Une conversation privée ne se modifie pas.');
+    }
     if (!self::gere($salon, $this->currentUser())) {
       throw new \DomainException('Seuls les responsables du salon peuvent le modifier.');
     }
@@ -1066,6 +1157,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
 
   private function inviter(Request $requete): array {
     $salon = $this->salonDemande($requete);
+    if (self::typeConversation($salon) !== '') {
+      throw new \DomainException('Pour ajouter quelqu’un, ouvrez une nouvelle conversation avec toutes ces personnes.');
+    }
     if ($salon->acces === 'tous' || !self::membre($salon, $this->currentUser())) {
       throw new \DomainException('Seuls les membres du salon peuvent inviter.');
     }
@@ -1102,6 +1196,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     if ($salon->acces === 'tous') {
       throw new \DomainException('On ne quitte pas le salon de toute l’unité.');
     }
+    if (self::typeConversation($salon) === 'p') {
+      throw new \DomainException('Une conversation à deux ne se quitte pas.');
+    }
     $base = self::base();
     $base->delete('umrs1144_membre')->condition('salon', $salon->id)->condition('uid', $this->currentUser()->id())->execute();
     // Un salon privé sans aucun membre ne serait plus jamais lisible : il disparaît avec ses messages et ses fichiers.
@@ -1110,8 +1207,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       self::supprimerTout((int) $salon->id);
       return ['url' => Url::fromRoute('umrs1144.discussion')->toString()];
     }
-    // Un salon garde toujours un responsable : le membre le plus ancien prend le relais.
-    $admins = $base->query("SELECT COUNT(uid) FROM {umrs1144_membre} WHERE salon = :s AND role = 'admin'", [':s' => $salon->id])->fetchField();
+    // Un salon garde toujours un responsable : le membre le plus ancien prend le relais (pas dans une conversation).
+    $admins = self::typeConversation($salon) !== '' ? 1 : $base->query("SELECT COUNT(uid) FROM {umrs1144_membre} WHERE salon = :s AND role = 'admin'", [':s' => $salon->id])->fetchField();
     if (!$admins) {
       $suivant = $base->query('SELECT uid FROM {umrs1144_membre} WHERE salon = :s ORDER BY rejoint, uid', [':s' => $salon->id])->fetchField();
       if ($suivant) {
@@ -1128,6 +1225,75 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     }
     self::supprimerTout((int) $salon->id);
     return ['url' => Url::fromRoute('umrs1144.discussion')->toString()];
+  }
+
+  /** Personnes avec qui ouvrir une conversation : les comptes actifs, sauf soi (chargées à l'ouverture de la fenêtre). */
+  private function personnes(Request $requete): array {
+    $moi = (int) $this->currentUser()->id();
+    $liste = [];
+    foreach ($this->entityTypeManager()->getStorage('user')->loadByProperties(['status' => 1]) as $uid => $compte) {
+      if ((int) $uid > 0 && (int) $uid !== $moi) {
+        $p = self::personne($compte, (int) $uid);
+        $liste[] = ['uid' => $p['uid'], 'nom' => $p['nom'], 'initiales' => $p['initiales'], 'couleur' => $p['couleur']];
+      }
+    }
+    usort($liste, fn($a, $b) => strcasecmp($a['nom'], $b['nom']));
+    return ['personnes' => $liste];
+  }
+
+  /**
+   * Ouvre une conversation privée avec une ou plusieurs personnes.
+   *
+   * À deux, elle est unique : la rouvrir ramène à la même (clé « p:petit-grand », index unique en base).
+   * En groupe, chaque ouverture crée un groupe aux participants fixes : pour ajouter quelqu'un, on en ouvre un autre,
+   * si bien que personne ne découvre un historique écrit sans lui. Tous les participants ont le rôle « membre ».
+   */
+  private function ouvrirConversation(Request $requete): array {
+    if (!self::conversationsPretes()) {
+      throw new \DomainException('Mise à jour de l’intranet en cours : réessayez dans une minute.');
+    }
+    $moi = (int) $this->currentUser()->id();
+    $uids = array_values(array_unique(array_filter(array_map('intval', $requete->request->all('uids')), fn($u) => $u > 0 && $u !== $moi)));
+    if (!$uids) {
+      throw new \InvalidArgumentException('Choisissez au moins une personne.');
+    }
+    if (count($uids) > 49) {
+      throw new \InvalidArgumentException('Une conversation réunit 50 personnes au plus : créez plutôt un salon privé.');
+    }
+    $comptes = array_filter($this->entityTypeManager()->getStorage('user')->loadMultiple($uids), fn($c) => $c->isActive());
+    if (count($comptes) !== count($uids)) {
+      throw new \InvalidArgumentException('Une des personnes choisies n’a pas de compte actif.');
+    }
+    $nom = trim(preg_replace('/\s+/u', ' ', (string) $requete->request->get('nom', '')));
+    if (mb_strlen($nom) > 60) {
+      throw new \InvalidArgumentException('Nom trop long : 60 caractères au plus.');
+    }
+    $tous = array_merge([$moi], $uids);
+    sort($tous);
+    $deux = count($tous) === 2;
+    $cle = $deux ? 'p:' . implode('-', $tous) : 'g:' . bin2hex(random_bytes(12));
+    $base = self::base();
+    $lien = fn($id) => ['url' => Url::fromRoute('umrs1144.salon', ['salon' => $id])->toString()];
+    $existante = fn() => $base->query('SELECT id FROM {umrs1144_salon} WHERE conversation = :c', [':c' => $cle])->fetchField();
+    if ($deux && ($id = $existante())) {
+      return $lien($id);
+    }
+    try {
+      $id = (int) $base->insert('umrs1144_salon')->fields([
+        'nom' => $deux ? '' : $nom, 'description' => '', 'icone' => '', 'couleur' => self::COULEURS[0],
+        'acces' => 'prive', 'conversation' => $cle, 'uid' => $moi, 'created' => time(),
+      ])->execute();
+    }
+    catch (\Drupal\Core\Database\IntegrityConstraintViolationException $e) {
+      // Ouverte au même instant par l'autre personne : c'est la même conversation.
+      return $lien($existante());
+    }
+    $insertion = $base->insert('umrs1144_membre')->fields(['salon', 'uid', 'role', 'lu', 'rejoint']);
+    foreach ($tous as $uid) {
+      $insertion->values([$id, $uid, 'membre', 0, time()]);
+    }
+    $insertion->execute();
+    return $lien($id);
   }
 
   /** Supprime un salon avec ses messages, ses fichiers et ses membres. */

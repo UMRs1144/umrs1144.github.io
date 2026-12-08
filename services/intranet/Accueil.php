@@ -14,7 +14,8 @@ class Accueil extends ControllerBase {
 
   public function accueil() {
     // La liste d'accueil utilise seulement les salons du membre et leur état de lecture.
-    $salons = Salons::mesSalons((int) $this->currentUser()->id());
+    // Les conversations privées restent dans le rail : l'accueil ne montre que les salons.
+    $salons = array_values(array_filter(Salons::mesSalons((int) $this->currentUser()->id()), fn($s) => $s['conversation'] === ''));
     $nom = (string) $this->currentUser()->getDisplayName();
     return [
       '#theme' => 'umrs1144_accueil',

@@ -778,6 +778,61 @@
         });
       }
 
+      // Nouvelle conversation : liste des membres chargée à la première ouverture, nom de groupe dès deux personnes.
+      for (const form of once('umrs-conversation', 'form[data-conversation]', context)) {
+        const liste = form.querySelector('[data-personnes]');
+        const champNom = form.querySelector('[data-nom-groupe]');
+        let chargee = false;
+        const charger = async () => {
+          if (chargee) return;
+          chargee = true;
+          try {
+            const rep = await agir('personnes', {liste: 1});
+            liste.replaceChildren(...rep.personnes.map((p) => {
+              const label = el('label');
+              label.dataset.nom = p.nom.toLowerCase();
+              const caseACocher = el('input');
+              caseACocher.type = 'checkbox';
+              caseACocher.name = 'uids[]';
+              caseACocher.value = p.uid;
+              const avatar = el('span', 'salons-avatar', p.initiales);
+              avatar.setAttribute('aria-hidden', 'true');
+              avatar.style.setProperty('--teinte', p.couleur);
+              label.append(caseACocher, avatar, document.createTextNode(p.nom));
+              return label;
+            }));
+            if (!rep.personnes.length) liste.replaceChildren(el('p', null, 'Aucun autre membre pour le moment.'));
+          }
+          catch (err) {
+            chargee = false;
+            liste.replaceChildren(el('p', 'salons-erreur', err.message));
+          }
+        };
+        for (const bouton of document.querySelectorAll('[data-ouvrir="conversation"]')) bouton.addEventListener('click', charger);
+        form.addEventListener('change', () => {
+          const n = form.querySelectorAll('input[name="uids[]"]:checked').length;
+          champNom.hidden = n < 2;
+          form.querySelector('[data-ouvrir-conversation]').textContent = n < 2 ? 'Ouvrir la conversation' : 'Créer le groupe (' + (n + 1) + ' personnes)';
+        });
+      }
+
+      // « Écrire en privé » à côté d'un membre : ouvre (ou retrouve) la conversation à deux.
+      for (const bouton of once('umrs-ecrire-a', '[data-ecrire-a]', context)) {
+        bouton.addEventListener('click', async () => {
+          bouton.disabled = true;
+          try {
+            const donnees = new FormData();
+            donnees.append('uids[]', bouton.dataset.ecrireA);
+            const rep = await agir('conversation', donnees);
+            window.location.href = rep.url;
+          }
+          catch (err) {
+            bouton.disabled = false;
+            window.alert(err.message);
+          }
+        });
+      }
+
       // Filtre de la liste des personnes à inviter.
       for (const champ of once('umrs-filtre', '[data-filtre]', context)) {
         champ.addEventListener('input', () => {

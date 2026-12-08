@@ -23,6 +23,8 @@ Tout se fait sur l'intranet, une fois connecté. Les changements sont visibles t
 | Ouvrir une discussion ou un sujet dans un salon | Membres du salon | *+* à côté de *Discussions* ou de *Forum*, dans la colonne du salon |
 | Renommer une discussion | Qui l'a ouverte, ou un responsable du salon | *Modifier*, en haut de la discussion |
 | Supprimer une discussion (avec ses messages et fichiers) | Responsables du salon | *Modifier*, puis *Supprimer la discussion* |
+| Écrire en privé à quelqu'un | Tous les membres | Bulle à côté de son nom dans la liste des membres, ou bouton bulle du rail |
+| Ouvrir un groupe privé | Tous les membres | Bouton bulle du rail, choisir plusieurs personnes (nom facultatif) |
 | Supprimer un message d'un salon | Son auteur, ou un gestionnaire (sauf salons privés) | Survoler le message, puis la corbeille |
 
 **Créer des comptes.** Collez une liste dont la première ligne donne les titres des colonnes, par exemple :
@@ -114,7 +116,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 À respecter :
 
 - `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
-  en ligne, ajoutez la fonction suivante (`umrs1144_update_11012()`, puis 11013, etc.). Elle s'exécute toute seule,
+  en ligne, ajoutez la fonction suivante (`umrs1144_update_11013()`, puis 11014, etc.). Elle s'exécute toute seule,
   une seule fois. Ne renumérotez jamais une fonction déjà publiée.
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.
@@ -151,6 +153,12 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
   `Salons::EMOJIS` : une réaction est enregistrée par la position de son émoji, donc on n'y ajoute qu'à la fin.
   Fichiers : trombone (plusieurs à la fois), glisser-déposer sur la discussion ou les fichiers, ou coller une capture
   d'écran ; chacun part dans son propre message.
+- **Conversations privées** : à deux ou en groupe, visibles de leurs seuls participants (ni les gestionnaires, ni
+  l'explorateur). Techniquement, ce sont des salons **privés** dont la colonne `conversation` est remplie (`p:12-34` à
+  deux, unique ; `g:…` en groupe ; `umrs1144_update_11012`) : toutes les protections des salons privés s'y appliquent,
+  fichiers compris. Personne ne les gère ; on ne les modifie pas et on n'y invite pas (pour ajouter quelqu'un, on ouvre
+  un nouveau groupe, et personne ne découvre ainsi un historique écrit sans lui). On quitte un groupe, pas une
+  conversation à deux. Elles apparaissent en ronds dans le rail, pas sur l'accueil.
 - `umrs1144_update_11003` ajoute les salons (tables `umrs1144_salon`, `umrs1144_membre`, `umrs1144_reaction`, colonnes de
   `umrs1144_message`) et range les messages existants dans « Toute l’unité ». Elle n’ajoute que des tables et des
   colonnes et peut être rejouée sans effet. Tant qu’elle n’a pas tourné, les pages restent utilisables sans les salons.
