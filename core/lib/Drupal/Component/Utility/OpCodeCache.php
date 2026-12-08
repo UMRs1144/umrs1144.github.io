@@ -32,7 +32,7 @@ class OpCodeCache {
     clearstatcache(TRUE, $pathname);
 
     // Check if the Zend OPcache is enabled and if so invalidate the file.
-    if (function_exists('opcache_invalidate')) {
+    if (function_exists('opcache_invalidate') && !ini_get('opcache.restrict_api')) {
       opcache_invalidate($pathname, TRUE);
     }
   }
