@@ -1,0 +1,44 @@
+<div class="tutoriels">
+  <section aria-labelledby="tutoriels-intranet">
+    <h2 id="tutoriels-intranet" class="espace-section">Utiliser l’intranet</h2>
+    <details open>
+      <summary>Écrire dans un salon</summary>
+      <ol>
+        <li>Depuis l’accueil, ouvrez <strong>Discussion de l’unité</strong> pour vous adresser à tous, ou choisissez un groupe dans <strong>Vos salons</strong>.</li>
+        <li>Dans <strong>discussion</strong>, écrivez votre message au bas du fil. Si vous visitez un salon ouvert, sélectionnez d’abord <strong>Rejoindre pour écrire</strong>.</li>
+        <li>Sélectionnez <strong>Envoyer</strong>. Votre message apparaît dans le fil de ce salon.</li>
+      </ol>
+      <a href="{{ path('umrs1144.discussion') }}">Ouvrir la discussion de l’unité</a>
+    </details>
+    <details>
+      <summary>Partager un document avec l’unité</summary>
+      <ol>
+        <li>Ouvrez <strong>Documents partagés</strong>, puis <strong>Partager un document</strong>.</li>
+        <li>Donnez un titre au document, choisissez sa catégorie et joignez le fichier.</li>
+        <li>Enregistrez le document. Les membres peuvent le retrouver dans sa catégorie ou en recherchant son titre.</li>
+      </ol>
+      <a href="{{ path('umrs1144.documents') }}">Ouvrir les documents partagés</a>
+    </details>
+    <details>
+      <summary>Envoyer une demande au secrétariat</summary>
+      <ol>
+        <li>Ouvrez <strong>Faire une demande</strong> et choisissez le formulaire correspondant à votre besoin.</li>
+        <li>Remplissez les champs obligatoires, puis sélectionnez <strong>Envoyer la demande</strong>.</li>
+        <li>Vérifiez que la confirmation d’envoi s’affiche.</li>
+      </ol>
+      <a href="{{ path('umrs1144.demandes') }}">Voir les formulaires</a>
+    </details>
+  </section>
+  <section class="tutoriels-equipe" aria-labelledby="tutoriels-equipe">
+    <h2 id="tutoriels-equipe" class="espace-section">Guides de l’équipe</h2>
+    {% if documents %}
+      <ul>{% for document in documents %}<li>{{ document }}</li>{% endfor %}</ul>
+    {% else %}
+      <p>Aucun guide partagé pour le moment.</p>
+    {% endif %}
+    {% if partage %}
+      <p>Pour ajouter un guide, joignez votre fichier à un document et choisissez la catégorie <strong>{{ categorie }}</strong>.</p>
+      <a class="button" href="{{ path('node.add', {node_type: 'document'}) }}">Partager un tutoriel</a>
+    {% endif %}
+  </section>
+</div>

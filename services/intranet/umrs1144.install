@@ -88,6 +88,7 @@ function umrs1144_install() {
   foreach ($categories as $poids => $nom) {
     Term::create(['vid' => 'categorie', 'name' => $nom, 'weight' => $poids])->save();
   }
+  umrs1144_categorie_tutoriels();
   NodeType::create([
     'type' => 'document',
     'name' => 'Document',
@@ -374,4 +375,29 @@ function umrs1144_update_11003() {
   }
   umrs1144_salons_initialiser();
   return 'Salons, forums et fichiers partagés installés. Les messages existants sont dans « Toute l’unité ».';
+}
+
+/**
+ * Réutilise la catégorie existante et conserve son identifiant en cas de renommage.
+ */
+function umrs1144_categorie_tutoriels() {
+  $termes = \Drupal::entityTypeManager()->getStorage('taxonomy_term');
+  $etat = \Drupal::state();
+  if ($termes->load($etat->get('umrs1144.categorie_tutoriels', 0))) {
+    return;
+  }
+  $existants = $termes->loadByProperties(['vid' => 'categorie', 'name' => 'Tutoriels']);
+  $terme = reset($existants);
+  if (!$terme) {
+    $terme = Term::create(['vid' => 'categorie', 'name' => 'Tutoriels']);
+    $terme->save();
+  }
+  $etat->set('umrs1144.categorie_tutoriels', (int) $terme->id());
+}
+
+/**
+ * Ajoute la rubrique des tutoriels aux installations existantes.
+ */
+function umrs1144_update_11004() {
+  umrs1144_categorie_tutoriels();
 }

@@ -12,6 +12,14 @@ umrs1144.documents:
     _title: 'Documents internes'
   requirements:
     _permission: 'access content'
+umrs1144.tutoriels:
+  path: '/tutoriels'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Accueil::tutoriels'
+    _title: 'Tutoriels'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
 umrs1144.demandes:
   path: '/demandes'
   defaults:

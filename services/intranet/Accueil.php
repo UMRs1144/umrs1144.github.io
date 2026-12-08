@@ -45,7 +45,34 @@ class Accueil extends ControllerBase {
       '#outils' => [
         ['icone' => 'dossier', 'url' => Url::fromRoute('umrs1144.documents')->toString(), 'titre' => 'Documents partagés', 'texte' => 'Déposer un fichier ou retrouver un document de l’unité.'],
         ['icone' => 'demande', 'url' => Url::fromRoute('umrs1144.demandes')->toString(), 'titre' => 'Faire une demande', 'texte' => 'Contacter le secrétariat, annoncer une arrivée ou signaler un problème.'],
+        ['icone' => 'guide', 'url' => Url::fromRoute('umrs1144.tutoriels')->toString(), 'titre' => 'Tutoriels', 'texte' => 'Prendre en main l’intranet et consulter les guides de l’équipe.'],
         ['icone' => 'calendrier', 'url' => 'https://umr1144.mygrr.net/', 'titre' => 'Réservations', 'texte' => 'Réserver une salle ou un appareil dans GRR.'],
+      ],
+    ];
+  }
+
+  public function tutoriels(): array {
+    $categorie = $this->entityTypeManager()->getStorage('taxonomy_term')->load(
+      \Drupal::state()->get('umrs1144.categorie_tutoriels', 0)
+    );
+    $documents = [];
+    if ($categorie) {
+      $stockage = $this->entityTypeManager()->getStorage('node');
+      $ids = $stockage->getQuery()->accessCheck(TRUE)
+        ->condition('type', 'document')->condition('status', 1)
+        ->condition('field_categorie', $categorie->id())->sort('title')->execute();
+      foreach ($stockage->loadMultiple($ids) as $document) {
+        $documents[] = $document->toLink()->toRenderable();
+      }
+    }
+    return [
+      '#theme' => 'umrs1144_tutoriels',
+      '#documents' => $documents,
+      '#categorie' => $categorie ? $categorie->label() : '',
+      '#partage' => $categorie && $this->entityTypeManager()->getAccessControlHandler('node')->createAccess('document'),
+      '#cache' => [
+        'tags' => ['node_list:document', 'taxonomy_term_list:categorie'],
+        'contexts' => ['user.permissions', 'user.node_grants:view'],
       ],
     ];
   }

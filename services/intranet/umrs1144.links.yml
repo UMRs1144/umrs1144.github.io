@@ -13,6 +13,11 @@ umrs1144.demandes:
   route_name: umrs1144.demandes
   menu_name: main
   weight: 2
+umrs1144.tutoriels:
+  title: 'Tutoriels'
+  route_name: umrs1144.tutoriels
+  menu_name: main
+  weight: 3
 umrs1144.import:
   title: 'Importer des membres (CSV)'
   description: 'Créer les comptes à partir d''une liste.'

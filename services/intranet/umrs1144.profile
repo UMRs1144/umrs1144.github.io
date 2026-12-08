@@ -54,6 +54,7 @@ function umrs1144_theme() {
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
     'umrs1144_accueil' => ['variables' => ['outils' => [], 'salons' => [], 'prenom' => '', 'pret' => FALSE], 'path' => $templates],
+    'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
     'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => []], 'path' => $templates],
     'umrs1144_salons' => ['variables' => $salon, 'path' => $templates],
     'umrs1144_explorer' => ['variables' => ['salons' => []], 'path' => $templates],
@@ -84,6 +85,7 @@ function umrs1144_preprocess_page(&$variables) {
     'umrs1144.explorer' => 'explorer',
     'umrs1144.accueil' => 'accueil',
     'umrs1144.documents' => 'documents',
+    'umrs1144.tutoriels' => 'tutoriels',
     'umrs1144.demandes' => 'demandes',
     'entity.user.canonical', 'entity.user.edit_form' => 'compte',
     default => str_starts_with($nom, 'entity.webform.') ? 'demandes' : '',
