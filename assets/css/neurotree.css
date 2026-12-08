@@ -1,9 +1,27 @@
+/* Only the small branch is visible until the reader opens the tree. */
+.nt-launch {
+  display: inline-grid; place-items: center; align-self: center;
+  width: 44px; height: 44px; padding: 0; margin: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.nt-launch svg { width: 17px; height: 17px; }
+.nt-launch:hover, .nt-launch:focus-visible, .nt-close:hover { color: var(--accent); background: var(--bg-soft); }
+.nt-launch:focus-visible, .nt-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nt-modal {
+  width: min(46rem, calc(100% - 2rem)); max-width: none; max-height: 85vh; max-height: 85dvh;
+  padding: 0; margin: auto; border: 0; border-radius: 1rem; background: var(--bg);
+  color: var(--ink); box-shadow: 0 16px 72px #20101836; overflow: auto;
+}
+.nt-modal::backdrop { background: rgb(29 20 31 / .42); }
+.nt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.nt-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0;
+  background: transparent; color: var(--ink-soft); border-radius: 50%; cursor: pointer; }
 /* A botanical plate in the colours of the member's team. The list follows the reading order. */
 .nt-panel {
   container-type: inline-size;
   --nt-ink: var(--team, var(--accent));
   --nt-line: color-mix(in srgb, var(--nt-ink) 50%, var(--line));
-  margin: 0 0 2.4rem;
+  margin: 0;
   padding: clamp(1.05rem, 3vw, 2rem);
   background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--nt-ink) 6%, transparent), transparent 68%), var(--bg-soft);
   border: 1px solid var(--line);
@@ -55,3 +73,14 @@
   .nt-connected .nt-root svg { width: 3.6rem; height: 3.6rem; padding: .7rem; }
   .nt-connected .nt-group { grid-column: 2; margin: 0; padding-left: 0; }
 }
+.nt-lineages { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .7rem; }
+.nt-lineages summary { width: fit-content; padding: .45rem 0; cursor: pointer; color: var(--accent); font-weight: 650; }
+.nt-lineages > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.4rem; }
+.nt-panel .nt-lineages ul { list-style: none; margin: .5rem 0; padding: 0; }
+.nt-panel .nt-lineages li { position: relative; margin: 0; padding: 0; }
+.nt-lineages a { color: var(--ink-soft); text-decoration-color: var(--nt-line); text-underline-offset: .15em; overflow-wrap: anywhere; }
+.nt-lineages > ul > li > a { color: var(--navy); font: 650 1.09rem var(--serif); }
+.nt-panel .nt-lineages li ul { padding-inline-start: .9rem; margin: .25rem 0 .55rem .2rem; }
+.nt-lineages li li::before { content: ""; position: absolute; top: 0; bottom: 0; left: -.83rem; border-left: 1px solid var(--nt-line); }
+.nt-lineages li li:last-child::before { height: .68rem; }
+.nt-lineages li li::after { content: ""; position: absolute; top: .68rem; left: -.83rem; width: .59rem; border-top: 1px solid var(--nt-line); }

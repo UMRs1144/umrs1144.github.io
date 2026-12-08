@@ -1,0 +1,113 @@
+{
+  "984206": {
+    "date": "2026-12-08",
+    "mentors": [
+      {
+        "pid": "984207",
+        "name": "Peter Vanhoutte",
+        "type": "1",
+        "institution": "Sorbonne Université",
+        "mentors": [
+          {
+            "pid": "984208",
+            "name": "Jocelyne Caboche",
+            "mentors": [
+              {
+                "pid": "984209",
+                "name": "Marie-Jo Besson",
+                "mentors": [
+                  {
+                    "pid": "5403",
+                    "name": "Jacques Glowinski"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "pid": "7259",
+        "name": "Camilla Bellone",
+        "type": "2",
+        "institution": "Université de Genève",
+        "mentors": [
+          {
+            "pid": "3522",
+            "name": "Christian Lüscher",
+            "mentors": [
+              {
+                "pid": "7269",
+                "name": "Hans Rudolf Lüscher",
+                "mentors": [
+                  {
+                    "pid": "7270",
+                    "name": "Elwood Henneman"
+                  },
+                  {
+                    "pid": "7271",
+                    "name": "Günay Mete Yasargil"
+                  },
+                  {
+                    "pid": "836192",
+                    "name": "Robert Werner Hunsperger"
+                  }
+                ]
+              },
+              {
+                "pid": "812",
+                "name": "Roger A. Nicoll",
+                "mentors": [
+                  {
+                    "pid": "114",
+                    "name": "John Carew Eccles",
+                    "mentors": [
+                      {
+                        "pid": "115",
+                        "name": "Charles Scott Sherrington"
+                      },
+                      {
+                        "pid": "19700",
+                        "name": "Edward G.T. Liddell"
+                      },
+                      {
+                        "pid": "19699",
+                        "name": "R. Steven Creed"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "pid": "812",
+            "name": "Roger A. Nicoll",
+            "mentors": [
+              {
+                "pid": "114",
+                "name": "John Carew Eccles",
+                "mentors": [
+                  {
+                    "pid": "115",
+                    "name": "Charles Scott Sherrington"
+                  },
+                  {
+                    "pid": "19700",
+                    "name": "Edward G.T. Liddell"
+                  },
+                  {
+                    "pid": "19699",
+                    "name": "R. Steven Creed"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "trainees": [],
+    "collaborators": []
+  }
+}

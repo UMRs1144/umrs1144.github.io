@@ -14,9 +14,11 @@ import shutil
 import tempfile
 from collections import defaultdict
 from pathlib import Path
+from urllib.error import URLError
 from urllib.request import urlopen
 
 from academic_tree import tree_profile
+from academic_tree_live import read_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 LATEST = "https://zenodo.org/api/records/19739198/versions/latest"
@@ -93,6 +95,34 @@ def extract(people, connections, ids, orcids):
     return profiles
 
 
+def refresh_recent_profiles():
+    path = ROOT / "content/academic-tree-verifie.json"
+    verified = json.loads(path.read_text(encoding="utf-8"))
+    exported = json.loads(OUTPUT.read_text(encoding="utf-8"))["profiles"] if OUTPUT.exists() else {}
+    additions = {}
+    for record in sorted((ROOT / "content/membres").glob("*.json")):
+        member = json.loads(record.read_text(encoding="utf-8"))
+        if not member.get("academic_tree_url"):
+            continue
+        pid = tree_profile(member["academic_tree_url"])[1]
+        if pid in verified or pid in exported:
+            continue
+        try:
+            profile = read_profile(member)
+        except (URLError, TimeoutError, ValueError) as error:
+            print(f"AcademicTree {pid} : {error}")
+            continue
+        if profile:
+            additions[pid] = profile
+    if additions:
+        verified.update(additions)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as out:
+            json.dump(verified, out, ensure_ascii=False, indent=2)
+            out.write("\n")
+        os.replace(out.name, path)
+        print("Fiches Neurotree récupérées :", ", ".join(additions))
+
+
 def refresh(cache):
     ids, orcids = set(), set()
     for path in (ROOT / "content/membres").glob("*.json"):
@@ -127,5 +157,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-dir", type=Path)
     args = parser.parse_args()
+    refresh_recent_profiles()
     with tempfile.TemporaryDirectory() as tmp:
         refresh(args.cache_dir or Path(tmp))
