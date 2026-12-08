@@ -78,6 +78,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8090/discussion/messages?salon=1')" = 403
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d 'salon=1&texte=x' http://127.0.0.1:8090/discussion/action/envoyer)" = 403
           php vendor/bin/drush.php php:eval 'if (!\Drupal::database()->query("SELECT COUNT(*) FROM {umrs1144_salon} WHERE acces = :a", [":a" => "tous"])->fetchField()) { throw new \RuntimeException("Salon de toute l unite absent"); }'
+          php vendor/bin/drush.php php:eval 'if (!\Drupal::database()->schema()->fieldExists("umrs1144_message", "canal") || !\Drupal::database()->schema()->tableExists("umrs1144_canal")) { throw new \RuntimeException("Discussions multiples absentes"); }'
           # Mon équipe : fermé aux visiteurs, en lecture comme en publication ; table des responsables présente.
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/mon-equipe)" = 403
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/mon-equipe/1/donnees)" = 403

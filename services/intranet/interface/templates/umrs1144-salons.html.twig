@@ -1,10 +1,13 @@
 {#
-  Un salon : colonne des canaux (annonces, discussion, forum, fichiers, membres), scène centrale, colonne des membres.
+  Un salon : colonne des canaux (annonces, discussions, forum, fichiers, membres), scène centrale, colonne des membres.
+  « canal » : la discussion ouverte (NULL pour la discussion principale) ; « canaux » : les autres discussions.
   Les messages sont dessinés par salons.js à partir de drupalSettings.umrsSalons (texte inséré comme texte).
 #}
 {% set icone_annonces %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 9 5.5-.4 9.3-4v14L10 15l-5.5-.4a1.5 1.5 0 0 1-1.4-1.5v-2.6A1.5 1.5 0 0 1 4.5 9ZM9.5 8.8v5.9m-3.3.2.9 5h3.2L9 15"/></svg>{% endset %}
 {% set icone_forum %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-1.8V6a2 2 0 0 1 2-2zM9 17h6l5 3v-3a2 2 0 0 0 1-1.7V9"/></svg>{% endset %}
 {% set icone_fichier %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>{% endset %}
+{% set icone_plus %}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{% endset %}
+{% set accepte = '.pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp' %}
 {% set icone_membres %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>{% endset %}
 
 <div class="salons" data-salon="{{ salon.id }}" style="--teinte: {{ salon.couleur }}">
@@ -27,10 +30,19 @@
     </header>
     {% if salon.description %}<p class="salons-description">{{ salon.description }}</p>{% endif %}
     <nav class="salons-liens" aria-label="Canaux">
-      <span class="salons-rubrique">Canaux</span>
+      <div class="salons-rubrique"><span>Discussions</span>
+        {% if peut.creer_canal %}<button type="button" class="salons-plus" data-ouvrir="canal" aria-label="Ouvrir une discussion" title="Ouvrir une discussion">{{ icone_plus }}</button>{% endif %}
+      </div>
       {% if liens.annonces %}<a href="{{ liens.annonces }}"{% if vue == 'annonces' %} class="actif" aria-current="page"{% endif %}>{{ icone_annonces }}annonces{% if compte_annonces %}<em>{{ compte_annonces }}</em>{% endif %}</a>{% endif %}
-      <a href="{{ liens.discussion }}"{% if vue == 'discussion' %} class="actif" aria-current="page"{% endif %}><span class="salons-diese" aria-hidden="true">#</span>discussion</a>
+      <a href="{{ liens.discussion }}"{% if vue == 'discussion' and not canal %} class="actif" aria-current="page"{% endif %}><span class="salons-diese" aria-hidden="true">#</span>discussion</a>
+      {% for c in canaux %}
+        <a href="{{ c.url }}"{% if c.actif %} class="actif" aria-current="page"{% endif %}><span class="salons-diese" aria-hidden="true">#</span><span class="salons-nom-canal">{{ c.nom }}</span></a>
+      {% endfor %}
+      <div class="salons-rubrique"><span>Forum</span>
+        {% if peut.ecrire %}<button type="button" class="salons-plus" data-ouvrir="sujet" aria-label="Ouvrir un sujet" title="Ouvrir un sujet">{{ icone_plus }}</button>{% endif %}
+      </div>
       <a href="{{ liens.forum }}"{% if vue == 'forum' %} class="actif" aria-current="page"{% endif %}>{{ icone_forum }}forum{% if compte_sujets %}<em>{{ compte_sujets }}</em>{% endif %}</a>
+      <div class="salons-rubrique"><span>Partage</span></div>
       <a href="{{ liens.fichiers }}"{% if vue == 'fichiers' %} class="actif" aria-current="page"{% endif %}>{{ icone_fichier }}fichiers{% if compte_fichiers %}<em>{{ compte_fichiers }}</em>{% endif %}</a>
       <a href="{{ liens.membres }}"{% if vue == 'membres' %} class="actif" aria-current="page"{% endif %}>{{ icone_membres }}membres<em>{{ salon.membres }}</em></a>
     </nav>
@@ -50,6 +62,10 @@
   </aside>
 
   <main id="main-content" tabindex="-1" class="salons-scene">
+    {% if peut.ecrire and (vue in ['discussion', 'fichiers'] or sujet) %}
+      <div class="salons-depot" data-depot hidden><div><span aria-hidden="true">📎</span><strong>Déposez vos fichiers</strong>
+        <small>{{ vue == 'fichiers' ? 'Ils seront partagés dans ' ~ salon.nom ~ '.' : 'Ils seront joints à votre message.' }}</small></div></div>
+    {% endif %}
     <header class="salons-barre">
       <button type="button" class="salons-menu" data-basculer aria-expanded="false" aria-controls="salons-canaux" aria-label="Afficher les canaux">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -63,16 +79,18 @@
         <h2>{{ icone_forum }} forum</h2><p>Les sujets restent au calme, loin du flot de la discussion.</p>
         {% if peut.ecrire %}<button type="button" class="salons-bouton salons-bouton--plein" data-ouvrir="sujet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nouveau sujet</button>{% endif %}
       {% elseif vue == 'fichiers' %}
-        <h2>{{ icone_fichier }} fichiers</h2><p>Tout ce qui a été partagé dans ce salon.</p>
+        <h2>{{ icone_fichier }} fichiers</h2><p>Tout ce qui a été partagé dans ce salon.{% if peut.ecrire %} Glissez des fichiers ici pour les ajouter.{% endif %}</p>
         {% if peut.ecrire %}
-          <label class="salons-bouton salons-bouton--plein">Partager un fichier
-            <input type="file" class="salons-fichier-natif" data-envoi-direct data-salon="{{ salon.id }}" accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp">
+          <label class="salons-bouton salons-bouton--plein">Partager des fichiers
+            <input type="file" multiple class="salons-fichier-natif" data-envoi-direct data-salon="{{ salon.id }}" accept="{{ accepte }}">
           </label>
         {% endif %}
       {% elseif vue == 'membres' %}
         <h2>{{ icone_membres }} membres</h2>
       {% else %}
-        <h2><span class="salons-diese" aria-hidden="true">#</span> discussion</h2><p>{{ salon.description ?: 'Le fil du salon ' ~ salon.nom ~ '.' }}</p>
+        <h2><span class="salons-diese" aria-hidden="true">#</span> {{ canal ? canal.nom : 'discussion' }}</h2>
+        <p>{{ canal ? (canal.description ?: 'Discussion ouverte dans ' ~ salon.nom ~ '.') : (salon.description ?: 'Le fil du salon ' ~ salon.nom ~ '.') }}</p>
+        {% if peut.regler_canal %}<button type="button" class="salons-bouton" data-ouvrir="canal-reglages">Modifier</button>{% endif %}
       {% endif %}
     </header>
 
@@ -82,20 +100,21 @@
         <form class="salons-composer" data-composer>
           <input type="hidden" name="salon" value="{{ salon.id }}">
           <input type="hidden" name="parent" value="{{ sujet ? sujet.id : 0 }}">
-          {% if vue == 'annonces' %}<input type="hidden" name="canal" value="annonces">{% endif %}
-          <div class="salons-piece" data-piece hidden><span data-piece-nom></span><button type="button" data-piece-retirer aria-label="Retirer le fichier">×</button></div>
+          <input type="hidden" name="canal" value="{{ vue == 'annonces' ? 'annonces' : (canal ? canal.id : '') }}">
+          <ul class="salons-pieces" data-pieces hidden aria-label="Fichiers à envoyer"></ul>
           <div class="salons-saisie">
-            <label class="salons-joindre" title="Joindre un fichier">
+            <label class="salons-joindre" title="Joindre des fichiers">
               {{ icone_fichier }}
-              <input type="file" name="fichier" class="salons-fichier-natif" aria-label="Joindre un fichier" accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.ppt,.pptx,.odp,.txt,.zip,.jpg,.jpeg,.png,.gif,.webp">
+              <input type="file" multiple class="salons-fichier-natif" aria-label="Joindre des fichiers" data-joindre accept="{{ accepte }}">
             </label>
-            <textarea name="texte" rows="1" maxlength="4000" aria-label="Votre message"
-              placeholder="{{ sujet ? 'Répondre au sujet…' : vue == 'annonces' ? 'Publier une annonce pour toute l’unité…' : 'Écrire dans #discussion de ' ~ salon.nom ~ '…' }}"></textarea>
+            <textarea name="texte" rows="1" maxlength="4000" aria-label="Votre message" data-court="{{ sujet ? 'Répondre…' : 'Votre message…' }}"
+              placeholder="{{ sujet ? 'Répondre au sujet…' : vue == 'annonces' ? 'Publier une annonce pour toute l’unité…' : 'Écrire dans #' ~ (canal ? canal.nom : 'discussion') ~ ' de ' ~ salon.nom ~ '…' }}"></textarea>
+            <button type="button" class="salons-emoji-bouton" data-emojis aria-label="Insérer un émoji" title="Émojis"><span aria-hidden="true">😊</span></button>
             <button type="submit" class="salons-envoyer" aria-label="Envoyer">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7 18-3.5-7.5L3 10zM10.5 13.5 21 3"/></svg>
             </button>
           </div>
-          <p class="salons-aide"><kbd>Entrée</kbd> pour envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne<span class="salons-erreur" role="alert" data-erreur></span></p>
+          <p class="salons-aide"><kbd>Entrée</kbd> pour envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> pour aller à la ligne · glissez ou collez des fichiers<span class="salons-envoi" role="status" data-envoi></span><span class="salons-erreur" role="alert" data-erreur></span></p>
         </form>
       {% elseif vue == 'annonces' %}
         <p class="salons-lecture">Seuls les gestionnaires publient ici. Pour répondre ou poser une question, passez par la discussion.</p>
@@ -132,7 +151,7 @@
             </a>
           {% else %}
             <div class="salons-accueil-vide"><span aria-hidden="true">{{ icone_fichier }}</span><h3>Aucun fichier partagé</h3>
-              <p>Les fichiers joints aux messages apparaissent ici. Ils restent privés : seuls les lecteurs du salon peuvent les ouvrir.</p></div>
+              <p>Glissez des fichiers ici, ou joignez-les à un message. Ils restent privés : seuls les lecteurs du salon peuvent les ouvrir.</p></div>
           {% endfor %}
         </div>
       </div>
@@ -165,9 +184,40 @@
         <input type="hidden" name="salon" value="{{ salon.id }}">
         <label class="salons-champ">Titre<input name="titre" maxlength="150" required placeholder="Une question, une proposition, un article…"></label>
         <label class="salons-champ">Message<textarea name="texte" rows="6" maxlength="4000" required></textarea></label>
+        <div class="salons-champ-outils"><button type="button" class="salons-emoji-bouton" data-emojis aria-label="Insérer un émoji" title="Émojis"><span aria-hidden="true">😊</span> Émojis</button></div>
         <label class="salons-champ"><span>Fichier joint <small>(facultatif)</small></span><input type="file" name="fichier"></label>
         <p class="salons-erreur" role="alert" data-erreur></p>
         <footer><button type="button" class="salons-bouton" data-fermer>Annuler</button><button type="submit" class="salons-bouton salons-bouton--plein">Publier le sujet</button></footer>
+      </form>
+    </dialog>
+  {% endif %}
+
+  {% if peut.creer_canal %}
+    <dialog class="salons-dialogue" id="umrs-dialogue-canal" aria-labelledby="umrs-canal-titre">
+      <form method="dialog" data-umrs-form="creer-canal">
+        <header><h2 id="umrs-canal-titre">Ouvrir une discussion</h2><p>Un fil à part dans {{ salon.nom }} : un projet, une manip, un journal club…</p></header>
+        <input type="hidden" name="salon" value="{{ salon.id }}">
+        <label class="salons-champ">Nom<span class="salons-champ-diese"><b aria-hidden="true">#</b><input name="nom" maxlength="40" required placeholder="western-blot"></span></label>
+        <label class="salons-champ"><span>Description <small>(facultative)</small></span><input name="description" maxlength="200" placeholder="De quoi on parle ici"></label>
+        <p class="salons-erreur" role="alert" data-erreur></p>
+        <footer><button type="button" class="salons-bouton" data-fermer>Annuler</button><button type="submit" class="salons-bouton salons-bouton--plein">Ouvrir la discussion</button></footer>
+      </form>
+    </dialog>
+  {% endif %}
+
+  {% if peut.regler_canal %}
+    <dialog class="salons-dialogue" id="umrs-dialogue-canal-reglages" aria-labelledby="umrs-canal-reglages-titre">
+      <form method="dialog" data-umrs-form="modifier-canal">
+        <header><h2 id="umrs-canal-reglages-titre">Modifier #{{ canal.nom }}</h2></header>
+        <input type="hidden" name="salon" value="{{ salon.id }}">
+        <input type="hidden" name="canal" value="{{ canal.id }}">
+        <label class="salons-champ">Nom<span class="salons-champ-diese"><b aria-hidden="true">#</b><input name="nom" maxlength="40" required value="{{ canal.nom }}"></span></label>
+        <label class="salons-champ"><span>Description <small>(facultative)</small></span><input name="description" maxlength="200" value="{{ canal.description }}"></label>
+        <p class="salons-erreur" role="alert" data-erreur></p>
+        <footer>
+          {% if peut.supprimer_canal %}<button type="button" class="salons-lien salons-lien--danger" data-umrs-action="supprimer-canal" data-salon="{{ salon.id }}" data-canal="{{ canal.id }}" data-confirmer="Supprimer #{{ canal.nom }}, ses messages et ses fichiers ?">Supprimer la discussion</button>{% endif %}
+          <button type="button" class="salons-bouton" data-fermer>Annuler</button><button type="submit" class="salons-bouton salons-bouton--plein">Enregistrer</button>
+        </footer>
       </form>
     </dialog>
   {% endif %}

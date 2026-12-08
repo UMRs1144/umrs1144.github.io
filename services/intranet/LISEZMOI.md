@@ -20,6 +20,9 @@ Tout se fait sur l'intranet, une fois connecté. Les changements sont visibles t
 | Créer des comptes | Administrateur | https://intranet.umrs1144.fr/admin/people/importer |
 | Bloquer un compte après un départ | Administrateur | https://intranet.umrs1144.fr/admin/people |
 | Créer un salon, inviter, régler | Tous les membres | Bouton *+* du rail de gauche, puis *Inviter* ou ⚙ dans le salon |
+| Ouvrir une discussion ou un sujet dans un salon | Membres du salon | *+* à côté de *Discussions* ou de *Forum*, dans la colonne du salon |
+| Renommer une discussion | Qui l'a ouverte, ou un responsable du salon | *Modifier*, en haut de la discussion |
+| Supprimer une discussion (avec ses messages et fichiers) | Responsables du salon | *Modifier*, puis *Supprimer la discussion* |
 | Supprimer un message d'un salon | Son auteur, ou un gestionnaire (sauf salons privés) | Survoler le message, puis la corbeille |
 
 **Créer des comptes.** Collez une liste dont la première ligne donne les titres des colonnes, par exemple :
@@ -111,7 +114,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 À respecter :
 
 - `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
-  en ligne, ajoutez la fonction suivante (`umrs1144_update_11009()`, puis 11010, etc.). Elle s'exécute toute seule,
+  en ligne, ajoutez la fonction suivante (`umrs1144_update_11012()`, puis 11013, etc.). Elle s'exécute toute seule,
   une seule fois. Ne renumérotez jamais une fonction déjà publiée.
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.
@@ -140,6 +143,14 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
   de l’hébergement si elle est plus basse), ni HTML ni SVG, rangées dans `private://salons/N` et servies par
   `umrs1144_file_download()` aux seuls lecteurs du salon. Les gestionnaires modèrent « Toute l’unité » et les salons
   ouverts, jamais les salons privés. Un salon privé quitté par son dernier membre est supprimé.
+- **Discussions, émojis, fichiers** : chaque salon a sa discussion principale (`# discussion`) et autant de discussions
+  que ses membres en ouvrent (table `umrs1144_canal`, `umrs1144_update_11011`). Elles partagent la colonne
+  `canal` des annonces, toujours du **texte** : `''` pour la principale, `'annonces'`, ou l'identifiant de la discussion
+  en chiffres (jamais `0`, que MySQL confondrait avec les deux autres). Les sujets du forum restent communs au salon. Les non-lus se comptent par salon.
+  Bouton 😊 pour insérer un émoji ; « + » sous un message pour réagir avec n'importe lequel. La liste est
+  `Salons::EMOJIS` : une réaction est enregistrée par la position de son émoji, donc on n'y ajoute qu'à la fin.
+  Fichiers : trombone (plusieurs à la fois), glisser-déposer sur la discussion ou les fichiers, ou coller une capture
+  d'écran ; chacun part dans son propre message.
 - `umrs1144_update_11003` ajoute les salons (tables `umrs1144_salon`, `umrs1144_membre`, `umrs1144_reaction`, colonnes de
   `umrs1144_message`) et range les messages existants dans « Toute l’unité ». Elle n’ajoute que des tables et des
   colonnes et peut être rejouée sans effet. Tant qu’elle n’a pas tourné, les pages restent utilisables sans les salons.

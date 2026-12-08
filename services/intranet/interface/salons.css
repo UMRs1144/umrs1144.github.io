@@ -478,3 +478,78 @@ label.salons-bouton { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   .espace *, .espace *::before, .espace *::after, .salons-dialogue { animation: none !important; transition: none !important; }
 }
+
+/* ============================================================== Discussions multiples, émojis, plusieurs fichiers */
+
+/* Colonne des canaux : rubriques avec bouton « + ». */
+.salons-rubrique { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; margin-top: 14px; }
+.salons-liens .salons-rubrique:first-child { margin-top: 0; }
+.salons-plus { flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; background: transparent; cursor: pointer; transition: background-color .15s, color .15s, transform .15s; }
+/* Couleurs : celles de la colonne claire (.salons-liens .salons-plus). */
+.salons-plus:hover, .salons-plus:focus-visible { transform: scale(1.1); }
+.salons-nom-canal { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Glisser-déposer : voile d'accueil sur la scène. */
+.salons-scene { position: relative; }
+.salons-depot { position: absolute; inset: 10px; z-index: 30; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: 18px; background: rgba(251, 247, 244, .93); pointer-events: none; }
+.salons-depot[hidden] { display: none; }
+.salons-depot div { display: grid; justify-items: center; gap: 6px; text-align: center; color: var(--encre); }
+.salons-depot span { font-size: 2.6rem; animation: salons-depot .9s ease-in-out infinite alternate; }
+.salons-depot strong { font: 500 1.6rem/1.2 Georgia, serif; }
+.salons-depot small { color: var(--secondaire); font-size: .9rem; }
+@keyframes salons-depot { to { transform: translateY(-6px) rotate(-8deg); } }
+
+/* Fichiers en attente dans la zone de saisie. */
+.salons-pieces { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.salons-pieces[hidden] { display: none; }
+.salons-pieces .salons-piece { display: flex; align-items: center; gap: 9px; max-width: 270px; margin: 0; padding: 6px; border: 1px solid #f0d6de; border-radius: 12px; background: #fff; color: var(--encre); font: inherit; animation: salons-piece .18s ease-out; }
+.salons-pieces .salons-piece img, .salons-pieces .salons-piece .salons-ext { flex: none; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+.salons-piece-texte { display: grid; min-width: 0; }
+.salons-piece-texte strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 650 .84rem/1.25 metropolis, sans-serif; }
+.salons-piece-texte small { color: var(--secondaire); font-size: .74rem; }
+.salons-pieces .salons-piece-retirer { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: #fde8ed; color: var(--accent); font-size: 1rem; line-height: 1; cursor: pointer; }
+.salons-composer.envoi .salons-pieces { opacity: .55; pointer-events: none; }
+.salons-envoi { margin-left: 10px; color: var(--accent); font-weight: 650; }
+@keyframes salons-piece { from { opacity: 0; transform: scale(.94); } }
+.salons-joindre:hover { transform: rotate(-14deg); }
+
+/* Bouton émojis : en gris, il s'éclaire au survol (comme dans les messageries d'équipe). */
+.salons-emoji-bouton { flex: none; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 1.35rem; line-height: 1; cursor: pointer; filter: grayscale(.9); opacity: .7; transition: transform .15s ease, filter .15s ease, opacity .15s ease; }
+.salons-emoji-bouton:hover, .salons-emoji-bouton:focus-visible, .salons-emoji-bouton[aria-expanded="true"] { filter: none; opacity: 1; transform: scale(1.12) rotate(-8deg); }
+.salons-champ-outils { margin: -6px 0 12px; }
+.salons-champ-outils .salons-emoji-bouton { display: inline-flex; gap: 6px; width: auto; height: 32px; padding: 0 12px; border: 1px solid #ecd3da; border-radius: 999px; background: #fff; color: var(--accent); font: 650 .82rem/1 metropolis, sans-serif; filter: none; opacity: 1; }
+.salons-champ-outils .salons-emoji-bouton:hover, .salons-champ-outils .salons-emoji-bouton:focus-visible,
+.salons-champ-outils .salons-emoji-bouton[aria-expanded="true"] { transform: none; border-color: var(--accent); }
+.salons-champ-outils .salons-emoji-bouton span { font-size: 1.05rem; }
+
+/* Sélecteur d'émojis. */
+.salons-emojis { position: fixed; z-index: 1000; display: flex; flex-direction: column; height: 330px; overflow: hidden; border: 1px solid #efd9df; border-radius: 18px; background: #fff; box-shadow: 0 18px 50px rgba(44, 15, 27, .25); animation: salons-emojis .16s cubic-bezier(.2, .9, .3, 1.2); }
+.salons-emojis[hidden] { display: none; }
+.salons-emojis--integre { position: static; height: 250px; margin: 0 0 12px; box-shadow: 0 6px 20px rgba(44, 15, 27, .1); animation: none; }
+.salons-emojis-onglets { display: flex; gap: 2px; padding: 6px 8px; border-bottom: 1px solid #f3e4e8; background: #fbf7f4; }
+.salons-emojis-onglets button { flex: 1; height: 32px; padding: 0; border: 0; border-radius: 9px; background: transparent; font-size: 1.1rem; cursor: pointer; }
+.salons-emojis-onglets button:hover, .salons-emojis-onglets button:focus-visible { background: #f8e6eb; outline: 0; }
+.salons-emojis-grille { position: relative; flex: 1; overflow-y: auto; padding: 0 8px 10px; overscroll-behavior: contain; }
+.salons-emojis-grille h4 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 9px 4px 6px; background: rgba(255, 255, 255, .96); color: #a9808c; font: 750 .64rem/1 metropolis, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.salons-emojis-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+.salons-emojis-liste button { height: 38px; padding: 0; border: 0; border-radius: 10px; background: transparent; font-size: 1.45rem; line-height: 1; cursor: pointer; transition: transform .1s ease, background-color .1s ease; }
+.salons-emojis-liste button:hover, .salons-emojis-liste button:focus-visible { background: #fde8ed; outline: 0; transform: scale(1.18); }
+@keyframes salons-emojis { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+
+/* Texte d'aide de la zone de saisie : toujours sur une ligne (version courte sur téléphone, voir salons.js). */
+.salons-composer textarea::placeholder { overflow: hidden; white-space: nowrap; }
+
+/* Message fait seulement d'émojis : en grand. */
+.salons-corps p.salons-jumbo { font-size: 2.4rem; line-height: 1.25; letter-spacing: .05em; }
+
+/* Réactions : « + » ouvre toutes les autres. */
+.salons-palette .salons-palette-plus { display: grid; place-items: center; color: var(--secondaire); }
+
+/* Nom d'une discussion : « # » devant le champ. */
+.salons-champ-diese { position: relative; display: block; }
+.salons-champ-diese b { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--secondaire); font-weight: 700; pointer-events: none; }
+.salons-dialogue .salons-champ-diese input:not([type]) { padding-left: 30px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .salons-emojis, .salons-depot span, .salons-pieces .salons-piece { animation: none; }
+}

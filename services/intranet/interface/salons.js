@@ -1,6 +1,7 @@
 /**
  * @file
- * Salons de l'intranet : fil de messages, envoi, pièces jointes, réactions, fenêtres de création et d'invitation.
+ * Salons de l'intranet : fil de messages, envoi, pièces jointes (choisies, glissées ou collées), émojis et réactions,
+ * fenêtres de création et d'invitation.
  *
  * Tout le texte venant des membres est inséré avec textContent (jamais innerHTML). Les liens http(s) sont
  * reconstruits élément par élément. Les actions partent en POST avec le jeton anti-falsification de la session.
@@ -13,11 +14,198 @@
   const FORMAT_HEURE = new Intl.DateTimeFormat('fr-FR', {hour: '2-digit', minute: '2-digit'});
   const FORMAT_COMPLET = new Intl.DateTimeFormat('fr-FR', {dateStyle: 'full', timeStyle: 'short'});
 
+  /** Message fait d'un à six émojis seulement : affiché en grand. */
+  const EMOJI_SEUL = /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s*){1,6}$/u;
+
+  /** Nombre maximal de fichiers en attente dans la zone de saisie. */
+  const PIECES_MAX = 10;
+
   /** Envoie une action au serveur ; renvoie sa réponse JSON ou lève une erreur lisible. */
   /** Message d'erreur si un fichier dépasse la taille permise, sinon chaîne vide. */
   function tropGros(fichier) {
     const r = reglages();
     return fichier && r.tailleMax && fichier.size > r.tailleMax ? 'Fichier trop volumineux : ' + r.tailleTexte + ' au plus.' : '';
+  }
+
+  const extension = (nom) => (String(nom).match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase();
+
+  function tailleLisible(octets) {
+    if (octets < 1024) return octets + ' o';
+    if (octets < 1048576) return Math.round(octets / 1024) + ' Ko';
+    return (octets / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+  }
+
+  /** Raison de refuser un fichier avant l'envoi (format, taille), ou chaîne vide. Le serveur contrôle de nouveau. */
+  function refus(fichier) {
+    const r = reglages();
+    if (r.extensions && !r.extensions.includes(extension(fichier.name))) return fichier.name + ' : format non accepté.';
+    const trop = tropGros(fichier);
+    return trop ? fichier.name + ' : ' + trop.charAt(0).toLowerCase() + trop.slice(1) : '';
+  }
+
+  /** Image collée depuis le presse-papiers (« image.png ») : nom daté, plus parlant dans les fichiers du salon. */
+  function renommerCapture(fichier) {
+    if (!/^image\.(png|jpe?g|gif|webp)$/i.test(fichier.name)) return fichier;
+    const d = new Date();
+    const z = (n) => String(n).padStart(2, '0');
+    const nom = 'capture-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
+    return new File([fichier], nom + '.' + extension(fichier.name), {type: fichier.type});
+  }
+
+  const avecFichiers = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes('Files');
+
+  /** Dépôt de fichiers par glisser-déposer sur une scène : voile d'accueil, puis remise des fichiers. */
+  function brancherDepot(scene, recevoir) {
+    const voile = scene.querySelector('[data-depot]');
+    if (!voile) return;
+    let profondeur = 0;
+    scene.addEventListener('dragenter', (e) => {
+      if (!avecFichiers(e)) return;
+      e.preventDefault();
+      profondeur++;
+      voile.hidden = false;
+    });
+    scene.addEventListener('dragover', (e) => {
+      if (!avecFichiers(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+    scene.addEventListener('dragleave', (e) => {
+      if (!avecFichiers(e)) return;
+      profondeur = Math.max(0, profondeur - 1);
+      if (!profondeur) voile.hidden = true;
+    });
+    scene.addEventListener('drop', (e) => {
+      if (!avecFichiers(e)) return;
+      e.preventDefault();
+      profondeur = 0;
+      voile.hidden = true;
+      recevoir(Array.from(e.dataTransfer.files));
+    });
+  }
+
+  // ------------------------------------------------------------------------------------------- Sélecteur d'émojis
+  // Un seul sélecteur, hors du fil (que chaque actualisation redessine) : il retient la zone de texte ou le message.
+  const selecteur = {boite: null, mode: '', cible: null, message: 0, etat: null, ancre: null};
+
+  function recents() {
+    try { return JSON.parse(window.localStorage.getItem('umrs-emojis') || '[]').filter(Number.isInteger); }
+    catch (e) { return []; }
+  }
+
+  function retenir(rang) {
+    const liste = [rang].concat(recents().filter((n) => n !== rang)).slice(0, 18);
+    try { window.localStorage.setItem('umrs-emojis', JSON.stringify(liste)); }
+    catch (e) { /* navigation privée : pas de mémoire des récents */ }
+  }
+
+  function remplirSelecteur() {
+    const r = reglages();
+    const tous = r.reactions || [];
+    const groupes = (r.groupes || []).map((g) => ({nom: g.nom, rangs: Array.from({length: g.n}, (_, i) => g.debut + i)}));
+    const deja = recents().filter((n) => n >= 0 && n < tous.length);
+    if (deja.length) groupes.unshift({nom: 'Récents', rangs: deja, picto: '🕘'});
+    const onglets = el('div', 'salons-emojis-onglets');
+    const grille = el('div', 'salons-emojis-grille');
+    for (const g of groupes) {
+      const section = el('section');
+      section.append(el('h4', null, g.nom));
+      const ligne = el('div', 'salons-emojis-liste');
+      for (const rang of g.rangs) {
+        const b = el('button', null, tous[rang]);
+        b.type = 'button';
+        b.dataset.rang = rang;
+        b.setAttribute('aria-label', tous[rang]);
+        ligne.append(b);
+      }
+      section.append(ligne);
+      grille.append(section);
+      const onglet = el('button', null, g.picto || tous[g.rangs[0]]);
+      onglet.type = 'button';
+      onglet.title = g.nom;
+      onglet.setAttribute('aria-label', g.nom);
+      onglet.addEventListener('click', () => { grille.scrollTop = section.offsetTop; });
+      onglets.append(onglet);
+    }
+    selecteur.boite.replaceChildren(onglets, grille);
+  }
+
+  function fermerSelecteur() {
+    if (!selecteur.boite || selecteur.boite.hidden) return;
+    selecteur.boite.hidden = true;
+    if (selecteur.ancre) selecteur.ancre.setAttribute('aria-expanded', 'false');
+    selecteur.ancre = null;
+  }
+
+  /** Ouvre le sélecteur près d'un bouton : mode « inserer » (cible : zone de texte) ou « reagir » (message). */
+  function ouvrirSelecteur(ancre, options) {
+    if (!selecteur.boite) {
+      const boite = el('div', 'salons-emojis');
+      boite.setAttribute('role', 'dialog');
+      boite.setAttribute('aria-label', 'Choisir un émoji');
+      boite.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-rang]');
+        if (b) choisirEmoji(Number(b.dataset.rang), e.shiftKey);
+      });
+      boite.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        const ancreActuelle = selecteur.ancre;
+        fermerSelecteur();
+        if (ancreActuelle && document.contains(ancreActuelle)) ancreActuelle.focus();
+      });
+      // Un clic ailleurs referme le sélecteur (le bouton qui l'a ouvert le referme aussi, par bascule).
+      document.addEventListener('pointerdown', (e) => {
+        if (!selecteur.boite.hidden && !selecteur.boite.contains(e.target) && !(selecteur.ancre && selecteur.ancre.contains(e.target))) fermerSelecteur();
+      }, true);
+      window.addEventListener('resize', fermerSelecteur);
+      selecteur.boite = boite;
+    }
+    Object.assign(selecteur, {mode: '', cible: null, message: 0, etat: null}, options, {ancre});
+    remplirSelecteur();
+    const boite = selecteur.boite;
+    // Dans une fenêtre modale, le reste de la page est inerte : le sélecteur s'y insère, sous le bouton.
+    const fenetre = ancre.closest('dialog');
+    boite.classList.toggle('salons-emojis--integre', Boolean(fenetre));
+    if (fenetre) ancre.parentElement.after(boite);
+    else if (boite.parentElement !== document.body) document.body.append(boite);
+    boite.style.width = boite.style.top = boite.style.left = '';
+    boite.hidden = false;
+    ancre.setAttribute('aria-expanded', 'true');
+    if (!fenetre) {
+      const r = ancre.getBoundingClientRect();
+      const largeur = Math.min(352, window.innerWidth - 16);
+      boite.style.width = largeur + 'px';
+      const hauteur = boite.offsetHeight;
+      let haut = r.top - hauteur - 8;
+      if (haut < 8) haut = Math.min(r.bottom + 8, window.innerHeight - hauteur - 8);
+      boite.style.top = Math.max(8, haut) + 'px';
+      boite.style.left = Math.min(Math.max(8, r.right - largeur), window.innerWidth - largeur - 8) + 'px';
+    }
+    boite.querySelector('button[data-rang]')?.focus({preventScroll: true});
+  }
+
+  /** Émoji choisi : inséré au curseur, ou réaction ajoutée. Maj + clic garde le sélecteur ouvert pour en insérer plusieurs. */
+  function choisirEmoji(rang, garder) {
+    const r = reglages();
+    retenir(rang);
+    if (selecteur.mode === 'inserer' && selecteur.cible) {
+      const zone = selecteur.cible;
+      const debut = zone.selectionStart ?? zone.value.length;
+      const fin = zone.selectionEnd ?? debut;
+      zone.setRangeText(r.reactions[rang], debut, fin, 'end');
+      zone.dispatchEvent(new Event('input', {bubbles: true}));
+      if (!garder) {
+        fermerSelecteur();
+        zone.focus();
+      }
+    }
+    else if (selecteur.mode === 'reagir') {
+      const {message, etat} = selecteur;
+      fermerSelecteur();
+      reagir(message, rang, etat);
+    }
   }
 
   async function agir(action, donnees) {
@@ -111,6 +299,7 @@
     if (m.texte) {
       const p = el('p');
       ecrireTexte(p, m.texte);
+      if (EMOJI_SEUL.test(String(m.texte).trim())) p.classList.add('salons-jumbo');
       corps.append(p);
     }
     if (m.fichier) {
@@ -158,13 +347,25 @@
       const outils = el('div', 'salons-outils');
       if (r.peutEcrire) {
         const palette = el('div', 'salons-palette');
-        (r.reactions || []).forEach((e, rang) => {
+        // Les six réactions rapides, puis « + » pour toutes les autres.
+        (r.reactions || []).slice(0, 6).forEach((e, rang) => {
           const b = el('button', null, e);
           b.type = 'button';
           b.setAttribute('aria-label', 'Réagir ' + e);
           b.addEventListener('click', () => reagir(m.id, rang, etat));
           palette.append(b);
         });
+        const plus = el('button', 'salons-palette-plus');
+        plus.type = 'button';
+        plus.title = 'Plus de réactions';
+        plus.setAttribute('aria-label', 'Plus de réactions');
+        plus.setAttribute('aria-haspopup', 'dialog');
+        plus.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 13A8.5 8.5 0 1 1 13 3.6M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 9.5h.01M15 9.5h.01M19 2.5v6M16 5.5h6"/></svg>';
+        plus.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          ouvrirSelecteur(plus, {mode: 'reagir', message: m.id, etat});
+        });
+        palette.append(plus);
         outils.append(palette);
       }
       if (m.supprimable) {
@@ -368,12 +569,62 @@
     catch (e) { signaler(etat, e.message); }
   }
 
-  /** Zone de saisie : Entrée envoie, Maj+Entrée va à la ligne, la zone grandit avec le texte. */
+  /**
+   * Zone de saisie : Entrée envoie, Maj+Entrée va à la ligne, la zone grandit avec le texte.
+   * Fichiers choisis (trombone), glissés sur la scène ou collés : un envoi par fichier, le texte part avec le premier.
+   * En cas d'échec, les fichiers pas encore envoyés restent dans la liste.
+   */
   function brancherComposer(form, etat) {
     const zone = form.querySelector('textarea');
-    const fichier = form.querySelector('input[type=file]');
-    const piece = form.querySelector('[data-piece]');
+    const choix = form.querySelector('[data-joindre]');
+    const liste = form.querySelector('[data-pieces]');
+    const progres = form.querySelector('[data-envoi]');
+    etat.pieces = [];
     const grandir = () => { zone.style.height = 'auto'; zone.style.height = Math.min(zone.scrollHeight, 220) + 'px'; };
+    const montrer = () => {
+      liste.replaceChildren(...etat.pieces.map((f, i) => {
+        const li = el('li', 'salons-piece');
+        if (/^image\//.test(f.type)) {
+          const img = el('img');
+          img.alt = '';
+          img.src = URL.createObjectURL(f);
+          img.addEventListener('load', () => URL.revokeObjectURL(img.src), {once: true});
+          li.append(img);
+        }
+        else {
+          li.append(el('span', 'salons-ext', extension(f.name).toUpperCase() || '?'));
+        }
+        const texte = el('span', 'salons-piece-texte');
+        texte.append(el('strong', null, f.name), el('small', null, tailleLisible(f.size)));
+        const retirer = el('button', 'salons-piece-retirer', '×');
+        retirer.type = 'button';
+        retirer.setAttribute('aria-label', 'Retirer ' + f.name);
+        retirer.addEventListener('click', () => {
+          etat.pieces.splice(i, 1);
+          montrer();
+          zone.focus();
+        });
+        li.append(texte, retirer);
+        return li;
+      }));
+      liste.hidden = !etat.pieces.length;
+    };
+    etat.ajouter = (fichiers) => {
+      const refuses = [];
+      for (const f of fichiers) {
+        const souci = refus(f);
+        if (souci) refuses.push(souci);
+        else if (etat.pieces.length >= PIECES_MAX) refuses.push(f.name + ' : ' + PIECES_MAX + ' fichiers au plus par envoi.');
+        else etat.pieces.push(f);
+      }
+      if (refuses.length) signaler(etat, refuses.join(' '));
+      montrer();
+    };
+    // Zone étroite (téléphone) : texte d'aide court, sinon coupé au milieu d'un mot.
+    const aideLongue = zone.placeholder;
+    const ajusterAide = () => { zone.placeholder = (zone.clientWidth && zone.clientWidth < 300 && zone.dataset.court) || aideLongue; };
+    ajusterAide();
+    window.addEventListener('resize', ajusterAide);
     zone.addEventListener('input', grandir);
     zone.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -381,39 +632,56 @@
         form.requestSubmit();
       }
     });
-    fichier.addEventListener('change', () => {
-      if (fichier.files.length && tropGros(fichier.files[0])) {
-        signaler(etat, tropGros(fichier.files[0]));
-        fichier.value = '';
-      }
-      piece.hidden = !fichier.files.length;
-      piece.querySelector('[data-piece-nom]').textContent = fichier.files.length ? '📎 ' + fichier.files[0].name : '';
-      zone.focus();
+    // Coller une capture ou un fichier le joint ; coller du texte reste un collage normal.
+    zone.addEventListener('paste', (e) => {
+      const fichiers = Array.from((e.clipboardData && e.clipboardData.files) || []);
+      if (!fichiers.length) return;
+      e.preventDefault();
+      etat.ajouter(fichiers.map(renommerCapture));
     });
-    piece.querySelector('[data-piece-retirer]').addEventListener('click', () => {
-      fichier.value = '';
-      piece.hidden = true;
+    choix.addEventListener('change', () => {
+      etat.ajouter(Array.from(choix.files));
+      choix.value = '';
+      zone.focus();
     });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!zone.value.trim() && !fichier.files.length) return;
+      if (form.classList.contains('envoi') || (!zone.value.trim() && !etat.pieces.length)) return;
       const bouton = form.querySelector('[type=submit]');
       bouton.disabled = true;
       form.classList.add('envoi');
+      const total = Math.max(1, etat.pieces.length);
+      let n = 0;
+      let courant = null;
       try {
-        await agir('envoyer', new FormData(form));
-        zone.value = '';
-        fichier.value = '';
-        piece.hidden = true;
-        grandir();
+        do {
+          courant = etat.pieces[0] || null;
+          const donnees = new FormData(form);
+          if (n > 0) donnees.set('texte', '');
+          if (courant) donnees.append('fichier', courant);
+          if (total > 1) progres.textContent = 'Envoi ' + (n + 1) + ' sur ' + total + '…';
+          await agir('envoyer', donnees);
+          n++;
+          if (n === 1) {
+            zone.value = '';
+            grandir();
+          }
+          if (courant) {
+            etat.pieces.shift();
+            montrer();
+          }
+        } while (etat.pieces.length);
         etat.premier = true;
-        await actualiser(etat, true);
       }
-      catch (err) { signaler(etat, err.message); }
+      catch (err) {
+        signaler(etat, (courant ? courant.name + ' : ' : '') + err.message);
+      }
       finally {
+        progres.textContent = '';
         bouton.disabled = false;
         form.classList.remove('envoi');
         zone.focus();
+        await actualiser(etat, true);
       }
     });
   }
@@ -438,7 +706,14 @@
           for (const autre of fil.querySelectorAll('.outils-ouverts')) if (autre !== article) autre.classList.remove('outils-ouverts');
           if (article) article.classList.toggle('outils-ouverts');
         });
-        if (form) brancherComposer(form, etat);
+        if (form) {
+          brancherComposer(form, etat);
+          // Fichiers glissés sur la discussion : joints au message en cours.
+          brancherDepot(fil.closest('.salons-scene'), (fichiers) => {
+            etat.ajouter(fichiers.map(renommerCapture));
+            form.querySelector('textarea').focus();
+          });
+        }
         filAffiche = etat;
         suivreActivite();
         if (form && window.matchMedia('(min-width: 900px)').matches) form.querySelector('textarea').focus();
@@ -459,6 +734,28 @@
       }
       for (const d of once('umrs-dialogue', 'dialog.salons-dialogue', context)) {
         d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+        d.addEventListener('close', fermerSelecteur);
+      }
+
+      // Boutons « émojis » : insèrent un émoji dans la zone de texte de leur formulaire.
+      for (const bouton of once('umrs-emojis', '[data-emojis]', context)) {
+        bouton.setAttribute('aria-expanded', 'false');
+        bouton.setAttribute('aria-haspopup', 'dialog');
+        bouton.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (selecteur.boite && !selecteur.boite.hidden && selecteur.ancre === bouton) {
+            fermerSelecteur();
+            return;
+          }
+          ouvrirSelecteur(bouton, {mode: 'inserer', cible: bouton.closest('form').querySelector('textarea')});
+        });
+      }
+
+      // Sur un salon, un fichier lâché à côté de la zone de dépôt ne doit pas remplacer la page (brouillon perdu).
+      for (const page of once('umrs-depot-page', '.salons', context)) {
+        for (const type of ['dragover', 'drop']) {
+          window.addEventListener(type, (e) => { if (avecFichiers(e) && document.contains(page)) e.preventDefault(); });
+        }
       }
 
       // Formulaires des fenêtres : envoi de l'action, puis ouverture de la page indiquée.
@@ -495,7 +792,7 @@
           if (bouton.dataset.confirmer && !window.confirm(bouton.dataset.confirmer)) return;
           bouton.disabled = true;
           try {
-            const rep = await agir(bouton.dataset.umrsAction, {salon: bouton.dataset.salon});
+            const rep = await agir(bouton.dataset.umrsAction, {salon: bouton.dataset.salon, canal: bouton.dataset.canal || 0});
             if (rep.url) window.location.href = rep.url;
             else window.location.reload();
           }
@@ -506,22 +803,43 @@
         });
       }
 
-      // Vue « fichiers » : partager un fichier sans message.
+      // Vue « fichiers » : partager un ou plusieurs fichiers sans message (bouton ou glisser-déposer).
       for (const champ of once('umrs-envoi-direct', '[data-envoi-direct]', context)) {
-        champ.addEventListener('change', async () => {
-          if (!champ.files.length) return;
-          const donnees = new FormData();
-          donnees.append('salon', champ.dataset.salon);
-          donnees.append('fichier', champ.files[0]);
-          try {
-            await agir('envoyer', donnees);
+        const scene = champ.closest('.salons-scene');
+        const erreur = scene.querySelector('.salons-defile [data-erreur]');
+        const partager = async (fichiers) => {
+          const soucis = [];
+          let envoyes = 0;
+          erreur.textContent = fichiers.length > 1 ? 'Envoi de ' + fichiers.length + ' fichiers…' : '';
+          for (const f of fichiers) {
+            const souci = refus(f);
+            if (souci) {
+              soucis.push(souci);
+              continue;
+            }
+            const donnees = new FormData();
+            donnees.append('salon', champ.dataset.salon);
+            donnees.append('fichier', f);
+            try {
+              await agir('envoyer', donnees);
+              envoyes++;
+            }
+            catch (err) {
+              soucis.push(f.name + ' : ' + err.message);
+            }
+          }
+          if (!soucis.length) {
             window.location.reload();
+            return;
           }
-          catch (err) {
-            const erreur = document.querySelector('.salons-defile [data-erreur]');
-            if (erreur) erreur.textContent = err.message;
-          }
+          erreur.textContent = soucis.join(' ') + (envoyes ? ' Les autres fichiers sont partagés : rechargez la page pour les voir.' : '');
+        };
+        champ.addEventListener('change', () => {
+          const fichiers = Array.from(champ.files);
+          champ.value = '';
+          if (fichiers.length) partager(fichiers);
         });
+        brancherDepot(scene, (fichiers) => partager(fichiers.map(renommerCapture)));
       }
 
       for (const rail of once('umrs-rail', '.rail', context)) {

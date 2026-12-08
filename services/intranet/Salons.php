@@ -25,16 +25,35 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * Accès d'un salon : « tous » (toute l'unité, chacun en est membre), « ouvert » (chacun peut le lire et le
  * rejoindre) ou « prive » (lu et écrit par ses seuls membres, qui y invitent d'autres personnes).
- * Dans umrs1144_message, un message sans titre ni parent appartient à la discussion ; un message avec titre
- * ouvre un sujet de forum, et les réponses portent l'identifiant du sujet dans « parent ».
+ * Dans umrs1144_message, un message sans titre ni parent appartient à un canal du salon (colonne « canal », du
+ * texte : '' pour la discussion principale, 'annonces' pour les annonces, ou l'identifiant en chiffres d'une
+ * discussion de umrs1144_canal) ; un message avec titre ouvre un sujet de forum, et les réponses portent
+ * l'identifiant du sujet dans « parent ».
  * Le canal « annonces » n'existe que dans le salon de toute l'unité : tous le lisent et y réagissent, seuls les
- * gestionnaires et administrateurs y publient. Ses messages portent « annonces » dans la colonne « canal ».
+ * gestionnaires et administrateurs y publient.
  * Les fichiers joints sont privés (private://salons/N) : umrs1144_file_access() les réserve aux lecteurs du salon.
  */
 final class Salons extends ControllerBase implements TrustedCallbackInterface {
 
-  /** Réactions proposées sous les messages (enregistrées par leur position dans cette liste). */
-  const REACTIONS = ['👍', '❤️', '😂', '🎉', '🙏', '👀'];
+  /**
+   * Émojis du sélecteur et des réactions, par groupe.
+   *
+   * Une réaction est enregistrée par la position de son émoji dans la liste aplatie (self::emojis()) : ne jamais
+   * retirer, déplacer ni insérer un émoji. En ajouter seulement à la fin du dernier groupe, ou dans un nouveau
+   * groupe placé en dernier. Les six premiers forment la barre de réaction rapide.
+   */
+  const EMOJIS = [
+    'Réactions rapides' => ['👍', '❤️', '😂', '🎉', '🙏', '👀'],
+    'Visages' => ['😀', '😄', '😁', '😅', '🤣', '🙂', '😉', '😊', '😇', '🥰', '😍', '🤩', '😋', '😎', '🤓', '🧐', '🤔', '🤨', '😐', '🙄', '😏', '😬', '😌', '😴', '🥱', '😮', '😲', '😳', '🥺', '😢', '😭', '😤', '😡', '🤯', '🥳', '🤗', '🤭', '😷', '🤧'],
+    'Gestes' => ['👋', '👌', '✌️', '🤞', '👏', '🙌', '💪', '🤝', '👎', '☝️', '👉', '✋'],
+    'Fête' => ['💖', '💯', '✨', '🔥', '⭐', '🎂', '🎁', '🥂', '🍾', '🏆', '🥇', '🎯'],
+    'Labo' => ['🧠', '🔬', '🧪', '🧫', '🧬', '💊', '💉', '🩺', '🦠', '🐭', '🐀', '📊', '📈', '📉', '🧮', '💻', '📝', '📚', '📎', '📌', '⏰', '☕', '🍕', '🍰'],
+    'Symboles' => ['✅', '❌', '⚠️', '❓', '❗', '💡', '🚀', '🎓', '📣', '🔔'],
+  ];
+
+  /** Longueur maximale du nom d'une discussion, et nombre maximal de discussions par salon. */
+  const NOM_CANAL = 40;
+  const CANAUX_MAX = 30;
 
   /** Le choix enregistré en base pointe vers un symbole du fichier SVG de l’intranet. */
   private const PICTOGRAMMES = [
@@ -94,6 +113,67 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   /** Taille maximale réelle d'une pièce jointe : 25 Mo, ou moins si PHP l'impose sur l'hébergement. */
   public static function tailleMax(): int {
     return (int) min(self::TAILLE_MAX, Environment::getUploadMaxSize());
+  }
+
+  /** Tous les émojis, dans l'ordre de leur position (valeur enregistrée pour une réaction). */
+  public static function emojis(): array {
+    static $liste = NULL;
+    return $liste ??= array_merge(...array_values(self::EMOJIS));
+  }
+
+  /** Groupes du sélecteur d'émojis pour salons.js : nom, première position, nombre d'émojis. */
+  private static function groupesEmojis(): array {
+    $groupes = [];
+    $debut = 0;
+    foreach (self::EMOJIS as $nom => $liste) {
+      $groupes[] = ['nom' => $nom, 'debut' => $debut, 'n' => count($liste)];
+      $debut += count($liste);
+    }
+    return $groupes;
+  }
+
+  /**
+   * Vrai quand les discussions multiples existent en base (umrs1144_update_11011 passée).
+   *
+   * Avant, chaque salon garde sa seule discussion principale : lecture et écriture fonctionnent comme avant.
+   * Le rail (mesSalons, compteurs) n'utilise jamais ces tables.
+   */
+  public static function canauxPrets(): bool {
+    static $prets = NULL;
+    return $prets ??= self::base()->schema()->tableExists('umrs1144_canal') && self::base()->schema()->fieldExists('umrs1144_message', 'canal');
+  }
+
+  /** Une discussion de CE salon (jamais d'un autre), ou NULL. 0 désigne la discussion principale. */
+  private static function canal(object $salon, int $id): ?object {
+    if ($id <= 0 || !self::canauxPrets()) {
+      return NULL;
+    }
+    return self::base()->select('umrs1144_canal', 'c')->fields('c')->condition('id', $id)->condition('salon', $salon->id)
+      ->execute()->fetchObject() ?: NULL;
+  }
+
+  /**
+   * Canal demandé, ramené à l'une de ses trois formes, toujours du texte (jamais 0, que MySQL confondrait avec '' et
+   * 'annonces') : '' pour la discussion principale, 'annonces' pour les annonces du salon de toute l'unité, ou
+   * l'identifiant en chiffres d'une discussion de CE salon. NULL quand la demande ne désigne rien dans ce salon.
+   */
+  private static function cleCanal(object $salon, $demande): ?string {
+    $demande = trim((string) ($demande ?? ''));
+    if ($demande === '' || $demande === '0') {
+      return '';
+    }
+    if ($demande === 'annonces') {
+      return self::aAnnonces($salon) ? 'annonces' : NULL;
+    }
+    return ctype_digit($demande) && self::canal($salon, (int) $demande) ? (string) (int) $demande : NULL;
+  }
+
+  /** Discussions d'un salon (en plus de la principale), dans l'ordre de création. */
+  private static function canaux(object $salon): array {
+    if (!self::canauxPrets()) {
+      return [];
+    }
+    return self::base()->select('umrs1144_canal', 'c')->fields('c')->condition('salon', $salon->id)->orderBy('id')->execute()->fetchAll();
   }
 
   /** Un salon (ligne de umrs1144_salon) ou NULL. */
@@ -260,7 +340,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       ->condition('salon', $salon->id)->condition('uid', $this->currentUser()->id())->condition('lu', $dernier, '<')->execute();
   }
 
-  /** Messages d'un fil : la discussion (sujet 0), les annonces ou un sujet de forum et ses réponses. */
+  /** Messages d'un fil : un canal (sujet 0 ; voir cleCanal()) ou un sujet de forum et ses réponses. */
   private function fil(object $salon, int $sujet, string $canal = ''): array {
     $requete = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('salon', $salon->id);
     if ($sujet) {
@@ -308,7 +388,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       foreach ($reactions[$ligne->id] ?? [] as $rang => $qui) {
         $message['reactions'][] = [
           'rang' => (int) $rang,
-          'e' => self::REACTIONS[$rang] ?? '?',
+          'e' => self::emojis()[$rang] ?? '?',
           'n' => count($qui),
           'moi' => in_array($moi, $qui, TRUE),
           'qui' => implode(', ', array_map(fn($u) => isset($comptes[$u]) ? $comptes[$u]->getDisplayName() : 'Ancien membre', $qui)),
@@ -421,6 +501,15 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       }
       $vue = 'forum';
     }
+    // Une autre discussion du salon : cherchée dans CE salon seulement (sinon 404, sans rien révéler).
+    $canal = NULL;
+    if (!$sujet && $vue !== 'annonces' && ($id = (int) $requete->query->get('canal'))) {
+      $canal = self::canal($ligne, $id);
+      if (!$canal) {
+        throw new NotFoundHttpException();
+      }
+      $vue = 'discussion';
+    }
     $membre = self::membre($ligne, $compte);
     if ($membre) {
       $this->marquerLu($ligne);
@@ -437,6 +526,11 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'quitter' => $membre && $ligne->acces !== 'tous',
       'gerer' => self::gere($ligne, $compte),
       'supprimer' => self::gere($ligne, $compte) && $ligne->acces !== 'tous',
+      'creer_canal' => $membre && self::canauxPrets(),
+      // Renommer : la personne qui a ouvert la discussion (si elle est membre) ou un responsable du salon.
+      'regler_canal' => $canal && ((((int) $canal->uid === (int) $compte->id()) && $membre) || self::gere($ligne, $compte)),
+      // Supprimer (avec les messages et fichiers des autres) : responsables du salon seulement.
+      'supprimer_canal' => $canal && self::gere($ligne, $compte),
     ];
     $lien = fn(array $q = []) => Url::fromRoute('umrs1144.salon', ['salon' => $ligne->id], ['query' => $q])->toString();
 
@@ -444,6 +538,13 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'salon' => $s + ['membres' => count($membres)],
       'vue' => $vue,
       'sujet' => $sujet ? ['id' => (int) $sujet->id, 'titre' => $sujet->titre] : NULL,
+      'canal' => $canal ? ['id' => (int) $canal->id, 'nom' => $canal->nom, 'description' => $canal->description] : NULL,
+      'canaux' => array_map(fn($c) => [
+        'id' => (int) $c->id,
+        'nom' => $c->nom,
+        'url' => $lien(['canal' => $c->id]),
+        'actif' => $canal && (int) $canal->id === (int) $c->id,
+      ], self::canaux($ligne)),
       'membres' => $membres,
       'peut' => $peut,
       'liens' => [
@@ -476,12 +577,20 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       usort($variables['candidats'], fn($a, $b) => strcasecmp($a['nom'], $b['nom']));
     }
 
-    $reglages = ['salon' => (int) $ligne->id, 'moi' => (int) $compte->id(), 'peutEcrire' => $membre, 'reactions' => self::REACTIONS];
+    $reglages = [
+      'salon' => (int) $ligne->id,
+      'moi' => (int) $compte->id(),
+      'peutEcrire' => $membre,
+      'reactions' => self::emojis(),
+      'groupes' => self::groupesEmojis(),
+      'extensions' => self::EXTENSIONS,
+    ];
     if ($vue === 'discussion' || $vue === 'annonces' || $sujet) {
-      $canal = $vue === 'annonces' ? 'annonces' : '';
-      $messages = $this->fil($ligne, $sujet ? (int) $sujet->id : 0, $canal);
+      $cle = $sujet ? '' : ($vue === 'annonces' ? 'annonces' : ($canal ? (string) $canal->id : ''));
+      $messages = $this->fil($ligne, $sujet ? (int) $sujet->id : 0, $cle);
       $reglages += [
-        'canal' => $canal,
+        // Toujours du texte : '', 'annonces' ou l'identifiant d'une discussion (voir cleCanal()).
+        'canal' => $cle,
         'sujet' => $sujet ? (int) $sujet->id : 0,
         'flux' => Url::fromRoute('umrs1144.messages')->toString(),
         'messages' => $messages,
@@ -588,7 +697,11 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     if (!$salon || !self::peutLire($salon, $this->currentUser())) {
       return new JsonResponse(['erreur' => 'Salon introuvable.'], 404, $entetes);
     }
-    $canal = $requete->query->get('canal') === 'annonces' ? 'annonces' : '';
+    // Un onglet ouvert avant la mise à jour n'envoie pas de canal : c'est la discussion principale.
+    $canal = self::cleCanal($salon, $requete->query->get('canal'));
+    if ($canal === NULL) {
+      return new JsonResponse(['erreur' => 'Discussion introuvable.'], 404, $entetes);
+    }
     $messages = $this->fil($salon, (int) $requete->query->get('sujet'), $canal);
     $sig = md5(json_encode($messages));
     if (self::membre($salon, $this->currentUser())) {
@@ -619,6 +732,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'rejoindre' => 'rejoindre',
       'quitter' => 'quitter',
       'supprimer-salon' => 'supprimerSalon',
+      'creer-canal' => 'creerCanal',
+      'modifier-canal' => 'modifierCanal',
+      'supprimer-canal' => 'supprimerCanal',
     ];
     if (!isset($actions[$action])) {
       return new JsonResponse(['erreur' => 'Action inconnue.'], 404);
@@ -686,9 +802,12 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $titre = trim(preg_replace('/\s+/u', ' ', (string) $requete->request->get('titre', '')));
     $parent = (int) $requete->request->get('parent', 0);
     $piece = $requete->files->get('fichier');
-    $canal = $requete->request->get('canal') === 'annonces' ? 'annonces' : '';
-    if ($canal) {
-      if (!self::aAnnonces($salon) || !self::gere($salon, $this->currentUser())) {
+    $canal = self::cleCanal($salon, $requete->request->get('canal'));
+    if ($canal === NULL) {
+      throw new \InvalidArgumentException('Cette discussion n’existe plus.');
+    }
+    if ($canal === 'annonces') {
+      if (!self::gere($salon, $this->currentUser())) {
         throw new \DomainException('Seuls les gestionnaires de l’intranet publient des annonces.');
       }
       $titre = '';
@@ -713,8 +832,12 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
         throw new \InvalidArgumentException('Ce sujet n’existe plus.');
       }
     }
+    // Les sujets du forum et leurs réponses restent dans la discussion principale.
+    if ($titre !== '' || $parent) {
+      $canal = '';
+    }
     $fichier = $piece ? $this->deposer($piece, (int) $salon->id) : NULL;
-    $id = self::base()->insert('umrs1144_message')->fields([
+    $champs = [
       'uid' => $this->currentUser()->id(),
       'created' => \Drupal::time()->getRequestTime(),
       'body' => $texte,
@@ -723,7 +846,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'canal' => $canal,
       'titre' => $titre === '' ? NULL : $titre,
       'fid' => $fichier?->id(),
-    ])->execute();
+    ];
+    $id = self::base()->insert('umrs1144_message')->fields($champs)->execute();
     if ($fichier) {
       \Drupal::service('file.usage')->add($fichier, 'umrs1144', 'umrs1144_message', $id);
     }
@@ -807,7 +931,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       throw new \DomainException('Rejoignez le salon pour réagir.');
     }
     $rang = (int) $requete->request->get('rang', -1);
-    if (!isset(self::REACTIONS[$rang])) {
+    if (!isset(self::emojis()[$rang])) {
       throw new \InvalidArgumentException('Réaction inconnue.');
     }
     $cle = ['message' => (int) $message->id, 'uid' => (int) $this->currentUser()->id(), 'emoji' => $rang];
@@ -817,6 +941,83 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       self::base()->insert('umrs1144_reaction')->fields($cle)->execute();
     }
     return [];
+  }
+
+  /** Nom et description d'une discussion, lus dans le formulaire et contrôlés ($sauf : discussion renommée). */
+  private function champsCanal(Request $requete, object $salon, int $sauf = 0): array {
+    $nom = ltrim(trim(preg_replace('/\s+/u', ' ', (string) $requete->request->get('nom', ''))), '# ');
+    $description = trim(preg_replace('/\s+/u', ' ', (string) $requete->request->get('description', '')));
+    if ($nom === '' || mb_strlen($nom) > self::NOM_CANAL) {
+      throw new \InvalidArgumentException('Donnez à la discussion un nom de 1 à ' . self::NOM_CANAL . ' caractères.');
+    }
+    if (mb_strlen($description) > 200) {
+      throw new \InvalidArgumentException('Description trop longue : 200 caractères au plus.');
+    }
+    $pris = ['discussion'];
+    foreach (self::canaux($salon) as $c) {
+      if ((int) $c->id !== $sauf) {
+        $pris[] = mb_strtolower($c->nom);
+      }
+    }
+    if (in_array(mb_strtolower($nom), $pris, TRUE)) {
+      throw new \InvalidArgumentException('Une discussion porte déjà ce nom dans ce salon.');
+    }
+    return ['nom' => $nom, 'description' => $description];
+  }
+
+  /** Discussion désignée par la requête, cherchée dans le salon désigné. */
+  private function canalDemande(Request $requete, object $salon): object {
+    $canal = self::canal($salon, (int) $requete->request->get('canal'));
+    if (!$canal) {
+      throw new \InvalidArgumentException('Cette discussion n’existe plus.');
+    }
+    return $canal;
+  }
+
+  /** Ouvrir une discussion dans un salon : tout membre du salon. */
+  private function creerCanal(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if (!self::membre($salon, $this->currentUser())) {
+      throw new \DomainException('Rejoignez le salon pour y ouvrir une discussion.');
+    }
+    if (!self::canauxPrets()) {
+      throw new \DomainException('Mise à jour de l’intranet en cours : réessayez dans une minute.');
+    }
+    if (count(self::canaux($salon)) >= self::CANAUX_MAX) {
+      throw new \InvalidArgumentException('Ce salon compte déjà ' . self::CANAUX_MAX . ' discussions.');
+    }
+    $id = self::base()->insert('umrs1144_canal')->fields($this->champsCanal($requete, $salon) + [
+      'salon' => $salon->id,
+      'uid' => $this->currentUser()->id(),
+      'created' => \Drupal::time()->getRequestTime(),
+    ])->execute();
+    return ['url' => Url::fromRoute('umrs1144.salon', ['salon' => $salon->id], ['query' => ['canal' => $id]])->toString()];
+  }
+
+  /** Renommer une discussion : la personne qui l'a ouverte (si elle est membre) ou un responsable du salon. */
+  private function modifierCanal(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    $canal = $this->canalDemande($requete, $salon);
+    $compte = $this->currentUser();
+    $auteur = (int) $canal->uid === (int) $compte->id() && self::membre($salon, $compte);
+    if (!$auteur && !self::gere($salon, $compte)) {
+      throw new \DomainException('Seuls la personne qui a ouvert cette discussion et les responsables du salon peuvent la modifier.');
+    }
+    self::base()->update('umrs1144_canal')->fields($this->champsCanal($requete, $salon, (int) $canal->id))->condition('id', $canal->id)->execute();
+    return ['url' => Url::fromRoute('umrs1144.salon', ['salon' => $salon->id], ['query' => ['canal' => $canal->id]])->toString()];
+  }
+
+  /** Supprimer une discussion avec ses messages et ses fichiers : responsables du salon seulement. */
+  private function supprimerCanal(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    $canal = $this->canalDemande($requete, $salon);
+    if (!self::gere($salon, $this->currentUser())) {
+      throw new \DomainException('Seuls les responsables du salon peuvent supprimer une discussion.');
+    }
+    self::effacer(self::base()->select('umrs1144_message', 'm')->fields('m', ['id'])
+      ->condition('salon', $salon->id)->condition('canal', (string) $canal->id)->execute()->fetchCol());
+    self::base()->delete('umrs1144_canal')->condition('id', $canal->id)->execute();
+    return ['url' => Url::fromRoute('umrs1144.salon', ['salon' => $salon->id])->toString()];
   }
 
   /** Nom, description, icône, teinte et accès lus dans le formulaire d'un salon. */
@@ -934,6 +1135,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $base = self::base();
     self::effacer($base->select('umrs1144_message', 'm')->fields('m', ['id'])->condition('salon', $salon)->execute()->fetchCol());
     $base->delete('umrs1144_membre')->condition('salon', $salon)->execute();
+    if (self::canauxPrets()) {
+      $base->delete('umrs1144_canal')->condition('salon', $salon)->execute();
+    }
     $base->delete('umrs1144_salon')->condition('id', $salon)->execute();
   }
 
