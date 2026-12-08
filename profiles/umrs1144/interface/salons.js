@@ -403,8 +403,8 @@
           el('p', null, 'Les informations importantes pour toute l’unité apparaîtront ici.'));
       }
       else {
-        vide.append(el('span', null, '👋'), el('h3', null, 'Lancez la conversation'),
-          el('p', null, 'Un bonjour, une question, un article : le premier message donne le ton.'));
+        vide.className = 'salons-premier-message';
+        vide.textContent = reglages().peutEcrire ? 'Écrivez le premier message.' : 'Aucun message pour le moment.';
       }
       fragment.append(vide);
     }
