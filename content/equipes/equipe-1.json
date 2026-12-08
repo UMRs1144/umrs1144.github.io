@@ -5,16 +5,24 @@
     "Pr Frank Bellivier (PU-PH)",
     "Dr Cynthia Marie-Claire (DR CNRS)"
   ],
-  "resume": "Biomarqueurs de la réponse aux traitements et de la rechute dans les troubles de l'humeur, les addictions et les troubles neurocognitifs, à partir de cohortes de patients.",
-  "presentation": "L'équipe 1 développe des programmes de recherche portant sur l'identification de biomarqueurs de la réponse aux traitements et sur la définition de nouvelles stratégies thérapeutiques susceptibles de modifier les trajectoires des patients dans les troubles de l'humeur, les troubles liés à l'usage de substances et les pathologies impliquant la mort neuronale et la souffrance synaptique.\n\nCes travaux reposent sur l'étude de cohortes de patients recrutés à l'hôpital Fernand-Widal : centre Murger, Centre Mémoire Ressources Recherche, hospitalisation de psychiatrie et centres experts trouble bipolaire et dépression résistante (affiliés à la Fondation FondaMental). Les projets s'organisent selon deux axes.",
+  "resume": "L’équipe étudie les biomarqueurs de la réponse aux traitements et de la rechute, notamment dans les addictions à la cocaïne et à l’alcool et dans le trouble bipolaire traité par lithium.",
+  "presentation": "L’équipe 1 développe des programmes de recherche visant à identifier des biomarqueurs de la réponse aux traitements et à définir de nouvelles stratégies thérapeutiques pour modifier les trajectoires des patients atteints de troubles de l’humeur, d’addictions et de pathologies impliquant la mort neuronale et la souffrance synaptique.\n\nLes troubles liés à la consommation de substances, les troubles de l’humeur et les troubles neurocognitifs représentent des groupes hétérogènes avec un fort impact socio-économique et de nombreux besoins non couverts. Ces pathologies posent des défis communs : réponse thérapeutique imprévisible, rechutes fréquentes, et manque de nouvelles cibles pharmacologiques.\n\nLes recherches s’appuient sur des cohortes de patients recrutés à l’Hôpital Fernand-Widal (Centre Murger, Hospitalisation Psychiatrique, Centres Experts pour les Troubles Bipolaires et les Dépressions Résistantes, affiliés à la Fondation FondaMental).",
   "axes": [
     {
+      "libelle": "Thème 1",
       "titre": "Troubles liés à l’usage de substances",
-      "texte": "Dans les troubles liés à l'usage de substances, étude de la variabilité interindividuelle de réponse aux substances addictives (initiation, progression, sévérité) et aux traitements pharmacologiques des formes les plus graves.\n\nL'équipe développe des outils visant à identifier des marqueurs prédictifs des rechutes dans les troubles graves liés aux substances, et étudie l'extension à ces troubles du concept de thérapies modificatrices de la maladie, qui regroupe les traitements modifiant l'évolution clinique et biologique d'une maladie.\n\n- Variabilité individuelle de la sévérité des troubles de l'usage de substances *(F. Vorspan, R. Icick, C. Marie-Claire)*\n- Biomarqueurs de la rechute dans les troubles sévères de l'usage de substances *(F. Vorspan, C. Marie-Claire)*\n- Traitements innovants et essais cliniques dans les troubles liés à l'usage de substances *(F. Vorspan, V. Bloch)*"
+      "responsables": [
+        "F. Vorspan"
+      ],
+      "texte": "### Axe 1 · Biomarqueurs plasmatiques, génomiques et actimétriques pour prédire les complications liées aux substances\n\n- Biomarqueurs plasmatiques de lésions cérébrales pendant le sevrage alcoolique (V. Clergue-Duval)\n- Génétique des symptômes psychotiques et moteurs induits par la cocaïne\n- Biomarqueurs méthylomiques des comportements suicidaires\n- Étude de la sensibilisation comportementale par actimétrie (F. Vorspan)\n\n### Axe 2 · Facteurs modulant la rechute – profil clinique, imagerie cérébrale, multi-omiques\n\n- Biomarqueurs de rechute dans le trouble lié à l’usage de cocaïne (F. Vorspan, R. Icick)\n- Rôle des pathologies duales : trouble bipolaire, TDAH (R. Icick)\n\n### Axe 3 · Innovations thérapeutiques et essais cliniques\n\n- Alcool (V. Clergue-Duval)\n- Cocaïne (F. Vorspan)\n- Pathologies duales (F. Vorspan)"
     },
     {
+      "libelle": "Thème 2",
       "titre": "Troubles de l’humeur",
-      "texte": "Identification de biomarqueurs de la réponse aux stabilisateurs de l'humeur dans les troubles bipolaires et la dépression résistante.\n\nL'équipe caractérise les marqueurs prédictifs de la récurrence des épisodes thymiques dans le trouble bipolaire et étudie l'extension aux troubles de l'humeur du concept de thérapies modificatrices de la maladie.\n\n- Biomarqueurs de la réponse aux régulateurs de l'humeur chez les patients bipolaires *(F. Bellivier, B. Etain, C. Marie-Claire)*\n- Caractérisation clinique et moléculaire de la variabilité des rechutes thymiques dans le trouble bipolaire *(B. Etain, F. Bellivier, C. Marie-Claire)*\n- Variabilité de réponse aux nouvelles thérapeutiques dans le trouble bipolaire *(F. Bellivier, B. Etain)*"
+      "responsables": [
+        "B. Etain"
+      ],
+      "texte": "### Axe 1 · Identification de marqueurs associés à la réponse au lithium\n\n- Initiative R-LiNK (H2020) (F. Bellivier)\n- Voie de la mélatonine (V. Hennion)\n- Distribution différentielle des sels de lithium (F. Bellivier)\n- Corrélats cliniques et neuropsychologiques des lithémies (B. Etain)\n- Modifications épigénétiques dans les troubles de l’humeur (C. Marie-Claire)\n\n### Axe 2 · Sommeil et rythmes circadiens\n\n- Étude de la réponse au lithium par actimétrie (B. Etain)\n- Prédiction des rechutes par actimétrie (B. Etain)\n\n### Axe 3 · Maltraitances dans l’enfance\n\n- Signatures moléculaires du traumatisme infantile et repositionnement thérapeutique (B. Etain)\n- Traumatisme infantile et réponse aux traitements (B. Etain)\n- Conséquences moléculaires de la maltraitance infantile (B. Etain, C. Marie-Claire)\n- Signatures moléculaires du PTSD chez les proches de patients en soins intensifs (B. Etain, C. Marie-Claire)\n\n### Axe 4 · Vieillissement cellulaire\n\n- Caractérisation des biomarqueurs du vieillissement cellulaire dans le trouble bipolaire (B. Etain, C. Marie-Claire)\n- Effets moléculaires des thymorégulateurs sur le vieillissement cellulaire (C. Marie-Claire)\n- Étude des trajectoires cliniques et du vieillissement cellulaire (C. Marie-Claire)\n\n### Axe 5 · Altérations de la voie kynurénine/tryptophane dans le trouble bipolaire\n\n- Expression génique et protéique (S. Gil)\n- Identification des métabolites (S. Gil)"
     }
   ],
   "services": [
@@ -25,14 +33,11 @@
   ],
   "mots_cles": [
     "Psychiatrie",
-    "Dépression bipolaire",
-    "Addiction",
-    "Maladies neurodégénératives",
-    "Troubles cognitifs",
+    "Trouble bipolaire",
+    "Troubles liés à la consommation de cocaïne et d’alcool",
     "Rechute",
     "Neuropsychopharmacologie",
-    "Cohortes",
-    "Génomique",
+    "Biomarqueurs",
     "Essais cliniques"
   ],
   "publications": [],
