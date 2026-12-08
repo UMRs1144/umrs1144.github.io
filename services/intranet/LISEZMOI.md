@@ -49,6 +49,7 @@ Bouton « Mon équipe » du rail de gauche (visible des seules personnes désign
 - **Page de l'équipe** : nom, présentation, axes de recherche (titre, numéro, responsables, description), bandeau d'images,
   image de la carte, logo, mots-clés, services associés.
 - **Calendrier** dans « Page de l’équipe » : ajouter, dater, modifier ou retirer un événement, puis publier. L’onglet « Actualités » alimente le fil défilant de cette équipe. Une actualité marquée comme événement apparaît aussi au calendrier. Le calendrier accepte une heure de Paris et un lieu facultatifs.
+- **Réunion récurrente** : dans « Actualités », cocher « Ajouter cet événement au calendrier », saisir la date de la première séance puis choisir la répétition (semaine, quinzaine ou mois). L’heure de Paris, le lieu et la date de fin sont facultatifs. Une seule fiche permet de modifier ou de retirer toute la série. Le calendrier de l’équipe affiche chaque séance et le bandeau annonce la prochaine.
 - **Gérer les droits** : un responsable choisit un compte actif de l’intranet pour lui confier l’édition de cette page et peut retirer son droit à tout moment. La délégation reste dans Drupal. Elle ne donne ni la gestion des délégations ni la modification des fiches individuelles.
 - **Membres** : fiche de chaque membre (identité, grade, groupe, fonction, lieu, adresse, ORCID), **biographie** et
   **photo** (recadrée en portrait dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre, départ.

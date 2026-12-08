@@ -83,13 +83,20 @@ function actualites(string $racine): array {
     $liste = [];
     foreach (glob("$racine/content/actualites/*.json") as $fichier) {
         $article = lireJson($fichier);
-        $liste[] = [
+        $entree = [
             'date' => jour($article['date']),
             'titre' => $article['titre'],
             'texte' => extrait($article),
             'type' => $article['categorie'] === 'Prix et distinctions' ? 'prix' : 'actualite',
             'url' => 'https://umrs1144.fr/actualites.html#' . rawurlencode(basename($fichier, '.json')),
         ];
+        if (!empty($article['evenement'])) {
+            $entree += array_intersect_key($article, array_flip(['evenement', 'heure', 'lieu']));
+        }
+        if (!empty($article['evenement']) && !empty($article['recurrence']['frequence'])) {
+            $entree['recurrence'] = $article['recurrence'];
+        }
+        $liste[] = $entree;
     }
     foreach (lireJson(__DIR__ . '/distinctions.json') as $prix) {
         if (!str_starts_with($prix['url'], 'https://') || !filter_var($prix['url'], FILTER_VALIDATE_URL)) {

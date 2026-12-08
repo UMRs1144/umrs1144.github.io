@@ -46,4 +46,10 @@ for t in equipes:
 for m in membres:
     sortie["membres"][m["id"]] = b.md(m["presentation"])
 sortie["actualites"] = {"liste": b.news_list(news), "filtres": b.news_filters(news)}
+# Aucune réunion de démonstration n’est ajoutée aux contenus publiés.
+serie = {"id": "reunion-test", "titre": "Réunion", "date": "2027-01-12", "date_fr": "12/01/2027",
+         "categorie": "Séminaire", "equipe": "1", "evenement": True, "heure": "14:30",
+         "lieu": "Salle A & B", "recurrence": {"frequence": "quinzaine", "fin": "2027-06-29"},
+         "resume": "Réunion de test", "corps_html": ""}
+sortie["serie"] = {"fiche": serie, "vie": b.team_life({"num": 1}, [serie]), "liste": b.news_list([serie])}
 json.dump(sortie, sys.stdout, ensure_ascii=True)

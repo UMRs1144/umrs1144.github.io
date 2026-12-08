@@ -45,6 +45,9 @@ for (const m of fiches) egal('biographie ' + m.id, R.md(m.presentation), attendu
 const ctxActus = R.contexte({});
 egal('actualités liste', images(ctxActus.newsList(news)), images(attendu.actualites.liste));
 egal('actualités filtres', ctxActus.newsFilters(news), attendu.actualites.filtres);
+const serie = attendu.serie;
+egal('série dans le calendrier d’équipe', R.vieEquipe({num: 1}, [serie.fiche]), serie.vie);
+egal('série dans la page Actualités', ctxActus.newsList([serie.fiche]), serie.liste);
 // Cas limites de la mise en forme (rendus par Python dans rendu_python.py).
 for (const [texte, html] of attendu.cas) egal('cas ' + JSON.stringify(texte), R.md(texte), html);
 console.log(essais + ' blocs comparés, ' + echecs + ' écart(s).');

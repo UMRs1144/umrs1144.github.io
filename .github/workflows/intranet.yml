@@ -14,6 +14,7 @@ on:
       - "scripts/build_site.py"
       - "assets/js/agenda-data.js"
       - "assets/css/fil-actualites.css"
+      - "assets/js/recurrence.js"
       - "assets/js/fil-actualites.js"
       - "assets/data/theses-unite.json"
       - "content/soutenances-confirmees.json"
@@ -55,7 +56,7 @@ jobs:
             exit 1
           }
       - name: Vérifier les dates et la sélection des annonces de l’unité
-        run: node --test services/intranet/tests/actualites-unite.test.js
+        run: node --test services/intranet/tests/actualites-unite.test.js services/intranet/tests/recurrence.test.js
       - name: Construire
         run: bash services/intranet/construire.sh ../intranet
       - name: Essayer l'installation

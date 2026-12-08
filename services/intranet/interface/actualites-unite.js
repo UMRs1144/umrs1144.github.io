@@ -10,6 +10,8 @@
   const paris = new Intl.DateTimeFormat('sv-SE', {timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit'});
   const heure = new Intl.DateTimeFormat('fr-FR', {timeZone: ZONE, hour: '2-digit', minute: '2-digit'});
   const site = 'https://umrs1144.fr/';
+  const recurrence = typeof module !== 'undefined' && module.exports
+    ? require('../../../assets/js/recurrence.js') : window.UMRSRecurrence;
 
   /** Les calculs sur les dates civiles restent corrects pour des journées de 23 ou 25 heures. */
   function decalerJour(jour, nombre) {
@@ -39,7 +41,7 @@
 
   /** Une ligne d'agenda annonce une soutenance. Seul le registre des soutenances
       effectivement confirmées permet ensuite d'afficher des félicitations. */
-  function preparer(donnees, maintenant) {
+  function preparer(donnees, maintenant, mois) {
     const jour = paris.format(maintenant);
     let revision = prochainMinuit(jour);
     const calendrier = [];
@@ -105,14 +107,24 @@
 
     const depuis = decalerJour(jour, -JOURS_PUBLICATION);
     for (const publication of donnees.actualites) {
-      if (publication.date > jour) continue;
       const distinction = publication.type === 'prix';
       const item = {
         id: publication.url + '|' + publication.titre, jour: publication.date, horaire: null,
         type: distinction ? 'Distinction' : 'Actualité',
-        titre: publication.titre, texte: publication.texte, lieu: '',
+        titre: publication.titre, texte: publication.texte, lieu: publication.lieu || '', heureLocale: publication.heure || '',
         url: publication.url, lien: 'Lire l’actualité',
       };
+      if (publication.recurrence) {
+        const serie = {...item, type: 'Agenda', recurrence: publication.recurrence};
+        calendrier.push(...recurrence.duMois(serie, mois || jour.slice(0, 7)));
+        const seance = recurrence.prochaine(serie, maintenant);
+        if (seance) {
+          rendezVous.push(seance);
+          if (seance.horaire) revision = Math.min(revision, seance.horaire);
+        }
+        continue;
+      }
+      if (publication.date > jour) continue;
       calendrier.push(item);
       if (distinction) prix.push(item);
       else if (publication.date >= depuis) articles.push(item);
@@ -120,12 +132,13 @@
 
     const parRecence = (a, b) => b.jour.localeCompare(a.jour);
     annonces.sort((a, b) => a.horaire - b.horaire);
-    rendezVous.sort((a, b) => a.horaire - b.horaire);
+    const parJourEtHeure = (a, b) => a.jour.localeCompare(b.jour) || (a.horaire || 0) - (b.horaire || 0);
+    rendezVous.sort(parJourEtHeure);
     felicitations.sort(parRecence);
     // La dernière distinction reste consultable, sa date complète accompagne le titre.
     const distinctions = prix.sort(parRecence).filter((item, index) => !index || item.jour >= depuis).slice(0, 3);
     const fil = alterner([vieUnite, annonces, felicitations, distinctions, rendezVous, articles.sort(parRecence).slice(0, 3)]);
-    calendrier.sort((a, b) => a.jour.localeCompare(b.jour) || (a.horaire || 0) - (b.horaire || 0));
+    calendrier.sort(parJourEtHeure);
     return {jour, revision, fil, calendrier};
   }
 
@@ -149,7 +162,7 @@
           .then(donnees => {
             if (racine.isConnected && !chargement.signal.aborted) {
               const contenu = {...donnees, vieUnite: settings.umrsVieUnite};
-              instances.set(racine, window.UMRSFilActualites.installer(racine, maintenant => preparer(contenu, maintenant)));
+              instances.set(racine, window.UMRSFilActualites.installer(racine, (maintenant, mois) => preparer(contenu, maintenant, mois)));
             }
           })
           .catch(() => { /* L'accès au site public fourni par le gabarit reste disponible. */ });

@@ -584,7 +584,7 @@ final class Equipe extends ControllerBase {
       if (array_key_exists('date', $f)) {
         $nouvelle['date'] = trim((string) $f['date']);
       }
-      if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string) ($nouvelle['date'] ?? ''), $d) || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])) {
+      if (!self::dateValide($nouvelle['date'] ?? '')) {
         throw new \InvalidArgumentException("$nom : date manquante ou invalide.");
       }
       if (array_key_exists('categorie', $f)) {
@@ -598,6 +598,7 @@ final class Equipe extends ControllerBase {
       if (array_key_exists('evenement', $f)) {
         $nouvelle['evenement'] = !empty($f['evenement']);
       }
+      self::reglerEvenement($nouvelle, $f, $nom);
       $nouvelle['equipe'] = (string) $num;
       if (trim((string) ($nouvelle['titre'] ?? '')) === '' || trim((string) ($nouvelle['categorie'] ?? '')) === '') {
         throw new \InvalidArgumentException("$nom : le titre et la rubrique sont obligatoires.");
@@ -702,6 +703,60 @@ final class Equipe extends ControllerBase {
     return $t;
   }
 
+  /** Vérifie le jour civil, y compris pour les années bissextiles. */
+  private static function dateValide($valeur): bool {
+    return is_string($valeur) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $valeur, $d)
+      && checkdate((int) $d[2], (int) $d[3], (int) $d[1]);
+  }
+
+  /** Une heure locale facultative utilise le même format pour les séances et le calendrier libre. */
+  private static function heureEvenement($valeur, string $champ): string {
+    $heure = self::texte($valeur, 5, $champ);
+    if ($heure !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $heure)) {
+      throw new \InvalidArgumentException("$champ : indiquez une heure valide.");
+    }
+    return $heure;
+  }
+
+  /** Applique les changements de séance à l'unique fiche qui porte toute la série. */
+  private static function reglerEvenement(array &$article, array $changements, string $nom): void {
+    if (empty($article['evenement'])) {
+      unset($article['heure'], $article['lieu'], $article['recurrence']);
+      return;
+    }
+    foreach (['heure', 'lieu'] as $champ) {
+      if (array_key_exists($champ, $changements)) {
+        $valeur = $champ === 'heure' ? self::heureEvenement($changements[$champ], $nom)
+          : self::texte($changements[$champ], 180, "$nom : lieu", TRUE);
+        if ($valeur === '') {
+          unset($article[$champ]);
+        }
+        else {
+          $article[$champ] = $valeur;
+        }
+      }
+    }
+    // Une modification partielle peut déplacer la première date sans renvoyer la règle.
+    $regle = array_key_exists('recurrence', $changements) ? $changements['recurrence'] : ($article['recurrence'] ?? NULL);
+    // Le CMS peut enregistrer l’objet facultatif vide pour un événement ponctuel.
+    if ($regle === NULL || $regle === '' || (is_array($regle) && empty($regle['frequence']) && empty($regle['fin']))) {
+      unset($article['recurrence']);
+      return;
+    }
+    if (!is_array($regle) || !in_array($regle['frequence'] ?? NULL, ['hebdomadaire', 'quinzaine', 'mensuelle'], TRUE)) {
+      throw new \InvalidArgumentException("$nom : fréquence de répétition inconnue.");
+    }
+    $serie = ['frequence' => $regle['frequence']];
+    $fin = $regle['fin'] ?? '';
+    if ($fin !== '') {
+      if (!self::dateValide($fin) || $fin < $article['date']) {
+        throw new \InvalidArgumentException("$nom : la fin de la répétition doit être une date valide à partir de la première séance.");
+      }
+      $serie['fin'] = $fin;
+    }
+    $article['recurrence'] = $serie;
+  }
+
   private static function calendrier($valeurs): array {
     if (!is_array($valeurs) || !array_is_list($valeurs) || count($valeurs) > 100) {
       throw new \InvalidArgumentException('Le calendrier accepte 100 événements au maximum.');
@@ -711,14 +766,11 @@ final class Equipe extends ControllerBase {
       $champ = 'Calendrier · événement ' . ($i + 1);
       $date = self::texte($v['date'] ?? '', 10, $champ);
       $titre = self::texte($v['titre'] ?? '', 180, $champ, TRUE);
-      if (!$titre || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $d) || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])) {
+      if (!$titre || !self::dateValide($date)) {
         throw new \InvalidArgumentException("$champ : indiquez un titre et une date valide.");
       }
       $entree = ['date' => $date, 'titre' => $titre, 'texte' => self::texte($v['texte'] ?? '', 1200, $champ)];
-      $entree['heure'] = self::texte($v['heure'] ?? '', 5, $champ);
-      if ($entree['heure'] !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D', $entree['heure'])) {
-        throw new \InvalidArgumentException("$champ : indiquez une heure valide.");
-      }
+      $entree['heure'] = self::heureEvenement($v['heure'] ?? '', $champ);
       $entree['lieu'] = self::texte($v['lieu'] ?? '', 180, $champ, TRUE);
       $entrees[] = $entree;
     }

@@ -4,6 +4,8 @@
   const formatJour = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit'});
   const formatHeure = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit'});
 
+  const recurrence = typeof module !== 'undefined' && module.exports ? require('./recurrence.js') : window.UMRSRecurrence;
+
   function lireArticle(article, type) {
     const jour = article.querySelector('time').dateTime;
     const titre = article.querySelector('h3').textContent;
@@ -13,7 +15,8 @@
       id: lien?.href || [jour, details?.dataset.heure, titre].join('|'),
       jour, titre, type,
       texte: article.querySelector('p')?.textContent || '',
-      lieu: details?.dataset.lieu || '', heureLocale: details?.dataset.heure || '',
+      lieu: details?.dataset.lieu || article.dataset.lieu || '', heureLocale: details?.dataset.heure || article.dataset.heure || '',
+      recurrence: article.dataset.frequence ? {frequence: article.dataset.frequence, fin: article.dataset.fin} : null,
       url: lien?.href, lien: type === 'Publication' ? 'Lire sur PubMed' : 'Lire l’actualité',
     };
   }
@@ -26,13 +29,21 @@
       lien: these ? 'Voir les thèses' : 'Voir les actualités'};
   }
 
-  function preparer(actualites, evenements, publications, maintenant) {
+  function preparer(actualites, evenements, publications, maintenant, mois) {
     const jour = formatJour.format(maintenant);
     const heure = formatHeure.format(maintenant);
-    const nouvelles = actualites.filter(a => a.jour <= jour);
-    const prochains = evenements.filter(a => a.horaire ? a.horaire > maintenant :
-      (a.jour > jour || (a.jour === jour && (!a.heureLocale || a.heureLocale >= heure))));
     const unique = items => [...new Map(items.map(a => [a.id, a])).values()];
+    // Une même fiche peut être présente dans les sources Actualités et Agenda.
+    const series = unique([...actualites, ...evenements].filter(a => a.recurrence));
+    const seances = series.flatMap(serie => recurrence.duMois(serie, mois || jour.slice(0, 7)));
+    const nouvelles = actualites.filter(a => !a.recurrence && a.jour <= jour);
+    const ponctuels = evenements.filter(a => !a.recurrence);
+    const prochains = ponctuels.filter(a => a.horaire ? a.horaire > maintenant :
+      (a.jour > jour || (a.jour === jour && (!a.heureLocale || a.heureLocale >= heure))));
+    prochains.push(...series.map(serie => recurrence.prochaine(serie, maintenant)).filter(Boolean));
+    const parDate = (a, b) => a.jour.localeCompare(b.jour) || (a.heureLocale || (a.horaire ? formatHeure.format(a.horaire) : ''))
+      .localeCompare(b.heureLocale || (b.horaire ? formatHeure.format(b.horaire) : ''));
+    prochains.sort(parDate);
     const fil = [];
     for (let i = 0; i < Math.max(prochains.length, nouvelles.length); i++) {
       if (prochains[i]) fil.push(prochains[i]);
@@ -40,11 +51,15 @@
     }
     const sujets = unique(fil);
     const complement = sujets.length < 2 ? publications.filter(a => a.jour <= jour) : [];
-    const calendrier = unique([...evenements, ...nouvelles, ...complement]).sort((a, b) =>
-      a.jour.localeCompare(b.jour) || (a.heureLocale || '').localeCompare(b.heureLocale || ''));
+    const calendrier = unique([...ponctuels, ...seances, ...nouvelles, ...complement]).sort(parDate);
     // Rafraîchit les dates locales même si le visiteur laisse la page ouverte.
     const revision = Math.min(maintenant - maintenant % 60000 + 60000, ...prochains.filter(a => a.horaire).map(a => a.horaire));
     return {jour, revision, fil: unique([...sujets, ...complement]), calendrier, prochain: prochains[0]};
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {preparer};
+    return;
   }
 
   class FilPublic extends HTMLElement {
@@ -85,7 +100,7 @@
       panneau.querySelector('.actu-calendrier').setAttribute('aria-label', 'Calendrier ' + nom);
       panneau.dataset.vide = 'Aucune actualité publiée pour le moment';
       this.prepend(panneau);
-      this.arreter = window.UMRSFilActualites.installer(panneau, instant => preparer(actualites, evenements, publications, instant));
+      this.arreter = window.UMRSFilActualites.installer(panneau, (instant, mois) => preparer(actualites, evenements, publications, instant, mois));
       this.classList.add('fil-pret');
     }
     disconnectedCallback() {

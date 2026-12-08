@@ -138,7 +138,7 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -354,6 +354,37 @@ def load_members():
     return members
 
 
+RECURRENCE_LABELS = {
+    "hebdomadaire": ("Chaque semaine", "Every week"),
+    "quinzaine": ("Toutes les deux semaines", "Every two weeks"),
+    "mensuelle": ("Chaque mois", "Every month"),
+}
+
+
+def recurrence_attrs(item):
+    """Carry the rule on the article so its calendar can calculate any requested month."""
+    rule = item.get("recurrence") or {}
+    if not rule.get("frequence"):
+        return ""
+    attrs = {"frequence": rule["frequence"], "fin": rule.get("fin"),
+             "heure": item.get("heure"), "lieu": item.get("lieu")}
+    return "".join(' data-%s="%s"' % (name, esc(value)) for name, value in attrs.items() if value)
+
+
+def schedule_label(item, english=False, details=True):
+    """Describe the series once on the news story, including the optional last date."""
+    if not item.get("evenement"):
+        return ""
+    rule = item.get("recurrence") or {}
+    frequency = RECURRENCE_LABELS.get(rule.get("frequence"))
+    cadence = frequency[int(english)] if frequency else ""
+    if cadence and rule.get("fin"):
+        end = rule["fin"]
+        cadence += (" until " + end if english else " jusqu’au " + "/".join(end.split("-")[::-1]))
+    parts = [cadence, item.get("heure"), item.get("lieu")] if details else [cadence]
+    return " · ".join(esc(part) for part in parts if part)
+
+
 def load_news():
     news = []
     for path in glob.glob(os.path.join(ROOT, "content", "actualites", "*.json")):
@@ -365,6 +396,21 @@ def load_news():
         d = str(need(n, "date", where))[:10]
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
             raise ContentError("%s : date attendue au format AAAA-MM-JJ (%s)" % (where, d))
+        rule = n.get("recurrence") or {}
+        if not isinstance(rule, dict):
+            raise ContentError("%s : règle de récurrence invalide" % where)
+        if rule.get("frequence") or rule.get("fin"):
+            if not n.get("evenement") or rule.get("frequence") not in RECURRENCE_LABELS:
+                raise ContentError("%s : récurrence d’événement invalide" % where)
+            end = rule.get("fin")
+            try:
+                start = date.fromisoformat(d)
+                if end and (not re.fullmatch(r"\d{4}-\d{2}-\d{2}", end) or date.fromisoformat(end) < start):
+                    raise ValueError("ordre ou format des dates")
+            except (ValueError, TypeError) as erreur:
+                raise ContentError("%s : dates de récurrence invalides" % where) from erreur
+        if n.get("evenement") and n.get("heure") and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", n["heure"]):
+            raise ContentError("%s : heure de l’événement attendue au format HH:MM" % where)
         n["date"] = d
         n["date_fr"] = "%s/%s/%s" % (d[8:10], d[5:7], d[:4])
         n["equipe"] = str(n.get("equipe") or "")
@@ -503,8 +549,10 @@ def team_life(t, news):
     def article(item):
         day = item["date"]
         details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
-        return ('<article><time datetime="%s">%s</time><h3>%s</h3>%s%s%s</article>'
-                % (esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
+        cadence = schedule_label(item, details=False)
+        return ('<article%s><time datetime="%s">%s</time><h3>%s</h3>%s%s%s%s</article>'
+                % (recurrence_attrs(item), esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
+                   '<span class="meta">%s</span>' % cadence if cadence else "",
                    "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
                    '<a href="actualites.html#%s">Lire l’actualité</a>' % esc(item["id"]) if item.get("id") else ""))
 
@@ -923,11 +971,12 @@ def news_figure(n, lazy=True):
 def news_list(news):
     out = []
     for i, n in enumerate(news):
+        schedule = schedule_label(n)
         out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s"%s>\n  %s\n  <div>\n'
                    '    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time>%s</div>\n'
                    '    <h2>%s</h2>\n%s\n  </div>\n</article>'
                    % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n, lazy=i > 0), esc(n["categorie"]), n["date"], n["date_fr"],
-                      " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), n["corps_html"]))
+                      " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), ('<p class="meta">%s</p>\n' % schedule if schedule else "") + n["corps_html"]))
     return "".join(out)
 
 
@@ -959,11 +1008,12 @@ def news_cards(news, count=3, english=False):
         excerpt = n["resume_en"] if english else summary(n)
         thumb = ('<div class="thumb">%s</div>' % picture(n["image"], "" if english else n.get("alt", "")) if n.get("image")
                  else '<div class="thumb placeholder">%s</div>' % esc(category))
-        out.append('<a class="card news-card" href="actualites.html#%s" style="text-decoration:none;color:inherit">\n  %s\n'
-                   '  <div class="body">\n    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time></div>\n'
+        schedule = schedule_label(n, english)
+        out.append('<a class="card news-card" href="actualites.html#%s"%s style="text-decoration:none;color:inherit">\n  %s\n'
+                   '  <div class="body">\n    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time></div>%s\n'
                    '    <h3>%s</h3>\n    <p>%s</p>\n    <span class="more">%s</span>\n  </div>\n</a>'
-                   % (esc(n["id"]), thumb, esc(category), n["date"], n["date"] if english else n["date_fr"],
-                      esc(title), esc(excerpt), "Read in French" if english else "Lire"))
+                   % (esc(n["id"]), recurrence_attrs(n), thumb, esc(category), n["date"], n["date"] if english else n["date_fr"],
+                      ('<small class="meta">%s</small>' % schedule if schedule else ""), esc(title), esc(excerpt), "Read in French" if english else "Lire"))
     out.append("</div>")
     return "".join(out)
 
@@ -974,7 +1024,7 @@ def events(news):
         return '<p class="note">Aucun événement publié pour le moment.</p>'
     return '<ul class="archive-list">%s</ul>' % "".join(
         '<li><time datetime="%s">%s</time><div><strong><a href="actualites.html#%s">%s</a></strong><p>%s</p></div></li>'
-        % (n["date"], n["date_fr"], esc(n["id"]), esc(n["titre"]), esc(n.get("auteurs", ""))) for n in ev)
+        % (n["date"], n["date_fr"], esc(n["id"]), esc(n["titre"]), " · ".join(filter(None, (schedule_label(n), esc(n.get("auteurs", "")))))) for n in ev)
 
 
 def offers(news):
