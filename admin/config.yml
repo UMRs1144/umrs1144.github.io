@@ -82,7 +82,7 @@ collections:
           - { label: "Gestionnaire", value: "gestionnaire" }
           - { label: "Autre", value: "autre" }
         hint: "Laisser vide : rôle déduit automatiquement (co-direction de l'équipe, puis catégorie, puis grade)."
-      - { name: grade, label: Grade, widget: string, required: false, hint: "Sigle tel qu'utilisé par l'unité : PUPH, MCF, DR2, IE, Postdoc…" }
+      - { name: grade, label: Grade, widget: string, required: false, hint: "Indiquer le corps sans la classe (PU-PH, MCU-PH, MCF, PU, DR, IE…)." }
       - { name: libelle_grade, label: Intitulé complet du grade, widget: string, required: false }
       - name: fonction
         label: Fonction

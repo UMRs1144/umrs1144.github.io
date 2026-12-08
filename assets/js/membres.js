@@ -125,7 +125,7 @@ function prepare(data) {
     m.supervised = m.encadrement ? m.encadrement.en_cours + m.encadrement.soutenues : 0;
     m._sort = fold(m.nom + " " + m.prenom);
     m._letter = (fold(m.nom).replace(/[^a-z]/g, "")[0] || "#").toUpperCase();
-    m._text = fold([m.prenom, m.nom, m.grade, m.grade_label, m.role_label, m.fonction, m.these, m.site,
+    m._text = fold([m.prenom, m.nom, m.grade, (m.grade || "").replace(/-/g, ""), m.grade_label, m.role_label, m.fonction, m.these, m.site,
       m.direction.map((d) => d[0]).join(" "), m.equipe ? "equipe " + m.equipe : "UMR-S 1144"].join(" \u0001 "));
   });
   const nb = new Map(members.map((m) => [m.id, new Set()]));
