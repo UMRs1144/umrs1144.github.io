@@ -974,6 +974,7 @@ html.js .featured-abstract.is-open { max-height: none; overflow: visible; paddin
 
 @media (max-width: 620px) {
   /* Accueil : l'emblème n'occupe plus tout un écran de téléphone */
+  .home .hero .tutelles { display: none; }
   .hero-grid { gap: 1.6rem; }
   .hero-figure { width: min(60%, 220px); transform: translateY(-14px); }
   /* Annuaire : cartes plus compactes */
