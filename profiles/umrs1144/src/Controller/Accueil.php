@@ -34,6 +34,8 @@ class Accueil extends ControllerBase {
         ['icone' => 'administration', 'url' => 'https://francetransfert.numerique.gouv.fr/', 'titre' => 'Fichier', 'usage' => 'Échanges avec l’État', 'texte' => 'Échanger des fichiers volumineux avec les services de l’État.'],
         // L’entrée du portail initialise la session avant de rediriger vers /my.policy.
         ['icone' => 'assistants', 'url' => 'https://portail.nhds.inserm.fr/', 'titre' => 'Assistants IA Inserm', 'texte' => 'Accéder aux assistants IA du cloud Inserm.'],
+        // Portail documentaire de l'Inserm : revues et bases réservées, connexion avec le compte Inserm.
+        ['icone' => 'bibliotheque', 'url' => 'https://insermbiblio.inserm.fr/', 'titre' => 'InsermBiblio', 'usage' => 'Revues et bases de données', 'texte' => 'Lire les revues et interroger les bases de données de l’Inserm (compte Inserm).'],
         ['icone' => 'biblio', 'url' => 'https://github.com/Andrianarivelo/ReviewHunter', 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie', 'texte' => 'Retrouver l’outil de recherche bibliographique sur GitHub.'],
       ],
     ];
