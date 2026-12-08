@@ -1488,7 +1488,9 @@ def build():
     teams, members, news = load_teams(), load_members(), load_news()
     try:
         attach_trees(members, load_json(os.path.join(ROOT, "assets/data/academic-tree.json")),
-                     load_json(os.path.join(ROOT, "content/academic-tree-verifie.json")))
+                     {**load_json(os.path.join(ROOT, "content/academic-tree-verifie.json")),
+                      **load_json(os.path.join(ROOT, "assets/data/academic-tree-live.json"))},
+                     load_json(os.path.join(ROOT, "content/academic-tree-doctorats.json")))
     except ValueError as error:
         raise ContentError(str(error)) from error
     intranet = load_json(os.path.join(ROOT, "content", "intranet.json"))

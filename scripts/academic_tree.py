@@ -1,8 +1,13 @@
-"""Read a verified AcademicTree profile and render its immediate relationships."""
+"""Render documented academic lineages on matched directory profiles."""
 import html
 import re
+import unicodedata
 from datetime import date
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
+
+
+def normalized_name(value):
+    return "".join(c for c in unicodedata.normalize("NFKD", value).casefold() if c.isalpha())
 
 
 def tree_profile(url):
@@ -35,61 +40,90 @@ TRAINING = {"0": "Stage de recherche", "1": "Formation de troisième cycle",
             "2": "Postdoctorat", "3": "Recherche encadrée"}
 
 
-def branch_group(kind, title, relations, area, host):
-    if not relations:
+def ancestry_depth(people):
+    return max((1 + ancestry_depth(p.get("mentors", [])) for p in people), default=0)
+
+
+def lineage_list(people, area, host, level=1):
+    if not people:
         return ""
     items = []
-    for person in relations:
-        link = html.escape(tree_url(area, person["pid"], host), quote=True)
-        note = " · ".join(filter(None, (TRAINING.get(person["type"]), person.get("institution"), person.get("year"))))
-        detail = f'<small>{html.escape(note)}</small>' if note else ""
-        items.append(f'<li><i class="nt-bud" aria-hidden="true"></i><a href="{link}">{html.escape(person["name"])}</a>{detail}</li>')
-    return (f'<div class="nt-group nt-{kind}"><h3>{title}</h3>'
-            f'<ul>{"".join(items)}</ul></div>')
-
-
-def lineage_list(people, area, host):
-    items = []
     for person in people:
-        url = html.escape(tree_url(area, person["pid"], host), quote=True)
-        parents = lineage_list(person["mentors"], area, host) if person.get("mentors") else ""
-        items.append(f'<li><a href="{url}">{html.escape(person["name"])}</a>{parents}</li>')
-    return f'<ul>{"".join(items)}</ul>'
+        if person.get("source"):
+            url = person["source"]
+        else:
+            url = tree_url(area, person["pid"], host)
+        notes = (person.get("training") or TRAINING.get(person.get("type")), person.get("institution"), person.get("year"))
+        note = " · ".join(html.escape(v) for v in notes if v)
+        number = ("I", "II", "III", "IV", "V", "VI")[level - 1] if level <= 6 else str(level)
+        items.append(f'<li><div class="nt-node"><span class="nt-generation" aria-label="Génération {level}">{number}</span>'
+                     f'<div><a href="{html.escape(url, quote=True)}">{html.escape(person["name"])}</a>'
+                     + (f'<small>{note}</small>' if note else "") + "</div></div>"
+                     + lineage_list(person.get("mentors", []), area, host, level + 1) + "</li>")
+    return '<ul class="nt-lineage" role="list">' + "".join(items) + "</ul>"
 
 
-def member_tree(member, profile, host, groups, attribution):
-    area, pid = profile
-    url = tree_url(area, pid, host)
+def extend_at_limit(nodes, previous, levels):
+    """Retain older branches only beyond the most recent source's depth limit."""
+    by_pid = {p["pid"]: p for p in previous}
+    merged = []
+    for node in nodes:
+        older = by_pid.get(node["pid"], {}).get("mentors", [])
+        if levels == 1 and older and not node.get("mentors"):
+            node = {**node, "mentors": older}
+        elif levels > 1 and older and node.get("mentors"):
+            node = {**node, "mentors": extend_at_limit(node["mentors"], older, levels - 1)}
+        merged.append(node)
+    return merged
+
+
+def member_tree(member, profile, host, groups, attribution, doctoral=False):
+    area = profile[0] if profile else "neurotree"
+    url = member["academic_tree_link"]
+    mentors = groups["mentors"]
+    depth = ancestry_depth(mentors)
+    name = html.escape(member["nom_complet"])
     parts = ['<dialog class="nt-modal" id="neurotree" aria-labelledby="nt-heading"><div class="nt-panel">',
-             '<header class="nt-head"><h2 id="nt-heading">Généalogie académique</h2>'
+             '<div class="nt-bar"><span>Généalogie académique</span>'
              '<form method="dialog"><button class="nt-close" aria-label="Fermer l’arbre" autofocus>'
              '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" '
              'stroke="currentColor" stroke-width="1.6"><path d="m5 5 10 10M15 5 5 15"/></svg>'
-             '</button></form></header><div class="nt-drawing">'
-             '<svg class="nt-branches" aria-hidden="true"></svg>']
-    parts.append(branch_group(*GROUPS[0], groups["mentors"], area, host))
-    parts.append(f'<p class="nt-root">{BRANCH}<strong>{html.escape(member["nom_complet"])}</strong></p>')
+             '</button></form></div>',
+             f'<header class="nt-head">{BRANCH}<h2 id="nt-heading">{name}</h2></header>']
+    if mentors:
+        title = "Lignées doctorales" if doctoral else "Lignées d’encadrement"
+        count = "1 génération" if depth == 1 else f"{depth} générations"
+        parts.append(f'<section class="nt-atlas"><div class="nt-caption"><h3>{title}</h3><span>{count}</span></div>'
+                     + lineage_list(mentors, area, host) + "</section>")
     for kind, title in GROUPS[1:]:
-        parts.append(branch_group(kind, title, groups[kind], area, host))
-    parts.append('</div>')
-    lineages = [mentor for mentor in groups["mentors"] if mentor.get("mentors")]
-    if lineages:
-        parts.append('<details class="nt-lineages"><summary>Remonter les générations</summary>'
-                     + lineage_list(lineages, area, host) + '</details>')
-    if not groups["mentors"] and not groups["trainees"]:
-        parts.append('<p class="nt-note">Aucun lien d’encadrement renseigné dans cet extrait.</p>')
-    parts.append(f'<footer class="nt-source"><a href="{url}">Explorer l’arbre sur AcademicTree '
-                 '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" '
-                 'stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a>'
+        items = [f'<li><a href="{tree_url(area, p["pid"], host)}">{html.escape(p["name"])}</a></li>'
+                 for p in groups.get(kind, [])]
+        if items:
+            parts.append(f'<section class="nt-related"><h3>{title}</h3><ul role="list">{"".join(items)}</ul></section>')
+    if not mentors and not doctoral:
+        parts.append('<p class="nt-note">Aucun encadrant renseigné dans la source consultée.</p>')
+    action = "Rechercher sur AcademicTree" if not profile else "Explorer l’arbre sur AcademicTree"
+    parts.append(f'<footer class="nt-source"><a href="{html.escape(url, quote=True)}">{action} '
+                 '<span aria-hidden="true">↗</span></a>'
                  f'<small>{attribution}</small></footer></div></dialog>')
     return "".join(parts)
 
 
-def attach_trees(members, snapshot, verified=None):
+def doctoral_tree(member, profile, mentors, host="", related=None, credit=""):
+    member["academic_tree_label"] = "Généalogie académique"
+    attribution = "Sources doctorales de l’Abes (theses.fr et Sudoc). Chaque nom renvoie à la notice de la thèse correspondante."
+    if credit:
+        attribution += "<br>" + credit
+    return member_tree(member, profile, host, {**(related or {}), "mentors": mentors}, attribution, doctoral=True)
+
+
+def attach_trees(members, snapshot, verified=None, doctorates=None):
     verified = verified or {}
     export_date = date.fromisoformat(snapshot["date"])
     profiles = snapshot["profiles"]
     by_orcid = {p["orcid"]: (p["area"], pid) for pid, p in profiles.items() if p.get("orcid")}
+    by_member = {p["member_id"]: (p["area"], pid) for pid, p in profiles.items() if p.get("member_id")}
+    discoveries = {record["member_id"]: (pid, record) for pid, record in verified.items() if record.get("member_id")}
     assigned = {}
     for member in members:
         url = member.get("academic_tree_url")
@@ -99,8 +133,20 @@ def attach_trees(members, snapshot, verified=None):
             except (ValueError, TypeError) as error:
                 raise ValueError(f'{member["id"]} : lien AcademicTree invalide') from error
         else:
-            profile = by_orcid.get(member["orcid"])
+            profile = by_orcid.get(member["orcid"]) or by_member.get(member["id"])
+        if not profile and member["id"] in discoveries:
+            pid, entry = discoveries[member["id"]]
+            if normalized_name(entry["name"]) == normalized_name(member["nom_complet"]):
+                url = tree_url("neurotree", pid, "www.academictree.org")
+                profile = tree_profile(url)
+        local = (doctorates or {}).get(member["id"])
         if not profile:
+            if local is not None:
+                query = urlencode({"searchname": member["nom_complet"], "searchalltrees": 1})
+                member["academic_tree_link"] = "https://www.academictree.org/neurotree/peoplelist.php?" + query
+                member["academic_tree_label"] = "Généalogie académique" if local else "Rechercher sur AcademicTree"
+                if local:
+                    member["academic_tree_figure"] = doctoral_tree(member, None, local)
             continue
         area, pid = profile
         if pid in assigned:
@@ -110,12 +156,12 @@ def attach_trees(members, snapshot, verified=None):
         host = urlsplit(url).hostname if url else "academictree.org"
         member["academic_tree_link"] = tree_url(area, pid, host)
         live = verified.get(pid)
-        if live:
+        if live and live.get("date"):
             checked = date.fromisoformat(live["date"]).strftime("%d/%m/%Y")
             source = f"https://{host}/{area}/peopleinfo.php?pid={pid}"
             live_credit = (f'<a href="{source}">Fiche AcademicTree consultée le {checked}</a> · Academic Family Tree'
                            ' · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>')
-        if live and (pid not in profiles or date.fromisoformat(live["date"]) > export_date):
+        if live and live.get("date") and (pid not in profiles or date.fromisoformat(live["date"]) > export_date):
             record, attribution = live, live_credit
         elif pid in profiles:
             record = profiles[pid]
@@ -123,10 +169,16 @@ def attach_trees(members, snapshot, verified=None):
             doi = html.escape(snapshot["doi"], quote=True)
             attribution = (f'<a href="https://doi.org/{doi}">Relevé du {checked}</a> · S. V. David, Academic Family Tree'
                            ' · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>')
-            ancestry = {p["pid"]: p["mentors"] for p in (live or {}).get("mentors", []) if p.get("mentors")}
-            if any(p["pid"] in ancestry for p in record["mentors"]):
-                record = {**record, "mentors": [{**p, "mentors": ancestry.get(p["pid"], [])} for p in record["mentors"]]}
-                attribution += f'<br>Générations antérieures · {live_credit}'
+            if live and live.get("date"):
+                mentors = extend_at_limit(record["mentors"], live["mentors"], snapshot.get("depth_requested", 1))
+                if mentors != record["mentors"]:
+                    record = {**record, "mentors": mentors}
+                    attribution += f'<br>Générations antérieures · {live_credit}'
         else:
+            if local:
+                member["academic_tree_figure"] = doctoral_tree(member, profile, local)
             continue
-        member["academic_tree_figure"] = member_tree(member, profile, host, record, attribution)
+        if local and not record["mentors"]:
+            member["academic_tree_figure"] = doctoral_tree(member, profile, local, host, record, attribution)
+        else:
+            member["academic_tree_figure"] = member_tree(member, profile, host, record, attribution)

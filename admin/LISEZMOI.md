@@ -42,9 +42,11 @@ le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
 | **Actualités** | Page Actualités et les trois cartes de l'accueil. Case *Événement* : la page Colloques et séminaires. Catégorie *Annonce* : la page Rejoindre l'unité. |
 | **Intranet** | Lien vers l'espace de dépôt de documents (Fichiers, La Suite numérique) et raccourcis de la page Intranet. |
 
-**Arbre Neurotree.** Une petite branche apparaît près de « Profil ORCID » pour les membres dont le profil AcademicTree a été vérifié. Un clic ouvre l’arbre. Échap ou la croix le referment. Les encadrements et les collaborations sont identifiés séparément. Le lien vers l’arbre complet est accessible dans la vue.
+**Généalogie académique.** La petite branche près de « Profil ORCID » ouvre les lignées du membre. Les chiffres romains indiquent la génération de chaque encadrant. Échap ou la croix referment la vue.
 
-Le site reconnaît un ORCID unique dans l’export AcademicTree. Pour une fiche plus récente, renseigner son lien personnel dans le champ « Arbre Neurotree » après vérification du nom et de l’affiliation. À la publication, le site tente de récupérer ses relations directes. Tant que celles-ci sont indisponibles, l’icône mène à la fiche d’arbre officielle. Le [relevé des profils vérifiés](../content/academic-tree-verifie.json) permet aussi de conserver les générations visibles dans l’arbre source. Un export plus récent prend le relais pour les relations directes.
+La publication recherche les membres de l’annuaire dans AcademicTree par ORCID ou par nom et affiliation, puis remonte chaque branche sur quatre générations quand la source les documente. Les générations plus anciennes déjà vérifiées sont conservées sur les branches confirmées. Un lien personnel validé peut aussi être renseigné dans le champ « Arbre Neurotree » de la fiche. [Relevé des profils vérifiés](../content/academic-tree-verifie.json)
+
+Pour les profils signalés dont les relations AcademicTree restent indisponibles, la rubrique « Lignées doctorales » peut présenter les encadrements consignés dans theses.fr ou le Sudoc. Chaque nom renvoie à la notice qui justifie la relation. [Notices doctorales retenues](../content/academic-tree-doctorats.json)
 
 La publication vérifie si [l’export officiel de Stephen V. David](https://doi.org/10.5281/zenodo.4247418) a changé. Le site inclut un extrait local, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), et garde un extrait utilisable si le service est indisponible. Pour l’actualiser manuellement, lancer `python3 scripts/fetch_academic_tree.py` puis `python3 scripts/build_site.py`. [Article de référence du projet](https://doi.org/10.1038/s41467-018-07034-y).
 

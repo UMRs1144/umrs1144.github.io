@@ -1,0 +1,65 @@
+{
+  "xavier-decleves": [
+    {
+      "name": "Jean-Michel Scherrmann",
+      "source": "https://www.sudoc.fr/047796057",
+      "year": "1999",
+      "training": "Thèse d’exercice en pharmacie"
+    }
+  ],
+  "cynthia-marie-claire": [
+    {
+      "name": "Bernard Roques",
+      "source": "https://theses.fr/1997PA05P627",
+      "year": "1997"
+    }
+  ],
+  "lucie-chevillard": [
+    {
+      "name": "Bruno Mégarbane",
+      "source": "https://theses.fr/2009PA05P632",
+      "year": "2009",
+      "mentors": [
+        {
+          "name": "Frédéric Baud",
+          "source": "https://theses.fr/2005PA05N33S",
+          "year": "2005"
+        }
+      ]
+    },
+    {
+      "name": "Frédéric Baud",
+      "source": "https://theses.fr/2009PA05P632",
+      "year": "2009"
+    }
+  ],
+  "nadia-benturquia": [
+    {
+      "name": "Luc Denoroy",
+      "source": "https://theses.fr/2005LYO10131",
+      "year": "2005",
+      "mentors": [
+        {
+          "name": "Danièle C. Gautheron",
+          "source": "https://www.sudoc.fr/042306248",
+          "year": "1979",
+          "training": "Doctorat d’ingénieur"
+        },
+        {
+          "name": "Jean Sassard",
+          "source": "https://www.sudoc.fr/184428998",
+          "year": "1984",
+          "training": "Doctorat d’État",
+          "mentors": [
+            {
+              "name": "Jean-François Cier",
+              "source": "https://www.sudoc.fr/226918939",
+              "year": "1968",
+              "training": "Doctorat en pharmacie"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

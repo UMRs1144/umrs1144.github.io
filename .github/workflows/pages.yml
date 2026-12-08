@@ -43,7 +43,12 @@ jobs:
         run: python3 scripts/fetch_orcid.py
         continue-on-error: true
       - name: Actualiser les généalogies AcademicTree
-        run: python3 scripts/fetch_academic_tree.py
+        run: |
+          previous="$RUNNER_TEMP/academic-tree-live.json"
+          if git fetch --depth 1 origin ovh && git cat-file -e FETCH_HEAD:assets/data/academic-tree-live.json; then
+            git show FETCH_HEAD:assets/data/academic-tree-live.json > "$previous"
+          fi
+          python3 scripts/fetch_academic_tree.py --previous-live "$previous"
         continue-on-error: true
       # theses.fr ne répond pas aux serveurs de GitHub (constaté le 30/11/2026) : l'étape échoue sans gravité
       # et le fichier assets/data/theses-unite.json du dépôt est conservé (mise à jour depuis un ordinateur).

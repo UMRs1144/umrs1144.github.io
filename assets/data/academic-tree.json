@@ -1,7 +1,8 @@
 {
   "doi": "10.5281/zenodo.19739198",
   "date": "2026-04-23",
-  "roster": "f2f570b10f6208e210888db2433ba5c238a188131696f0466dfbc5b49bff52e4",
+  "roster": "984a96a692861e17e107e3d89f5da6cf64c185c59e3995a0a4c15b1276b4dd56",
+  "depth_requested": 4,
   "profiles": {
     "932410": {
       "area": "neurotree",

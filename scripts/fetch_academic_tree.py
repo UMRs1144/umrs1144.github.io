@@ -1,7 +1,7 @@
-"""Refresh direct relationships from the official Academic Family Tree export (CC BY 4.0).
+"""Refresh four generations of mentoring from AcademicTree and its official data export.
 
-An editor-confirmed person ID or an unambiguous ORCID is required. Run from any
-directory. --cache-dir keeps verified source archives between manual runs.
+Resolve directory identities by verified URL, ORCID or unique name and affiliation.
+--cache-dir reuses checked export files. --previous-live restores the last published records.
 """
 import argparse
 import csv
@@ -12,13 +12,14 @@ import os
 import re
 import shutil
 import tempfile
+from datetime import date
 from collections import defaultdict
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
-from academic_tree import tree_profile
-from academic_tree_live import read_profile
+from academic_tree import normalized_name, tree_profile, tree_url
+from academic_tree_live import discover, matches_unit, read_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 LATEST = "https://zenodo.org/api/records/19739198/versions/latest"
@@ -48,13 +49,21 @@ def rows(path):
         yield from csv.DictReader(stream)
 
 
-def extract(people, connections, ids, orcids):
+def extract(people, connections, ids, orcids, roster):
+    name_matches = defaultdict(list)
     profiles = {}
     matches = defaultdict(list)
     for row in rows(people):
         pid, orcid = row["pid"], row["orcid_id"]
-        if pid not in ids and orcid not in orcids:
+        key = normalized_name(row["firstname"] + row["lastname"])
+        candidates = roster.get(key, [])
+        orcid_conflict = (len(candidates) == 1 and orcid not in ("", "NULL")
+                          and candidates[0][1] and candidates[0][1] != orcid)
+        matched_name = candidates and not orcid_conflict and matches_unit(row["location"])
+        if pid not in ids and orcid not in orcids and not matched_name:
             continue
+        if matched_name:
+            name_matches[key].append(pid)
         areas = row["majorarea"].split(",")
         area = areas[0] if "neuro" not in areas and re.fullmatch("[a-z][a-z0-9_-]*", areas[0]) else "neurotree"
         profiles[pid] = {"area": area, "mentors": [], "trainees": [], "collaborators": []}
@@ -67,6 +76,14 @@ def extract(people, connections, ids, orcids):
             for pid in pids:
                 if pid not in ids:
                     del profiles[pid]
+
+    for key, pids in name_matches.items():
+        if len(pids) == 1 and len(roster[key]) == 1 and pids[0] in profiles:
+            profiles[pids[0]]["member_id"] = roster[key][0][0]
+        else:
+            for pid in pids:
+                if pid not in ids and not profiles.get(pid, {}).get("orcid"):
+                    profiles.pop(pid, None)
 
     links = defaultdict(set)
     for row in rows(connections):
@@ -92,60 +109,135 @@ def extract(people, connections, ids, orcids):
     for profile in profiles.values():
         for group in ("mentors", "trainees", "collaborators"):
             profile[group].sort(key=lambda p: (p["name"].casefold(), p["pid"], p["type"], p["year"]))
+    archive_ancestors(people, connections, profiles)
     return profiles
 
 
-def refresh_recent_profiles():
-    path = ROOT / "content/academic-tree-verifie.json"
-    verified = json.loads(path.read_text(encoding="utf-8"))
-    exported = json.loads(OUTPUT.read_text(encoding="utf-8"))["profiles"] if OUTPUT.exists() else {}
-    additions = {}
-    for record in sorted((ROOT / "content/membres").glob("*.json")):
-        member = json.loads(record.read_text(encoding="utf-8"))
-        if not member.get("academic_tree_url"):
-            continue
-        pid = tree_profile(member["academic_tree_url"])[1]
-        if pid in verified or pid in exported:
-            continue
+def archive_ancestors(people, connections, profiles):
+    frontier = {p["pid"] for root in profiles.values() for p in root["mentors"]}
+    ancestors = defaultdict(set)
+    checked = set()
+    for _ in range(3):
+        if not frontier:
+            break
+        further = set()
+        for row in rows(connections):
+            child, parent = row["pid1"], row["pid2"]
+            if child in frontier and parent not in ("0", child) and row["relation"] in ("0", "1", "2", "3"):
+                ancestors[child].add(parent)
+                further.add(parent)
+        checked.update(frontier)
+        frontier = further - checked
+    if not ancestors:
+        return
+    wanted = set().union(*ancestors.values())
+    names = {r["pid"]: " ".join(r[k].strip() for k in ("firstname", "middlename", "lastname")
+             if r[k].strip() not in ("", "NULL")) for r in rows(people) if r["pid"] in wanted}
+
+    def extend(node, path, level):
+        pid = node["pid"]
+        if level == 4:
+            return
+        relatives = [{"pid": p, "name": names[p]} for p in ancestors[pid] if names.get(p) and p not in path]
+        if relatives:
+            node["mentors"] = sorted(relatives, key=lambda p: (p["name"].casefold(), p["pid"]))
+            for parent in relatives:
+                extend(parent, path | {parent["pid"]}, level + 1)
+
+    for pid, root in profiles.items():
+        for mentor in root["mentors"]:
+            extend(mentor, {pid, mentor["pid"]}, 1)
+
+
+def refresh_recent_profiles(previous):
+    path = ROOT / "assets/data/academic-tree-live.json"
+    live = json.loads(path.read_text(encoding="utf-8"))
+    if previous and previous.is_file() and previous.stat().st_size:
+        live = {**json.loads(previous.read_text(encoding="utf-8")), **live}
+    verified = json.loads((ROOT / "content/academic-tree-verifie.json").read_text(encoding="utf-8"))
+    directories = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "content/membres").glob("*.json")}
+    live = {pid: entry for pid, entry in live.items() if entry.get("member_id") in directories}
+    by_member = {entry["member_id"]: pid for pid, entry in live.items()}
+    reported = json.loads((ROOT / "content/academic-tree-doctorats.json").read_text(encoding="utf-8"))
+    failures = {"search": 0, "profile": 0}
+    # Check explicitly reported names first when the upstream has intermittent availability.
+    for slug in sorted(directories, key=lambda k: (k not in reported, k)):
+        member = directories[slug]
+        name = (member.get("prenom", "") + " " + member["nom"]).strip()
+        pid = by_member.get(slug)
+        url = member.get("academic_tree_url")
+        if not url and pid and normalized_name(live[pid]["name"]) == normalized_name(name):
+            url = tree_url("neurotree", pid, "www.academictree.org")
+        operation = "profile" if url else "search"
         try:
-            profile = read_profile(member)
-        except (URLError, TimeoutError, ValueError) as error:
-            print(f"AcademicTree {pid} : {error}")
-            continue
-        if profile:
-            additions[pid] = profile
-    if additions:
-        verified.update(additions)
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as out:
-            json.dump(verified, out, ensure_ascii=False, indent=2)
-            out.write("\n")
-        os.replace(out.name, path)
-        print("Fiches Neurotree récupérées :", ", ".join(additions))
+            if not url:
+                if failures["search"] >= 2:
+                    continue
+                url = discover(member)
+                failures["search"] = 0
+            if not url:
+                continue
+            operation = "profile"
+            _, pid = tree_profile(url)
+            old = live.get(pid) or verified.get(pid) or {}
+            if old.get("member_id", slug) != slug:
+                continue
+            if (old.get("date") and (date.today() - date.fromisoformat(old["date"])).days < 7
+                    and old.get("depth_requested", 0) >= 4):
+                continue
+            # Keep a confirmed identification even if a subsequent relationship request fails.
+            if pid not in verified and pid not in live:
+                live[pid] = {"member_id": slug, "name": name, "mentors": [], "trainees": [], "collaborators": []}
+            if failures["profile"] >= 2:
+                continue
+            record, available = read_profile(url, name, old)
+            failures["profile"] = 0
+            live[pid] = {**record, "member_id": slug, "name": name}
+            if not available:
+                print("AcademicTree indisponible pendant la lecture des branches. Données déjà vérifiées conservées.")
+                break
+        except (URLError, TimeoutError) as error:
+            if isinstance(error, HTTPError) and error.code in (404, 410):
+                continue
+            print(f"AcademicTree · {slug} : {error}")
+            if isinstance(error, HTTPError) and error.code in (403, 429):
+                break
+            failures[operation] += 1
+        except (ValueError, KeyError) as error:
+            print(f"AcademicTree · {slug} : {error}")
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as out:
+        json.dump(live, out, ensure_ascii=False, indent=2, sort_keys=True)
+        out.write("\n")
+    os.replace(out.name, path)
 
 
 def refresh(cache):
     ids, orcids = set(), set()
+    name_roster = defaultdict(list)
     for path in (ROOT / "content/membres").glob("*.json"):
         member = json.loads(path.read_text(encoding="utf-8"))
+        name_roster[normalized_name(member.get("prenom", "") + member["nom"])].append((path.stem, member.get("orcid", "")))
         if member.get("academic_tree_url"):
             ids.add(tree_profile(member["academic_tree_url"])[1])
         if member.get("orcid"):
             orcids.add(member["orcid"])
-    roster = hashlib.sha256("\n".join(sorted(ids | orcids)).encode()).hexdigest()
+    names = {f"{name}:{slug}" for name, entries in name_roster.items() for slug, _ in entries}
+    fingerprint = "four-generations\n" + "\n".join(sorted(ids | orcids | names))
+    roster = hashlib.sha256(fingerprint.encode()).hexdigest()
     with urlopen(LATEST, timeout=20) as response:
         record = json.load(response)
     doi = record["doi"]
     if OUTPUT.exists():
         old = json.loads(OUTPUT.read_text(encoding="utf-8"))
-        if (old["doi"], old["roster"]) == (doi, roster):
+        if (old["doi"], old["roster"], old.get("depth_requested")) == (doi, roster, 4):
             print("AcademicTree : extrait déjà à jour.")
             return
     files = {f["key"]: f for f in record["files"]}
     cache.mkdir(exist_ok=True, parents=True)
     people = source_file(cache, files["people.csv.gz"])
     connections = source_file(cache, files["connect.csv.gz"])
-    profiles = extract(people, connections, ids, orcids)
-    data = {"doi": doi, "date": record["metadata"]["publication_date"], "roster": roster, "profiles": profiles}
+    profiles = extract(people, connections, ids, orcids, name_roster)
+    data = {"doi": doi, "date": record["metadata"]["publication_date"], "roster": roster, "depth_requested": 4, "profiles": profiles}
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=OUTPUT.parent, delete=False) as out:
         json.dump(data, out, ensure_ascii=False, indent=2)
         out.write("\n")
@@ -156,7 +248,8 @@ def refresh(cache):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument("--previous-live", type=Path)
     args = parser.parse_args()
-    refresh_recent_profiles()
+    refresh_recent_profiles(args.previous_live)
     with tempfile.TemporaryDirectory() as tmp:
         refresh(args.cache_dir or Path(tmp))
