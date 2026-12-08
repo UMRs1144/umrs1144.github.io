@@ -75,6 +75,15 @@ html[data-apparence="sombre"] {
   .espace .page-title { font-size: 1.7rem; margin-bottom: 1rem; }
   .espace .espace-main .block-system-main-block .accueil-intertitre h2 { font-size: 1.22rem; }
   .espace .accueil-libelle strong { font-size: .88rem; }
+  .accueil-liste-outils { grid-auto-rows: auto; gap: 6px; }
+  .espace .accueil-liste-outils .accueil-outil {
+    grid-template-columns: auto minmax(0, 1fr) 10px;
+    align-content: center; gap: 5px; padding: 6px 7px; min-height: 44px; border-radius: 9px;
+  }
+  .accueil-liste-outils .accueil-libelle, .accueil-liste-outils .accueil-chevron { grid-area: auto; }
+  .espace .accueil-outil-icone { width: 24px; height: 24px; border-radius: 7px; }
+  .accueil-outil-icone svg { width: 16px; height: 16px; }
+  .accueil-liste-outils .accueil-chevron { width: 10px; height: 10px; }
   .espace .accueil-banniere .espace-index,
   .espace .actu-unite .actu-edition h3 { font-size: 1.15rem; line-height: 1.18; }
   .espace .actu-edition p { font-size: .85rem; line-height: 1.4; }
