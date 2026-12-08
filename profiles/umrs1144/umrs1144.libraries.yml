@@ -2,9 +2,13 @@ espace:
   css:
     theme:
       interface/espace.css: { weight: 50 }
-discussion:
+salons:
+  css:
+    theme:
+      interface/salons.css: { weight: 51 }
   js:
-    interface/discussion.js: {}
+    interface/salons.js: {}
   dependencies:
     - core/drupal
+    - core/drupalSettings
     - core/once

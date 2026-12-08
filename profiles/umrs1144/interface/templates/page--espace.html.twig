@@ -1,4 +1,28 @@
 {{ attach_library('umrs1144/espace') }}
+{% if logged_in %}
+  {# Personnes connectées : rail des salons à gauche, page à droite (les salons occupent tout l'écran). #}
+  <div class="espace espace--membre{{ application ? ' espace--application' }}">
+    {{ rail }}
+    <div class="espace-scene">
+      {% if application %}
+        <div class="espace-avis">{{ page.highlighted }}</div>
+        {{ page.content }}
+      {% else %}
+        <main id="main-content" tabindex="-1" class="espace-main">
+          <div class="espace-limite">
+            {{ page.hero }}{{ page.highlighted }}{{ page.breadcrumb }}
+            {{ page.content_above }}{{ page.content }}
+            {{ page.sidebar }}{{ page.content_below }}
+          </div>
+        </main>
+        <footer class="espace-pied"><div class="espace-limite"><span>UMR-S 1144 <b> / </b> Intranet</span>
+          <a href="https://umrs1144.fr/">Site public de l’unité <span aria-hidden="true">↗</span></a></div>
+          {{ page.social }}{{ page.footer_top }}{{ page.footer_bottom }}
+        </footer>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
 <div class="espace">
   <header class="espace-barre">
     <div class="espace-limite espace-nav">
@@ -8,17 +32,13 @@
   </header>
   <main id="main-content" tabindex="-1" class="espace-limite espace-main">
     {{ page.hero }}{{ page.highlighted }}{{ page.breadcrumb }}
-    {% if not logged_in %}
-      <div class="espace-entree">
-        <div class="espace-affiche">
-          <div><span class="espace-index">UMR-S 1144</span><h2>L’espace des <br><em>membres.</em></h2></div>
-          <div class="espace-orbite" aria-hidden="true"></div>
-        </div>
-        <div class="espace-formulaire">{{ page.content_above }}{{ page.content }}</div>
+    <div class="espace-entree">
+      <div class="espace-affiche">
+        <div><span class="espace-index">UMR-S 1144</span><h2>L’espace des <br><em>membres.</em></h2></div>
+        <div class="espace-orbite" aria-hidden="true"></div>
       </div>
-    {% else %}
-      {{ page.content_above }}{{ page.content }}
-    {% endif %}
+      <div class="espace-formulaire">{{ page.content_above }}{{ page.content }}</div>
+    </div>
     {{ page.sidebar }}{{ page.content_below }}
   </main>
   <footer class="espace-pied"><div class="espace-limite"><span>UMR-S 1144 <b> / </b> Intranet</span>
@@ -26,3 +46,4 @@
     {{ page.social }}{{ page.footer_top }}{{ page.footer_bottom }}
   </footer>
 </div>
+{% endif %}

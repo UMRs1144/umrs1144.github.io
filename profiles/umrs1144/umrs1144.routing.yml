@@ -29,8 +29,30 @@ umrs1144.import:
 umrs1144.discussion:
   path: '/discussion'
   defaults:
-    _form: '\Drupal\umrs1144\Form\Discussion'
+    _controller: '\Drupal\umrs1144\Controller\Salons::salon'
     _title: 'Discussion'
+    salon: 0
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
+  options:
+    no_cache: TRUE
+umrs1144.salon:
+  path: '/discussion/{salon}'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Salons::salon'
+    _title: 'Salon'
+  requirements:
+    salon: '\d+'
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
+  options:
+    no_cache: TRUE
+umrs1144.explorer:
+  path: '/discussion/explorer'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Salons::explorer'
+    _title: 'Explorer les salons'
   requirements:
     _user_is_logged_in: 'TRUE'
     _permission: 'access content'
@@ -39,10 +61,22 @@ umrs1144.discussion:
 umrs1144.messages:
   path: '/discussion/messages'
   defaults:
-    _controller: '\Drupal\umrs1144\Form\Discussion::flux'
+    _controller: '\Drupal\umrs1144\Controller\Salons::flux'
   requirements:
     _user_is_logged_in: 'TRUE'
     _permission: 'access content'
   methods: [GET]
+  options:
+    no_cache: TRUE
+umrs1144.action:
+  path: '/discussion/action/{action}'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Salons::action'
+  requirements:
+    action: '[a-z-]+'
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
+    _csrf_request_header_token: 'TRUE'
+  methods: [POST]
   options:
     no_cache: TRUE

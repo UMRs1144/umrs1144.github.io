@@ -1,0 +1,824 @@
+<?php
+
+namespace Drupal\umrs1144\Controller;
+
+use Drupal\Component\Utility\Environment;
+use Drupal\Core\Access\CsrfRequestHeaderAccessCheck;
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Database\Connection;
+use Drupal\Core\File\FileExists;
+use Drupal\Core\File\FileSystemInterface;
+use Drupal\Core\Security\TrustedCallbackInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\ByteSizeMarkup;
+use Drupal\Core\Url;
+use Drupal\file\Entity\File;
+use Drupal\user\Entity\User;
+use Drupal\user\UserInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * Salons de l'unité : groupes de discussion, forums et fichiers partagés, façon messagerie d'équipe.
+ *
+ * Accès d'un salon : « tous » (toute l'unité, chacun en est membre), « ouvert » (chacun peut le lire et le
+ * rejoindre) ou « prive » (lu et écrit par ses seuls membres, qui y invitent d'autres personnes).
+ * Dans umrs1144_message, un message sans titre ni parent appartient à la discussion ; un message avec titre
+ * ouvre un sujet de forum, et les réponses portent l'identifiant du sujet dans « parent ».
+ * Les fichiers joints sont privés (private://salons/N) : umrs1144_file_access() les réserve aux lecteurs du salon.
+ */
+final class Salons extends ControllerBase implements TrustedCallbackInterface {
+
+  /** Réactions proposées sous les messages (enregistrées par leur position dans cette liste). */
+  const REACTIONS = ['👍', '❤️', '😂', '🎉', '🙏', '👀'];
+
+  /** Icônes au choix pour un salon. */
+  const ICONES = ['🧠', '🔬', '🧪', '🧬', '💊', '🩺', '📚', '📊', '💻', '🎓', '☕', '🎉', '💬', '🌱', '🏃', '📣'];
+
+  /** Teintes des salons et des personnes. */
+  const COULEURS = ['#8a1538', '#c2185b', '#d9822b', '#2f7d6d', '#5b5fc7', '#7b3fa0', '#3f7cbf', '#9c5b3c'];
+
+  /** Formats acceptés en pièce jointe (ni HTML ni SVG, qui pourraient contenir du code). */
+  const EXTENSIONS = ['pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'csv', 'ppt', 'pptx', 'odp', 'txt', 'zip', 'jpg', 'jpeg', 'png', 'gif', 'webp'];
+
+  /** Taille maximale d'une pièce jointe (limitée aussi par PHP sur l'hébergement). */
+  const TAILLE_MAX = 25 * 1024 * 1024;
+
+  /** Nombre de messages affichés dans un fil. */
+  const FENETRE = 80;
+
+  const VUES = ['discussion', 'forum', 'fichiers', 'membres'];
+
+  public static function trustedCallbacks(): array {
+    return ['rail'];
+  }
+
+  // ----------------------------------------------------------------------------------------------- Données
+
+  private static function base(): Connection {
+    return \Drupal::database();
+  }
+
+  /**
+   * Vrai quand la base est à jour (umrs1144_update_11003 passée).
+   *
+   * Sur l'hébergement, le nouveau code arrive quelques instants avant la mise à jour de la base : pendant ce temps,
+   * les pages restent utilisables, sans salons.
+   */
+  public static function pret(): bool {
+    static $pret = NULL;
+    return $pret ??= self::base()->schema()->tableExists('umrs1144_salon') && self::base()->schema()->fieldExists('umrs1144_message', 'salon');
+  }
+
+  /** Taille maximale réelle d'une pièce jointe : 25 Mo, ou moins si PHP l'impose sur l'hébergement. */
+  public static function tailleMax(): int {
+    return (int) min(self::TAILLE_MAX, Environment::getUploadMaxSize());
+  }
+
+  /** Un salon (ligne de umrs1144_salon) ou NULL. */
+  public static function charger(int $id): ?object {
+    if ($id <= 0) {
+      return NULL;
+    }
+    return self::base()->select('umrs1144_salon', 's')->fields('s')->condition('id', $id)->execute()->fetchObject() ?: NULL;
+  }
+
+  /** L'adhésion d'une personne à un salon (rôle, dernier message lu) ou NULL. */
+  public static function adhesion(int $salon, int $uid): ?object {
+    return self::base()->select('umrs1144_membre', 'm')->fields('m')
+      ->condition('salon', $salon)->condition('uid', $uid)->execute()->fetchObject() ?: NULL;
+  }
+
+  /** Gestionnaires et administrateurs modèrent les salons de l'unité et les salons ouverts. */
+  public static function moderateur(AccountInterface $compte): bool {
+    return in_array('gestionnaire', $compte->getRoles(), TRUE) || $compte->hasPermission('administer users');
+  }
+
+  public static function membre(object $salon, AccountInterface $compte): bool {
+    return $compte->isAuthenticated() && ($salon->acces === 'tous' || self::adhesion((int) $salon->id, (int) $compte->id()));
+  }
+
+  /** Un salon privé n'est lisible que par ses membres, même pour les gestionnaires. */
+  public static function peutLire(object $salon, AccountInterface $compte): bool {
+    return $compte->isAuthenticated() && ($salon->acces !== 'prive' || self::membre($salon, $compte));
+  }
+
+  /** Gérer : renommer, supprimer des messages, supprimer le salon. */
+  public static function gere(object $salon, AccountInterface $compte): bool {
+    if ($salon->acces !== 'prive' && self::moderateur($compte)) {
+      return TRUE;
+    }
+    $adhesion = self::adhesion((int) $salon->id, (int) $compte->id());
+    return $adhesion && $adhesion->role === 'admin';
+  }
+
+  public static function initiales(string $nom): string {
+    $nom = preg_replace('/@.*/', '', $nom);
+    $mots = preg_split('/[\s._\-’\']+/u', trim($nom), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+    $lettres = mb_substr($mots[0], 0, 1) . (count($mots) > 1 ? mb_substr(end($mots), 0, 1) : mb_substr($mots[0], 1, 1));
+    return mb_strtoupper($lettres);
+  }
+
+  /** Ce qu'il faut pour afficher une personne : nom, initiales, teinte, présence récente. */
+  public static function personne(?UserInterface $compte, int $uid): array {
+    $nom = $compte ? (string) $compte->getDisplayName() : 'Ancien membre';
+    return [
+      'uid' => $uid,
+      'nom' => $nom,
+      'initiales' => self::initiales($nom),
+      'couleur' => self::COULEURS[$uid % count(self::COULEURS)],
+      'actif' => $compte && \Drupal::time()->getRequestTime() - (int) $compte->getLastAccessedTime() < 600,
+    ];
+  }
+
+  /** Les champs d'un salon prêts pour l'affichage. */
+  public static function presenter(object $salon): array {
+    return [
+      'id' => (int) $salon->id,
+      'nom' => $salon->nom,
+      'description' => $salon->description,
+      'icone' => $salon->icone,
+      'couleur' => in_array($salon->couleur, self::COULEURS, TRUE) ? $salon->couleur : self::COULEURS[0],
+      'acces' => $salon->acces,
+      'initiales' => self::initiales($salon->nom),
+      'url' => Url::fromRoute('umrs1144.salon', ['salon' => $salon->id])->toString(),
+    ];
+  }
+
+  private static function dernierMessage(int $salon = 0): int {
+    $requete = self::base()->select('umrs1144_message', 'm');
+    $requete->addExpression('MAX(id)');
+    if ($salon) {
+      $requete->condition('salon', $salon);
+    }
+    return (int) $requete->execute()->fetchField();
+  }
+
+  /**
+   * Les salons d'une personne, dans l'ordre du rail, avec le nombre de messages non lus.
+   *
+   * À la première visite, la personne devient membre des salons de toute l'unité (historique considéré lu).
+   */
+  public static function mesSalons(int $uid): array {
+    if (!self::pret()) {
+      return [];
+    }
+    $base = self::base();
+    $manquants = $base->query("SELECT id FROM {umrs1144_salon} WHERE acces = 'tous' AND id NOT IN (SELECT salon FROM {umrs1144_membre} WHERE uid = :uid)", [':uid' => $uid])->fetchCol();
+    foreach ($manquants as $id) {
+      $base->merge('umrs1144_membre')->keys(['salon' => $id, 'uid' => $uid])
+        ->insertFields(['salon' => $id, 'uid' => $uid, 'role' => 'membre', 'lu' => self::dernierMessage((int) $id), 'rejoint' => time()])
+        ->execute();
+    }
+    $requete = $base->select('umrs1144_salon', 's')->fields('s');
+    $requete->innerJoin('umrs1144_membre', 'm', 'm.salon = s.id AND m.uid = :moi', [':moi' => $uid]);
+    $requete->addField('m', 'role');
+    $nonlus = self::compteurs($uid);
+    $salons = [];
+    foreach ($requete->execute() as $ligne) {
+      $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => (int) ($nonlus[$ligne->id] ?? 0)];
+    }
+    usort($salons, fn($a, $b) => [$a['acces'] !== 'tous', mb_strtolower($a['nom'])] <=> [$b['acces'] !== 'tous', mb_strtolower($b['nom'])]);
+    return $salons;
+  }
+
+  /** Messages non lus par salon (ceux des autres, postérieurs au dernier message lu). */
+  public static function compteurs(int $uid): array {
+    return self::base()->query('SELECT msg.salon, COUNT(msg.id) FROM {umrs1144_message} msg INNER JOIN {umrs1144_membre} m ON m.salon = msg.salon AND m.uid = :moi WHERE msg.uid <> :auteur AND msg.id > m.lu GROUP BY msg.salon', [':moi' => $uid, ':auteur' => $uid])->fetchAllKeyed();
+  }
+
+  private function marquerLu(object $salon): void {
+    $dernier = self::dernierMessage((int) $salon->id);
+    self::base()->update('umrs1144_membre')->fields(['lu' => $dernier])
+      ->condition('salon', $salon->id)->condition('uid', $this->currentUser()->id())->condition('lu', $dernier, '<')->execute();
+  }
+
+  /** Messages d'un fil : la discussion (sujet 0) ou un sujet de forum et ses réponses. */
+  private function fil(object $salon, int $sujet): array {
+    $requete = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('salon', $salon->id);
+    if ($sujet) {
+      $requete->condition($requete->orConditionGroup()->condition('id', $sujet)->condition('parent', $sujet));
+    }
+    else {
+      $requete->isNull('titre')->condition('parent', 0);
+    }
+    $lignes = array_reverse($requete->orderBy('id', 'DESC')->range(0, self::FENETRE)->execute()->fetchAll());
+    return $this->formater($lignes, $salon);
+  }
+
+  /** Transforme des messages en données pour salons.js (le texte reste brut : le navigateur l'insère comme texte). */
+  private function formater(array $lignes, object $salon): array {
+    if (!$lignes) {
+      return [];
+    }
+    $moi = (int) $this->currentUser()->id();
+    $gere = self::gere($salon, $this->currentUser());
+    $ids = array_map('intval', array_column($lignes, 'id'));
+    $reactions = [];
+    $uids = array_map('intval', array_column($lignes, 'uid'));
+    foreach (self::base()->select('umrs1144_reaction', 'r')->fields('r')->condition('message', $ids, 'IN')->execute() as $r) {
+      $reactions[$r->message][$r->emoji][] = (int) $r->uid;
+      $uids[] = (int) $r->uid;
+    }
+    $comptes = $this->entityTypeManager()->getStorage('user')->loadMultiple(array_unique($uids));
+    $fichiers = File::loadMultiple(array_filter(array_map('intval', array_column($lignes, 'fid'))));
+    $sortie = [];
+    foreach ($lignes as $ligne) {
+      $auteur = self::personne($comptes[$ligne->uid] ?? NULL, (int) $ligne->uid);
+      $message = [
+        'id' => (int) $ligne->id,
+        'uid' => (int) $ligne->uid,
+        'nom' => $auteur['nom'],
+        'initiales' => $auteur['initiales'],
+        'couleur' => $auteur['couleur'],
+        'ts' => (int) $ligne->created,
+        'titre' => $ligne->titre,
+        'texte' => $ligne->body,
+        'supprimable' => $gere || (int) $ligne->uid === $moi,
+        'reactions' => [],
+        'fichier' => NULL,
+      ];
+      foreach ($reactions[$ligne->id] ?? [] as $rang => $qui) {
+        $message['reactions'][] = [
+          'rang' => (int) $rang,
+          'e' => self::REACTIONS[$rang] ?? '?',
+          'n' => count($qui),
+          'moi' => in_array($moi, $qui, TRUE),
+          'qui' => implode(', ', array_map(fn($u) => isset($comptes[$u]) ? $comptes[$u]->getDisplayName() : 'Ancien membre', $qui)),
+        ];
+      }
+      if ($ligne->fid && isset($fichiers[$ligne->fid])) {
+        $message['fichier'] = self::fichier($fichiers[$ligne->fid]);
+      }
+      $sortie[] = $message;
+    }
+    return $sortie;
+  }
+
+  /** Nom, adresse, taille et nature d'une pièce jointe. */
+  private static function fichier(File $fichier): array {
+    $nom = $fichier->getFilename();
+    return [
+      'nom' => $nom,
+      'url' => $fichier->createFileUrl(),
+      'taille' => (string) ByteSizeMarkup::create((int) $fichier->getSize()),
+      'ext' => mb_strtolower(pathinfo($nom, PATHINFO_EXTENSION)),
+      'image' => str_starts_with((string) $fichier->getMimeType(), 'image/'),
+    ];
+  }
+
+  /** Les membres d'un salon, administrateurs puis personnes présentes, puis par nom. */
+  private function membres(object $salon): array {
+    $stockage = $this->entityTypeManager()->getStorage('user');
+    $roles = [];
+    if ($salon->acces === 'tous') {
+      $comptes = $stockage->loadByProperties(['status' => 1]);
+    }
+    else {
+      $roles = self::base()->select('umrs1144_membre', 'm')->fields('m', ['uid', 'role'])->condition('salon', $salon->id)->execute()->fetchAllKeyed();
+      $comptes = array_filter($stockage->loadMultiple(array_keys($roles)), fn($c) => $c->isActive());
+    }
+    $membres = [];
+    foreach ($comptes as $uid => $compte) {
+      $membres[] = self::personne($compte, (int) $uid) + ['admin' => ($roles[$uid] ?? '') === 'admin'];
+    }
+    usort($membres, fn($a, $b) => [!$a['admin'], !$a['actif'], mb_strtolower($a['nom'])] <=> [!$b['admin'], !$b['actif'], mb_strtolower($b['nom'])]);
+    return $membres;
+  }
+
+  // ----------------------------------------------------------------------------------------------- Pages
+
+  /**
+   * Rail des salons, à gauche de chaque page (rendu à part pour chaque personne, jamais mis en cache).
+   */
+  public static function rail(string $actif): array {
+    $compte = \Drupal::currentUser();
+    $salons = self::mesSalons((int) $compte->id());
+    if ($actif === 'discussion' && $salons) {
+      $actif = (string) $salons[0]['id'];
+    }
+    return [
+      '#theme' => 'umrs1144_rail',
+      '#salons' => $salons,
+      '#actif' => $actif,
+      '#moi' => self::personne(User::load($compte->id()), (int) $compte->id()),
+      '#logo' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/logo.svg',
+      '#icones' => self::ICONES,
+      '#couleurs' => self::COULEURS,
+      '#attached' => [
+        'library' => ['umrs1144/salons'],
+        'drupalSettings' => ['umrsSalons' => [
+          'jeton' => \Drupal::csrfToken()->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY),
+          'tailleMax' => self::tailleMax(),
+          'tailleTexte' => (string) ByteSizeMarkup::create(self::tailleMax()),
+          'action' => Url::fromRoute('umrs1144.action', ['action' => 'envoyer'])->toString(),
+        ]],
+      ],
+      '#cache' => ['max-age' => 0],
+    ];
+  }
+
+  /** Un salon : discussion, forum, fichiers ou membres. */
+  public function salon(Request $requete, $salon = 0): array {
+    if (!self::pret()) {
+      return ['#markup' => '<p class="salons-vide">Les salons arrivent : la mise à jour de l’intranet se termine. Revenez dans une minute.</p>', '#cache' => ['max-age' => 0]];
+    }
+    $compte = $this->currentUser();
+    if (!(int) $salon) {
+      $mes = self::mesSalons((int) $compte->id());
+      $salon = $mes ? $mes[0]['id'] : 0;
+    }
+    $ligne = self::charger((int) $salon);
+    if (!$ligne) {
+      if ((int) $salon) {
+        throw new NotFoundHttpException();
+      }
+      return ['#markup' => '<p class="salons-vide">Aucun salon pour le moment.</p>', '#cache' => ['max-age' => 0]];
+    }
+    // Un salon privé reste invisible à qui n'en est pas membre.
+    if (!self::peutLire($ligne, $compte)) {
+      throw new NotFoundHttpException();
+    }
+    $vue = in_array($requete->query->get('vue'), self::VUES, TRUE) ? $requete->query->get('vue') : 'discussion';
+    $sujet = NULL;
+    if ($id = (int) $requete->query->get('sujet')) {
+      $sujet = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('id', $id)->condition('salon', $ligne->id)
+        ->condition('parent', 0)->isNotNull('titre')->execute()->fetchObject();
+      if (!$sujet) {
+        throw new NotFoundHttpException();
+      }
+      $vue = 'forum';
+    }
+    $membre = self::membre($ligne, $compte);
+    if ($membre) {
+      $this->marquerLu($ligne);
+    }
+    $membres = $this->membres($ligne);
+    $s = self::presenter($ligne);
+    $peut = [
+      'ecrire' => $membre,
+      'inviter' => $membre && $ligne->acces !== 'tous',
+      'rejoindre' => !$membre && $ligne->acces === 'ouvert',
+      'quitter' => $membre && $ligne->acces !== 'tous',
+      'gerer' => self::gere($ligne, $compte),
+      'supprimer' => self::gere($ligne, $compte) && $ligne->acces !== 'tous',
+    ];
+    $lien = fn(array $q = []) => Url::fromRoute('umrs1144.salon', ['salon' => $ligne->id], ['query' => $q])->toString();
+
+    $variables = [
+      'salon' => $s + ['membres' => count($membres)],
+      'vue' => $vue,
+      'sujet' => $sujet ? ['id' => (int) $sujet->id, 'titre' => $sujet->titre] : NULL,
+      'membres' => $membres,
+      'peut' => $peut,
+      'liens' => [
+        'discussion' => $lien(),
+        'forum' => $lien(['vue' => 'forum']),
+        'fichiers' => $lien(['vue' => 'fichiers']),
+        'membres' => $lien(['vue' => 'membres']),
+      ],
+      'compte_sujets' => (int) self::base()->query('SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND parent = 0 AND titre IS NOT NULL', [':s' => $ligne->id])->fetchField(),
+      'compte_fichiers' => (int) self::base()->query('SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND fid IS NOT NULL', [':s' => $ligne->id])->fetchField(),
+      'sujets' => [],
+      'fichiers' => [],
+      'candidats' => [],
+    ];
+    if ($vue === 'forum' && !$sujet) {
+      $variables['sujets'] = $this->sujets($ligne, $lien);
+    }
+    if ($vue === 'fichiers') {
+      $variables['fichiers'] = $this->fichiers($ligne);
+    }
+    if ($peut['inviter']) {
+      $deja = array_column($membres, 'uid');
+      foreach ($this->entityTypeManager()->getStorage('user')->loadByProperties(['status' => 1]) as $uid => $c) {
+        if (!in_array((int) $uid, $deja, TRUE)) {
+          $variables['candidats'][] = self::personne($c, (int) $uid);
+        }
+      }
+      usort($variables['candidats'], fn($a, $b) => strcasecmp($a['nom'], $b['nom']));
+    }
+
+    $reglages = ['salon' => (int) $ligne->id, 'moi' => (int) $compte->id(), 'peutEcrire' => $membre, 'reactions' => self::REACTIONS];
+    if ($vue === 'discussion' || $sujet) {
+      $messages = $this->fil($ligne, $sujet ? (int) $sujet->id : 0);
+      $reglages += [
+        'sujet' => $sujet ? (int) $sujet->id : 0,
+        'flux' => Url::fromRoute('umrs1144.messages')->toString(),
+        'messages' => $messages,
+        'sig' => md5(json_encode($messages)),
+      ];
+    }
+    return [
+      '#title' => $ligne->nom,
+      '#theme' => 'umrs1144_salons',
+      '#icones' => self::ICONES,
+      '#couleurs' => self::COULEURS,
+      '#attached' => ['library' => ['umrs1144/salons'], 'drupalSettings' => ['umrsSalons' => $reglages]],
+      '#cache' => ['max-age' => 0],
+    ] + array_combine(array_map(fn($k) => "#$k", array_keys($variables)), $variables);
+  }
+
+  /** Sujets du forum, du plus récemment actif au plus ancien. */
+  private function sujets(object $salon, callable $lien): array {
+    $base = self::base();
+    $lignes = $base->select('umrs1144_message', 'm')->fields('m')->condition('salon', $salon->id)->condition('parent', 0)
+      ->isNotNull('titre')->execute()->fetchAllAssoc('id');
+    if (!$lignes) {
+      return [];
+    }
+    $reponses = [];
+    $requete = $base->select('umrs1144_message', 'm')->fields('m', ['parent'])->condition('parent', array_keys($lignes), 'IN')->groupBy('parent');
+    $requete->addExpression('COUNT(id)', 'n');
+    $requete->addExpression('MAX(created)', 'derniere');
+    foreach ($requete->execute() as $r) {
+      $reponses[$r->parent] = $r;
+    }
+    $comptes = $this->entityTypeManager()->getStorage('user')->loadMultiple(array_unique(array_column($lignes, 'uid')));
+    $dates = \Drupal::service('date.formatter');
+    $sujets = [];
+    foreach ($lignes as $id => $l) {
+      $activite = max((int) $l->created, (int) ($reponses[$id]->derniere ?? 0));
+      $sujets[] = [
+        'titre' => $l->titre,
+        'extrait' => mb_strimwidth(preg_replace('/\s+/u', ' ', $l->body), 0, 180, '…'),
+        'auteur' => self::personne($comptes[$l->uid] ?? NULL, (int) $l->uid),
+        'reponses' => (int) ($reponses[$id]->n ?? 0),
+        'activite' => $activite,
+        'date' => $dates->format($activite, 'custom', 'd/m/Y à H:i'),
+        'url' => $lien(['sujet' => $id]),
+      ];
+    }
+    usort($sujets, fn($a, $b) => $b['activite'] <=> $a['activite']);
+    return $sujets;
+  }
+
+  /** Fichiers partagés dans le salon, du plus récent au plus ancien. */
+  private function fichiers(object $salon): array {
+    $lignes = self::base()->select('umrs1144_message', 'm')->fields('m', ['id', 'uid', 'created', 'fid'])->condition('salon', $salon->id)
+      ->isNotNull('fid')->orderBy('id', 'DESC')->range(0, 300)->execute()->fetchAll();
+    $fichiers = File::loadMultiple(array_map('intval', array_column($lignes, 'fid')));
+    $comptes = $this->entityTypeManager()->getStorage('user')->loadMultiple(array_unique(array_column($lignes, 'uid')));
+    $dates = \Drupal::service('date.formatter');
+    $liste = [];
+    foreach ($lignes as $l) {
+      if (isset($fichiers[$l->fid])) {
+        $liste[] = self::fichier($fichiers[$l->fid]) + [
+          'auteur' => self::personne($comptes[$l->uid] ?? NULL, (int) $l->uid)['nom'],
+          'date' => $dates->format($l->created, 'custom', 'd/m/Y'),
+        ];
+      }
+    }
+    return $liste;
+  }
+
+  /** Salons ouverts que chacun peut rejoindre. */
+  public function explorer(): array {
+    if (!self::pret()) {
+      return ['#markup' => '<p class="salons-vide">Les salons arrivent : la mise à jour de l’intranet se termine.</p>', '#cache' => ['max-age' => 0]];
+    }
+    $moi = (int) $this->currentUser()->id();
+    $base = self::base();
+    $mes = $base->select('umrs1144_membre', 'm')->fields('m', ['salon'])->condition('uid', $moi)->execute()->fetchCol();
+    $requete = $base->select('umrs1144_salon', 's')->fields('s')->condition('acces', 'ouvert')->orderBy('nom');
+    $effectifs = $base->query('SELECT salon, COUNT(uid) FROM {umrs1144_membre} GROUP BY salon')->fetchAllKeyed();
+    $salons = [];
+    foreach ($requete->execute() as $ligne) {
+      $salons[] = self::presenter($ligne) + ['membre' => in_array($ligne->id, $mes), 'effectif' => (int) ($effectifs[$ligne->id] ?? 0)];
+    }
+    return [
+      '#theme' => 'umrs1144_explorer',
+      '#salons' => $salons,
+      '#cache' => ['max-age' => 0],
+    ];
+  }
+
+  /** Nouveaux messages et compteurs de non-lus, interrogés toutes les quelques secondes. */
+  public function flux(Request $requete): JsonResponse {
+    $entetes = ['Cache-Control' => 'private, no-store'];
+    if (!self::pret()) {
+      return new JsonResponse(['erreur' => 'Mise à jour en cours.'], 503, $entetes);
+    }
+    $salon = self::charger((int) $requete->query->get('salon'));
+    if (!$salon || !self::peutLire($salon, $this->currentUser())) {
+      return new JsonResponse(['erreur' => 'Salon introuvable.'], 404, $entetes);
+    }
+    $messages = $this->fil($salon, (int) $requete->query->get('sujet'));
+    $sig = md5(json_encode($messages));
+    if (self::membre($salon, $this->currentUser())) {
+      $this->marquerLu($salon);
+    }
+    $reponse = ['sig' => $sig, 'nonlus' => (object) self::compteurs((int) $this->currentUser()->id())];
+    if ($sig !== (string) $requete->query->get('sig')) {
+      $reponse['messages'] = $messages;
+    }
+    return new JsonResponse($reponse, 200, $entetes);
+  }
+
+  // ----------------------------------------------------------------------------------------------- Actions
+
+  /**
+   * Point d'entrée des actions (POST avec le jeton anti-falsification de la session).
+   */
+  public function action(Request $requete, string $action): JsonResponse {
+    $actions = [
+      'envoyer' => 'envoyer',
+      'supprimer' => 'supprimerMessage',
+      'reagir' => 'reagir',
+      'creer' => 'creer',
+      'modifier' => 'modifier',
+      'inviter' => 'inviter',
+      'rejoindre' => 'rejoindre',
+      'quitter' => 'quitter',
+      'supprimer-salon' => 'supprimerSalon',
+    ];
+    if (!isset($actions[$action])) {
+      return new JsonResponse(['erreur' => 'Action inconnue.'], 404);
+    }
+    if (!self::pret()) {
+      return new JsonResponse(['erreur' => 'Mise à jour de l’intranet en cours : réessayez dans une minute.'], 503);
+    }
+    // Envoi plus gros que post_max_size : PHP a vidé toute la requête, le salon même est inconnu.
+    if (!$requete->request->count() && !$requete->files->count() && (int) $requete->server->get('CONTENT_LENGTH') > 0) {
+      return new JsonResponse(['erreur' => 'Fichier trop volumineux : ' . ByteSizeMarkup::create(self::tailleMax()) . ' au plus.'], 413);
+    }
+    try {
+      return new JsonResponse(['ok' => TRUE] + $this->{$actions[$action]}($requete), 200, ['Cache-Control' => 'no-store']);
+    }
+    catch (\DomainException $e) {
+      return new JsonResponse(['erreur' => $e->getMessage()], 403);
+    }
+    catch (\InvalidArgumentException $e) {
+      return new JsonResponse(['erreur' => $e->getMessage()], 400);
+    }
+  }
+
+  /** Salon désigné par la requête, s'il est lisible. */
+  private function salonDemande(Request $requete): object {
+    $salon = self::charger((int) $requete->request->get('salon'));
+    if (!$salon || !self::peutLire($salon, $this->currentUser())) {
+      throw new \DomainException('Salon introuvable.');
+    }
+    return $salon;
+  }
+
+  private function messageDemande(Request $requete): object {
+    $message = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('id', (int) $requete->request->get('message'))->execute()->fetchObject();
+    if (!$message) {
+      throw new \InvalidArgumentException('Ce message n’existe plus.');
+    }
+    return $message;
+  }
+
+  private function envoyer(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if (!self::membre($salon, $this->currentUser())) {
+      throw new \DomainException('Rejoignez le salon pour écrire.');
+    }
+    $texte = trim(str_replace("\r\n", "\n", (string) $requete->request->get('texte', '')));
+    $titre = trim(preg_replace('/\s+/u', ' ', (string) $requete->request->get('titre', '')));
+    $parent = (int) $requete->request->get('parent', 0);
+    $piece = $requete->files->get('fichier');
+    if (mb_strlen($texte) > 4000) {
+      throw new \InvalidArgumentException('Message trop long : 4 000 caractères au plus.');
+    }
+    if ($texte === '' && !$piece) {
+      throw new \InvalidArgumentException('Écrivez un message ou joignez un fichier.');
+    }
+    if ($titre !== '') {
+      if (mb_strlen($titre) > 150) {
+        throw new \InvalidArgumentException('Titre trop long : 150 caractères au plus.');
+      }
+      $parent = 0;
+    }
+    if ($parent) {
+      $existe = self::base()->select('umrs1144_message', 'm')->fields('m', ['id'])->condition('id', $parent)
+        ->condition('salon', $salon->id)->condition('parent', 0)->isNotNull('titre')->execute()->fetchField();
+      if (!$existe) {
+        throw new \InvalidArgumentException('Ce sujet n’existe plus.');
+      }
+    }
+    $fichier = $piece ? $this->deposer($piece, (int) $salon->id) : NULL;
+    $id = self::base()->insert('umrs1144_message')->fields([
+      'uid' => $this->currentUser()->id(),
+      'created' => \Drupal::time()->getRequestTime(),
+      'body' => $texte,
+      'salon' => $salon->id,
+      'parent' => $parent,
+      'titre' => $titre === '' ? NULL : $titre,
+      'fid' => $fichier?->id(),
+    ])->execute();
+    if ($fichier) {
+      \Drupal::service('file.usage')->add($fichier, 'umrs1144', 'umrs1144_message', $id);
+    }
+    $this->marquerLu($salon);
+    return [
+      'id' => (int) $id,
+      'url' => $titre !== '' ? Url::fromRoute('umrs1144.salon', ['salon' => $salon->id], ['query' => ['sujet' => $id]])->toString() : NULL,
+    ];
+  }
+
+  /** Range une pièce jointe dans le stockage privé et la rend permanente. */
+  private function deposer($piece, int $salon): File {
+    $max = self::tailleMax();
+    if (!$piece instanceof UploadedFile || !$piece->isValid()) {
+      throw new \InvalidArgumentException('Le fichier n’a pas pu être reçu (' . ByteSizeMarkup::create($max) . ' au plus).');
+    }
+    $nom = mb_substr(basename($piece->getClientOriginalName()), 0, 200);
+    $ext = mb_strtolower(pathinfo($nom, PATHINFO_EXTENSION));
+    if (!in_array($ext, self::EXTENSIONS, TRUE)) {
+      throw new \InvalidArgumentException('Format non accepté. Formats possibles : ' . implode(', ', self::EXTENSIONS) . '.');
+    }
+    if ($piece->getSize() > $max) {
+      throw new \InvalidArgumentException('Fichier trop volumineux : ' . ByteSizeMarkup::create($max) . ' au plus.');
+    }
+    $systeme = \Drupal::service('file_system');
+    $dossier = 'private://salons/' . $salon;
+    $systeme->prepareDirectory($dossier, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+    // Nom sur le disque : lettres sans accents, chiffres et tirets, puis l'extension contrôlée.
+    $racine = preg_replace('/[^A-Za-z0-9_-]+/', '-', \Drupal::transliteration()->transliterate(pathinfo($nom, PATHINFO_FILENAME), 'fr'));
+    $racine = trim(substr($racine, 0, 80), '-') ?: 'fichier';
+    $uri = $systeme->getDestinationFilename("$dossier/$racine.$ext", FileExists::Rename);
+    if (!$uri || !$systeme->moveUploadedFile($piece->getRealPath(), $uri)) {
+      throw new \InvalidArgumentException('Le fichier n’a pas pu être enregistré.');
+    }
+    $systeme->chmod($uri);
+    $fichier = File::create([
+      'uri' => $uri,
+      'filename' => $nom,
+      'filemime' => \Drupal::service('file.mime_type.guesser')->guessMimeType($uri),
+      'uid' => $this->currentUser()->id(),
+    ]);
+    $fichier->setPermanent();
+    $fichier->save();
+    return $fichier;
+  }
+
+  /** Efface des messages, leurs réactions et leurs fichiers. */
+  private static function effacer(array $ids): void {
+    if (!$ids) {
+      return;
+    }
+    $base = self::base();
+    $fids = $base->select('umrs1144_message', 'm')->fields('m', ['fid'])->condition('id', $ids, 'IN')->isNotNull('fid')->execute()->fetchCol();
+    foreach (File::loadMultiple($fids) as $fichier) {
+      \Drupal::service('file.usage')->delete($fichier, 'umrs1144', NULL, NULL, 0);
+      $fichier->delete();
+    }
+    $base->delete('umrs1144_reaction')->condition('message', $ids, 'IN')->execute();
+    $base->delete('umrs1144_message')->condition('id', $ids, 'IN')->execute();
+  }
+
+  private function supprimerMessage(Request $requete): array {
+    $message = $this->messageDemande($requete);
+    $salon = self::charger((int) $message->salon);
+    if (!$salon || ((int) $message->uid !== (int) $this->currentUser()->id() && !self::gere($salon, $this->currentUser()))) {
+      throw new \DomainException('Vous ne pouvez pas supprimer ce message.');
+    }
+    $ids = [(int) $message->id];
+    // Supprimer un sujet de forum supprime aussi ses réponses.
+    if ($message->titre !== NULL) {
+      $ids = array_merge($ids, self::base()->select('umrs1144_message', 'm')->fields('m', ['id'])->condition('parent', $message->id)->execute()->fetchCol());
+    }
+    self::effacer($ids);
+    return ['url' => $message->titre !== NULL ? Url::fromRoute('umrs1144.salon', ['salon' => $salon->id], ['query' => ['vue' => 'forum']])->toString() : NULL];
+  }
+
+  private function reagir(Request $requete): array {
+    $message = $this->messageDemande($requete);
+    $salon = self::charger((int) $message->salon);
+    if (!$salon || !self::membre($salon, $this->currentUser())) {
+      throw new \DomainException('Rejoignez le salon pour réagir.');
+    }
+    $rang = (int) $requete->request->get('rang', -1);
+    if (!isset(self::REACTIONS[$rang])) {
+      throw new \InvalidArgumentException('Réaction inconnue.');
+    }
+    $cle = ['message' => (int) $message->id, 'uid' => (int) $this->currentUser()->id(), 'emoji' => $rang];
+    $supprimees = self::base()->delete('umrs1144_reaction')->condition('message', $cle['message'])
+      ->condition('uid', $cle['uid'])->condition('emoji', $rang)->execute();
+    if (!$supprimees) {
+      self::base()->insert('umrs1144_reaction')->fields($cle)->execute();
+    }
+    return [];
+  }
+
+  /** Nom, description, icône, teinte et accès lus dans le formulaire d'un salon. */
+  private function champsSalon(Request $requete): array {
+    $p = $requete->request;
+    $nom = trim(preg_replace('/\s+/u', ' ', (string) $p->get('nom', '')));
+    if ($nom === '' || mb_strlen($nom) > 60) {
+      throw new \InvalidArgumentException('Donnez au salon un nom de 1 à 60 caractères.');
+    }
+    $description = trim(preg_replace('/\s+/u', ' ', (string) $p->get('description', '')));
+    if (mb_strlen($description) > 200) {
+      throw new \InvalidArgumentException('Description trop longue : 200 caractères au plus.');
+    }
+    $icone = (string) $p->get('icone', '');
+    $couleur = (string) $p->get('couleur', '');
+    return [
+      'nom' => $nom,
+      'description' => $description,
+      'icone' => in_array($icone, self::ICONES, TRUE) ? $icone : '',
+      'couleur' => in_array($couleur, self::COULEURS, TRUE) ? $couleur : self::COULEURS[0],
+      'acces' => $p->get('acces') === 'prive' ? 'prive' : 'ouvert',
+    ];
+  }
+
+  private function creer(Request $requete): array {
+    $champs = $this->champsSalon($requete);
+    $base = self::base();
+    $uid = (int) $this->currentUser()->id();
+    $id = $base->insert('umrs1144_salon')->fields($champs + ['uid' => $uid, 'created' => time()])->execute();
+    $base->insert('umrs1144_membre')->fields(['salon' => $id, 'uid' => $uid, 'role' => 'admin', 'lu' => self::dernierMessage(), 'rejoint' => time()])->execute();
+    return ['url' => Url::fromRoute('umrs1144.salon', ['salon' => $id], ['query' => $champs['acces'] === 'prive' ? ['inviter' => 1] : []])->toString()];
+  }
+
+  private function modifier(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if (!self::gere($salon, $this->currentUser())) {
+      throw new \DomainException('Seuls les responsables du salon peuvent le modifier.');
+    }
+    $champs = $this->champsSalon($requete);
+    if ($salon->acces === 'tous') {
+      $champs['acces'] = 'tous';
+    }
+    self::base()->update('umrs1144_salon')->fields($champs)->condition('id', $salon->id)->execute();
+    return [];
+  }
+
+  private function inviter(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if ($salon->acces === 'tous' || !self::membre($salon, $this->currentUser())) {
+      throw new \DomainException('Seuls les membres du salon peuvent inviter.');
+    }
+    $uids = array_slice(array_unique(array_map('intval', $requete->request->all('uids'))), 0, 500);
+    $ajouts = 0;
+    foreach ($this->entityTypeManager()->getStorage('user')->loadMultiple($uids) as $compte) {
+      if ($compte->isActive() && !self::adhesion((int) $salon->id, (int) $compte->id())) {
+        // L'historique reste non lu : le salon apparaît avec sa pastille dans le rail de la personne invitée.
+        self::base()->insert('umrs1144_membre')->fields(['salon' => $salon->id, 'uid' => $compte->id(), 'role' => 'membre', 'lu' => 0, 'rejoint' => time()])->execute();
+        $ajouts++;
+      }
+    }
+    if (!$ajouts) {
+      throw new \InvalidArgumentException('Choisissez au moins une personne.');
+    }
+    return ['n' => $ajouts, 'url' => Url::fromRoute('umrs1144.salon', ['salon' => $salon->id])->toString()];
+  }
+
+  private function rejoindre(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if ($salon->acces !== 'ouvert') {
+      throw new \DomainException('Ce salon est sur invitation.');
+    }
+    self::base()->merge('umrs1144_membre')->keys(['salon' => $salon->id, 'uid' => $this->currentUser()->id()])
+      ->insertFields(['salon' => $salon->id, 'uid' => $this->currentUser()->id(), 'role' => 'membre', 'lu' => self::dernierMessage((int) $salon->id), 'rejoint' => time()])
+      ->execute();
+    return ['url' => Url::fromRoute('umrs1144.salon', ['salon' => $salon->id])->toString()];
+  }
+
+  private function quitter(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if ($salon->acces === 'tous') {
+      throw new \DomainException('On ne quitte pas le salon de toute l’unité.');
+    }
+    $base = self::base();
+    $base->delete('umrs1144_membre')->condition('salon', $salon->id)->condition('uid', $this->currentUser()->id())->execute();
+    // Un salon privé sans aucun membre ne serait plus jamais lisible : il disparaît avec ses messages et ses fichiers.
+    $restants = (int) $base->query('SELECT COUNT(uid) FROM {umrs1144_membre} WHERE salon = :s', [':s' => $salon->id])->fetchField();
+    if (!$restants && $salon->acces === 'prive') {
+      self::supprimerTout((int) $salon->id);
+      return ['url' => Url::fromRoute('umrs1144.discussion')->toString()];
+    }
+    // Un salon garde toujours un responsable : le membre le plus ancien prend le relais.
+    $admins = $base->query("SELECT COUNT(uid) FROM {umrs1144_membre} WHERE salon = :s AND role = 'admin'", [':s' => $salon->id])->fetchField();
+    if (!$admins) {
+      $suivant = $base->query('SELECT uid FROM {umrs1144_membre} WHERE salon = :s ORDER BY rejoint, uid', [':s' => $salon->id])->fetchField();
+      if ($suivant) {
+        $base->update('umrs1144_membre')->fields(['role' => 'admin'])->condition('salon', $salon->id)->condition('uid', $suivant)->execute();
+      }
+    }
+    return ['url' => Url::fromRoute('umrs1144.discussion')->toString()];
+  }
+
+  private function supprimerSalon(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if ($salon->acces === 'tous' || !self::gere($salon, $this->currentUser())) {
+      throw new \DomainException('Seuls les responsables du salon peuvent le supprimer.');
+    }
+    self::supprimerTout((int) $salon->id);
+    return ['url' => Url::fromRoute('umrs1144.discussion')->toString()];
+  }
+
+  /** Supprime un salon avec ses messages, ses fichiers et ses membres. */
+  public static function supprimerTout(int $salon): void {
+    $base = self::base();
+    self::effacer($base->select('umrs1144_message', 'm')->fields('m', ['id'])->condition('salon', $salon)->execute()->fetchCol());
+    $base->delete('umrs1144_membre')->condition('salon', $salon)->execute();
+    $base->delete('umrs1144_salon')->condition('id', $salon)->execute();
+  }
+
+}

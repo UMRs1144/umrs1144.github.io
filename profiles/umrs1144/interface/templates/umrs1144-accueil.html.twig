@@ -1,8 +1,31 @@
+{# Accueil des personnes connectées : bannière à l'emblème, salons avec leur activité, outils de l'unité. #}
 <section class="espace-banniere">
-  <div><span class="espace-index">UMR-S 1144</span><h2>La vie de <em>l’unité.</em></h2>
+  <div><span class="espace-index">UMR-S 1144{{ prenom ? ' · Bonjour ' ~ prenom }}</span><h2>La vie de <em>l’unité.</em></h2>
     <a class="espace-cta" href="{{ path('umrs1144.discussion') }}">Ouvrir la discussion <span aria-hidden="true">↗</span></a></div>
   <div class="espace-orbite" aria-hidden="true"></div>
 </section>
+
+{% if pret %}
+<div class="espace-titre-ligne">
+  <h2 class="espace-section">Vos salons</h2>
+  <span><button type="button" class="salons-bouton" data-ouvrir="creer">Créer un salon</button>
+    <a class="salons-bouton" href="{{ path('umrs1144.explorer') }}">Explorer</a></span>
+</div>
+<div class="espace-salons">
+  {% for s in salons %}
+    <a class="espace-salon" href="{{ s.url }}" style="--teinte: {{ s.couleur }}">
+      <span class="salons-icone{{ s.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+      <span class="espace-salon-corps">
+        <strong>{{ s.nom }}{% if s.acces == 'prive' %}<svg class="espace-cadenas" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="privé"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{% endif %}</strong>
+        {% if s.dernier %}<small><b>{{ s.dernier.nom }}</b> · {{ s.dernier.texte }}</small>
+        {% else %}<small>{{ s.description ?: 'Pas encore de message.' }}</small>{% endif %}
+      </span>
+      {% if s.nonlus %}<b class="espace-nonlus">{{ s.nonlus > 99 ? '99+' : s.nonlus }}</b>{% endif %}
+    </a>
+  {% endfor %}
+</div>
+{% endif %}
+
 <h2 class="espace-section">Outils de l’unité</h2>
 <div class="espace-cartes">
   {% for outil in outils %}
