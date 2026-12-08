@@ -439,7 +439,7 @@
     document.body.append(bulle);
     const montrer = (e) => {
       const b = e.target.closest('.rail-bouton');
-      if (!b) { bulle.classList.remove('visible'); return; }
+      if (!b || b.querySelector('.rail-libelle')?.offsetWidth) { bulle.classList.remove('visible'); return; }
       const r = b.getBoundingClientRect();
       bulle.textContent = b.getAttribute('aria-label');
       bulle.style.left = (r.right + 14) + 'px';

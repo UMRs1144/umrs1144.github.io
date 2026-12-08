@@ -575,3 +575,30 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
 
 /* Fenêtre « nouvelle conversation ». */
 .salons-chargement { color: var(--secondaire); font-style: italic; }
+
+.rail-outils { display: contents; }
+.rail-libelle { display: none; }
+
+@media screen and (max-width: 760px), screen and (hover: none) and (orientation: landscape) and (max-height: 520px) {
+  .espace--membre {
+    --barre-outils: calc(3.55rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--barre-outils);
+  }
+  .espace--membre .rail, .espace--application .espace-scene {
+    height: calc(100dvh - var(--haut) - var(--barre-outils));
+  }
+  .espace .rail-outils {
+    position: fixed; inset: auto 0 0; height: var(--barre-outils);
+    display: flex; align-items: stretch; justify-content: space-evenly;
+    padding: 3px max(3px, env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(3px, env(safe-area-inset-left));
+    background: var(--nuit); border-top: 1px solid #674252;
+  }
+  .espace .rail-outils .rail-outil {
+    flex: 1; min-width: 0; width: auto; height: auto; max-width: 6rem;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; border-radius: .55rem;
+  }
+  .rail-outils .rail-libelle { display: block; font: 600 .68rem/1.2 metropolis, sans-serif; }
+  .rail-outils .rail-outil::before { display: none; }
+  .espace .rail-outils .rail-outil:focus-visible { outline-offset: -2px; }
+  .espace-avis { bottom: calc(var(--barre-outils) + .5rem); }
+}
