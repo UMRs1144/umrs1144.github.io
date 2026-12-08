@@ -10,11 +10,12 @@
     </div>
     <nav class="eq-onglets" role="tablist" aria-label="Rubriques">
       <button type="button" role="tab" class="actif" aria-selected="true" data-onglet="page">Page de l’équipe</button>
-      <button type="button" role="tab" aria-selected="false" data-onglet="membres">Membres <span class="eq-compte" data-eq-compte></span></button>
       <button type="button" role="tab" aria-selected="false" data-onglet="actualites">Actualités</button>
-      <button type="button" role="tab" aria-selected="false" data-onglet="contacter">Contacter</button>
+      {% if fiches %}<button type="button" role="tab" aria-selected="false" data-onglet="membres">Membres <span class="eq-compte" data-eq-compte></span></button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="contacter">Contacter</button>{% endif %}
     </nav>
     <div class="eq-actions">
+      {% if delegation %}<a class="eq-bouton" href="{{ delegation }}">Gérer les droits</a>{% endif %}
       <span class="eq-etat" data-eq-etat role="status" aria-live="polite">Chargement…</span>
       <button type="button" class="eq-bouton eq-bouton--discret" data-eq-annuler hidden>Tout annuler</button>
       <button type="button" class="eq-bouton eq-bouton--plein" data-eq-publier disabled>Publier</button>

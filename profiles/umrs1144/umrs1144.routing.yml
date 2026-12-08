@@ -162,3 +162,14 @@ umrs1144.responsables:
     _title: 'Mon équipe : responsables et publication'
   requirements:
     _permission: 'administer users'
+
+umrs1144.equipe_delegation:
+  path: '/mon-equipe/{num}/droits'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\DelegationEquipe'
+    _title: 'Droits de modification de la page d’équipe'
+  requirements:
+    num: '[1-5]'
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesDelegation'
+  options:
+    no_cache: TRUE

@@ -190,12 +190,12 @@ const RenduSite = (function () {
     }
 
     function teamTabs(t, avecFormation) {
-      const tabs = [];
+      const tabs = [['vie-equipe', 'Vie de l’équipe']];
       if (t.presentation) tabs.push(['presentation', 'Présentation']);
       tabs.push(['axes', 'Axes de recherche'], ['membres', 'Membres'], ['publications', 'Publications récentes']);
       if (avecFormation) tabs.push(['formation', 'Formation']);
       if (t.publications_phares.length) tabs.push(['publications-phares', 'Publications phares']);
-      const icons = {presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', formation: 'degree', 'publications-phares': 'feature'};
+      const icons = {'vie-equipe': 'news', presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', formation: 'degree', 'publications-phares': 'feature'};
       return '<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>'
         + tabs.map(([k, v]) => '<li><a href="#' + k + '"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false">'
           + '<use href="assets/img/navigation.svg#' + icons[k] + '"/></svg>' + esc(v) + '</a></li>').join('') + '</ul></div></nav>';
@@ -368,7 +368,20 @@ const RenduSite = (function () {
     return t;
   }
 
-  return {esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
+  function vieEquipe(t, news) {
+    const article = (item) => '<article><time datetime="' + esc(item.date || '') + '">' + esc(item.date || '') + '</time><h3>' + esc(item.titre || '') + '</h3>'
+      + (item.heure || item.lieu ? '<small>' + esc([item.heure, item.lieu].filter(Boolean).join(' · ')) + '</small>' : '')
+      + (item.texte ? '<p>' + esc(item.texte) + '</p>' : '')
+      + (item.id ? '<a href="actualites.html#' + esc(item.id) + '">Lire l’actualité</a>' : '') + '</article>';
+    const actualites = news.filter(n => n.equipe === String(t.num)).map(n => ({...n, texte: n.resume}));
+    const agenda = [...(t.calendrier || []), ...actualites.filter(n => n.evenement)]
+      .sort((a, b) => ((a.date || '') + (a.heure || '')).localeCompare((b.date || '') + (b.heure || '')));
+    return '<umrs-vie-equipe><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements>' + agenda.map(article).join('')
+      + '</div></section><section class="ve-actus"><h2>Actualités de l’équipe</h2><div data-actualites>' + (actualites.map(article).join('') || '<p>Aucune actualité publiée pour le moment.</p>')
+      + '</div></section></umrs-vie-equipe>';
+  }
+
+  return {vieEquipe, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -381,7 +394,7 @@ if (typeof module !== 'undefined') {
   if (typeof Drupal === 'undefined' || typeof document === 'undefined') return;
 
   const R = () => drupalSettings.umrsEquipe;
-  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo'];
+  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
   const CHAMPS_ACTU = ['titre', 'date', 'categorie', 'evenement', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
   const copie = (x) => JSON.parse(JSON.stringify(x));
@@ -482,7 +495,7 @@ if (typeof module !== 'undefined') {
     f = copie(f);
     f.axes = (f.axes || []).map((a) => (typeof a === 'string' ? {titre: a, texte: ''} : a));
     f.axes.forEach((a) => { a.texte = a.texte || ''; a.responsables = a.responsables || []; });
-    for (const k of ['mots_cles', 'services', 'diaporama']) f[k] = f[k] || [];
+    for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier']) f[k] = f[k] || [];
     return f;
   }
 
@@ -549,11 +562,13 @@ if (typeof module !== 'undefined') {
     if (!b || !b.d) return;
     Object.assign(S.images, b.images || {});
     for (const [k, v] of Object.entries(b.d.equipe || {})) S.equipe[k] = v;
-    for (const [id, champs] of Object.entries(b.d.membres || {})) {
-      if (S.membres.has(id)) Object.assign(S.membres.get(id), champs);
+    if ($('[data-onglet="membres"]')) {
+      for (const [id, champs] of Object.entries(b.d.membres || {})) {
+        if (S.membres.has(id)) Object.assign(S.membres.get(id), champs);
+      }
+      S.nouveaux = (b.d.nouveaux || []).filter((n) => n && n.fiche);
+      for (const id of b.d.retires || []) if (S.membres.has(id)) S.retires.add(id);
     }
-    S.nouveaux = (b.d.nouveaux || []).filter((n) => n && n.fiche);
-    for (const id of b.d.retires || []) if (S.membres.has(id)) S.retires.add(id);
     for (const [id, champs] of Object.entries(b.d.actus || {})) if (S.actus.has(id) && actuModifiable(id)) Object.assign(S.actus.get(id), champs);
     S.actusNouvelles = (b.d.actusNouvelles || []).filter((n) => n && n.fiche);
     for (const id of b.d.actusRetirees || []) if (actuModifiable(id)) S.actusRetirees.add(id);
@@ -723,6 +738,7 @@ if (typeof module !== 'undefined') {
         ['axes:equipe-' + n]: ctx.axesBlock(t, annuaire()),
         ['membres:equipe-' + n]: ctx.teamMembers(rows),
         ['equipe-' + n + ':encart']: ctx.teamAside(t, rows),
+        ['equipe-' + n + ':vie']: RenduSite.vieEquipe(t, actusVisibles()),
       };
     }
     const fiche = ficheDe(S.apercu);
@@ -1002,6 +1018,7 @@ if (typeof module !== 'undefined') {
         champ('Nom de l’équipe', e, 'titre', {max: 220, cible: '.team-hero', large: true}),
         champ('Présentation', e, 'presentation', {lignes: 7, max: 10000, cible: '#presentation', markdown: true, aide: 'Le premier paragraphe est mis en valeur en haut de la page.'}),
         champ('Résumé pour la carte de l’équipe', e, 'resume', {lignes: 3, max: 700, facultatif: true, aide: 'Affiché sur l’accueil et la page « Nos équipes ».'})),
+      calendrierEquipe(e.calendrier),
       carte('Axes de recherche', 'Ouvrez un axe pour le modifier ; les flèches changent l’ordre.', '#axes', ...axes,
         h('button.eq-bouton.eq-bouton--ajout', {type: 'button', onclick: () => { const axe = {titre: '', texte: '', responsables: []}; e.axes.push(axe); AXES_OUVERTS.add(axe); dessinerGarde(); change('#axes'); }}, icone('plus', 16), 'Ajouter un axe')),
       carte('Bandeau d’images', 'Les images défilent en haut de la page de l’équipe.', '.team-hero', ...diapos, depot, erreurDiapo, ajoutDiapo),
@@ -1012,6 +1029,29 @@ if (typeof module !== 'undefined') {
         pastilles('Mots-clés', e.mots_cles, {cible: '.aside-card'}),
         pastilles('Services associés', e.services, {cible: '.aside-card', placeholder: 'Service hospitalier, plateforme…'})),
       h('p.eq-note', {}, 'Les publications phares, le flux PubMed et la co-direction se modifient avec l’administrateur du site.'));
+  }
+
+  function calendrierEquipe(entrees) {
+    const cible = '#vie-equipe';
+    const blocs = entrees.map((item, i) => h('fieldset.eq-entree', {},
+      h('legend', {}, 'Événement ' + (i + 1)),
+      champ('Titre', item, 'titre', {max: 180, cible}),
+      champ('Date de l’événement', item, 'date', {type: 'date', cible}),
+      champ('Heure de Paris', item, 'heure', {type: 'time', facultatif: true, cible}),
+      champ('Lieu', item, 'lieu', {max: 180, facultatif: true, cible}),
+      champ('Description', item, 'texte', {lignes: 3, max: 1200, facultatif: true, cible}),
+      h('button.eq-bouton', {type: 'button', onclick: () => { entrees.splice(i, 1); dessinerGarde(); change(cible); }}, 'Retirer cet événement')));
+    const ajouter = h('button.eq-bouton.eq-bouton--ajout', {type: 'button', disabled: entrees.length >= 100, onclick: () => {
+      entrees.push({titre: '', date: '', texte: ''});
+      dessinerGarde();
+      const champs = document.querySelectorAll('[data-rubrique="calendrier"] fieldset');
+      champs[champs.length - 1].querySelector('input').focus();
+      change(cible);
+    }}, icone('plus', 16), 'Ajouter un événement');
+    const section = carte('Calendrier de l’équipe',
+      'Ajoutez une date publique. Les actualités de l’équipe marquées comme événements figurent aussi au calendrier.', cible, ...blocs, ajouter);
+    section.dataset.rubrique = 'calendrier';
+    return section;
   }
 
   function choix(label, obj, cle, options, cible) {
@@ -1145,7 +1185,7 @@ if (typeof module !== 'undefined') {
     const retirees = [...S.actusRetirees].map((id) => h('li', {}, S.actus.get(id).titre,
       h('button.eq-lien', {type: 'button', onclick: () => { S.actusRetirees.delete(id); dessinerGarde(); change(cibleActu(id)); }}, 'Annuler le retrait')));
     return h('div.eq-pile', {},
-      h('div.eq-membres-haut', {}, h('p.eq-aide', {}, 'Les actualités paraissent sur la page Actualités du site ; les trois plus récentes, sur l’accueil.'),
+      h('div.eq-membres-haut', {}, h('p.eq-aide', {}, 'Les actualités défilent sur la page de votre équipe et paraissent dans les actualités du site. L’accueil reprend les trois plus récentes de l’unité.'),
         h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: ajouterActu}, icone('plus', 16), 'Rédiger une actualité')),
       cartes.length ? h('div.eq-actus', {}, cartes)
         : h('p.eq-vide', {}, 'Votre équipe n’a pas encore d’actualité sur le site. Séminaire, publication marquante, offre de poste : rédigez la première.'),
@@ -1260,7 +1300,7 @@ if (typeof module !== 'undefined') {
     const d = differences();
     const lignes = [];
     const noms = {titre: 'nom de l’équipe', resume: 'résumé', presentation: 'présentation', axes: 'axes de recherche', mots_cles: 'mots-clés',
-      services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo'};
+      calendrier: 'calendrier', services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo'};
     const nomsM = {prenom: 'prénom', nom: 'nom', grade: 'grade', categorie: 'catégorie', role_equipe: 'groupe', fonction: 'fonction', site: 'lieu',
       email: 'adresse', orcid: 'ORCID', presentation: 'biographie', photo: 'photo'};
     if (Object.keys(d.equipe).length) lignes.push('Page de l’équipe : ' + Object.keys(d.equipe).map((k) => noms[k]).join(', '));
