@@ -9,7 +9,7 @@ Method:
   1. for each team, a PubMed search on the ORCID identifiers of its current members
      (content/membres/*.json, fields "equipe" and "orcid"): "<orcid>[auid] OR ...";
      checked on 2026-12-03: every item of the five team feeds is in these searches;
-  2. include curated PubMed IDs of verified collaborations missed by the ORCID search;
+  2. include curated collaborations and the existing team 2 archive by PMID;
   3. every record found is downloaded once (E-utilities efetch, XML) and reduced to what the page shows:
      title, journal, date, authors, DOI, publication type, unit members among the authors,
      and whether an author affiliation mentions the unit (UMR-S 1144).
@@ -55,6 +55,19 @@ TEAMS = ["1", "2", "3", "4", "5"]
 VERIFIED_PMIDS = {
     "27357952", "29966201", "31203140", "31428832", "32370984", "33486797",
     "34785043", "34867507", "35846663", "36301211", "39053904", "42070965",
+}
+# Publications already indexed for team 2 when Dominique Vodovar and Minh Lê left its directory.
+# Refresh these notices by PMID while querying only the current staff's ORCIDs for new publications.
+TEAM_2_ARCHIVE = {
+    "30421447", "30815916", "30817297", "30856007", "31378954", "32345310",
+    "32353167", "32374049", "32483848", "32868327", "32958709", "32988815",
+    "32998294", "33226502", "33855355", "33926038", "34030501", "34080503",
+    "34085309", "34151361", "34174100", "34219592", "34651526", "34792155",
+    "35179098", "35311427", "35400302", "36297366", "36683308", "37148295",
+    "37254601", "37602480", "37955599", "38285021", "38912890", "39651561",
+    "39869157", "40142147", "40155064", "40387888", "40583997", "40630328",
+    "40654115", "40689486", "40719410", "40783797", "40820336", "41222651",
+    "41403238", "41636826", "42170807", "42340273", "42841932",
 }
 # Exact published names, including a reversed surname and two directory spelling variants.
 # PMID 42070965 gives all three bylines and their U1144 affiliations.
@@ -224,12 +237,13 @@ def parse(article, members, by_name, aliases):
             member_ids.append(member["id"])
         unit = unit or any(UNIT_RE.search(text(f)) for f in a.findall("AffiliationInfo/Affiliation"))
         authors.append({"nom": name, "membre": member["id"] if member else ""})
-    kept = [(i, a) for i, a in enumerate(authors) if i < MAX_AUTHORS or i == len(authors) - 1 or a["membre"]]
+    pmid = text(cit.find("PMID"))
+    kept = [(i, a) for i, a in enumerate(authors) if i < MAX_AUTHORS or i == len(authors) - 1 or a["membre"] or pmid in TEAM_2_ARCHIVE]
     ids = {i.get("IdType"): (i.text or "").strip() for i in article.findall("PubmedData/ArticleIdList/ArticleId")}
     types = {text(t) for t in art.findall("PublicationTypeList/PublicationType")}
     title = text(art.find("ArticleTitle")) or text(art.find("VernacularTitle"))
     return {
-        "pmid": text(cit.find("PMID")),
+        "pmid": pmid,
         "titre": title.rstrip("."),
         "revue": text(art.find("Journal/Title")),
         "revue_abr": text(art.find("Journal/ISOAbbreviation")),
@@ -271,7 +285,8 @@ def previous_count():
 
 def main():
     members, by_name, aliases = load_members()
-    teams, queries = {}, {}
+    teams = {pmid: [2] for pmid in TEAM_2_ARCHIVE}
+    queries = {}
     try:
         for n in TEAMS:
             orcids = sorted(o for o, m in members.items() if m["equipe"] == n)
