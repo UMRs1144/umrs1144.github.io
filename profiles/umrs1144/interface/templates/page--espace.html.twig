@@ -10,9 +10,9 @@
     {{ page.hero }}{{ page.highlighted }}{{ page.breadcrumb }}
     {% if not logged_in %}
       <div class="espace-entree">
-        <div class="espace-photo">
+        <div class="espace-affiche">
           <div><span class="espace-index">UMR-S 1144</span><h2>L’espace des <br><em>membres.</em></h2></div>
-          <figure><figcaption>Astrocytes de l’hippocampe<br><span>Marquage GFAP · Équipe 3</span></figcaption></figure>
+          <div class="espace-orbite" aria-hidden="true"></div>
         </div>
         <div class="espace-formulaire">{{ page.content_above }}{{ page.content }}</div>
       </div>
