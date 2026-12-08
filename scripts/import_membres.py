@@ -22,6 +22,8 @@ import re
 import sys
 import unicodedata
 
+from grades import public_grade
+
 import openpyxl
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -75,7 +77,7 @@ def main():
             orcid = ""
         site = clean(r[i_site])
         site = "" if "confirmer" in site.lower() else site
-        grade = clean(r[i_grade])
+        grade = public_grade(clean(r[i_grade]))
         email = clean(r[i_mail]).lower()
         email = email if re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", email) else ""
         sheet = dict(prenom=prenom, nom=nom, grade=grade, equipe=clean(r[i_eq]),

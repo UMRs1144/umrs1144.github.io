@@ -16,6 +16,7 @@ Validation: if a content file is invalid (missing title, wrong date...), the scr
 with an explicit message and a non-zero exit code, so the publication is cancelled and
 the live site stays as it was. Standard library only.
 """
+from grades import public_grade
 from academic_tree import BRANCH, attach_trees
 from academic_tree_doctorates import doctoral_network
 from thesis_affiliation import ThesisDirectory, name_key
@@ -64,17 +65,11 @@ TEAM_ROLES = {
     "autre": ("Autre membre", "Autres membres"),
 }
 GRADES = {
-    "PUPH": "Professeur des universités - praticien hospitalier",
-    "PUPH1": "Professeur des universités - praticien hospitalier, 1re classe",
-    "PUPH2": "Professeur des universités - praticien hospitalier, 2e classe",
-    "PUPHEX": "Professeur des universités - praticien hospitalier, classe exceptionnelle",
-    "MCUPH": "Maître de conférences des universités - praticien hospitalier",
-    "MCUPH1": "Maître de conférences des universités - praticien hospitalier, 1re classe",
-    "MCUPH2": "Maître de conférences des universités - praticien hospitalier, 2e classe",
-    "MCF": "Maître de conférences", "MCFHC": "Maître de conférences hors classe",
-    "PR": "Professeur des universités",
-    "DR1 Emerite": "Directeur de recherche de 1re classe, émérite", "DR2": "Directeur de recherche de 2e classe",
-    "CRHC": "Chargé de recherche hors classe", "PH": "Praticien hospitalier",
+    "PU-PH": "Professeur des universités - praticien hospitalier",
+    "MCU-PH": "Maître de conférences des universités - praticien hospitalier",
+    "MCF": "Maître de conférences", "PR": "Professeur des universités", "PU": "Professeur des universités",
+    "DR": "Directeur de recherche", "DR émérite": "Directeur de recherche émérite",
+    "CR": "Chargé de recherche", "PH": "Praticien hospitalier",
     "AHU": "Assistant hospitalo-universitaire", "Postdoc": "Chercheur post-doctoral",
     "IE": "Ingénieur d'études", "AI": "Assistant ingénieur", "Tech": "Technicien", "TCH": "Technicien",
 }
@@ -333,6 +328,8 @@ def load_members():
         for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation", "role_equipe",
                   "direction_these", "these_url"):
             m[k] = str(m.get(k) or "").strip()
+        m["grade"] = public_grade(m["grade"])
+        m["libelle_grade"] = public_grade(m.get("libelle_grade") or "")
         if m["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", m["email"]):
             raise ContentError("%s : adresse électronique mal formée (%s)" % (where, m["email"]))
         if m["photo"]:
@@ -743,7 +740,7 @@ def directory(members, teams):
     out = ['<ul class="members" id="annuaire-liste">']
     for m in members:
         tags = " ".join(k for k in ("permanent", "direction", "doc") if m[k])
-        search = norm(" ".join([m["prenom"], m["nom"], m["grade"], m["fonction"], m["site"],
+        search = norm(" ".join([m["prenom"], m["nom"], m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m["fonction"], m["site"],
                                 CATEGORIES.get(m["categorie"], ""), "equipe " + m["equipe"] if m["equipe"] else ""]))
         team = ('<a class="team-chip t%s" href="equipe-%s.html" title="%s">Équipe %s</a>'
                 % (m["equipe"], m["equipe"], esc(titles.get(m["equipe"], "")), m["equipe"]) if m["equipe"] else "")
@@ -825,7 +822,7 @@ def site_profile(m):
 
 def named_site_member(m):
     grade = m["grade"].upper().replace(" ", "")
-    return (m["permanent"] or grade == "PH" or grade.startswith(("PUPH", "MCUPH"))
+    return (m["permanent"] or grade in ("PH", "PU-PH", "MCU-PH")
             or team_role(m) == "praticien"
             or re.search(r"\bmédecin\b", m["fonction"] + " " + (m.get("libelle_grade") or ""), re.I))
 
@@ -1592,7 +1589,7 @@ def build():
         index.append({"u": page, "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
     for m in members:
         index.append({"u": member_url(m), "t": m["nom_complet"], "h": ["Membres"],
-                      "x": " ".join(filter(None, [m["grade"], m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
+                      "x": " ".join(filter(None, [m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
     if write(os.path.join("assets", "data", "recherche.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":"))):

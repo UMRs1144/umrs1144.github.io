@@ -1,0 +1,18 @@
+"""Public academic titles omit administrative classes, including on spreadsheet import."""
+import re
+
+
+# Match only in a job title, so that research topics and publication titles remain intact.
+_CLASS = re.compile(
+    r"(?:,?\s+(?:de\s+(?:la\s+)?)?)(?:(?:1re|1ère|1ere|1er|2e|2ème|2eme|"
+    r"première|deuxième|seconde)\s+classe|classe\s+(?:exceptionnelle|normale|supérieure)|hors[-\s]+classe)\b",
+    re.IGNORECASE,
+)
+_CODE = re.compile(r"\b(PU[- ]?PH|MCU[- ]?PH|MCF|PU|PR|DR|CR|IR|IE)(?:[- ]?(?:[12]|HC|EX|CE|CN))?\b")
+_PUBLIC = {"PUPH": "PU-PH", "MCUPH": "MCU-PH"}
+
+
+def public_grade(value):
+    title = _CLASS.sub("", value.strip())
+    title = _CODE.sub(lambda m: _PUBLIC.get(m[1].replace("-", "").replace(" ", ""), m[1]), title)
+    return re.sub(r"\b[EÉ]merite\b|\b[EÉ]mérite\b", "émérite", title)
