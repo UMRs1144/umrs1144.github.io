@@ -19,6 +19,9 @@ on:
       - "assets/data/theses-unite.json"
       - "content/soutenances-confirmees.json"
       - "content/actualites/**"
+      - "content/equipes/**"
+      - "assets/img/illu-equipe-*"
+      - "assets/img/equipes/**"
   schedule:
     - cron: "41 2 * * *"
   workflow_dispatch:
@@ -90,6 +93,21 @@ jobs:
           php vendor/bin/drush.php php:eval 'if (!\Drupal::database()->schema()->tableExists("umrs1144_chef")) { throw new \RuntimeException("Table umrs1144_chef absente"); }'
           # Les fiches réécrites par l'intranet gardent exactement le format du dépôt (pas de différence parasite).
           FICHES="$GITHUB_WORKSPACE/content" php vendor/bin/drush.php php:eval 'foreach (glob(getenv("FICHES") . "/{equipes,membres}/*.json", GLOB_BRACE) as $f) { $b = file_get_contents($f); if (\Drupal\umrs1144\Controller\Equipe::json(json_decode($b, TRUE)) !== $b) { throw new \RuntimeException("Format JSON different : $f"); } } echo "Format des fiches identique.\n";'
+      - name: Vérifier le sélecteur d’équipes dans Drupal
+        working-directory: ../essai
+        run: |
+          php vendor/bin/drush.php php:eval '
+            \Drupal::service("account_switcher")->switchTo(\Drupal\user\Entity\User::load(1));
+            $page = (new \Drupal\umrs1144\Controller\Equipe())->liste();
+            $html = (string) \Drupal::service("renderer")->renderRoot($page);
+            if (!in_array("umrs1144/choix_equipes", $page["#attached"]["library"] ?? [], TRUE) || count($page["#equipes"]) !== 5) {
+              throw new \RuntimeException("Sélecteur ou feuille de style absent");
+            }
+            foreach ($page["#equipes"] as $e) {
+              if (!$e["titre"] || !str_contains($html, "href=\"" . $e["url"] . "\"") || ($e["image"] && !is_file(\Drupal::root() . $e["image"]))) {
+                throw new \RuntimeException("Lien ou illustration manquante pour l’équipe " . $e["num"]);
+              }
+            }'
       - name: Vérifier la durée des connexions avec et sans mémorisation
         working-directory: ../essai
         run: python3 "$GITHUB_WORKSPACE/services/intranet/tests/connexion.py"

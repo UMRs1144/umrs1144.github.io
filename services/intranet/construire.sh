@@ -24,6 +24,7 @@ cp "$source/../../assets/css/fil-actualites.css" "$p/interface/actualites-unite.
 cp "$source/../../assets/js/recurrence.js" "$source/../../assets/js/fil-actualites.js" "$p/interface/"
 php "$source/construire-actualites.php" "$p/interface/fil-actualites.json"
 mkdir -p "$p/interface/equipes"
+python3 "$source/construire-equipes.py" "$p/interface/equipes"
 cp "$source/../../assets/img/brand/emblem-light.svg" "$p/interface/equipes/unite.svg"
 cp "$source/../../assets/img/equipes/equipe-2-logo.webp" "$source/../../assets/img/equipes/equipe-5-logo.png" "$p/interface/equipes/"
 cp "$source/../../assets/img/brand/courtyard-light.svg" "$p/interface/"

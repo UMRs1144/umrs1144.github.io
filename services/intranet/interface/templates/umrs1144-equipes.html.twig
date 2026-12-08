@@ -1,12 +1,18 @@
-{#
-  Mon équipe : choix de l'équipe quand la personne en gère plusieurs (administrateurs, responsables de deux équipes).
-#}
-<div class="eq-choix">
-  <header><p class="eq-surtitre">Site public de l’unité</p><h1>Quelle équipe modifier ?</h1>
-    <p>Page de l’équipe, membres, biographies et illustrations, avec un aperçu avant publication sur umrs1144.fr.</p></header>
-  <div class="eq-choix-grille">
+{{ attach_library('umrs1144/choix_equipes') }}
+<div class="eq-selection">
+  <p class="eq-selection-intro">Choisissez une équipe pour modifier sa page publique, ses actualités ou les fiches de ses membres.</p>
+  <ul class="eq-selection-liste" role="list">
     {% for e in equipes %}
-      <a class="eq-choix-carte t{{ e.num }}" href="{{ e.url }}"><span class="eq-choix-num">{{ e.num }}</span><strong>Équipe {{ e.num }}</strong><small>Ouvrir l’éditeur</small></a>
+      <li>
+        <a class="eq-selection-lien" href="{{ e.url }}">
+          {% if e.image %}<img class="eq-selection-image" src="{{ e.image }}" alt="" width="360" height="160">{% endif %}
+          <span class="eq-selection-texte">
+            <strong class="eq-selection-nom">Équipe {{ e.num }}</strong>
+            {% if e.titre %}<span class="eq-selection-titre">{{ e.titre }}</span>{% endif %}
+          </span>
+          <svg class="eq-selection-fleche" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </a>
+      </li>
     {% endfor %}
-  </div>
+  </ul>
 </div>
