@@ -464,13 +464,15 @@ def lead_profiles(labels, members):
     return "".join(links)
 
 
-def team_features(teams, members=(), link_profiles=False):
+def team_features(teams, members=(), link_profiles=False, descriptions=True):
     """Shared team cards: illustration with the team number, title, summary (or keywords when there is
     no summary), co-direction, member count and a call to action. 3 + 2 layout on wide screens."""
     out = ['<div class="team-features">']
     for t in teams:
         n = sum(1 for m in members if m["equipe"] == str(t["num"]))
-        if t.get("resume"):
+        if not descriptions:
+            about = ""
+        elif t.get("resume"):
             about = '<span class="tf-resume">%s</span>' % esc(t["resume"])
         elif t["axes"]:                              # no summary: the research axes (existing content)
             about = '<span class="tf-axes">%s</span>' % "".join('<span>%s</span>' % esc(a["titre"]) for a in t["axes"][:4])
@@ -546,24 +548,25 @@ def section_icon(name):
             '<use href="assets/img/navigation.svg#%s"/></svg>' % name)
 
 
-def team_life(t, news):
-    def article(item):
-        day = item["date"]
-        details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
-        cadence = schedule_label(item, details=False)
-        return ('<article%s><time datetime="%s">%s</time><h3>%s</h3>%s%s%s%s</article>'
-                % (recurrence_attrs(item), esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
-                   '<span class="meta">%s</span>' % cadence if cadence else "",
-                   "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
-                   '<a href="actualites.html#%s">Lire l’actualité</a>' % esc(item["id"]) if item.get("id") else ""))
+def feed_article(item):
+    day = item["date"]
+    details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
+    cadence = schedule_label(item, details=False)
+    return ('<article%s><time datetime="%s">%s</time><h3>%s</h3>%s%s%s%s</article>'
+            % (recurrence_attrs(item), esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
+               '<span class="meta">%s</span>' % cadence if cadence else "",
+               "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
+               '<a href="actualites.html#%s">Lire l’actualité</a>' % esc(item["id"]) if item.get("id") else ""))
 
+
+def team_life(t, news):
     stories = [dict(n, texte=n.get("resume", "")) for n in news if n["equipe"] == str(t["num"])]
     events = sorted([*t.get("calendrier", []), *(n for n in stories if n.get("evenement"))],
                     key=lambda item: (item["date"], item.get("heure", "")))
-    return ('<umrs-vie-equipe><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements>%s'
+    return ('<umrs-vie-equipe data-equipe="%s"><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements>%s'
             '</div></section><section class="ve-actus"><h2>Actualités de l’équipe</h2><div data-actualites>%s'
             '</div></section></umrs-vie-equipe>'
-            % ("".join(map(article, events)), "".join(map(article, stories)) or "<p>Aucune actualité publiée pour le moment.</p>"))
+            % (t["num"], "".join(map(feed_article, events)), "".join(map(feed_article, stories)) or "<p>Aucune actualité publiée pour le moment.</p>"))
 
 
 def team_tabs(t, page_html):
@@ -1643,12 +1646,13 @@ def build():
         ),
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
-        "equipes:accueil": team_features(teams, members), "equipes:unite": team_features(teams, members, link_profiles=True), "equipes:liste": cards_list(teams, members),
+        "equipes:accueil": team_features(teams, members, descriptions=False), "equipes:unite": team_features(teams, members, link_profiles=True), "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
         "news:en": news_cards(news, english=True),
-        "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil": news_cards(news),
+        "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil":
+            "".join(feed_article(dict(n, texte=summary(n))) for n in news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
         "theses:registre": theses_registry(theses), "theses:hdr": hdr_tree(members, teams, theses),
     }

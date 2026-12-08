@@ -1,0 +1,37 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {preparer} = require('../../assets/js/vie-equipe.js');
+
+const nouvelle = (id, jour) => ({id, jour, titre: id});
+const these = (nom, soutenance, statut = 'soutenue') => ({id: nom, prenom: 'Camille', nom, soutenance, statut});
+
+test('À minuit à Paris, les archives quittent le fil et les annonces futures restent visibles', () => {
+  const nouvelles = [nouvelle('réunion', '2026-12-01'), nouvelle('vœux', '2027-01-01')];
+  const evenements = [nouvelle('séminaire', '2027-02-01')];
+  const edition = preparer(nouvelles, evenements, [], Date.parse('2026-12-31T23:00:00Z'), '2026-12');
+  assert.deepEqual(edition.fil.map(a => a.id), ['séminaire', 'vœux']);
+  assert.ok(edition.calendrier.some(a => a.id === 'réunion'));
+});
+
+test('Les félicitations traversent le changement de mois et expirent au huitième jour', () => {
+  const theses = [these('A', '2026-12-25'), these('B', '2026-12-24'), these('C', '2026-12-30', 'en cours')];
+  const edition = preparer([], [], [], Date.parse('2027-01-01T10:00:00Z'), undefined, theses);
+  assert.deepEqual(edition.fil.map(a => a.id), ['these|A']);
+});
+
+test('Le jour même, une soutenance confirmée passe de l’annonce aux félicitations à son horaire', () => {
+  const jour = '2026-12-08';
+  const horaire = Date.parse(jour + 'T13:00:00Z');
+  const evenements = [{id: 'seance', jour, horaire, type: 'Soutenance', titre: 'Soutenance de Camille A'}];
+  const edition = t => preparer([], evenements, [], t, undefined, [these('A', jour), these('B', jour)]);
+  assert.deepEqual(edition(horaire - 1).fil.map(a => a.type), ['Soutenance']);
+  assert.deepEqual(edition(horaire).fil.map(a => a.type), ['Félicitations']);
+  assert.equal(edition(horaire).calendrier.length, 1);
+});
+
+test('Les publications de remplacement respectent aussi le mois courant', () => {
+  const publications = [nouvelle('ancienne', '2026-11-30'), nouvelle('récente', '2026-12-01')];
+  const edition = preparer([], [], publications, Date.parse('2026-12-08T15:00:00Z'));
+  assert.deepEqual(edition.fil.map(a => a.id), ['récente']);
+  assert.equal(edition.calendrier.length, 2);
+});
