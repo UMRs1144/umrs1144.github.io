@@ -156,11 +156,19 @@
 }
 .espace-banniere.accueil-banniere {
   grid-template-columns: minmax(0, 1fr) auto;
-  padding: .5rem clamp(.8rem, 2vw, 1.5rem);
+  min-height: clamp(8.5rem, 19vw, 15rem);
+  padding: clamp(.85rem, 2vw, 1.65rem);
 }
-.accueil-banniere .espace-index { overflow-wrap: anywhere; }
+.accueil-banniere::before {
+  background-size: contain;
+  opacity: .85;
+}
+.accueil-banniere .espace-index {
+  align-self: start; overflow-wrap: anywhere; color: #fff1ed;
+  text-shadow: 0 1px 3px #381322;
+}
 .accueil-banniere .espace-orbite {
-  align-self: center; width: clamp(2.6rem, 6vw, 4rem); min-height: 0; aspect-ratio: 1;
+  align-self: center; width: clamp(4.5rem, 18vw, 8rem); min-height: 0; aspect-ratio: 1;
 }
 .accueil-rubriques {
   display: grid;
