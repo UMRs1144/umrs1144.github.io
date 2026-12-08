@@ -231,11 +231,13 @@ function umrs1144_schema(): array {
         'parent' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
         'titre' => ['type' => 'varchar', 'length' => 150, 'not null' => FALSE],
         'fid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
-        // Vide : discussion ou forum. « annonces » : canal des annonces du salon de toute l'unité.
+        // Canal du message : '' pour la discussion principale (et le forum), 'annonces' pour les annonces du salon de
+        // toute l'unité (umrs1144_update_11007), sinon l'identifiant d'une discussion de umrs1144_canal en chiffres
+        // (umrs1144_update_11011). Toujours comparé comme du texte.
         'canal' => ['type' => 'varchar_ascii', 'length' => 16, 'not null' => TRUE, 'default' => ''],
       ],
       'primary key' => ['id'],
-      'indexes' => ['salon_id' => ['salon', 'id'], 'parent' => ['parent']],
+      'indexes' => ['salon_id' => ['salon', 'id'], 'parent' => ['parent'], 'salon_canal' => ['salon', 'canal', 'id']],
     ],
     'umrs1144_salon' => [
       'fields' => [
@@ -247,8 +249,11 @@ function umrs1144_schema(): array {
         'acces' => ['type' => 'varchar', 'length' => 8, 'not null' => TRUE, 'default' => 'ouvert'],
         'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
         'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+        // Conversation privée : « p:12-34 » à deux (unique), « g:… » en groupe, NULL pour un salon.
+        'conversation' => ['type' => 'varchar', 'length' => 32, 'not null' => FALSE],
       ],
       'primary key' => ['id'],
+      'unique keys' => ['conversation' => ['conversation']],
     ],
     'umrs1144_membre' => [
       'fields' => [
@@ -263,11 +268,24 @@ function umrs1144_schema(): array {
       'primary key' => ['salon', 'uid'],
       'indexes' => ['uid' => ['uid']],
     ],
+    'umrs1144_canal' => [
+      'description' => 'Discussions d’un salon, en plus de sa discussion principale.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'salon' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'nom' => ['type' => 'varchar', 'length' => 40, 'not null' => TRUE],
+        'description' => ['type' => 'varchar', 'length' => 200, 'not null' => TRUE, 'default' => ''],
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+      'indexes' => ['salon' => ['salon']],
+    ],
     'umrs1144_reaction' => [
       'fields' => [
         'message' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
         'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
-        // Position dans Salons::REACTIONS (un entier : les interclassements MySQL confondent les émojis).
+        // Position dans Salons::emojis() (un entier : les interclassements MySQL confondent les émojis ; on n’ajoute qu’à la fin).
         'emoji' => ['type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'not null' => TRUE],
       ],
       'primary key' => ['message', 'uid', 'emoji'],
@@ -387,7 +405,9 @@ function umrs1144_update_11003() {
     }
   }
   foreach ($tables['umrs1144_message']['indexes'] as $nom => $colonnes) {
-    if (!$schema->indexExists('umrs1144_message', $nom)) {
+    // Un index sur une colonne d'une mise à jour plus récente attend cette mise à jour.
+    $presentes = array_filter($colonnes, fn($c) => $schema->fieldExists('umrs1144_message', $c));
+    if (count($presentes) === count($colonnes) && !$schema->indexExists('umrs1144_message', $nom)) {
       $schema->addIndex('umrs1144_message', $nom, $colonnes, $tables['umrs1144_message']);
     }
   }
@@ -500,4 +520,36 @@ function umrs1144_update_11009() {
 /** Enregistre la route du formulaire de recrutement sur les intranets existants. */
 function umrs1144_update_11010() {
   \Drupal::service('router.builder')->setRebuildNeeded();
+}
+
+/**
+ * Plusieurs discussions par salon : table umrs1144_canal et index (salon, canal, id) des messages.
+ *
+ * La colonne « canal » vient de umrs1144_update_11007 (annonces) : une discussion y range son identifiant en
+ * chiffres. N'ajoute qu'une table et un index : les messages existants ne bougent pas. Rejouable sans effet.
+ */
+function umrs1144_update_11011() {
+  $schema = \Drupal::database()->schema();
+  $tables = umrs1144_schema();
+  if (!$schema->tableExists('umrs1144_canal')) {
+    $schema->createTable('umrs1144_canal', $tables['umrs1144_canal']);
+  }
+  if (!$schema->indexExists('umrs1144_message', 'salon_canal')) {
+    $schema->addIndex('umrs1144_message', 'salon_canal', ['salon', 'canal', 'id'], $tables['umrs1144_message']);
+  }
+  return 'Discussions multiples prêtes : les messages existants restent dans la discussion principale de leur salon.';
+}
+
+/**
+ * Conversations privées entre membres : colonne « conversation » des salons, avec son index unique.
+ *
+ * N'ajoute qu'une colonne vide : les salons existants ne changent pas. Rejouable sans effet.
+ */
+function umrs1144_update_11012() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('umrs1144_salon', 'conversation')) {
+    $schema->addField('umrs1144_salon', 'conversation', umrs1144_schema()['umrs1144_salon']['fields']['conversation'],
+      ['unique keys' => ['conversation' => ['conversation']]]);
+  }
+  return 'Conversations privées prêtes.';
 }

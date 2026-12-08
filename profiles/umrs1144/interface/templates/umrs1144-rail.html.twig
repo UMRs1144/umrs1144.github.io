@@ -8,7 +8,7 @@
   </a>
   <span class="rail-filet" aria-hidden="true"></span>
   <div class="rail-salons">
-    {% for s in salons %}
+    {% for s in salons|filter(s => not s.conversation) %}
       <a class="rail-bouton rail-salon{{ s.id ~ '' == actif ? ' actif' }}" href="{{ s.url }}" data-rail="{{ s.id }}" data-nom-salon="{{ s.nom }}"
          style="--teinte: {{ s.couleur }}" aria-label="{{ s.nom }}{{ s.nonlus ? ', activité non lue' }}">
         {% if s.logo %}
@@ -27,6 +27,21 @@
     <a class="rail-bouton rail-ajout{{ actif == 'explorer' ? ' actif' }}" href="{{ path('umrs1144.explorer') }}" aria-label="Explorer les salons ouverts">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
     </a>
+    {# Conversations privées : visibles de leurs seuls participants. #}
+    {% if conversations %}
+      <span class="rail-filet rail-filet--conversations" aria-hidden="true"></span>
+      {% for s in salons|filter(s => s.conversation) %}
+        <a class="rail-bouton rail-conversation{{ s.id ~ '' == actif ? ' actif' }}{{ s.en_ligne ? ' en-ligne' }}" href="{{ s.url }}" data-rail="{{ s.id }}"
+           style="--teinte: {{ s.couleur }}" aria-label="{{ s.conversation == 'p' ? 'Conversation avec ' : 'Groupe ' }}{{ s.nom }}{{ s.nonlus ? ', activité non lue' }}" title="{{ s.nom }}">
+          <span class="rail-icone" aria-hidden="true">{{ s.initiales }}</span>
+          {% if s.conversation == 'g' %}<b class="rail-groupe" aria-hidden="true">{{ s.participants }}</b>{% endif %}
+          {% if s.nonlus %}<span class="rail-pastille" aria-hidden="true"></span>{% endif %}
+        </a>
+      {% endfor %}
+      <button type="button" class="rail-bouton rail-ajout" data-ouvrir="conversation" aria-label="Nouvelle conversation privée" title="Nouvelle conversation privée">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4.6A7.5 7.5 0 1 1 20 11.5Z"/><path d="M12.5 8.5v6M9.5 11.5h6"/></svg>
+      </button>
+    {% endif %}
   </div>
   <span class="rail-filet" aria-hidden="true"></span>
   <a class="rail-bouton rail-outil{{ actif == 'documents' ? ' actif' }}" href="{{ path('umrs1144.documents') }}" aria-label="Documents partagés">
@@ -80,3 +95,20 @@
     <footer><button type="button" class="salons-bouton" data-fermer>Annuler</button><button type="submit" class="salons-bouton salons-bouton--plein">Créer le salon</button></footer>
   </form>
 </dialog>
+
+{# Nouvelle conversation privée : la liste des personnes est chargée à l'ouverture (salons.js). #}
+{% if conversations %}
+<dialog class="salons-dialogue" id="umrs-dialogue-conversation" aria-labelledby="umrs-conversation-titre">
+  <form method="dialog" data-umrs-form="conversation" data-conversation>
+    <header><h2 id="umrs-conversation-titre">Nouvelle conversation</h2>
+      <p>Privée : seules les personnes choisies la voient, ni les gestionnaires ni les autres membres.</p></header>
+    <input type="search" class="salons-filtre" placeholder="Chercher une personne" aria-label="Chercher une personne" data-filtre>
+    <div class="salons-candidats" data-personnes><p class="salons-chargement">Chargement des membres…</p></div>
+    <label class="salons-champ" data-nom-groupe hidden><span>Nom du groupe <small>(facultatif)</small></span>
+      <input name="nom" maxlength="60" placeholder="Projet IRM, bureau 214…"></label>
+    <p class="salons-erreur" role="alert" data-erreur></p>
+    <footer><button type="button" class="salons-bouton" data-fermer>Annuler</button>
+      <button type="submit" class="salons-bouton salons-bouton--plein" data-ouvrir-conversation>Ouvrir la conversation</button></footer>
+  </form>
+</dialog>
+{% endif %}
