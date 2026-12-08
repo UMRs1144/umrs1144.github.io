@@ -1,11 +1,15 @@
 {
   "prenom": "François",
   "nom": "MOUTON-LIGER",
-  "grade": "MCF",
+  "grade": "MCU",
   "equipe": "5",
   "categorie": "permanent",
   "fonction": "Co-direction de l'équipe 5 « Transand »",
   "orcid": "0000-0001-8172-6548",
   "site": "Institut Pasteur, IHU reConnect (Paris 15e)",
-  "email": "francois.mouton-liger@inserm.fr"
+  "email": "francois.mouton-liger@inserm.fr",
+  "libelle_grade": "Maître de conférences des universités",
+  "these_url": "https://theses.fr/2008PA077062",
+  "direction_these": "Nicole Creau",
+  "presentation": "En 2008, François Mouton-Liger a soutenu une thèse intitulée « Fonction, régulation de PCP4 et trisomie 21 : analyse de modèles murins de surexpression », sous la direction de Nicole Creau."
 }

@@ -1,11 +1,14 @@
 {
-  "prenom": "Elodie",
-  "nom": "AMAR BOUAZIZ",
+  "prenom": "Élodie",
+  "nom": "AMAR-BOUAZIZ",
   "grade": "MCUPH",
   "equipe": "5",
   "categorie": "permanent",
   "fonction": "",
   "orcid": "0000-0003-0880-5826",
   "site": "Hôpital Lariboisière (Paris 10e)",
-  "email": "elodie.bouaziz@psl.aphp.fr"
+  "email": "elodie.bouaziz@psl.aphp.fr",
+  "these_url": "https://theses.fr/2012PA05P625",
+  "direction_these": "Justine Masson",
+  "presentation": "En 2012, Élodie Amar-Bouaziz a soutenu une thèse intitulée « L’internalisation du récepteur 5-HT1A dans les neurones centraux : développement de modèles cellulaires pour l’étude des mécanismes sous-jacents et des corrélats fonctionnels », sous la direction de Justine Masson."
 }

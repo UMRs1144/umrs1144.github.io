@@ -22,7 +22,7 @@ class ThesisDirectory:
         self.thesis_urls = {}
         for member in members:
             url = member.get("these_url")
-            if member.get("categorie") == "doctorant" and url:
+            if url:
                 self.thesis_urls[url] = member if url not in self.thesis_urls else None
             key = name_key(member)
             if all(key):

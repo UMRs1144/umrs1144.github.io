@@ -1149,20 +1149,20 @@ def hdr_canopy(people, children, number, ongoing, incoming=()):
 
 
 def hdr_tree(members, teams, registry):
-    """Relie les HDR sourcées aux notices de thèses par identifiant de membre."""
+    """Relie les directions du registre aux membres et présente les HDR documentées."""
     sources = {}
     for entry in load_json(os.path.join(ROOT, "content", "hdr.json")):
         for member_id in entry["membres"]:
             sources[member_id] = entry
     children = {}
     for thesis in (registry or {}).get("theses", []):
-        for director_id in {d[1] for d in thesis["directeurs"] if d[1] in sources}:
+        for director_id in {d[1] for d in thesis["directeurs"] if d[1]}:
             children.setdefault(director_id, []).append(thesis)
 
     links, panels = [], []
     for team in teams:
         number = team["num"]
-        people = sorted((m for m in members if m["id"] in sources and m["equipe"] == str(number)),
+        people = sorted((m for m in members if m["equipe"] == str(number) and (m["id"] in sources or m["id"] in children)),
                         key=lambda m: norm(m["nom"]))
         links.append(f'<a href="#hdr-equipe-{number}" class="t{number}">Équipe {number}</a>')
         incoming = [m for m in members if m["categorie"] == "doctorat-annonce" and m["equipe"] == str(number)]
@@ -1170,6 +1170,8 @@ def hdr_tree(members, teams, registry):
         past, archive = hdr_canopy(people, children, number, False)
         directory = []
         for member in people:
+            if member["id"] not in sources:
+                continue
             source = sources[member["id"]]
             directory.append(f'<li><a href="{member_url(member)}">{esc(member["nom_complet"])}</a>'
                              f'<a href="{esc(source["url"])}">{esc(source["source"])}</a></li>')
@@ -1179,7 +1181,7 @@ def hdr_tree(members, teams, registry):
                       f'<button type="button" aria-controls="hdr-cours-{number}" aria-pressed="true">En cours <b>{live}</b></button>'
                       f'<button type="button" aria-controls="hdr-soutenues-{number}" aria-pressed="false">Soutenues <b>{past}</b></button>'
                       f'</div></header>{canopy}{archive}'
-                      f'<details class="hdr-directory"><summary>Habilitations et sources <span>{len(people)} HDR</span></summary>'
+                      f'<details class="hdr-directory"><summary>Habilitations et sources <span>{len(directory)} HDR</span></summary>'
                       f'<ul>{"".join(directory)}</ul></details></section>')
     return ('<nav class="hdr-teams" aria-label="Équipes de l’arbre doctoral">' + "".join(links)
             + '</nav>\n' + "\n".join(panels))

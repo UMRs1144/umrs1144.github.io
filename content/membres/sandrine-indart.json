@@ -1,11 +1,12 @@
 {
   "prenom": "Sandrine",
   "nom": "INDART",
-  "grade": "IE",
+  "grade": "IR",
   "equipe": "5",
   "categorie": "non-permanent",
   "fonction": "",
   "orcid": "",
   "site": "Hôpital Fernand-Widal (Paris 10e)",
-  "email": "sandrine.indart@aphp.fr"
+  "email": "sandrine.indart@aphp.fr",
+  "libelle_grade": "Ingénieure de recherche"
 }

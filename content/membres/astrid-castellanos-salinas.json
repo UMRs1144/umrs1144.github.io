@@ -1,13 +1,14 @@
 {
-  "grade": "",
+  "grade": "IR",
   "orcid": "",
   "site": "",
   "email": "",
   "prenom": "Astrid",
   "nom": "CASTELLANOS SALINAS",
-  "categorie": "doctorant",
+  "categorie": "",
   "equipe": "5",
   "fonction": "Thèse : Rôle de la sérotonylation dans les mécanismes physiopathologiques de la maladie d’Alzheimer",
-  "direction_these": "Francois Mouton-liger",
-  "these_url": "https://theses.fr/s442483"
+  "direction_these": "François Mouton-Liger",
+  "these_url": "https://theses.fr/s442483",
+  "libelle_grade": "Ingénieure de recherche"
 }

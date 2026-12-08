@@ -114,5 +114,551 @@
     ],
     "soutenance": "2009-01-01",
     "url": "https://theses.fr/2009PA05P632"
+  },
+  {
+    "id": "1998LIMO0043",
+    "prenom": "Françoise",
+    "nom": "Esclaire",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/1998LIMO0043",
+    "soutenance": "1998-01-01"
+  },
+  {
+    "id": "1998LIMO110F",
+    "prenom": "Faraj",
+    "nom": "Terro",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/1998LIMO110F",
+    "soutenance": "1998-01-01"
+  },
+  {
+    "id": "1998LIMO306B",
+    "prenom": "Amadou Gallo",
+    "nom": "Diop",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/1998LIMO306B",
+    "soutenance": "1998-01-01"
+  },
+  {
+    "id": "2000LIMO101A",
+    "prenom": "Catherine",
+    "nom": "Yardin",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/2000LIMO101A",
+    "soutenance": "2000-01-01"
+  },
+  {
+    "id": "2006POIT1401",
+    "prenom": "Marc",
+    "nom": "Paccalin",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/2006POIT1401",
+    "soutenance": "2006-01-01"
+  },
+  {
+    "id": "2006POIT1802",
+    "prenom": "Claire",
+    "nom": "Lafay-Chebassier",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      },
+      {
+        "prenom": "Marie-Christine",
+        "nom": "Pérault-Pochat"
+      }
+    ],
+    "url": "https://theses.fr/2006POIT1802",
+    "soutenance": "2006-01-01"
+  },
+  {
+    "id": "2010PA077049",
+    "prenom": "Anindita",
+    "nom": "Bose",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      },
+      {
+        "prenom": "Maria-Isabel",
+        "nom": "Thoulouze"
+      }
+    ],
+    "url": "https://theses.fr/2010PA077049",
+    "soutenance": "2010-01-01"
+  },
+  {
+    "id": "2010POIT1404",
+    "prenom": "Frédéric",
+    "nom": "Bloch",
+    "directeurs": [
+      {
+        "prenom": "Gilles",
+        "nom": "Kemoun"
+      },
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2010POIT1404",
+    "soutenance": "2010-01-01"
+  },
+  {
+    "id": "2011PA066380",
+    "prenom": "Claire",
+    "nom": "Paquet",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/2011PA066380",
+    "soutenance": "2011-01-01"
+  },
+  {
+    "id": "2012PA066068",
+    "prenom": "Sarah",
+    "nom": "Benisty",
+    "directeurs": [
+      {
+        "prenom": "Hugues",
+        "nom": "Chabriat"
+      },
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/2012PA066068",
+    "soutenance": "2012-01-01"
+  },
+  {
+    "id": "2014PA05H116",
+    "prenom": "Victoria",
+    "nom": "Cristancho-Rocha",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2014PA05H116",
+    "soutenance": "2014-11-07"
+  },
+  {
+    "id": "2014PA05H123",
+    "prenom": "Gregory",
+    "nom": "Legouverneur",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2014PA05H123",
+    "soutenance": "2014-11-28"
+  },
+  {
+    "id": "2014PA066442",
+    "prenom": "Anne-Sophie",
+    "nom": "Carret-Rebillat",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/2014PA066442",
+    "soutenance": "2014-09-24"
+  },
+  {
+    "id": "2014PA077106",
+    "prenom": "Sarah",
+    "nom": "Gourmaud",
+    "directeurs": [
+      {
+        "prenom": "Jacques",
+        "nom": "Hugon"
+      }
+    ],
+    "url": "https://theses.fr/2014PA077106",
+    "soutenance": "2014-01-01"
+  },
+  {
+    "id": "2016PSLEM021",
+    "prenom": "Pierre",
+    "nom": "Wargnier",
+    "directeurs": [
+      {
+        "prenom": "Pierre",
+        "nom": "Jouvelot"
+      },
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2016PSLEM021",
+    "soutenance": "2016-11-25"
+  },
+  {
+    "id": "2016USPCB210",
+    "prenom": "Ya-Huei",
+    "nom": "Wu-Puigbo",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2016USPCB210",
+    "soutenance": "2016-11-17"
+  },
+  {
+    "id": "2017USPCB241",
+    "prenom": "Leila",
+    "nom": "Djabelkhir Jemmi",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2017USPCB241",
+    "soutenance": "2017-11-30"
+  },
+  {
+    "id": "2019USPCB045",
+    "prenom": "Fabienne",
+    "nom": "Marlats",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2019USPCB045",
+    "soutenance": "2019-06-21"
+  },
+  {
+    "id": "2022UNIP5222",
+    "prenom": "Agathe",
+    "nom": "Vrillon",
+    "directeurs": [
+      {
+        "prenom": "Claire",
+        "nom": "Paquet"
+      }
+    ],
+    "url": "https://theses.fr/2022UNIP5222",
+    "soutenance": "2022-11-23"
+  },
+  {
+    "id": "2023UNIP5065",
+    "prenom": "Périne",
+    "nom": "Millot",
+    "directeurs": [
+      {
+        "prenom": "François",
+        "nom": "Mouton-Liger"
+      },
+      {
+        "prenom": "Claire",
+        "nom": "Paquet"
+      }
+    ],
+    "url": "https://theses.fr/2023UNIP5065",
+    "soutenance": "2023-06-12"
+  },
+  {
+    "id": "2023UNIP7044",
+    "prenom": "Baptiste",
+    "nom": "Isabet",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2023UNIP7044",
+    "soutenance": "2023-01-18"
+  },
+  {
+    "id": "2024UNIP7079",
+    "prenom": "Bérangère",
+    "nom": "Naudé",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2024UNIP7079",
+    "soutenance": "2024-06-25"
+  },
+  {
+    "id": "2025UNIP5016",
+    "prenom": "Sinead",
+    "nom": "Gaubert",
+    "directeurs": [
+      {
+        "prenom": "Claire",
+        "nom": "Paquet"
+      }
+    ],
+    "url": "https://theses.fr/2025UNIP5016",
+    "soutenance": "2025-03-27"
+  },
+  {
+    "id": "2025UNIP7346",
+    "prenom": "Souad",
+    "nom": "Damnée",
+    "directeurs": [
+      {
+        "prenom": "Anne-Sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/2025UNIP7346",
+    "soutenance": "2025-12-15"
+  },
+  {
+    "id": "s23040",
+    "prenom": "Lionel",
+    "nom": "Ben ahmed",
+    "directeurs": [
+      {
+        "prenom": "Claudie",
+        "nom": "Lavaud"
+      },
+      {
+        "prenom": "Anne-sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/s23040",
+    "inscription": "2008-10-29"
+  },
+  {
+    "id": "s253535",
+    "prenom": "Matthieu",
+    "nom": "Piccoli",
+    "directeurs": [
+      {
+        "prenom": "Anne-sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/s253535",
+    "inscription": "2020-09-27"
+  },
+  {
+    "id": "s357985",
+    "prenom": "Lauriane",
+    "nom": "Blavette",
+    "directeurs": [
+      {
+        "prenom": "Anne-sophie",
+        "nom": "Rigaud"
+      },
+      {
+        "prenom": "Maribel",
+        "nom": "Pino"
+      }
+    ],
+    "url": "https://theses.fr/s357985",
+    "inscription": "2023-01-06"
+  },
+  {
+    "id": "s378369",
+    "prenom": "Laurine",
+    "nom": "Duquesne",
+    "directeurs": [
+      {
+        "prenom": "François",
+        "nom": "Mouton-liger"
+      }
+    ],
+    "url": "https://theses.fr/s378369",
+    "inscription": "2023-10-09"
+  },
+  {
+    "id": "s380886",
+    "prenom": "Abdelhakim",
+    "nom": "Hacil",
+    "directeurs": [
+      {
+        "prenom": "Olivier",
+        "nom": "Hanon"
+      }
+    ],
+    "url": "https://theses.fr/s380886",
+    "inscription": "2023-12-04"
+  },
+  {
+    "id": "s381312",
+    "prenom": "Clement",
+    "nom": "Aveneau",
+    "directeurs": [
+      {
+        "prenom": "Claire",
+        "nom": "Paquet"
+      }
+    ],
+    "url": "https://theses.fr/s381312",
+    "inscription": "2023-11-28"
+  },
+  {
+    "id": "s405796",
+    "prenom": "Karl",
+    "nom": "Gotze",
+    "directeurs": [
+      {
+        "prenom": "Matthieu",
+        "nom": "Lilamand"
+      },
+      {
+        "prenom": "Claire",
+        "nom": "Paquet"
+      }
+    ],
+    "url": "https://theses.fr/s405796",
+    "inscription": "2024-11-06"
+  },
+  {
+    "id": "s406739",
+    "prenom": "Jeanne",
+    "nom": "Cattoni",
+    "directeurs": [
+      {
+        "prenom": "Maribel",
+        "nom": "Pino"
+      },
+      {
+        "prenom": "Mohamed",
+        "nom": "Chetouani"
+      }
+    ],
+    "url": "https://theses.fr/s406739",
+    "inscription": "2024-11-27"
+  },
+  {
+    "id": "s410770",
+    "prenom": "Sebastien",
+    "nom": "Da cunha",
+    "directeurs": [
+      {
+        "prenom": "Maribel",
+        "nom": "Pino"
+      },
+      {
+        "prenom": "Anne-sophie",
+        "nom": "Rigaud"
+      }
+    ],
+    "url": "https://theses.fr/s410770",
+    "inscription": "2025-01-24"
+  },
+  {
+    "id": "s417782",
+    "prenom": "Merywell",
+    "nom": "Hanna",
+    "directeurs": [
+      {
+        "prenom": "François",
+        "nom": "Mouton-liger"
+      }
+    ],
+    "url": "https://theses.fr/s417782",
+    "inscription": "2025-07-11"
+  },
+  {
+    "id": "s429208",
+    "prenom": "Louise",
+    "nom": "Thiaville",
+    "directeurs": [
+      {
+        "prenom": "Luc",
+        "nom": "Arnal"
+      },
+      {
+        "prenom": "Claire",
+        "nom": "Paquet"
+      }
+    ],
+    "url": "https://theses.fr/s429208",
+    "inscription": "2025-11-28"
+  },
+  {
+    "id": "s442483",
+    "prenom": "Astrid",
+    "nom": "Castellanos salinas",
+    "directeurs": [
+      {
+        "prenom": "Francois",
+        "nom": "Mouton-liger"
+      }
+    ],
+    "url": "https://theses.fr/s442483",
+    "inscription": "2026-10-06"
+  },
+  {
+    "id": "s447038",
+    "prenom": "Chloe",
+    "nom": "Dugast",
+    "directeurs": [
+      {
+        "prenom": "Maribel",
+        "nom": "Pino"
+      }
+    ],
+    "url": "https://theses.fr/s447038",
+    "inscription": "2026-11-10"
+  },
+  {
+    "id": "s447074",
+    "prenom": "Charlotte",
+    "nom": "Burdon",
+    "directeurs": [
+      {
+        "prenom": "Claire",
+        "nom": "Paquet"
+      },
+      {
+        "prenom": "Luc",
+        "nom": "Arnal"
+      }
+    ],
+    "url": "https://theses.fr/s447074",
+    "inscription": "2026-10-09"
   }
 ]

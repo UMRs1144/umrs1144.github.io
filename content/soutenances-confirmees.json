@@ -28,5 +28,18 @@
       }
     ],
     "soutenance": "2026-12-02"
+  },
+  {
+    "id": "s378369",
+    "prenom": "Laurine",
+    "nom": "Duquesne",
+    "titre": "Exploration du rôle de la voie GBA1 dans la maladie à corps de Lewy.",
+    "directeurs": [
+      {
+        "prenom": "François",
+        "nom": "Mouton-Liger"
+      }
+    ],
+    "soutenance": "2026-12-01"
   }
 ]

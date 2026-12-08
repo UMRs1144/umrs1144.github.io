@@ -186,11 +186,11 @@ def attach_trees(members, snapshot, verified=None, doctorates=None, students=Non
                 profile = tree_profile(url)
         local = (doctorates or {}).get(member["id"])
         if not profile:
-            if local is not None:
+            if local is not None or member.get("doctoral_students"):
                 member["academic_tree_link"] = search_tree(member["nom_complet"])
-                member["academic_tree_label"] = "Généalogie académique" if local else "Rechercher sur AcademicTree"
-                if local:
-                    member["academic_tree_figure"] = doctoral_tree(member, None, local)
+                member["academic_tree_label"] = "Généalogie académique" if local or member.get("doctoral_students") else "Rechercher sur AcademicTree"
+                if local or member.get("doctoral_students"):
+                    member["academic_tree_figure"] = doctoral_tree(member, None, local or [])
             continue
         area, pid = profile
         if pid in assigned:

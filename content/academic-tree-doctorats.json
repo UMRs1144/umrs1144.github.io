@@ -68,5 +68,487 @@
       "source": "https://theses.fr/2005PA05N33S",
       "year": "2005"
     }
-  ]
+  ],
+  "elodie-amar-bouaziz": [
+    {
+      "name": "Justine Masson",
+      "source": "https://theses.fr/2012PA05P625",
+      "year": "2012",
+      "mentors": [
+        {
+          "name": "Salah El Mestikawy",
+          "source": "https://theses.fr/1998PA05P605",
+          "year": "1998"
+        }
+      ]
+    }
+  ],
+  "clement-aveneau": [
+    {
+      "name": "Claire Paquet",
+      "source": "https://theses.fr/s381312",
+      "year": "2023",
+      "mentors": [
+        {
+          "name": "Jacques Hugon",
+          "source": "https://theses.fr/2011PA066380",
+          "year": "2011",
+          "mentors": [
+            {
+              "name": "Philippe Ascher",
+              "source": "https://theses.fr/1988PA066301",
+              "year": "1988"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lauriane-blavette": [
+    {
+      "name": "Anne-Sophie Rigaud",
+      "source": "https://theses.fr/s357985",
+      "year": "2023",
+      "mentors": [
+        {
+          "name": "E. PINARD-SEYLAZ",
+          "source": "https://theses.fr/1994PA066687",
+          "year": "1994"
+        }
+      ]
+    },
+    {
+      "name": "Maribel Pino",
+      "source": "https://theses.fr/s357985",
+      "year": "2023"
+    }
+  ],
+  "charlotte-burdon": [
+    {
+      "name": "Claire Paquet",
+      "source": "https://theses.fr/s447074",
+      "year": "2026",
+      "mentors": [
+        {
+          "name": "Jacques Hugon",
+          "source": "https://theses.fr/2011PA066380",
+          "year": "2011",
+          "mentors": [
+            {
+              "name": "Philippe Ascher",
+              "source": "https://theses.fr/1988PA066301",
+              "year": "1988"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Luc Arnal",
+      "source": "https://theses.fr/s447074",
+      "year": "2026"
+    }
+  ],
+  "astrid-castellanos-salinas": [
+    {
+      "name": "François Mouton-Liger",
+      "source": "https://theses.fr/s442483",
+      "year": "2026",
+      "mentors": [
+        {
+          "name": "Nicole Creau",
+          "source": "https://theses.fr/2008PA077062",
+          "year": "2008"
+        }
+      ]
+    }
+  ],
+  "jeanne-cattoni": [
+    {
+      "name": "Maribel Pino",
+      "source": "https://theses.fr/s406739",
+      "year": "2024"
+    },
+    {
+      "name": "Mohamed Chetouani",
+      "source": "https://theses.fr/s406739",
+      "year": "2024"
+    }
+  ],
+  "alice-dussouchaud": [
+    {
+      "name": "Mariano Ostuni",
+      "source": "https://theses.fr/2024UNIP5284",
+      "year": "2024"
+    }
+  ],
+  "emmanuel-cognat": [
+    {
+      "name": "Anne Joutel",
+      "source": "https://theses.fr/2016USPCC139",
+      "year": "2016",
+      "mentors": [
+        {
+          "name": "Elisabeth Tournier-Lasserve",
+          "source": "https://theses.fr/1996PA066592",
+          "year": "1996"
+        }
+      ]
+    }
+  ],
+  "sebastien-da-cunha": [
+    {
+      "name": "Maribel Pino",
+      "source": "https://theses.fr/s410770",
+      "year": "2025"
+    },
+    {
+      "name": "Anne-Sophie Rigaud",
+      "source": "https://theses.fr/s410770",
+      "year": "2025",
+      "mentors": [
+        {
+          "name": "E. PINARD-SEYLAZ",
+          "source": "https://theses.fr/1994PA066687",
+          "year": "1994"
+        }
+      ]
+    }
+  ],
+  "souad-damnee": [
+    {
+      "name": "Anne-Sophie Rigaud",
+      "source": "https://theses.fr/2025UNIP7346",
+      "year": "2025",
+      "mentors": [
+        {
+          "name": "E. PINARD-SEYLAZ",
+          "source": "https://theses.fr/1994PA066687",
+          "year": "1994"
+        }
+      ]
+    }
+  ],
+  "theodore-decaix": [
+    {
+      "name": "Olivier Laprévote",
+      "source": "https://theses.fr/2024UNIP5158",
+      "year": "2024"
+    }
+  ],
+  "christine-delmaire": [
+    {
+      "name": "Stéphane Lehéricy",
+      "source": "https://theses.fr/2007PA066595",
+      "year": "2007",
+      "mentors": [
+        {
+          "name": "Yves Agid",
+          "source": "https://theses.fr/1994PA066741",
+          "year": "1994"
+        }
+      ]
+    }
+  ],
+  "leila-djabelkhir": [
+    {
+      "name": "Anne-Sophie Rigaud",
+      "source": "https://theses.fr/2017USPCB241",
+      "year": "2017",
+      "mentors": [
+        {
+          "name": "E. PINARD-SEYLAZ",
+          "source": "https://theses.fr/1994PA066687",
+          "year": "1994"
+        }
+      ]
+    }
+  ],
+  "chloe-dugast": [
+    {
+      "name": "Maribel Pino",
+      "source": "https://theses.fr/s447038",
+      "year": "2026"
+    }
+  ],
+  "laurine-duquesne": [
+    {
+      "name": "François Mouton-Liger",
+      "source": "https://theses.fr/s378369",
+      "year": "2026",
+      "mentors": [
+        {
+          "name": "Nicole Creau",
+          "source": "https://theses.fr/2008PA077062",
+          "year": "2008"
+        }
+      ]
+    }
+  ],
+  "alexandra-fayel": [
+    {
+      "name": "Karine Doré-Mazars",
+      "source": "https://theses.fr/2014PA05H101",
+      "year": "2014",
+      "mentors": [
+        {
+          "name": "Cécile Beauvillain",
+          "source": "https://theses.fr/1996PA05H003",
+          "year": "1996"
+        }
+      ]
+    }
+  ],
+  "karl-gotze": [
+    {
+      "name": "Matthieu Lilamand",
+      "source": "https://theses.fr/s405796",
+      "year": "2024",
+      "mentors": [
+        {
+          "name": "Sandrine Andrieu",
+          "source": "https://theses.fr/2017SACLS342",
+          "year": "2017",
+          "mentors": [
+            {
+              "name": "Alain Grand",
+              "source": "https://theses.fr/2002TOU30243",
+              "year": "2002"
+            }
+          ]
+        },
+        {
+          "name": "Mattéo Cesari",
+          "source": "https://theses.fr/2017SACLS342",
+          "year": "2017"
+        }
+      ]
+    },
+    {
+      "name": "Claire Paquet",
+      "source": "https://theses.fr/s405796",
+      "year": "2024",
+      "mentors": [
+        {
+          "name": "Jacques Hugon",
+          "source": "https://theses.fr/2011PA066380",
+          "year": "2011",
+          "mentors": [
+            {
+              "name": "Philippe Ascher",
+              "source": "https://theses.fr/1988PA066301",
+              "year": "1988"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "abdelhakim-hacil": [
+    {
+      "name": "Olivier Hanon",
+      "source": "https://theses.fr/s380886",
+      "year": "2023",
+      "mentors": [
+        {
+          "name": "Xavier Girerd",
+          "source": "https://theses.fr/2002PA066175",
+          "year": "2002",
+          "mentors": [
+            {
+              "name": "Michel Safar",
+              "source": "https://theses.fr/1994LYO1T282",
+              "year": "1994"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "merywell-hanna": [
+    {
+      "name": "François Mouton-Liger",
+      "source": "https://theses.fr/s417782",
+      "year": "2025",
+      "mentors": [
+        {
+          "name": "Nicole Creau",
+          "source": "https://theses.fr/2008PA077062",
+          "year": "2008"
+        }
+      ]
+    }
+  ],
+  "olivier-hanon": [
+    {
+      "name": "Xavier Girerd",
+      "source": "https://theses.fr/2002PA066175",
+      "year": "2002",
+      "mentors": [
+        {
+          "name": "Michel Safar",
+          "source": "https://theses.fr/1994LYO1T282",
+          "year": "1994"
+        }
+      ]
+    }
+  ],
+  "fabien-hauw": [
+    {
+      "name": "Laurent Cohen",
+      "source": "https://theses.fr/2023SORUS680",
+      "year": "2023"
+    }
+  ],
+  "jacques-hugon": [
+    {
+      "name": "Philippe Ascher",
+      "source": "https://theses.fr/1988PA066301",
+      "year": "1988"
+    }
+  ],
+  "hermine-lenoir": [
+    {
+      "name": "Christophe Tzourio",
+      "source": "https://theses.fr/2012PA11T035",
+      "year": "2012",
+      "mentors": [
+        {
+          "name": "Annick Alpérovitch",
+          "source": "https://theses.fr/1992PA11T012",
+          "year": "1992"
+        }
+      ]
+    }
+  ],
+  "matthieu-lilamand": [
+    {
+      "name": "Sandrine Andrieu",
+      "source": "https://theses.fr/2017SACLS342",
+      "year": "2017",
+      "mentors": [
+        {
+          "name": "Alain Grand",
+          "source": "https://theses.fr/2002TOU30243",
+          "year": "2002",
+          "mentors": [
+            {
+              "name": "Jean-Michel Berthelot",
+              "source": "https://theses.fr/1991TOU20042",
+              "year": "1991"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mattéo Cesari",
+      "source": "https://theses.fr/2017SACLS342",
+      "year": "2017"
+    }
+  ],
+  "francois-mouton-liger": [
+    {
+      "name": "Nicole Creau",
+      "source": "https://theses.fr/2008PA077062",
+      "year": "2008"
+    }
+  ],
+  "esteban-munoz-musat": [
+    {
+      "name": "Lionel Naccache",
+      "source": "https://theses.fr/2023SORUS763",
+      "year": "2023"
+    }
+  ],
+  "claire-paquet": [
+    {
+      "name": "Jacques Hugon",
+      "source": "https://theses.fr/2011PA066380",
+      "year": "2011",
+      "mentors": [
+        {
+          "name": "Philippe Ascher",
+          "source": "https://theses.fr/1988PA066301",
+          "year": "1988"
+        }
+      ]
+    }
+  ],
+  "matthieu-piccoli": [
+    {
+      "name": "Anne-Sophie Rigaud",
+      "source": "https://theses.fr/s253535",
+      "year": "2020",
+      "mentors": [
+        {
+          "name": "E. PINARD-SEYLAZ",
+          "source": "https://theses.fr/1994PA066687",
+          "year": "1994"
+        }
+      ]
+    }
+  ],
+  "agathe-raynaud-simon": [
+    {
+      "name": "Yves Le Bouc",
+      "source": "https://theses.fr/2000PA077196",
+      "year": "2000"
+    }
+  ],
+  "anne-sophie-rigaud": [
+    {
+      "name": "E. PINARD-SEYLAZ",
+      "source": "https://theses.fr/1994PA066687",
+      "year": "1994"
+    }
+  ],
+  "ali-tawbeh": [
+    {
+      "name": "Stéphane Savary",
+      "source": "https://theses.fr/2023UBFCI010",
+      "year": "2023"
+    },
+    {
+      "name": "Catherine Gondcaille",
+      "source": "https://theses.fr/2023UBFCI010",
+      "year": "2023",
+      "mentors": [
+        {
+          "name": "Stéphane Savary",
+          "source": "https://theses.fr/2007DIJOS040",
+          "year": "2007"
+        }
+      ]
+    }
+  ],
+  "jean-sebastien-vidal": [
+    {
+      "name": "Annick Alpérovitch",
+      "source": "https://theses.fr/2009PA11T056",
+      "year": "2009"
+    }
+  ],
+  "agathe-vrillon": [
+    {
+      "name": "Claire Paquet",
+      "source": "https://theses.fr/2022UNIP5222",
+      "year": "2022",
+      "mentors": [
+        {
+          "name": "Jacques Hugon",
+          "source": "https://theses.fr/2011PA066380",
+          "year": "2011",
+          "mentors": [
+            {
+              "name": "Philippe Ascher",
+              "source": "https://theses.fr/1988PA066301",
+              "year": "1988"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "maribel-pino": []
 }
