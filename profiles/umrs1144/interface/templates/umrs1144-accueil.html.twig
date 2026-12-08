@@ -1,4 +1,4 @@
-{# Accueil personnel. Les noms de salons, aperçus et compteurs viennent des droits du membre. #}
+{# Accueil personnel. Seule la présence d’une activité non lue accompagne le nom du salon. #}
 {% set chevron %}<svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>{% endset %}
 <div class="accueil-unite">
   <header class="espace-banniere accueil-banniere">
@@ -25,18 +25,18 @@
       </div>
       <div class="accueil-liste-salons">
         {% for s in salons %}
-          <a class="espace-salon" href="{{ s.url }}" style="--teinte: {{ s.couleur }}">
+          <a class="espace-salon" data-salon-accueil="{{ s.id }}" href="{{ s.url }}" style="--teinte: {{ s.couleur }}">
             {% if s.logo %}
               <span class="salons-icone salon-marque" aria-hidden="true"><img src="{{ s.logo }}" alt="" width="48" height="48"></span>
+            {% elseif s.pictogramme %}
+              <span class="salons-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ s.pictogramme }}"></use></svg></span>
             {% else %}
-              <span class="salons-icone{{ s.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+              <span class="salons-icone" aria-hidden="true">{{ s.initiales }}</span>
             {% endif %}
             <span class="espace-salon-corps">
-              <strong>{{ s.nom }}{% if s.acces == 'prive' %}<svg class="espace-cadenas" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="privé"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{% endif %}</strong>
-              {% if s.dernier %}<small><b>{{ s.dernier.nom }}</b> · {{ s.dernier.texte }}</small>
-              {% else %}<small>{{ s.description ?: 'Pas encore de message.' }}</small>{% endif %}
+              <strong><span class="salon-nom-court" title="{{ s.nom }}">{{ s.nom }}</span>{% if s.acces == 'prive' %}<svg class="espace-cadenas" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" role="img" aria-label="privé"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{% endif %}</strong>
             </span>
-            {% if s.nonlus %}<b class="espace-nonlus">{{ s.nonlus > 99 ? '99+' : s.nonlus }}<span class="visually-hidden"> {{ s.nonlus == 1 ? 'message non lu' : 'messages non lus' }}</span></b>{% else %}{{ chevron }}{% endif %}
+            {% if s.nonlus %}<span class="espace-nonlus"><span class="visually-hidden">Activité non lue</span></span>{% endif %}
           </a>
         {% endfor %}
       </div>

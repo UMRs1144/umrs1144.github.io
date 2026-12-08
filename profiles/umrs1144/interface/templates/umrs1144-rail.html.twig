@@ -9,14 +9,16 @@
   <span class="rail-filet" aria-hidden="true"></span>
   <div class="rail-salons">
     {% for s in salons %}
-      <a class="rail-bouton rail-salon{{ s.id ~ '' == actif ? ' actif' }}" href="{{ s.url }}" data-rail="{{ s.id }}"
-         style="--teinte: {{ s.couleur }}" aria-label="{{ s.nom }}{{ s.nonlus ? ', ' ~ s.nonlus ~ ' non lus' }}">
+      <a class="rail-bouton rail-salon{{ s.id ~ '' == actif ? ' actif' }}" href="{{ s.url }}" data-rail="{{ s.id }}" data-nom-salon="{{ s.nom }}"
+         style="--teinte: {{ s.couleur }}" aria-label="{{ s.nom }}{{ s.nonlus ? ', activité non lue' }}">
         {% if s.logo %}
           <span class="rail-icone salon-marque" aria-hidden="true"><img src="{{ s.logo }}" alt="" width="48" height="48"></span>
+        {% elseif s.pictogramme %}
+          <span class="rail-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ s.pictogramme }}"></use></svg></span>
         {% else %}
-          <span class="rail-icone{{ s.icone ? ' rail-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+          <span class="rail-icone" aria-hidden="true">{{ s.initiales }}</span>
         {% endif %}
-        {% if s.nonlus %}<b class="rail-pastille" aria-hidden="true">{{ s.nonlus > 99 ? '99+' : s.nonlus }}</b>{% endif %}
+        {% if s.nonlus %}<span class="rail-pastille" aria-hidden="true"></span>{% endif %}
       </a>
     {% endfor %}
     <button type="button" class="rail-bouton rail-ajout" data-ouvrir="creer" aria-label="Créer un salon">
@@ -56,8 +58,8 @@
     <label class="salons-champ">Nom du salon<input name="nom" maxlength="60" required placeholder="Journal club neuro"></label>
     <label class="salons-champ"><span>Description <small>(facultative)</small></span><input name="description" maxlength="200" placeholder="Ce qu’on y partage"></label>
     <fieldset class="salons-choix"><legend>Icône</legend>
-      <label><input type="radio" name="icone" value="" checked><span class="salons-pastille-initiales">Aa</span></label>
-      {% for i in icones %}<label><input type="radio" name="icone" value="{{ i }}"><span>{{ i }}</span></label>{% endfor %}
+      <label><input type="radio" name="icone" aria-label="Initiales du salon" value="" checked><span class="salons-pastille-initiales">Aa</span></label>
+      {% for valeur, dessin in icones %}<label title="{{ dessin.nom }}"><input type="radio" name="icone" aria-label="{{ dessin.nom }}" value="{{ valeur }}"><span><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ dessin.url }}"></use></svg></span></label>{% endfor %}
     </fieldset>
     <fieldset class="salons-choix salons-choix--teintes"><legend>Couleur</legend>
       {% for c in couleurs %}<label><input type="radio" name="couleur" value="{{ c }}"{{ loop.first ? ' checked' }}><span style="--teinte: {{ c }}" aria-label="{{ c }}"></span></label>{% endfor %}

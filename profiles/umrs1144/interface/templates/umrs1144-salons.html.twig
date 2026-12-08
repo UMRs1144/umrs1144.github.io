@@ -11,8 +11,10 @@
     <header class="salons-entete">
       {% if salon.logo %}
         <span class="salons-icone salon-marque" aria-hidden="true"><img src="{{ salon.logo }}" alt="" width="48" height="48"></span>
+      {% elseif salon.pictogramme %}
+        <span class="salons-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ salon.pictogramme }}"></use></svg></span>
       {% else %}
-        <span class="salons-icone{{ salon.icone ? ' salons-icone--emoji' }}" aria-hidden="true">{{ salon.icone ?: salon.initiales }}</span>
+        <span class="salons-icone" aria-hidden="true">{{ salon.initiales }}</span>
       {% endif %}
       <div>
         <h1>{{ salon.nom }}</h1>
@@ -183,8 +185,8 @@
         <label class="salons-champ">Description<input name="description" maxlength="200" value="{{ salon.description }}"></label>
         <fieldset class="salons-choix"><legend>Icône</legend>
           {% if salon.logo and salon.acces != 'tous' %}<small>Le logo officiel s’affiche tant que ce salon porte le nom de l’équipe.</small>{% endif %}
-          <label><input type="radio" name="icone" value=""{{ not salon.icone ? ' checked' }}><span class="salons-pastille-initiales">Aa</span></label>
-          {% for i in icones %}<label><input type="radio" name="icone" value="{{ i }}"{{ salon.icone == i ? ' checked' }}><span>{{ i }}</span></label>{% endfor %}
+          <label><input type="radio" name="icone" aria-label="Initiales du salon" value=""{{ not salon.icone ? ' checked' }}><span class="salons-pastille-initiales">Aa</span></label>
+          {% for valeur, dessin in icones %}<label title="{{ dessin.nom }}"><input type="radio" name="icone" aria-label="{{ dessin.nom }}" value="{{ valeur }}"{{ salon.icone == valeur ? ' checked' }}><span><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ dessin.url }}"></use></svg></span></label>{% endfor %}
         </fieldset>
         <fieldset class="salons-choix salons-choix--teintes"><legend>Couleur</legend>
           {% for c in couleurs %}<label><input type="radio" name="couleur" value="{{ c }}"{{ salon.couleur == c ? ' checked' }}><span style="--teinte: {{ c }}" aria-label="{{ c }}"></span></label>{% endfor %}

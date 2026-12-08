@@ -203,14 +203,17 @@
   text-decoration: none;
 }
 .espace a.accueil-explorer:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Une même hauteur pour toutes les rangées, y compris la dernière. Elle suit
+   le plus grand contenu si le membre agrandit la taille de ses caractères. */
 .accueil-liste-salons {
   display: grid;
+  grid-auto-rows: 1fr;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .espace .accueil-liste-salons a.espace-salon {
-  min-height: 92px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 78px;
+  grid-template-columns: auto minmax(0, 1fr) 9px;
   gap: 12px;
   padding: 14px;
   border: 1px solid #603447;
@@ -225,31 +228,19 @@
   box-shadow: 0 5px 12px #42243324;
 }
 .accueil-liste-salons .espace-salon-corps strong {
+  display: flex;
+  align-items: baseline;
   font: 650 1rem/1.25 metropolis, Arial, sans-serif;
   letter-spacing: -.015em;
   overflow-wrap: anywhere;
 }
-.accueil-liste-salons .espace-salon-corps small {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  color: #ead8dd;
-  font: 400 .81rem/1.4 metropolis, Arial, sans-serif;
-}
-.accueil-liste-salons .espace-salon-corps small b { color: #fff3e7; }
-.accueil-liste-salons .espace-salon-corps .espace-cadenas,
-.accueil-liste-salons .accueil-chevron { color: #f0c6c9; }
-.accueil-liste-salons .espace-nonlus {
-  background: #ffd5a1;
-  color: #452535;
-  box-shadow: none;
-}
+.accueil-liste-salons .espace-cadenas { flex: none; }
+.accueil-liste-salons .espace-salon-corps .espace-cadenas { color: #f0c6c9; }
 .accueil-chevron { color: #826e77; flex: none; }
 .espace .accueil-unite .accueil-creer { min-height: 44px; }
 .accueil-liste-outils {
   display: grid;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 10px;
 }
@@ -291,7 +282,7 @@
     padding: 12px;
   }
   .accueil-liste-salons .espace-salon-corps { grid-column: 1 / -1; grid-row: 2; }
-  .accueil-liste-salons .espace-nonlus, .accueil-liste-salons .accueil-chevron { grid-area: 1 / 2; }
+  .accueil-liste-salons .espace-nonlus { grid-area: 1 / 2; }
 }
 @media (max-width: 600px) {
   .accueil-banniere {

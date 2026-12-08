@@ -1,13 +1,45 @@
-/* Les trois marques utilisent leurs tracés et leurs couleurs institutionnelles. */
+/* Les pictogrammes du salon et de sa palette proviennent de la même planche vectorielle. */
+.salon-picto {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.salon-iconographie { color: #fff0da; }
+.rail-icone.salon-iconographie { display: grid; place-items: center; }
+.salons-choix .salon-picto { width: 21px; height: 21px; color: #71324b; }
+
+/* Supports communs aux pictogrammes, initiales et signatures. La couleur
+   choisie pour le salon nuance le bordeaux qui les relie à la carte. */
+.espace .salons-icone,
+.espace .rail-salon {
+  --surface-icone: linear-gradient(150deg,
+    color-mix(in srgb, var(--teinte, #8a1538) 24%, #633449),
+    #3d2030);
+  --filet-icone: inset 0 0 0 1px #eacbc545, inset 0 1px 0 #fff5e811;
+  background: var(--surface-icone);
+  box-shadow: var(--filet-icone);
+  color: #fff1df;
+}
+.espace .salons-icone { border-radius: 13px; }
+.espace .rail-salon:is(:hover, :focus-visible, .actif) {
+  background: linear-gradient(150deg, #784058, #522639);
+  box-shadow: inset 0 0 0 1px #dfb6ad;
+}
 .espace .salons-icone.salon-marque,
 .espace .rail-icone.salon-marque {
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   overflow: hidden;
-  padding: 3px;
+  padding: 5px;
   box-sizing: border-box;
-  background: #fff;
 }
 .rail-icone.salon-marque {
   width: 100%;
@@ -23,40 +55,39 @@
   object-fit: contain;
 }
 
-/* Le cerveau bicolore conserve un support sombre sur le rail et dans les cartes. */
-.espace .salon-marque:has(img[src$="/unite.svg"]) {
-  padding: 5px;
-  background: #692640;
-  box-shadow: inset 0 0 0 1px #ffffff32;
+/* Les vignettes utilisent les contours de la signature originale sur un fond
+   continu. Le blanc du fichier source devient transparent par superposition. */
+:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque:has(img[src*="/equipe-"]) {
+  background: var(--surface-icone);
+  box-shadow: var(--filet-icone);
 }
-
-/* Dans les vignettes, isoler la signature MDOT et le symbole Transand.
-   Les cadrages suivent les tracés d'origine ; l'en-tête conserve le logo entier. */
-:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-2-logo.webp"],
-:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-5-logo.png"] {
+:is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src*="/equipe-"] {
   position: absolute;
   top: 50%;
   left: 50%;
   height: auto;
   max-width: none;
+  filter: grayscale(1) invert(1) sepia(.24) brightness(1.18);
+  mix-blend-mode: screen;
 }
 :is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-2-logo.webp"] {
-  width: 250%;
+  width: 246%;
   transform: translate(-52.5%, -75%);
   clip-path: inset(70.8% 31.6% 21.2% 36.8%);
 }
 :is(.rail-salon, .espace-salon, .salons-carte) .salon-marque img[src$="/equipe-5-logo.png"] {
-  width: 116%;
+  width: 89%;
   transform: translate(-72.2%, -50%);
   clip-path: inset(0 0 0 46.5%);
 }
 
-
-/* L'en-tête offre assez d'espace pour présenter le sceau et le mot-symbole complets. */
+/* Dans le salon ouvert, les marques sont entières et dans leurs couleurs. */
 .salons-entete .salons-icone.salon-marque:has(img[src*="/equipe-"]) {
   width: 68px;
   height: 68px;
+  background: #fffaf4;
 }
+.salons-entete .salon-marque img[src*="/equipe-"] { mix-blend-mode: multiply; }
 @media (max-width: 760px) {
   .salons-entete .salons-icone.salon-marque:has(img[src*="/equipe-"]) {
     width: 60px;

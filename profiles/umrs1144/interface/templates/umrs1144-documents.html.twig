@@ -1,0 +1,35 @@
+{{ attach_library('umrs1144/documents') }}
+<div class="doc-bibliotheque">
+  <div class="doc-outils">
+    <form method="get" action="{{ path('umrs1144.documents') }}" role="search">
+      <label for="doc-q">Rechercher un document</label>
+      <div class="doc-saisie">
+        <input id="doc-q" name="q" type="search" maxlength="100" placeholder="Titre, fichier ou mot-clé" value="{{ recherche }}">
+        <button type="submit">Rechercher</button>
+      </div>
+    </form>
+    {% if partage %}<a class="doc-ajouter" href="{{ path('node.add', {node_type: 'document'}) }}"><span aria-hidden="true">＋</span> Partager un document</a>{% endif %}
+  </div>
+  <div class="doc-bilan">
+    <p>{{ nombre }} document{{ nombre > 1 ? 's' }}{% if recherche %} pour « {{ recherche }} »{% endif %}</p>
+    {% if recherche %}<a href="{{ path('umrs1144.documents') }}">Effacer la recherche</a>{% endif %}
+  </div>
+  {% for categorie, documents in groupes %}
+    <section class="doc-categorie" aria-labelledby="doc-cat-{{ loop.index }}">
+      <h2 id="doc-cat-{{ loop.index }}">{{ categorie }}</h2>
+      <ul class="doc-grille">
+        {% for doc in documents %}
+          <li class="doc-carte">
+            <span class="doc-public{{ doc.restreint ? ' doc-public--restreint' }}">{{ doc.restreint ? 'Accès restreint' : 'Toute l’unité' }}</span>
+            <h3><a href="{{ doc.url }}">{{ doc.titre }}</a></h3>
+            {% if doc.description %}<p>{{ doc.description }}</p>{% endif %}
+            <ul class="doc-fichiers">{% for f in doc.fichiers %}<li><a href="{{ f.url }}"><span aria-hidden="true">↓</span> {{ f.nom }}</a></li>{% endfor %}</ul>
+            <footer><small>Mis à jour le {{ doc.date }}</small>{% if doc.modifier %}<a href="{{ doc.modifier }}">Modifier le partage<span class="visually-hidden"> de {{ doc.titre }}</span></a>{% endif %}</footer>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% else %}
+    <p class="doc-vide">{{ recherche ? 'Aucun document ne correspond à cette recherche. Essayez un autre mot-clé.' : 'Les documents partagés avec vous ou avec toute l’unité apparaîtront ici.' }}</p>
+  {% endfor %}
+</div>
