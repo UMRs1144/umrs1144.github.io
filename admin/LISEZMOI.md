@@ -1,6 +1,6 @@
 # Administration du site de l'UMR-S 1144
 
-Interface : **https://umrs1144.github.io/admin/**
+Interface : **https://umrs1144.fr/admin/**
 Elle permet de gérer, sans toucher au code, les **membres**, le **contenu des équipes**,
 les **actualités** (qui alimentent aussi les événements et les offres) et la **page Intranet**.
 
