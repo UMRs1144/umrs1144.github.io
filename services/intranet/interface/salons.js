@@ -471,15 +471,30 @@
         if (window.matchMedia('(hover: hover)').matches) bulles(rail);
       }
 
-      // Petits écrans : afficher ou masquer la colonne des canaux.
-      for (const bouton of once('umrs-basculer', '[data-basculer]', context)) {
-        const salons = bouton.closest('.salons');
-        bouton.addEventListener('click', (e) => {
-          e.stopPropagation();
-          salons.classList.toggle('canaux-ouverts');
+      // Déplacer le focus avec le tiroir : les canaux précèdent le bouton dans le DOM.
+      for (const salons of once('umrs-tiroir', '.salons', context)) {
+        const ouvrir = salons.querySelector('.salons-menu');
+        const fermer = salons.querySelector('.salons-fermer-canaux');
+        const afficher = (visible) => {
+          salons.classList.toggle('canaux-ouverts', visible);
+          ouvrir.setAttribute('aria-expanded', String(visible));
+        };
+        ouvrir.addEventListener('click', (event) => {
+          event.stopPropagation();
+          afficher(true);
+          fermer.focus();
         });
-        // Toucher la page à côté du tiroir le referme.
-        salons.querySelector('.salons-scene').addEventListener('click', () => salons.classList.remove('canaux-ouverts'));
+        const revenir = () => {
+          afficher(false);
+          ouvrir.focus();
+        };
+        fermer.addEventListener('click', revenir);
+        salons.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && salons.classList.contains('canaux-ouverts') && !salons.querySelector('dialog[open]')) {
+            revenir();
+          }
+        });
+        salons.querySelector('.salons-scene').addEventListener('click', () => afficher(false));
       }
 
       // Un salon privé vient d'être créé : proposer aussitôt d'inviter.

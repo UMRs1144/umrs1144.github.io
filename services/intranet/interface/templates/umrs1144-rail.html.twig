@@ -3,15 +3,19 @@
   accueil, salons avec leurs messages non lus, création et exploration, outils de l'unité, compte.
 #}
 <nav class="rail" aria-label="Salons et outils">
-  <a class="rail-bouton rail-accueil{{ actif == 'accueil' ? ' actif' }}" href="{{ path('umrs1144.accueil') }}" aria-label="Accueil de l’intranet">
-    <img src="{{ logo }}" alt="" width="40" height="36">
+  <a class="rail-bouton rail-accueil{{ actif == 'accueil' ? ' actif' }}" href="{{ path('umrs1144.accueil') }}" aria-label="Accueil de l’intranet"{% if actif == 'accueil' %} aria-current="page"{% endif %}>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 10.5 8.3-7a1.8 1.8 0 0 1 2.4 0l8.3 7M5 9v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></svg>
   </a>
   <span class="rail-filet" aria-hidden="true"></span>
   <div class="rail-salons">
     {% for s in salons %}
       <a class="rail-bouton rail-salon{{ s.id ~ '' == actif ? ' actif' }}" href="{{ s.url }}" data-rail="{{ s.id }}"
          style="--teinte: {{ s.couleur }}" aria-label="{{ s.nom }}{{ s.nonlus ? ', ' ~ s.nonlus ~ ' non lus' }}">
-        <span class="rail-icone{{ s.icone ? ' rail-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+        {% if s.logo %}
+          <span class="rail-icone salon-marque" aria-hidden="true"><img src="{{ s.logo }}" alt="" width="48" height="48"></span>
+        {% else %}
+          <span class="rail-icone{{ s.icone ? ' rail-icone--emoji' }}" aria-hidden="true">{{ s.icone ?: s.initiales }}</span>
+        {% endif %}
         {% if s.nonlus %}<b class="rail-pastille" aria-hidden="true">{{ s.nonlus > 99 ? '99+' : s.nonlus }}</b>{% endif %}
       </a>
     {% endfor %}
@@ -24,20 +28,20 @@
   </div>
   <span class="rail-filet" aria-hidden="true"></span>
   <a class="rail-bouton rail-outil{{ actif == 'documents' ? ' actif' }}" href="{{ path('umrs1144.documents') }}" aria-label="Documents partagés">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5h6l2 2h10v12H3z M3 10h18"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v1M3 8v10a2 2 0 0 0 2 2h13a2 2 0 0 0 2-1.6l1.4-7.2a1 1 0 0 0-1-1.2H8l-2 2H3"/></svg>
   </a>
   <a class="rail-bouton rail-outil{{ actif == 'demandes' ? ' actif' }}" href="{{ path('umrs1144.demandes') }}" aria-label="Faire une demande">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h5"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5m-7 4v5m-2.5-2.5h5"/></svg>
   </a>
   <a class="rail-bouton rail-outil" href="https://umr1144.mygrr.net/" aria-label="Réservations (GRR)" target="_blank" rel="noopener">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3"/></svg>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m3 0h2m-7 3h2"/></svg>
   </a>
   <div class="rail-bas">
     <a class="rail-bouton rail-moi{{ actif == 'compte' ? ' actif' }}" href="{{ path('user.page') }}" style="--teinte: {{ moi.couleur }}" aria-label="Mon compte : {{ moi.nom }}">
       <span aria-hidden="true">{{ moi.initiales }}</span>
     </a>
     <a class="rail-bouton rail-outil" href="{{ path('user.logout') }}" aria-label="Se déconnecter">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m5-12 4 4-4 4m-6-4h10"/></svg>
     </a>
   </div>
 </nav>
