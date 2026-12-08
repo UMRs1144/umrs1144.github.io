@@ -257,7 +257,7 @@ figure.fig figcaption { font-size: .86rem; color: var(--muted); margin-top: .55r
 .fig-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 
 /* Infos et contact */
-.info-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.info-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .info { display: flex; gap: .9rem; align-items: flex-start; }
 .info .ico { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .info h2, .info h3 { margin: 0 0 .2rem; font-size: 1rem; letter-spacing: normal; }
@@ -297,7 +297,7 @@ figure.fig figcaption { font-size: .86rem; color: var(--muted); margin-top: .55r
   .platform-collaborations .fig { width: min(100%, 20rem); margin: 0 auto; }
   .aside-card { position: static; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid-3, .info-strip { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   article.news { grid-template-columns: 1fr; }
   article.news figure { max-width: 420px; }
