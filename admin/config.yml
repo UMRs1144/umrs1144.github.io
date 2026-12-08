@@ -278,6 +278,24 @@ collections:
       - { name: alt, label: "Description de l'image (accessibilité)", widget: string, required: false }
       - { name: resume, label: "Résumé (carte de l'accueil)", widget: text, required: false, hint: "Sinon, le début du texte est utilisé." }
       - { name: evenement, label: "Événement (colloque, séminaire…)", widget: boolean, default: false, required: false }
+      - { name: heure, label: "Heure de Paris", widget: string, required: false, pattern: ['^([01][0-9]|2[0-3]):[0-5][0-9]$', 'Saisir une heure au format HH:MM.'] }
+      - { name: lieu, label: "Lieu de l’événement", widget: string, required: false }
+      - name: recurrence
+        label: Répétition de l’événement
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Pour une série, cocher Événement. La date de l’actualité est celle de la première séance."
+        fields:
+          - name: frequence
+            label: Fréquence
+            widget: select
+            required: false
+            options:
+              - { label: Chaque semaine, value: hebdomadaire }
+              - { label: Toutes les deux semaines, value: quinzaine }
+              - { label: Chaque mois, value: mensuelle }
+          - { name: fin, label: "Répéter jusqu’au (inclus)", widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false, default: "" }
       - { name: corps, label: Texte, widget: markdown }
 
   # ------------------------------------------------------------------ Intranet
