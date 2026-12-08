@@ -42,7 +42,7 @@ le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
 | **Actualités** | Page Actualités et les trois cartes de l'accueil. Case *Événement* : la page Colloques et séminaires. Catégorie *Annonce* : la page Rejoindre l'unité. |
 | **Intranet** | Lien vers l'espace de dépôt de documents (Fichiers, La Suite numérique) et raccourcis de la page Intranet. |
 
-**Généalogie académique.** La petite branche près de « Profil ORCID » ouvre les lignées du membre. Les chiffres romains indiquent la génération de chaque encadrant. Échap ou la croix referment la vue.
+**Généalogie académique.** La petite branche près de « Profil ORCID » ouvre les lignées du membre. Le dessin porte tous les noms. Sélectionner un nom ou un rameau souligne son chemin depuis le tronc et donne accès à sa source. La loupe agrandit les arbres denses et un index présente aussi les liens sous forme de liste. Échap ou la croix referment la vue.
 
 La publication recherche les membres de l’annuaire dans AcademicTree par ORCID ou par nom et affiliation, puis remonte chaque branche sur quatre générations quand la source les documente. Les générations plus anciennes déjà vérifiées sont conservées sur les branches confirmées. Un lien personnel validé peut aussi être renseigné dans le champ « Arbre Neurotree » de la fiche. [Relevé des profils vérifiés](../content/academic-tree-verifie.json)
 

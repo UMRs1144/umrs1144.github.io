@@ -5,6 +5,8 @@ import unicodedata
 from datetime import date
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from academic_tree_drawing import botanical_plate
+
 
 def normalized_name(value):
     return "".join(c for c in unicodedata.normalize("NFKD", value).casefold() if c.isalpha())
@@ -44,15 +46,16 @@ def ancestry_depth(people):
     return max((1 + ancestry_depth(p.get("mentors", [])) for p in people), default=0)
 
 
+def person_url(person, area, host):
+    return person.get("source") or tree_url(area, person["pid"], host)
+
+
 def lineage_list(people, area, host, level=1):
     if not people:
         return ""
     items = []
     for person in people:
-        if person.get("source"):
-            url = person["source"]
-        else:
-            url = tree_url(area, person["pid"], host)
+        url = person_url(person, area, host)
         notes = (person.get("training") or TRAINING.get(person.get("type")), person.get("institution"), person.get("year"))
         note = " · ".join(html.escape(v) for v in notes if v)
         number = ("I", "II", "III", "IV", "V", "VI")[level - 1] if level <= 6 else str(level)
@@ -94,7 +97,9 @@ def member_tree(member, profile, host, groups, attribution, doctoral=False):
         title = "Lignées doctorales" if doctoral else "Lignées d’encadrement"
         count = "1 génération" if depth == 1 else f"{depth} générations"
         parts.append(f'<section class="nt-atlas"><div class="nt-caption"><h3>{title}</h3><span>{count}</span></div>'
-                     + lineage_list(mentors, area, host) + "</section>")
+                     + botanical_plate(member, mentors, lambda p: person_url(p, area, host))
+                     + '<details class="nt-index"><summary>Lire les noms par lignée</summary>'
+                     + lineage_list(mentors, area, host) + "</details></section>")
     for kind, title in GROUPS[1:]:
         items = [f'<li><a href="{tree_url(area, p["pid"], host)}">{html.escape(p["name"])}</a></li>'
                  for p in groups.get(kind, [])]
