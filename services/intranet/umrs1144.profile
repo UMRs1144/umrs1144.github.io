@@ -5,6 +5,8 @@
  * Intranet de l'UMR-S 1144.
  */
 
+use Drupal\umrs1144\Connexion;
+
 /**
  * L'identifiant de connexion est l'adresse électronique ; on affiche le nom de la personne.
  */
@@ -29,9 +31,24 @@ function umrs1144_form_user_login_form_alter(&$form) {
     '#url' => \Drupal\Core\Url::fromRoute('user.pass'),
     '#weight' => 20,
   ];
-  $form['duree'] = ['#markup' => '<p class="espace-session">Votre connexion reste active pendant 30 jours sur cet appareil.</p>', '#weight' => 21];
+  $form['rester_connecte'] = [
+    '#type' => 'checkbox',
+    '#title' => 'Rester connecté sur cet appareil',
+    '#description' => 'Pendant 90 jours. À réserver à votre appareil personnel.',
+    '#default_value' => 0,
+    '#weight' => 5,
+  ];
   $form['name']['#title'] = 'Adresse électronique professionnelle';
   $form['name']['#description'] = 'Les comptes sont créés par l’unité. Première connexion : utilisez le lien reçu par courriel.';
+}
+
+/**
+ * Fixe l’échéance une seule fois, après une authentification réussie.
+ */
+function umrs1144_user_login($account) {
+  $request = \Drupal::request();
+  $duree = Connexion::memorisee($request) ? Connexion::DUREE : Connexion::DUREE_ORDINAIRE;
+  $request->getSession()->set(Connexion::ECHEANCE, \Drupal::time()->getRequestTime() + $duree);
 }
 
 /**

@@ -17,7 +17,7 @@ cp "$source/umrs1144.info.yml" "$source/umrs1144.install" "$source/umrs1144.prof
 cp "$source/umrs1144.links.yml" "$p/umrs1144.links.menu.yml"
 cp "$source/Accueil.php" "$source/Salons.php" "$source/Equipe.php" "$p/src/Controller/"
 cp "$source/ImportMembres.php" "$source/ResponsablesEquipes.php" "$source/DelegationEquipe.php" "$p/src/Form/"
-cp "$source/Umrs1144ServiceProvider.php" "$source/Depot.php" "$source/ConflitException.php" "$p/src/"
+cp "$source/Umrs1144ServiceProvider.php" "$source/Connexion.php" "$source/Depot.php" "$source/ConflitException.php" "$p/src/"
 cp "$source/umrs1144.libraries.yml" "$p/"
 cp -R "$source/interface" "$p/"
 cp "$source/../../assets/css/fil-actualites.css" "$p/interface/actualites-unite.css"

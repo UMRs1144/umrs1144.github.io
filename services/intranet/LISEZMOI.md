@@ -147,4 +147,4 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
   les administrateurs y publient. `umrs1144_update_11007` ajoute la colonne `canal` de `umrs1144_message`, sans toucher
   aux messages existants.
 - `construire.sh` reconstruit entièrement `profiles/umrs1144` : un fichier retiré ici disparaît aussi de la branche.
-- Une connexion dure 30 jours sur l'appareil. La déconnexion invalide immédiatement la session.
+- La case « Rester connecté sur cet appareil » mémorise la connexion pendant 90 jours à compter de l’identification. Par défaut, le cookie expire à la fermeture du navigateur. Le bouton « Se déconnecter » met immédiatement fin à la session.
