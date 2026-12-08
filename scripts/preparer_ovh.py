@@ -5,7 +5,7 @@
 
 DOSSIER contient une copie du site déjà construit (voir .github/workflows/ovh.yml).
 Le script remplace l'adresse github.io, adapte les mentions d'hébergement,
-retire les fichiers de travail et ajoute le fichier .htaccess.
+retire les fichiers de travail, installe le formulaire de candidature (PHP) et ajoute le fichier .htaccess.
 """
 import shutil
 import sys
@@ -25,6 +25,15 @@ TEXTES = {
         "Website hosted in France by OVHcloud.",
     "GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (service GitHub Pages).":
         "OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (téléphone : 1007).",
+    # Le formulaire de candidature est traité sur umrs1144.fr (services/candidatures/candidature.php).
+    "https://umrs1144-candidatures.nnjiva.workers.dev/": "/api/candidature.php",
+    "Ce site ne comporte ni formulaire, ni outil de mesure d'audience, ni publicité, et ne dépose aucun cookie.":
+        "Le formulaire de candidature transmet par courriel votre nom, votre adresse, votre message et vos deux PDF "
+        "à l'équipe choisie ou au secrétariat de l'unité. Le site n'en conserve pas de copie ; il garde temporairement "
+        "une empreinte technique de l'adresse IP et de l'envoi pour éviter les abus et les doublons. Pour toute question "
+        "sur ces données ou pour demander leur suppression : "
+        "<a href=\"mailto:contact@umrs1144.fr\">contact@umrs1144.fr</a>. "
+        "Le site n'utilise ni outil de mesure d'audience ni publicité, et ne dépose aucun cookie.",
 }
 
 HTACCESS = """\
@@ -73,6 +82,9 @@ def main():
     racine = Path(sys.argv[1])
     if not (racine / "index.html").is_file():
         sys.exit(f"{racine} ne contient pas le site (index.html absent).")
+    # Avant de retirer services/ : seul le traitement PHP des candidatures est mis en ligne.
+    (racine / "api").mkdir(exist_ok=True)
+    shutil.copyfile(racine / "services/candidatures/candidature.php", racine / "api/candidature.php")
     for nom in A_RETIRER:
         chemin = racine / nom
         if chemin.is_dir():
