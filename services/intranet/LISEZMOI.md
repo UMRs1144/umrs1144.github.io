@@ -43,7 +43,7 @@ Les demandes sont aussi envoyées à secretariat@umrs1144.fr et sont effacées d
 
 Le bandeau reprend les événements de l’agenda public (`assets/js/agenda-data.js`). Pour annoncer une soutenance, renseigner son horaire et reprendre le libellé « Soutenance de Prénom Nom ». Après la soutenance, enregistrer la confirmation dans `content/soutenances-confirmees.json`, ou attendre que la notice de theses.fr indique « soutenue ». Les félicitations s’affichent jusqu’au septième jour inclus après la soutenance.
 
-Les articles de la rubrique *Actualités* du site public alimentent aussi le bandeau. Pour annoncer un prix obtenu, choisir la catégorie *Prix et distinctions*, nommer la personne ou l’équipe lauréate et la récompense, puis citer l’annonce de l’organisme dans l’article. Utiliser la date de publication de l’annonce. Pour une distinction dont la source se trouve uniquement sur un site externe, ajouter une entrée dans `services/intranet/distinctions.json` avec la date de publication, le titre, un court texte et le lien HTTPS vers l’annonce. Saisir chaque distinction dans une seule de ces deux sources.
+Le bandeau présente les articles et distinctions publiés pendant le mois en cours, selon la date à Paris. Les mois précédents restent consultables dans le calendrier. Pour annoncer un prix obtenu, choisir la catégorie *Prix et distinctions*, nommer la personne ou l’équipe lauréate et la récompense, puis citer l’annonce de l’organisme dans l’article. Utiliser la date de publication de l’annonce. Pour une distinction dont la source se trouve uniquement sur un site externe, ajouter une entrée dans `services/intranet/distinctions.json` avec la date de publication, le titre, un court texte et le lien HTTPS vers l’annonce. Saisir chaque distinction dans une seule de ces deux sources.
 
 La construction de l’intranet régénère automatiquement `profiles/umrs1144/interface/fil-actualites.json`. Pour vérifier le contenu avant publication, exécuter `php services/intranet/construire-actualites.php fil-actualites.json` depuis la racine du dépôt.
 
@@ -121,6 +121,8 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.
 - Le dépôt est public : aucun mot de passe, aucune donnée personnelle, aucun document interne.
+
+Le bouton « Mode sombre » sous l’accueil dans la barre latérale change l’apparence de toutes les pages de l’intranet. Le site suit le thème de l’appareil au premier affichage et mémorise ensuite le choix dans le navigateur.
 
 ## En cas de croix rouge
 

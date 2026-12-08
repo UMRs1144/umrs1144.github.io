@@ -6,7 +6,6 @@
   const ZONE = 'Europe/Paris';
   const JOUR = 86400000;
   const JOURS_FELICITATIONS = 7;
-  const JOURS_PUBLICATION = 90;
   const paris = new Intl.DateTimeFormat('sv-SE', {timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit'});
   const heure = new Intl.DateTimeFormat('fr-FR', {timeZone: ZONE, hour: '2-digit', minute: '2-digit'});
   const site = 'https://umrs1144.fr/';
@@ -105,7 +104,7 @@
     }
     vieUnite.sort((a, b) => a.jour.localeCompare(b.jour));
 
-    const depuis = decalerJour(jour, -JOURS_PUBLICATION);
+    const moisCourant = jour.slice(0, 7);
     for (const publication of donnees.actualites) {
       const distinction = publication.type === 'prix';
       const item = {
@@ -126,8 +125,7 @@
       }
       if (publication.date > jour) continue;
       calendrier.push(item);
-      if (distinction) prix.push(item);
-      else if (publication.date >= depuis) articles.push(item);
+      if (publication.date.startsWith(moisCourant)) (distinction ? prix : articles).push(item);
     }
 
     const parRecence = (a, b) => b.jour.localeCompare(a.jour);
@@ -135,8 +133,7 @@
     const parJourEtHeure = (a, b) => a.jour.localeCompare(b.jour) || (a.horaire || 0) - (b.horaire || 0);
     rendezVous.sort(parJourEtHeure);
     felicitations.sort(parRecence);
-    // La dernière distinction reste consultable, sa date complète accompagne le titre.
-    const distinctions = prix.sort(parRecence).filter((item, index) => !index || item.jour >= depuis).slice(0, 3);
+    const distinctions = prix.sort(parRecence).slice(0, 3);
     const fil = alterner([vieUnite, annonces, felicitations, distinctions, rendezVous, articles.sort(parRecence).slice(0, 3)]);
     calendrier.sort(parJourEtHeure);
     return {jour, revision, fil, calendrier};

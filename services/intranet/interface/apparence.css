@@ -1,0 +1,76 @@
+.apparence-bouton {
+  cursor: pointer; min-height: 44px; padding: .4rem .8rem; border: 1px solid #bd8c9f;
+  border-radius: .65rem; background: #482132; color: #fff3f7; font: 600 .9rem/1.2 metropolis, sans-serif;
+}
+.espace .rail .apparence-bouton { font: 1.4rem/1 sans-serif; }
+.apparence-bouton[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #efb6c8; }
+
+html[data-apparence="sombre"] { background: #1c151b; color-scheme: dark; }
+[data-apparence="sombre"] .espace {
+  --papier: #1c151b; --creme: #211a20; --surface: #30242d; --relief: #45303c;
+  --encre: #f7edf0; --secondaire: #d3bec8; --accent: #ffb3cb; --filet: #604753;
+  --color-text-neutral-loud: var(--encre); --color-text-primary-medium: var(--encre);
+  --color-text-neutral-medium: var(--secondaire);
+}
+[data-apparence="sombre"] .espace :is(
+  .espace-entree, .espace-carte, .espace-recherche, .espace-demandes a, .umrs1144-discussion,
+  .doc-carte, .annuaire-carte, .tutoriels details, .tutoriels-equipe, .fieldset, table,
+  .salons-canaux, .salons-barre, .salons-membres, .salons-saisie, .salons-lecture,
+  .salons-outils, .salons-dialogue, .salons-candidats, .salons-annuaire li, .salons-emojis,
+  .salons-sujet, .salons-message--sujet, .salons-message:hover, .salons-message:focus-within,
+  .salons-fichier-carte, .salons-fichier, .salons-reaction, .salons-acces label, .salons-piece,
+  .espace-salon, .eq-barre, .eq-carte, .eq-axe, .eq-membre, .eq-actu, .eq-diapo,
+  .eq-dialogue, .eq-pastilles, .eq-resume, .eq-erreur, .eq-apercu, .eq-vide
+) { background: var(--surface); color: var(--encre); border-color: var(--filet); }
+[data-apparence="sombre"] .espace :is(
+  .form-element, .doc-saisie input, .salons-dialogue input:not([type="checkbox"]):not([type="radio"]),
+  .salons-dialogue textarea, .salons-dialogue select, .eq-champ input, .eq-champ select,
+  .eq-champ textarea, .eq-recherche, .partage-filtre
+) { background-color: var(--papier); color: var(--encre); border-color: var(--filet); }
+[data-apparence="sombre"] .espace :is(
+  .salons-bouton:not(.salons-bouton--plein), .salons-menu, .salons-retour, .salons-emoji-bouton,
+  .salons-emojis-onglets, .salons-emojis-grille h4, .salons-joindre, .salons-compteur,
+  .salons-membres em, .salons-annuaire em, .salons-reaction.moi, .salons-liens a.actif,
+  .salons-liens a:hover, .eq-bouton:not(.eq-bouton--plein), .eq-onglets, .eq-onglets button.actif,
+  .eq-filtre, .eq-md button, .eq-depot, th, tbody tr:hover td
+) { background-color: var(--relief); color: var(--encre); border-color: var(--filet); }
+[data-apparence="sombre"] .espace :is(.salons-liens a, .salons-corps header strong) { color: var(--encre); }
+[data-apparence="sombre"] .espace .button:not(.button--primary) { background: var(--relief); color: var(--accent); }
+[data-apparence="sombre"] .espace .button--primary { color: #fff; background: #76203e; }
+[data-apparence="sombre"] .espace :focus-visible { outline-color: #ffc891; }
+
+@media screen and (max-width: 620px) {
+  html:has(.espace) { font-size: 93.75%; }
+  .espace { font-size: 1rem; line-height: 1.45; }
+  .espace.espace--membre { background: linear-gradient(90deg, var(--nuit) 3.25rem, var(--creme) 3.25rem); }
+  .espace .rail { width: 3.25rem; gap: 4px; padding-block: 6px; }
+  .espace .rail-bouton { width: 2.45rem; height: 2.45rem; border-radius: .75rem; }
+  .espace .rail-bouton svg { width: 1.3rem; height: 1.3rem; }
+  .espace .rail-icone img { max-width: 100%; max-height: 100%; }
+  .espace .espace-main { padding-block: 1rem; }
+  .espace .espace-main .block-system-main-block h2 { font-size: 1.35rem; margin-block: 1.15rem .6rem; }
+  .espace .espace-main .actu-unite .actu-entete h2 { font: 650 .85rem/1.35 metropolis, sans-serif; margin: 0; }
+  .espace :is(.button, .salons-bouton, .eq-bouton, .doc-ajouter, .doc-outils button) {
+    font-size: .88rem; padding: .4rem .7rem; min-height: 2.45rem; height: auto;
+  }
+  .espace .espace-demandes a, .espace .espace-recherche { padding: .85rem; }
+  .espace .espace-demandes strong { font-size: 1.18rem; }
+  .espace .tutoriels { gap: .9rem; }
+  .espace .tutoriels details { padding-inline: .75rem; margin-bottom: .45rem; }
+  .espace .tutoriels summary { font-size: .95rem; padding-block: .62rem; }
+  .espace .tutoriels-equipe { padding: .85rem; }
+  .espace .tutoriels-equipe h2, .espace .tutoriels .espace-section { margin-top: 0; }
+  .espace :is(.form-element, .salons-saisie textarea, .doc-saisie input, .eq-champ input, .eq-champ textarea) {
+    font-size: max(16px, 1rem);
+  }
+  .espace .page-title { font-size: 1.7rem; margin-bottom: 1rem; }
+  .espace .espace-main .block-system-main-block .accueil-banniere h2 { font-size: 1.75rem; }
+  .espace .espace-main .block-system-main-block .accueil-intertitre h2 { font-size: 1.22rem; }
+  .espace .accueil-banniere .espace-cta, .espace .accueil-libelle strong { font-size: .88rem; }
+  .espace .actu-unite .actu-edition h3 { font-size: 1.15rem; line-height: 1.18; }
+  .espace .actu-edition p { font-size: .85rem; line-height: 1.4; }
+  .espace .actu-edition .actu-lieu { font-size: .78rem; }
+  .espace .actu-journal { gap: .5rem; padding: .8rem; }
+  .espace .salons-corps p { font-size: .9rem; }
+  .espace .salons-barre h2, .espace .doc-carte h3 { font-size: 1.12rem; }
+}

@@ -1,7 +1,11 @@
 espace:
+  header: true
+  js:
+    interface/apparence.js: {}
   css:
     theme:
       interface/espace.css: { weight: 50 }
+      interface/apparence.css: { weight: 58 }
 salons:
   css:
     theme:

@@ -47,19 +47,24 @@ test('Le prochain minuit tient compte des journées de 23 heures et de 25 heures
   assert.equal(nuit.jour, '2027-03-29');
 });
 
-test('La dernière distinction reste datée, les actualités futures restent inédites', () => {
+test('Seuls les articles et distinctions du mois de Paris figurent à la une', () => {
   const publications = [
     {type: 'prix', titre: 'Prix antérieur', date: '2024-10-02'},
     {type: 'prix', titre: 'Distinction institutionnelle', date: '2025-12-15'},
+    {type: 'prix', titre: 'Prix du mois', date: '2026-12-01'},
+    {type: 'actualite', titre: 'Article du mois précédent', date: '2026-11-30'},
     {type: 'prix', titre: 'Distinction future', date: '2026-12-09'},
     {type: 'actualite', titre: 'Financement annoncé', date: '2026-12-02'},
     {type: 'actualite', titre: 'Article ancien', date: '2025-12-16'},
   ];
   const bulletin = edition({...vide, actualites: publications}, '2026-12-08T18:00:00Z');
   assert.deepEqual(bulletin.fil.map(item => [item.type, item.jour]), [
-    ['Distinction', '2025-12-15'], ['Actualité', '2026-12-02'],
+    ['Distinction', '2026-12-01'], ['Actualité', '2026-12-02'],
   ]);
-  assert.equal(bulletin.calendrier.length, 4);
+  assert.equal(bulletin.calendrier.length, 6);
+  assert.ok(bulletin.calendrier.some(item => item.jour === '2025-12-15'));
+  const janvier = edition({...vide, actualites: publications}, '2026-12-31T23:00:00Z');
+  assert.equal(janvier.fil.length, 0);
   assert.ok(bulletin.calendrier.every(item => item.jour <= bulletin.jour));
 });
 
