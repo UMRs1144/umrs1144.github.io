@@ -2,6 +2,7 @@
 
 Resolve directory identities by verified URL, ORCID or unique name and affiliation.
 --cache-dir reuses checked export files. --previous-live restores the last published records.
+--restore-only stops there, without any network request (quick publication after a change).
 """
 import argparse
 import csv
@@ -190,7 +191,7 @@ def referenced_profiles(live, verified, directories, expected):
     return {slug: next(iter(pids)) for slug, pids in candidates.items() if len(pids) == 1}
 
 
-def refresh_recent_profiles(previous):
+def refresh_recent_profiles(previous, restore_only=False):
     path = ROOT / "assets/data/academic-tree-live.json"
     live = json.loads(path.read_text(encoding="utf-8"))
     if previous and previous.is_file() and previous.stat().st_size:
@@ -198,6 +199,10 @@ def refresh_recent_profiles(previous):
     verified = json.loads((ROOT / "content/academic-tree-verifie.json").read_text(encoding="utf-8"))
     directories = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "content/membres").glob("*.json")}
     live = {pid: entry for pid, entry in live.items() if entry.get("member_id") in directories}
+    if restore_only:
+        save_profiles(path, live)
+        print(f"AcademicTree : {len(live)} profils déjà publiés repris.")
+        return
     by_member = {entry["member_id"]: pid for pid, entry in live.items()}
     reported = json.loads((ROOT / "content/academic-tree-doctorats.json").read_text(encoding="utf-8"))
     expected = known_training_pairs(directories, reported)
@@ -255,6 +260,10 @@ def refresh_recent_profiles(previous):
             failures[operation] += 1
         except (ValueError, KeyError) as error:
             print(f"AcademicTree · {slug} : {error}")
+    save_profiles(path, live)
+
+
+def save_profiles(path, live):
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as out:
         json.dump(live, out, ensure_ascii=False, indent=2, sort_keys=True)
         out.write("\n")
@@ -299,7 +308,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--previous-live", type=Path)
+    parser.add_argument("--restore-only", action="store_true")
     args = parser.parse_args()
-    refresh_recent_profiles(args.previous_live)
-    with tempfile.TemporaryDirectory() as tmp:
-        refresh(args.cache_dir or Path(tmp))
+    refresh_recent_profiles(args.previous_live, args.restore_only)
+    if not args.restore_only:
+        with tempfile.TemporaryDirectory() as tmp:
+            refresh(args.cache_dir or Path(tmp))
