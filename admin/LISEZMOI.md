@@ -2,7 +2,10 @@
 
 Interface : **https://umrs1144.fr/admin/**
 Elle permet de gérer, sans toucher au code, les **membres**, le **contenu des équipes**,
-les **actualités** (qui alimentent aussi les événements et les offres) et la **page Intranet**.
+les **actualités** (qui alimentent aussi les événements et les offres) et la **page Intranet** du site public.
+
+L'intranet lui-même (documents, comptes, formulaires) se gère sur **https://intranet.umrs1144.fr/** :
+voir le [guide de l'intranet](../services/intranet/LISEZMOI.md).
 
 ## Qui peut modifier
 
@@ -28,7 +31,11 @@ ni l'envoyer par courriel. Pour se déconnecter : menu du compte, en haut à dro
 ## Publier une modification
 
 Chaque enregistrement crée un commit dans le dépôt. GitHub régénère alors les pages et publie
-le site, en **2 à 3 minutes** (suivi dans l'onglet *Actions* du dépôt).
+le site, en **1 à 2 minutes**. Pour suivre : onglet
+[*Actions*](https://github.com/UMRs1144/umrs1144.github.io/actions) du dépôt. La modification est en ligne quand
+**Publier le site**, puis **Préparer la version OVH**, ont une coche verte. Rechargez alors la page.
+Les généalogies AcademicTree s'actualisent la nuit. Pour ne pas attendre : *Actions* > *Publier le site* > *Run workflow*.
+
 Si un contenu est invalide (champ obligatoire vide, date mal saisie, image introuvable…),
 la publication est **annulée** et le site en ligne reste dans son état précédent ;
 le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
@@ -40,15 +47,15 @@ le message d'erreur, en français, figure dans le journal de l'onglet *Actions*.
 | **Membres** | Page personnelle de chaque membre (`membres/<identifiant>.html` : photo, statut, équipe, lieux, ORCID, bouton « Contacter », publications récentes), annuaire, membres et doctorants de chaque équipe (corps de page et colonne de droite), liste des lieux de travail. Une fiche par personne. La catégorie sert aux filtres ; une fonction commençant par « Direct » place la personne dans le filtre *Direction*. Dans la colonne de droite des pages d'équipe, les membres sont regroupés par rôle (chefs d'équipe, chercheurs, enseignants-chercheurs, praticiens hospitaliers, doctorants, étudiants, techniciens et ingénieurs) : le rôle est déduit de la fonction (« co-direction de l'équipe N »), de la catégorie et du grade, ou fixé par le champ *Rôle dans l'équipe*. |
 | **Équipes** | Titre, présentation, co-direction, axes (intitulé et description), services, mots-clés, liens de publications, flux PubMed et illustration des cinq pages d'équipe et des cartes d'équipe. |
 | **Actualités** | Page Actualités et les trois cartes de l'accueil. Case *Événement* : la page Colloques et séminaires. Catégorie *Annonce* : la page Rejoindre l'unité. |
-| **Intranet** | Lien vers l'espace de dépôt de documents (Fichiers, La Suite numérique) et raccourcis de la page Intranet. |
+| **Intranet** | Page Intranet du site public : texte d'accueil, bouton vers l'intranet et raccourcis. |
 
 **Généalogie académique.** La petite branche près de « Profil ORCID » ouvre les lignées du membre. Le dessin présente jusqu’à trois générations. Chaque feuille porte le nom complet de son encadrant. Sélectionner un nom ou un rameau souligne son chemin depuis le tronc et donne accès à sa source. La loupe agrandit les arbres denses et un index présente aussi les liens sous forme de liste. Échap ou la croix referment la vue.
 
-La publication recherche les membres de l’annuaire dans AcademicTree par ORCID ou par nom et affiliation, puis remonte chaque branche sur quatre générations quand la source les documente. Les générations plus anciennes déjà vérifiées sont conservées sur les branches confirmées. Un lien personnel validé peut aussi être renseigné dans le champ « Arbre Neurotree » de la fiche. [Relevé des profils vérifiés](../content/academic-tree-verifie.json)
+La publication de nuit recherche les membres de l’annuaire dans AcademicTree par ORCID ou par nom et affiliation, puis remonte chaque branche sur quatre générations quand la source les documente. Les générations plus anciennes déjà vérifiées sont conservées sur les branches confirmées. Un lien personnel validé peut aussi être renseigné dans le champ « Arbre Neurotree » de la fiche. [Relevé des profils vérifiés](../content/academic-tree-verifie.json)
 
 Pour les profils signalés dont les relations AcademicTree restent indisponibles, la rubrique « Lignées doctorales » peut présenter les encadrements consignés dans theses.fr ou le Sudoc. Sur les fiches des encadrants signalés, « Thèses encadrées » réunit les notices du registre de l’unité et les [notices complémentaires](../content/academic-tree-theses.json). Les membres identifiés comme doctorants dans ces notices retrouvent leurs directions et codirections sur leur propre fiche. Une recherche par nom sur AcademicTree est proposée tant que le lien personnel est inconnu. La publication peut identifier ce lien à partir d’une direction de thèse documentée et retrouvée sur AcademicTree. [Notices doctorales retenues](../content/academic-tree-doctorats.json)
 
-La publication vérifie si [l’export officiel de Stephen V. David](https://doi.org/10.5281/zenodo.4247418) a changé. Le site inclut un extrait local, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), et garde un extrait utilisable si le service est indisponible. Pour l’actualiser manuellement, lancer `python3 scripts/fetch_academic_tree.py` puis `python3 scripts/build_site.py`. [Article de référence du projet](https://doi.org/10.1038/s41467-018-07034-y).
+La publication de nuit vérifie si [l’export officiel de Stephen V. David](https://doi.org/10.5281/zenodo.4247418) a changé. Le site inclut un extrait local, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), et garde un extrait utilisable si le service est indisponible. Pour l’actualiser manuellement, lancer `python3 scripts/fetch_academic_tree.py` puis `python3 scripts/build_site.py`. [Article de référence du projet](https://doi.org/10.1038/s41467-018-07034-y).
 
 Doctorants : la liste suit theses.fr (registre national des thèses). Le registre se met à jour depuis un
 ordinateur (`scripts/fetch_theses.py` puis `scripts/sync_doctorants.py`, voir le README), par exemple une fois
@@ -65,5 +72,4 @@ elles servent au bouton « Contacter » et ne figurent dans les pages qu'à l'en
 pour échapper aux robots ; elles restent lisibles dans les fichiers du dépôt. Les membres doivent en être informés.
 Photos : uniquement avec l'accord de la personne (dossier `assets/img/membres/`).
 N'y saisir aucune adresse personnelle, aucune donnée de santé ni aucun document interne.
-Les documents internes se déposent dans l'espace **Fichiers** de La Suite numérique
-(connexion ProConnect), dont l'adresse figure sur la page Intranet.
+Les documents internes se déposent sur l'**intranet** (https://intranet.umrs1144.fr/), réservé aux personnes connectées.
