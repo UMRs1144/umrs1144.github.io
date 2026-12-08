@@ -106,60 +106,8 @@
 <section class="team-hero"><div class="team-banner"><div class="carousel single"><figure class="carousel-slide"><picture><source srcset="assets/img/equipes/equipe-5-theme-1.webp" type="image/webp"><img src="assets/img/equipes/equipe-5-theme-1.jpg" width="960" height="540" alt=""></picture><figcaption>Illustration conceptuelle</figcaption></figure></div></div><div class="container team-hero-text"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Recherche / <a href="equipes.html">Nos équipes</a> / Équipe 5</nav><div class="team-title"><div class="team-logo"><picture><img src="assets/img/equipes/equipe-5-logo.png" width="1378" height="1179" alt="Logo de l&#x27;équipe 5"></picture></div><div><p class="eyebrow team-eyebrow t5">Équipe 5</p><h1>Approche translationnelle des maladies neurodégénératives « Transand »</h1><p class="leads">François Mouton-Liger et Claire Paquet</p></div></div></div></section>
 <!-- equipe-5:entete:fin -->
 <!-- equipe-5:onglets:debut -->
-<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul><li><a href="#vie-equipe"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>Vie de l’équipe</a></li><li><a href="#presentation"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg>Présentation</a></li><li><a href="#axes"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#network"/></svg>Axes de recherche</a></li><li><a href="#membres"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Membres</a></li><li><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications récentes</a></li><li><a href="#publications-phares"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#feature"/></svg>Publications phares</a></li></ul></div></nav>
+<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul><li><a href="#presentation"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg>Présentation</a></li><li><a href="#axes"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#network"/></svg>Axes de recherche</a></li><li><a href="#membres"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Membres</a></li><li><a href="#vie-equipe"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>Actualités de l’équipe</a></li><li><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications récentes</a></li><li><a href="#publications-phares"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#feature"/></svg>Publications phares</a></li></ul></div></nav>
 <!-- equipe-5:onglets:fin -->
-<div class="container ve-section" id="vie-equipe">
-<!-- fil:modele:debut -->
-<template id="modele-fil-actualites">
-    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
-      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
-        <div class="actu-mois">
-          <button type="button" data-actu="mois-avant" aria-label="Mois précédent"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-          <strong data-actu="mois"></strong>
-          <button type="button" data-actu="mois-apres" aria-label="Mois suivant"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-        </div>
-        <div class="actu-semaine" aria-hidden="true">
-          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-        </div>
-        <div class="actu-jours" data-actu="jours"></div>
-      </div>
-      <div class="actu-journal">
-        <header class="actu-entete">
-          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
-          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
-        </header>
-        <div class="actu-corps">
-          <article class="actu-edition" data-actu="edition">
-            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
-            <h3 data-actu="titre"></h3>
-            <p data-actu="detail"></p>
-            <p class="actu-lieu" data-actu="lieu"></p>
-            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
-          </article>
-          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
-        </div>
-        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
-          <small data-actu="position"></small>
-          <button type="button" data-actu="precedent" aria-label="Actualité précédente"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
-          <button type="button" data-actu="suivant" aria-label="Actualité suivante"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-        </div>
-      </div>
-      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
-        <b>À suivre</b>
-        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
-      </div>
-    </section>
-</template>
-<!-- fil:modele:fin -->
-<!-- equipe-5:fil-publications:debut -->
-<template id="fil-publications"><article><time datetime="2026-12-03"></time><h3>The Nationwide SoPsy-Depression Cohort: Study Rationale, Design, and Baseline Patient Characteristics</h3><p>Journal of sleep research</p><a href="https://pubmed.ncbi.nlm.nih.gov/43127704/">Lire sur PubMed</a></article><article><time datetime="2026-10-15"></time><h3>Validity and Performance of Blood Biomarkers for Alzheimer Disease to Predict Dementia Risk in a Large Clinic-Based Cohort</h3><p>Neurology</p><a href="https://pubmed.ncbi.nlm.nih.gov/42879727/">Lire sur PubMed</a></article><article><time datetime="2026-05-03"></time><h3>Longitudinal Study of Plasma NFL and GFAP as Biomarkers of Alcohol Withdrawal-Associated Brain Injury</h3><p>Addiction biology</p><a href="https://pubmed.ncbi.nlm.nih.gov/42070965/">Lire sur PubMed</a></article></template>
-<!-- equipe-5:fil-publications:fin -->
-<!-- equipe-5:vie:debut -->
-<umrs-vie-equipe><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements></div></section><section class="ve-actus"><h2>Actualités de l’équipe</h2><div data-actualites><p>Aucune actualité publiée pour le moment.</p></div></section></umrs-vie-equipe>
-<!-- equipe-5:vie:fin -->
-</div>
-
 <section class="block t5"><div class="container layout-aside"><div class="prose" id="presentation">
 <!-- equipe-5:presentation:debut -->
 <p class="lead-p">Transand (<em>Translational approaches on neurodegenerative disorders</em>) étudie la maladie à corps de Lewy, les liens entre audition et maladie d’Alzheimer, la nutricognition et les biomarqueurs des troubles neurocognitifs.</p>
@@ -432,6 +380,57 @@
 </li></ul></div></div>
 <!-- membres:equipe-5:fin -->
 
+<div class="ve-section" id="vie-equipe">
+<!-- fil:modele:debut -->
+<template id="modele-fil-actualites">
+    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
+      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
+        <div class="actu-mois">
+          <button type="button" data-actu="mois-avant" aria-label="Mois précédent"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <strong data-actu="mois"></strong>
+          <button type="button" data-actu="mois-apres" aria-label="Mois suivant"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="actu-semaine" aria-hidden="true">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="actu-jours" data-actu="jours"></div>
+      </div>
+      <div class="actu-journal">
+        <header class="actu-entete">
+          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
+          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
+        </header>
+        <div class="actu-corps">
+          <article class="actu-edition" data-actu="edition">
+            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
+            <h3 data-actu="titre"></h3>
+            <p data-actu="detail"></p>
+            <p class="actu-lieu" data-actu="lieu"></p>
+            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
+        </div>
+        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
+          <small data-actu="position"></small>
+          <button type="button" data-actu="precedent" aria-label="Actualité précédente"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
+          <button type="button" data-actu="suivant" aria-label="Actualité suivante"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
+        <b>À suivre</b>
+        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
+      </div>
+    </section>
+</template>
+<!-- fil:modele:fin -->
+<!-- equipe-5:fil-publications:debut -->
+<template id="fil-publications"><article><time datetime="2026-12-03"></time><h3>The Nationwide SoPsy-Depression Cohort: Study Rationale, Design, and Baseline Patient Characteristics</h3><p>Journal of sleep research</p><a href="https://pubmed.ncbi.nlm.nih.gov/43127704/">Lire sur PubMed</a></article><article><time datetime="2026-10-15"></time><h3>Validity and Performance of Blood Biomarkers for Alzheimer Disease to Predict Dementia Risk in a Large Clinic-Based Cohort</h3><p>Neurology</p><a href="https://pubmed.ncbi.nlm.nih.gov/42879727/">Lire sur PubMed</a></article><article><time datetime="2026-05-03"></time><h3>Longitudinal Study of Plasma NFL and GFAP as Biomarkers of Alcohol Withdrawal-Associated Brain Injury</h3><p>Addiction biology</p><a href="https://pubmed.ncbi.nlm.nih.gov/42070965/">Lire sur PubMed</a></article></template>
+<!-- equipe-5:fil-publications:fin -->
+<!-- equipe-5:vie:debut -->
+<umrs-vie-equipe><section class="ve-agenda"><h2>Calendrier de l’équipe</h2><div data-evenements></div></section><section class="ve-actus"><h2>Actualités de l’équipe</h2><div data-actualites><p>Aucune actualité publiée pour le moment.</p></div></section></umrs-vie-equipe>
+<!-- equipe-5:vie:fin -->
+</div>
 <h2 id="publications">Publications récentes</h2>
 <div class="pubfeed" data-equipe="5" data-limit="5">
   <p class="pubfeed-fallback">Les publications récentes de l'équipe sont disponibles dans son <a href="https://pubmed.ncbi.nlm.nih.gov/rss/search/1nGQFE-05Nk25i-6kMvhTqev0tLg4vozQY9cu9geXvEUxfpkOp/?limit=15&amp;utm_campaign=pubmed-2&amp;fc=20261101104918">flux RSS PubMed</a>.</p>
