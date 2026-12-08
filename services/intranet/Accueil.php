@@ -16,7 +16,6 @@ class Accueil extends ControllerBase {
     // La liste d'accueil utilise seulement les salons du membre et leur état de lecture.
     // Les conversations privées restent dans le rail : l'accueil ne montre que les salons.
     $salons = array_values(array_filter(Salons::mesSalons((int) $this->currentUser()->id()), fn($s) => $s['conversation'] === ''));
-    $nom = (string) $this->currentUser()->getDisplayName();
     return [
       '#theme' => 'umrs1144_accueil',
       '#fil_actualites' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/fil-actualites.json',
@@ -34,7 +33,6 @@ class Accueil extends ControllerBase {
       '#salons' => $salons,
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),
-      '#prenom' => str_contains($nom, '@') ? '' : strtok($nom, ' '),
       '#cache' => ['max-age' => 0],
       '#outils' => [
         ['icone' => 'annuaire', 'url' => Url::fromRoute('umrs1144.annuaire')->toString(), 'titre' => 'Annuaire', 'texte' => 'Rechercher la fiche d’un membre de l’unité.'],
