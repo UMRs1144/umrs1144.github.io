@@ -1,7 +1,7 @@
 # Intranet de l'unité (https://intranet.umrs1144.fr/)
 
-Drupal, réservé aux personnes connectées : salons de discussion (façon messagerie d'équipe), documents partagés et
-formulaires de demande.
+Drupal, réservé aux personnes connectées : salons de discussion (façon messagerie d'équipe), documents partagés,
+formulaires de demande et **Mon équipe**, où les chefs d'équipe modifient la page de leur équipe sur https://umrs1144.fr/.
 
 ## Mettre à jour le contenu
 
@@ -34,6 +34,47 @@ Cochez la case du courriel pour envoyer à chaque personne son lien de première
 
 Les demandes sont aussi envoyées à secretariat@umrs1144.fr et sont effacées de l'intranet au bout d'un an.
 
+## Mon équipe : les chefs d'équipe modifient leur page du site public
+
+Bouton « Mon équipe » du rail de gauche (visible des seules personnes désignées), adresse `/mon-equipe`.
+
+- **Page de l'équipe** : nom, présentation, axes de recherche (titre, numéro, responsables, description), bandeau d'images,
+  image de la carte, logo, mots-clés, services associés.
+- **Membres** : fiche de chaque membre (identité, grade, groupe, fonction, lieu, adresse, ORCID), **biographie** et
+  **photo** (recadrée en portrait dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre, départ.
+- **Contacter** : écrire à toute l'équipe ou à un groupe (adresses en copie cachée), ou copier les adresses.
+- **Aperçu** à droite : la vraie page de umrs1144.fr, en version ordinateur ou téléphone, mise à jour à chaque frappe.
+  Rien n'est en ligne avant « Publier ». Le brouillon reste sur l'ordinateur tant qu'il n'est pas publié.
+- **Publier** : un seul commit sur `main` (fiches et images ensemble, à votre nom dans le message), puis la
+  construction habituelle du site. L'éditeur suit la mise en ligne jusqu'à umrs1144.fr (2 à 3 minutes). Un contenu
+  refusé par la construction ne change rien en ligne.
+
+| Pour… | Qui | Où |
+| --- | --- | --- |
+| Désigner les responsables d'une équipe (plusieurs possibles) | Administrateur | https://intranet.umrs1144.fr/admin/config/umrs1144/equipes |
+| Activer la publication (une fois, puis à l'expiration du jeton) | Administrateur | Même page, rubrique « Publication sur le site public » |
+| Ouvrir toutes les équipes à un gestionnaire | Administrateur | Droit « Modifier la page de toutes les équipes » |
+| Publications phares, flux PubMed, co-direction, doctorat annoncé | Administrateur du site | `/admin` du site ou `content/` sur GitHub |
+
+**Jeton de publication.** GitHub > *Settings* > *Developer settings* > *Fine-grained tokens* > *Generate new token* :
+propriétaire `UMRs1144`, dépôt `umrs1144.github.io` seulement, droits *Contents : Read and write* et
+*Actions : Read-only*, durée d'un an. Collez-le dans la page d'administration ci-dessus : il est enregistré dans la base de
+l'hébergement, jamais dans le dépôt ni affiché. On peut aussi l'écrire dans `settings.php` :
+`$settings['umrs1144_github_jeton'] = '…';`. Sans jeton, les chefs d'équipe préparent tout, mais ne publient pas.
+
+**Garde-fous** (vérifiés par le serveur, pas seulement par la page) : une personne ne modifie que les fiches de son équipe ;
+seuls les champs listés dans `Equipe.php` changent (les autres champs d'une fiche sont conservés) ; ni HTML ni lien
+`javascript:` dans les textes (le site recopierait le HTML) ; images JPEG de 4 Mo au plus, nommées par le serveur ;
+si une fiche a changé entre-temps sur GitHub (autre éditeur, `/admin`, import Excel), rien n'est écrit et l'éditeur
+propose de recharger en réappliquant le brouillon ; une personne citée dans `organisation.json` ou comme direction d'un
+doctorat annoncé ne peut pas être retirée d'ici.
+
+**Aperçu fidèle.** `interface/equipe.js` (RenduSite) reproduit en JavaScript les fonctions de `scripts/build_site.py` qui
+produisent une page d'équipe et le haut d'une fiche. `tests/equipe-rendu.test.js` les compare sur toutes les fiches
+réelles (`node services/intranet/tests/equipe-rendu.test.js`) ; il tourne dans « Mettre à jour l'intranet », lancé aussi
+quand `build_site.py` change, sans jamais bloquer la mise à jour. Un avertissement « Aperçu de Mon équipe » dans
+le journal signale un écart : reportez la modification de `build_site.py` dans `equipe.js`.
+
 ## Mettre à jour le design ou le fonctionnement
 
 1. Modifiez les fichiers de ce dossier, jamais la branche `intranet`, qui est réécrite à chaque mise à jour.
@@ -48,13 +89,14 @@ Les demandes sont aussi envoyées à secretariat@umrs1144.fr et sont effacées d
 | `interface/templates/` | Structure des pages : cadre général, rail des salons, accueil, salons |
 | `Accueil.php` | Accueil, liste des documents et liste des demandes |
 | `Salons.php`, `interface/salons.js`, `interface/salons.css` | Salons : discussion, forum, fichiers, membres |
+| `Equipe.php`, `Depot.php`, `ResponsablesEquipes.php`, `interface/equipe.js`, `interface/equipe.css` | Mon équipe : droits et validation, accès à GitHub, administration, éditeur et aperçu |
 | `umrs1144.links.yml`, `umrs1144.routing.yml` | Menu et adresses des pages |
 | `umrs1144.install` | Champs, formulaires, droits et mises à jour de la base |
 
 À respecter :
 
 - `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
-  en ligne, ajoutez la fonction suivante (`umrs1144_update_11006()`, puis 11007, etc.). Elle s'exécute toute seule,
+  en ligne, ajoutez la fonction suivante (`umrs1144_update_11007()`, puis 11008, etc.). Elle s'exécute toute seule,
   une seule fois. Ne renumérotez jamais une fonction déjà publiée.
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.

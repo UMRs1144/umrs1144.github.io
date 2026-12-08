@@ -1,0 +1,545 @@
+<?php
+
+namespace Drupal\umrs1144\Controller;
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\CsrfRequestHeaderAccessCheck;
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Url;
+use Drupal\umrs1144\ConflitException;
+use Drupal\umrs1144\Depot;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * « Mon équipe » : les chefs d'équipe modifient la page de leur équipe sur le site public, les fiches et
+ * biographies de leurs membres, leurs photos et illustrations, avec un aperçu de la vraie page, puis publient.
+ *
+ * Sécurité : seuls les champs listés ci-dessous sont modifiables ; une fiche n'est accessible que si elle appartient
+ * à l'équipe ; les textes ne peuvent contenir ni HTML ni lien javascript (le générateur du site conserve le HTML
+ * des textes, il faut donc l'arrêter ici) ; les images sont des JPEG nommés par le serveur.
+ */
+final class Equipe extends ControllerBase {
+
+  const NB_EQUIPES = 5;
+
+  /** Catégories du site (scripts/build_site.py, CATEGORIES). */
+  const CATEGORIES = [
+    'permanent' => 'Personnel permanent', 'non-permanent' => 'Personnel non permanent', 'doctorant' => 'Doctorat en cours',
+    'postdoc' => 'Post-doctorat', 'etudiant' => 'Étudiant ou étudiante', 'these-soutenue' => 'Thèse soutenue',
+    'doctorat-annonce' => 'Arrivée en doctorat annoncée',
+  ];
+
+  /** Groupes de la page d'équipe (scripts/build_site.py, TEAM_ROLES), dans l'ordre d'affichage. */
+  const ROLES = [
+    'chef' => ['Chef d\'équipe', 'Chefs d\'équipe'], 'chercheur' => ['Chercheur', 'Chercheurs'],
+    'enseignant-chercheur' => ['Enseignant-chercheur', 'Enseignants-chercheurs'],
+    'praticien' => ['Praticien hospitalier', 'Praticiens hospitaliers'], 'these-soutenue' => ['Thèse soutenue', 'Thèses soutenues'],
+    'doctorat-annonce' => ['Arrivée en doctorat annoncée', 'Arrivées en doctorat annoncées'], 'doctorant' => ['Doctorant', 'Doctorants'],
+    'etudiant' => ['Étudiant', 'Étudiants'], 'ingenieur-technicien' => ['Technicien ou ingénieur', 'Techniciens et ingénieurs'],
+    'gestionnaire' => ['Gestionnaire', 'Gestionnaires'], 'autre' => ['Autre membre', 'Autres membres'],
+  ];
+
+  const GRADES = ['PU-PH', 'MCU-PH', 'PR', 'MCF', 'DR', 'CR', 'PH', 'AHU', 'CCA', 'Postdoc', 'IR', 'IE', 'AI', 'Tech'];
+
+  /** Champs d'une fiche membre modifiables depuis l'intranet => longueur maximale. */
+  const CHAMPS_MEMBRE = [
+    'prenom' => 60, 'nom' => 80, 'grade' => 40, 'categorie' => 20, 'role_equipe' => 30, 'fonction' => 200,
+    'site' => 200, 'email' => 120, 'orcid' => 19, 'presentation' => 8000, 'photo' => 200,
+  ];
+
+  /** Champs simples de la fiche d'équipe => longueur maximale (axes, diaporama, listes : traités à part). */
+  const CHAMPS_EQUIPE = ['titre' => 220, 'resume' => 700, 'presentation' => 10000, 'illustration' => 200, 'logo' => 200];
+
+  const IMAGE_MAX = 4 * 1024 * 1024;
+
+  // ------------------------------------------------------------------------------------------------ Droits
+
+  /** Équipes que la personne peut modifier (toutes pour un administrateur). */
+  public static function equipesDe(AccountInterface $compte): array {
+    if ($compte->hasPermission('modifier toutes les equipes')) {
+      return range(1, self::NB_EQUIPES);
+    }
+    $base = \Drupal::database();
+    if (!$base->schema()->tableExists('umrs1144_chef')) {
+      return [];
+    }
+    return array_map('intval', $base->query('SELECT equipe FROM {umrs1144_chef} WHERE uid = :u ORDER BY equipe', [':u' => $compte->id()])->fetchCol());
+  }
+
+  public static function accesListe(AccountInterface $account): AccessResult {
+    return AccessResult::allowedIf($account->isAuthenticated() && self::equipesDe($account))->setCacheMaxAge(0);
+  }
+
+  public static function accesEquipe(AccountInterface $account, $num = 0): AccessResult {
+    return AccessResult::allowedIf($account->isAuthenticated() && in_array((int) $num, self::equipesDe($account), TRUE))->setCacheMaxAge(0);
+  }
+
+  // ------------------------------------------------------------------------------------------------ Pages
+
+  /** Choix de l'équipe (ouvre directement l'éditeur s'il n'y en a qu'une). */
+  public function liste() {
+    $equipes = self::equipesDe($this->currentUser());
+    if (count($equipes) === 1) {
+      return new RedirectResponse(Url::fromRoute('umrs1144.equipe', ['num' => $equipes[0]])->toString());
+    }
+    return [
+      '#theme' => 'umrs1144_equipes',
+      '#equipes' => array_map(fn($n) => ['num' => $n, 'url' => Url::fromRoute('umrs1144.equipe', ['num' => $n])->toString()], $equipes),
+      '#cache' => ['max-age' => 0],
+    ];
+  }
+
+  /** L'éditeur (tout est ensuite chargé par interface/equipe.js). */
+  public function editeur($num) {
+    $num = (int) $num;
+    $compte = $this->currentUser();
+    return [
+      '#theme' => 'umrs1144_equipe',
+      '#num' => $num,
+      '#publication' => Depot::configure(),
+      '#cache' => ['max-age' => 0],
+      '#attached' => [
+        'library' => ['umrs1144/equipe'],
+        'drupalSettings' => ['umrsEquipe' => [
+          'num' => $num,
+          'jeton' => \Drupal::csrfToken()->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY),
+          'donnees' => Url::fromRoute('umrs1144.equipe_donnees', ['num' => $num])->toString(),
+          'page' => Url::fromRoute('umrs1144.equipe_page')->toString(),
+          'publier' => Url::fromRoute('umrs1144.equipe_publier', ['num' => $num])->toString(),
+          'etat' => Url::fromRoute('umrs1144.equipe_etat')->toString(),
+          'publication' => Depot::configure(),
+          'site' => Depot::SITE,
+          'auteur' => (string) $compte->getDisplayName(),
+          'categories' => self::CATEGORIES,
+          'roles' => self::ROLES,
+          'grades' => self::GRADES,
+        ]],
+      ],
+    ];
+  }
+
+  // ------------------------------------------------------------------------------------------------ Données
+
+  /**
+   * Contenu de l'équipe au dernier commit : fiche d'équipe, fiches complètes de ses membres, liste légère des autres
+   * membres (liens des responsables d'axe), portraits d'illustration de l'équipe.
+   */
+  public function donnees($num): JsonResponse {
+    $num = (int) $num;
+    try {
+      $commit = Depot::tete();
+      $equipes = Depot::dossier($commit, 'content/equipes');
+      $membres = Depot::dossier($commit, 'content/membres');
+      $chemins = ["content/equipes/equipe-$num.json" => $equipes["equipe-$num.json"] ?? ''];
+      foreach ($membres as $nom => $empreinte) {
+        if (str_ends_with($nom, '.json')) {
+          $chemins['content/membres/' . $nom] = $empreinte;
+        }
+      }
+      $fiches = Depot::lireJson($commit, array_filter($chemins));
+      $portraits = array_values(array_filter(array_keys(Depot::dossier($commit, 'assets/img/portraits')),
+        fn($n) => preg_match('/^equipe-' . $num . '-[^.]+\.jpg$/', $n)));
+      sort($portraits, SORT_STRING);
+    }
+    catch (\RuntimeException $e) {
+      return new JsonResponse(['erreur' => $e->getMessage()], 502, ['Cache-Control' => 'no-store']);
+    }
+    $equipe = $fiches["content/equipes/equipe-$num.json"] ?? NULL;
+    if (!$equipe) {
+      return new JsonResponse(['erreur' => "Fiche de l'équipe $num introuvable."], 404);
+    }
+    $equipeMembres = [];
+    $annuaire = [];
+    foreach ($fiches as $chemin => $fiche) {
+      if (!str_starts_with($chemin, 'content/membres/')) {
+        continue;
+      }
+      $id = basename($chemin, '.json');
+      $annuaire[] = ['id' => $id, 'prenom' => (string) ($fiche['prenom'] ?? ''), 'nom' => (string) ($fiche['nom'] ?? ''), 'equipe' => (string) ($fiche['equipe'] ?? '')];
+      if ((string) ($fiche['equipe'] ?? '') === (string) $num) {
+        $equipeMembres[] = ['id' => $id, 'sha' => $chemins[$chemin], 'fiche' => $fiche];
+      }
+    }
+    return new JsonResponse([
+      'commit' => $commit,
+      'equipe' => ['sha' => $chemins["content/equipes/equipe-$num.json"], 'fiche' => $equipe],
+      'membres' => $equipeMembres,
+      'annuaire' => $annuaire,
+      'portraits' => array_map(fn($n) => 'assets/img/portraits/' . $n, $portraits),
+    ], 200, ['Cache-Control' => 'no-store']);
+  }
+
+  /** Page publique servie à l'aperçu : pages d'équipe et de membre, et le jeu d'icônes du site (intégré à l'aperçu). */
+  public function page(Request $requete): Response {
+    $chemin = (string) $requete->query->get('chemin', '');
+    if (!preg_match('#^((equipe-[1-9]|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
+      return new Response('', 404);
+    }
+    $html = Depot::pagePublique($chemin);
+    return new Response($html, $html === '' ? 404 : 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'private, max-age=300', 'X-Content-Type-Options' => 'nosniff']);
+  }
+
+  /** Avancement de la publication d'un commit. */
+  public function etat(Request $requete): JsonResponse {
+    $commit = (string) $requete->query->get('commit', '');
+    if (!preg_match('/^[0-9a-f]{40}$/', $commit)) {
+      return new JsonResponse(['erreur' => 'Commit inconnu.'], 400);
+    }
+    try {
+      return new JsonResponse(Depot::etat($commit), 200, ['Cache-Control' => 'no-store']);
+    }
+    catch (\RuntimeException $e) {
+      return new JsonResponse(['etat' => 'inconnu', 'erreur' => $e->getMessage()], 200, ['Cache-Control' => 'no-store']);
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------ Publication
+
+  /**
+   * Corps JSON attendu :
+   *   commit : commit lu par l'éditeur ;
+   *   equipe : {sha, fiche} ou null si inchangée ;
+   *   membres : [{id, sha, fiche}] modifiés (id vide et sha vide pour un nouveau membre) ;
+   *   retirer : [{id, sha}] ;
+   *   images : {clé « nouvelle:xxxx » => JPEG en base64}, clés utilisées à la place des chemins dans les fiches.
+   */
+  public function publier(Request $requete, $num): JsonResponse {
+    $num = (int) $num;
+    $corps = json_decode((string) $requete->getContent(), TRUE);
+    if (!is_array($corps)) {
+      return new JsonResponse(['erreur' => 'Requête illisible.'], 400);
+    }
+    try {
+      [$ecrire, $images, $supprimer, $attendus, $resume] = $this->preparer($num, $corps);
+      if (!$ecrire && !$supprimer) {
+        return new JsonResponse(['erreur' => 'Aucune modification à publier.'], 400);
+      }
+      $auteur = (string) $this->currentUser()->getDisplayName();
+      $message = "Intranet : équipe $num mise à jour par $auteur\n\n" . implode("\n", array_map(fn($l) => '- ' . $l, $resume));
+      $commit = Depot::enregistrer($ecrire, $images, $supprimer, $attendus, $message);
+      \Drupal::logger('umrs1144')->notice('Équipe @n publiée par @a (@c) : @r', ['@n' => $num, '@a' => $auteur, '@c' => substr($commit, 0, 7), '@r' => implode(' ; ', $resume)]);
+      return new JsonResponse(['ok' => TRUE, 'commit' => $commit, 'resume' => $resume], 200, ['Cache-Control' => 'no-store']);
+    }
+    catch (ConflitException $e) {
+      return new JsonResponse(['erreur' => $e->getMessage(), 'conflit' => TRUE], 409);
+    }
+    catch (\InvalidArgumentException $e) {
+      return new JsonResponse(['erreur' => $e->getMessage()], 422);
+    }
+    catch (\RuntimeException $e) {
+      return new JsonResponse(['erreur' => $e->getMessage()], 502);
+    }
+  }
+
+  /**
+   * Vérifie la demande contre le dépôt et prépare le commit : [écrire, images, supprimer, attendus, résumé].
+   */
+  private function preparer(int $num, array $corps): array {
+    $commit = (string) ($corps['commit'] ?? '');
+    if (!preg_match('/^[0-9a-f]{40}$/', $commit)) {
+      throw new \InvalidArgumentException('Version de référence manquante : rechargez la page.');
+    }
+    // État de référence : celui que l'éditeur a lu (Depot::enregistrer vérifie ensuite qu'il est toujours à jour).
+    $listeMembres = Depot::dossier($commit, 'content/membres');
+    $listeEquipes = Depot::dossier($commit, 'content/equipes');
+    $cheminEquipe = "content/equipes/equipe-$num.json";
+    $ecrire = $supprimer = $attendus = $resume = [];
+
+    // Images envoyées : JPEG uniquement, nommés par le serveur.
+    $images = [];
+    $nouvelles = [];
+    foreach ((array) ($corps['images'] ?? []) as $cle => $base64) {
+      if (!preg_match('/^nouvelle:[a-z0-9]{6,20}$/', (string) $cle) || count($nouvelles) >= 20) {
+        throw new \InvalidArgumentException('Image non reconnue.');
+      }
+      $octets = base64_decode((string) $base64, TRUE);
+      $info = $octets === FALSE ? FALSE : @getimagesizefromstring($octets);
+      if (!$info || $info[2] !== IMAGETYPE_JPEG || strlen($octets) > self::IMAGE_MAX || $info[0] > 4000 || $info[1] > 4000) {
+        throw new \InvalidArgumentException('Une image n’est pas un JPEG valide de 4 Mo au plus.');
+      }
+      $nouvelles[(string) $cle] = $octets;
+    }
+    $utilisees = [];
+    $image = function ($valeur, array $permises, string $dossier, string $prefixe, string $champ) use (&$nouvelles, &$images, &$utilisees) {
+      $valeur = trim((string) $valeur);
+      if ($valeur === '' || in_array($valeur, $permises, TRUE)) {
+        return $valeur;
+      }
+      if (isset($utilisees[$valeur])) {
+        return $utilisees[$valeur];
+      }
+      if (!isset($nouvelles[$valeur])) {
+        throw new \InvalidArgumentException("$champ : image inconnue.");
+      }
+      $chemin = "$dossier/$prefixe-" . substr(hash('sha256', $nouvelles[$valeur]), 0, 10) . '.jpg';
+      $images[$chemin] = $nouvelles[$valeur];
+      return $utilisees[$valeur] = $chemin;
+    };
+
+    // ------------------------------------------------------------ Fiche d'équipe
+    if (!empty($corps['equipe']['fiche'])) {
+      $actuelle = Depot::lireJson($commit, [$cheminEquipe => $listeEquipes["equipe-$num.json"] ?? ''])[$cheminEquipe] ?? NULL;
+      if (!$actuelle || ($corps['equipe']['sha'] ?? '') !== ($listeEquipes["equipe-$num.json"] ?? '')) {
+        throw new ConflitException($cheminEquipe);
+      }
+      $f = (array) $corps['equipe']['fiche'];
+      $nouvelle = $actuelle;
+      foreach (self::CHAMPS_EQUIPE as $champ => $max) {
+        if (array_key_exists($champ, $f)) {
+          $nouvelle[$champ] = self::texte($f[$champ], $max, "Équipe : $champ", !in_array($champ, ['presentation', 'resume'], TRUE));
+        }
+      }
+      if (trim($nouvelle['titre'] ?? '') === '') {
+        throw new \InvalidArgumentException('Le titre de l’équipe est obligatoire.');
+      }
+      // Images de la fiche : déjà présentes dans la fiche, ou nouvelles.
+      $dejaLa = array_filter(array_merge([$actuelle['illustration'] ?? '', $actuelle['logo'] ?? ''], array_column($actuelle['diaporama'] ?? [], 'image')));
+      $nouvelle['illustration'] = $image($nouvelle['illustration'] ?? '', $dejaLa, 'assets/img/equipes', "equipe-$num-carte", 'Illustration');
+      if ($nouvelle['illustration'] === '') {
+        throw new \InvalidArgumentException('L’illustration principale de l’équipe est obligatoire.');
+      }
+      if (array_key_exists('logo', $f)) {
+        $nouvelle['logo'] = $image($nouvelle['logo'], $dejaLa, 'assets/img/equipes', "equipe-$num-logo", 'Logo');
+        if ($nouvelle['logo'] === '') {
+          unset($nouvelle['logo']);
+        }
+      }
+      // Axes.
+      if (array_key_exists('axes', $f)) {
+        $axes = [];
+        foreach (array_slice((array) $f['axes'], 0, 15) as $i => $a) {
+          $axe = [
+            'titre' => self::texte($a['titre'] ?? '', 220, 'Axe ' . ($i + 1) . ' : titre', TRUE),
+            'texte' => self::texte($a['texte'] ?? '', 8000, 'Axe ' . ($i + 1) . ' : texte'),
+          ];
+          if ($axe['titre'] === '') {
+            throw new \InvalidArgumentException('Axe ' . ($i + 1) . ' : le titre est obligatoire.');
+          }
+          $libelle = self::texte($a['libelle'] ?? '', 30, 'Axe ' . ($i + 1) . ' : libellé', TRUE);
+          if ($libelle !== '') {
+            $axe['libelle'] = $libelle;
+          }
+          $responsables = self::listeTextes($a['responsables'] ?? [], 10, 80, 'Axe ' . ($i + 1) . ' : responsables');
+          if ($responsables) {
+            $axe['responsables'] = $responsables;
+          }
+          $axes[] = $axe;
+        }
+        if (!$axes) {
+          throw new \InvalidArgumentException('Gardez au moins un axe de recherche.');
+        }
+        $nouvelle['axes'] = $axes;
+      }
+      foreach (['mots_cles' => [30, 60], 'services' => [20, 200]] as $champ => [$n, $max]) {
+        if (array_key_exists($champ, $f)) {
+          $nouvelle[$champ] = self::listeTextes($f[$champ], $n, $max, $champ === 'services' ? 'Services associés' : 'Mots-clés');
+        }
+      }
+      if (array_key_exists('diaporama', $f)) {
+        $diapos = [];
+        foreach (array_slice((array) $f['diaporama'], 0, 12) as $i => $d) {
+          $diapo = ['image' => $image($d['image'] ?? '', $dejaLa, 'assets/img/equipes', "equipe-$num-diapo", 'Diaporama ' . ($i + 1))];
+          if ($diapo['image'] === '') {
+            throw new \InvalidArgumentException('Diaporama ' . ($i + 1) . ' : image manquante.');
+          }
+          // Même forme que les fiches existantes (legende, ajustement, conceptuelle toujours présents).
+          $diapo['legende'] = self::texte($d['legende'] ?? '', 220, 'Diaporama ' . ($i + 1) . ' : légende', TRUE);
+          $diapo['ajustement'] = ($d['ajustement'] ?? '') === 'contenir' ? 'contenir' : 'couvrir';
+          $diapo['conceptuelle'] = !empty($d['conceptuelle']);
+          $focal = (string) ($d['point_focal'] ?? '');
+          if (in_array($focal, ['haut', 'bas'], TRUE)) {
+            $diapo['point_focal'] = $focal;
+          }
+          $diapos[] = $diapo;
+        }
+        $nouvelle['diaporama'] = $diapos;
+      }
+      if (self::json($nouvelle) !== self::json($actuelle)) {
+        $ecrire[$cheminEquipe] = self::json($nouvelle);
+        $attendus[$cheminEquipe] = $listeEquipes["equipe-$num.json"];
+        $resume[] = 'page de l’équipe';
+      }
+    }
+
+    // ------------------------------------------------------------ Fiches des membres
+    $modifies = array_slice((array) ($corps['membres'] ?? []), 0, 200);
+    $retires = array_slice((array) ($corps['retirer'] ?? []), 0, 200);
+    $lire = [];
+    foreach (array_merge($modifies, $retires) as $m) {
+      $id = (string) ($m['id'] ?? '');
+      if ($id !== '') {
+        if (!preg_match('/^[a-z0-9-]{1,90}$/', $id) || !isset($listeMembres["$id.json"])) {
+          throw new \InvalidArgumentException("Fiche « $id » introuvable.");
+        }
+        $lire["content/membres/$id.json"] = $listeMembres["$id.json"];
+      }
+    }
+    $actuels = $lire ? Depot::lireJson($commit, $lire) : [];
+    $verifier = function (string $id, $sha) use ($actuels, $listeMembres, $num) {
+      $fiche = $actuels["content/membres/$id.json"] ?? NULL;
+      if (!$fiche || (string) ($fiche['equipe'] ?? '') !== (string) $num) {
+        throw new \InvalidArgumentException("« $id » ne fait pas partie de l’équipe $num.");
+      }
+      if ((string) $sha !== $listeMembres["$id.json"]) {
+        throw new ConflitException("content/membres/$id.json");
+      }
+      return $fiche;
+    };
+    $pris = array_map(fn($n) => basename($n, '.json'), array_keys($listeMembres));
+    foreach ($modifies as $m) {
+      $id = (string) ($m['id'] ?? '');
+      $actuelle = $id !== '' ? $verifier($id, $m['sha'] ?? '') : ['prenom' => '', 'nom' => '', 'grade' => '', 'equipe' => (string) $num, 'categorie' => '', 'fonction' => '', 'orcid' => '', 'site' => '', 'email' => ''];
+      $f = (array) ($m['fiche'] ?? []);
+      $nouvelle = $actuelle;
+      foreach (self::CHAMPS_MEMBRE as $champ => $max) {
+        if (array_key_exists($champ, $f)) {
+          $nouvelle[$champ] = self::texte($f[$champ], $max, "Fiche : $champ", $champ !== 'presentation');
+        }
+      }
+      $nouvelle['equipe'] = (string) $num;
+      $qui = trim(($nouvelle['prenom'] ?? '') . ' ' . ($nouvelle['nom'] ?? ''));
+      if (trim($nouvelle['nom'] ?? '') === '') {
+        throw new \InvalidArgumentException('Le nom est obligatoire pour chaque membre.');
+      }
+      if (($nouvelle['email'] ?? '') !== '' && !preg_match('/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/', $nouvelle['email'])) {
+        throw new \InvalidArgumentException("$qui : adresse électronique mal formée.");
+      }
+      if (($nouvelle['orcid'] ?? '') !== '' && !preg_match('/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/', $nouvelle['orcid'])) {
+        throw new \InvalidArgumentException("$qui : identifiant ORCID mal formé (0000-0000-0000-0000).");
+      }
+      if (($nouvelle['categorie'] ?? '') !== '' && !isset(self::CATEGORIES[$nouvelle['categorie']])) {
+        throw new \InvalidArgumentException("$qui : catégorie inconnue.");
+      }
+      if (($nouvelle['categorie'] ?? '') === 'doctorat-annonce' && $id === '') {
+        throw new \InvalidArgumentException("$qui : une arrivée en doctorat annoncée se déclare auprès de l’administrateur (direction prévue).");
+      }
+      if (($nouvelle['role_equipe'] ?? '') !== '' && !isset(self::ROLES[$nouvelle['role_equipe']])) {
+        throw new \InvalidArgumentException("$qui : rôle dans l’équipe inconnu.");
+      }
+      foreach (['role_equipe', 'presentation', 'photo'] as $facultatif) {
+        if (($nouvelle[$facultatif] ?? NULL) === '' && !array_key_exists($facultatif, $actuelle)) {
+          unset($nouvelle[$facultatif]);
+        }
+      }
+      if (array_key_exists('photo', $nouvelle)) {
+        $nouveauId = $id !== '' ? $id : self::identifiant($nouvelle, $pris);
+        $nouvelle['photo'] = $image($nouvelle['photo'], array_filter([$actuelle['photo'] ?? '']), 'assets/img/membres', $nouveauId, "$qui : photo");
+        if ($nouvelle['photo'] === '' && !array_key_exists('photo', $actuelle)) {
+          unset($nouvelle['photo']);
+        }
+      }
+      if ($id === '') {
+        $id = $nouveauId ?? self::identifiant($nouvelle, $pris);
+        $pris[] = $id;
+        $attendus["content/membres/$id.json"] = '';
+        $ecrire["content/membres/$id.json"] = self::json($nouvelle);
+        $resume[] = "nouveau membre : $qui";
+      }
+      elseif (self::json($nouvelle) !== self::json($actuelle)) {
+        $attendus["content/membres/$id.json"] = $listeMembres["$id.json"];
+        $ecrire["content/membres/$id.json"] = self::json($nouvelle);
+        $resume[] = "fiche de $qui";
+      }
+      unset($nouveauId);
+    }
+
+    // Départs : une fiche citée ailleurs (direction de l'unité, doctorat annoncé) ne peut pas disparaître d'ici.
+    if ($retires) {
+      $organisation = Depot::lireJson($commit, ['content/organisation.json' => Depot::dossier($commit, 'content')['organisation.json'] ?? ''])['content/organisation.json'] ?? [];
+      $cites = [];
+      array_walk_recursive($organisation, function ($v, $k) use (&$cites) {
+        if ($k === 'membre') {
+          $cites[] = $v;
+        }
+      });
+      foreach ($retires as $m) {
+        $id = (string) ($m['id'] ?? '');
+        $fiche = $verifier($id, $m['sha'] ?? '');
+        if (in_array($id, $cites, TRUE)) {
+          throw new \InvalidArgumentException(trim(($fiche['prenom'] ?? '') . ' ' . ($fiche['nom'] ?? '')) . ' figure dans l’organisation de l’unité : son départ se déclare auprès de la direction.');
+        }
+        $supprimer[] = "content/membres/$id.json";
+        $attendus["content/membres/$id.json"] = $listeMembres["$id.json"];
+        $resume[] = 'départ : ' . trim(($fiche['prenom'] ?? '') . ' ' . ($fiche['nom'] ?? ''));
+      }
+      // Les doctorats annoncés qui citent un partant se trouvent dans toute l'unité : vérification sur les fiches lues.
+      $tous = [];
+      foreach ($listeMembres as $nom => $sha) {
+        $tous["content/membres/$nom"] = $sha;
+      }
+      foreach (Depot::lireJson($commit, $tous) as $chemin => $fiche) {
+        $prevue = (string) ($fiche['direction_prevue'] ?? '');
+        if ($prevue !== '' && in_array("content/membres/$prevue.json", $supprimer, TRUE) && !in_array($chemin, $supprimer, TRUE)) {
+          throw new \InvalidArgumentException('Un doctorat annoncé est dirigé par une personne que vous retirez : prévenez l’administrateur.');
+        }
+      }
+    }
+    // Une image envoyée mais plus utilisée n'est pas enregistrée.
+    return [$ecrire, $images, $supprimer, $attendus, $resume];
+  }
+
+  // ------------------------------------------------------------------------------------------------ Outils
+
+  /**
+   * Texte vérifié : longueur, caractères de contrôle, pas de HTML ni de lien autre que http(s), mailto ou relatif.
+   * $ligne : une seule ligne (les retours à la ligne sont remplacés par des espaces).
+   */
+  public static function texte($valeur, int $max, string $champ, bool $ligne = FALSE): string {
+    if (!is_scalar($valeur) && $valeur !== NULL) {
+      throw new \InvalidArgumentException("$champ : valeur non reconnue.");
+    }
+    $t = str_replace("\r\n", "\n", trim((string) $valeur));
+    $t = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $t) ?? '';
+    if ($ligne) {
+      $t = preg_replace('/\s*\n\s*/u', ' ', $t);
+    }
+    if (mb_strlen($t) > $max) {
+      throw new \InvalidArgumentException("$champ : $max caractères au plus.");
+    }
+    if (preg_match('/<\s*[A-Za-z\/!?]/', $t)) {
+      throw new \InvalidArgumentException("$champ : le HTML n’est pas accepté. Utilisez **gras**, *italique*, [texte](https://adresse) et les listes « - ».");
+    }
+    if (preg_match_all('/\]\(([^)\s]+)\)/', $t, $liens)) {
+      foreach ($liens[1] as $lien) {
+        if (!preg_match('#^(https?://|mailto:|[A-Za-z0-9._/\#-]+$)#i', $lien)) {
+          throw new \InvalidArgumentException("$champ : lien non accepté ($lien).");
+        }
+      }
+    }
+    return $t;
+  }
+
+  private static function listeTextes($valeurs, int $n, int $max, string $champ): array {
+    $sortie = [];
+    foreach (array_slice(is_array($valeurs) ? $valeurs : [], 0, $n) as $v) {
+      $v = self::texte($v, $max, $champ, TRUE);
+      if ($v !== '' && !in_array($v, $sortie, TRUE)) {
+        $sortie[] = $v;
+      }
+    }
+    return $sortie;
+  }
+
+  /** Identifiant d'une nouvelle fiche (prenom-nom, sans accents), unique dans l'annuaire. */
+  private static function identifiant(array $fiche, array $pris): string {
+    $base = \Drupal::transliteration()->transliterate(trim(($fiche['prenom'] ?? '') . ' ' . ($fiche['nom'] ?? '')), 'fr');
+    $base = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($base)), '-') ?: 'membre';
+    $base = substr($base, 0, 80);
+    $id = $base;
+    for ($i = 2; in_array($id, $pris, TRUE); $i++) {
+      $id = "$base-$i";
+    }
+    return $id;
+  }
+
+  /** JSON au format des fichiers du dépôt (Python json.dump, indent=2, ensure_ascii=False), fin de ligne comprise. */
+  public static function json(array $donnees): string {
+    $texte = json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS | JSON_PRESERVE_ZERO_FRACTION);
+    return preg_replace_callback('/^( +)/m', fn($m) => str_repeat(' ', intdiv(strlen($m[1]), 2)), $texte) . "\n";
+  }
+
+}

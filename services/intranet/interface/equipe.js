@@ -1,0 +1,1253 @@
+/**
+ * @file
+ * Mon équipe : éditeur de la page publique d'une équipe, avec aperçu de la vraie page de umrs1144.fr.
+ *
+ * 1. RenduSite : copie fidèle, en JavaScript, des fonctions de scripts/build_site.py qui produisent les blocs
+ *    d'une page d'équipe et le haut d'une fiche membre (md, md_inline, team_hero, axes_block, team_members…).
+ *    Toute évolution de ces fonctions côté Python doit être reportée ici ; tests/equipe-rendu.test.js compare
+ *    les deux sur les vraies fiches.
+ * 2. L'application : charge les fiches du dépôt, garde un brouillon (modifications champ par champ, sur cet
+ *    ordinateur), affiche l'aperçu, publie, puis suit la mise en ligne.
+ *
+ * Tout texte saisi est inséré dans l'éditeur avec textContent ; dans l'aperçu, il passe par esc() comme sur le site,
+ * et l'aperçu tourne dans un cadre isolé (sandbox sans même origine).
+ */
+const RenduSite = (function () {
+  'use strict';
+
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+
+  /** norm() : minuscules sans accents, espaces simplifiés. */
+  const norm = (s) => String(s || '').normalize('NFKD').replace(/[^\x00-\x7F]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+  const W = '[\\p{L}\\p{N}_]';   // \w de Python (Unicode)
+
+  /** md_inline() : **gras**, *italique* / _italique_, [lien](url), échappements \*. */
+  function mdInline(t) {
+    const keep = [];
+    t = t.replace(/\\([\\`*_{}[\]()#+\-.!<>])/g, (m, c) => { keep.push(c); return '\u0000' + (keep.length - 1) + '\u0000'; });
+    t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => '<a href="' + url.replace(/"/g, '%22') + '">' + txt + '</a>');
+    t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    t = t.replace(new RegExp('(?<![\\p{L}\\p{N}_*])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![\\p{L}\\p{N}_*])', 'gu'), '<em>$1</em>');
+    t = t.replace(new RegExp('(?<!' + W + ')_(?!\\s)(.+?)(?<!\\s)_(?!' + W + ')', 'gu'), '<em>$1</em>');
+    keep.forEach((v, i) => { t = t.split('\u0000' + i + '\u0000').join(v === '<' || v === '>' ? esc(v) : v); });
+    return t;
+  }
+
+  /** md() : paragraphes, listes « - », titres ## et ###, blocs HTML bruts (refusés à la publication). */
+  function md(text, firstClass) {
+    const out = [];
+    const blocs = String(text || '').replace(/\r\n/g, '\n').trim().split(/\n\s*\n/);
+    for (const block of blocs) {
+      if (!block.trim()) continue;
+      const lines = block.split('\n').map((l) => l.replace(/\s+$/, ''));
+      if (lines[0].replace(/^\s+/, '').startsWith('<')) {
+        out.push(block.trim());
+      }
+      else if (lines.filter((l) => l.trim()).every((l) => /^\s*[-*] /.test(l))) {
+        out.push('<ul>\n' + lines.filter((l) => l.trim()).map((l) => '<li>' + mdInline(l.replace(/^\s*[-*] /, '')) + '</li>').join('\n') + '\n</ul>');
+      }
+      else if (lines[0].startsWith('### ')) {
+        out.push('<h4>' + mdInline(lines[0].slice(4)) + '</h4>');
+      }
+      else if (lines[0].startsWith('## ')) {
+        out.push('<h3>' + mdInline(lines[0].slice(3)) + '</h3>');
+      }
+      else {
+        const cls = firstClass && !out.length ? ' class="' + firstClass + '"' : '';
+        out.push('<p' + cls + '>' + mdInline(lines.map((l) => l.trim()).join(' ')) + '</p>');
+      }
+    }
+    return out.join('\n');
+  }
+
+  const SVG = (corps) => '<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + corps + '</svg>';
+  const COURRIER = '<rect x="3" y="5.5" width="18" height="13" rx="2" fill="currentColor" fill-opacity=".18"/><path d="m3.5 7 8.5 6.5L20.5 7"/>';
+  const ORCID_ICON = '<svg class="orcid-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">'
+    + '<circle cx="12" cy="12" r="12" fill="#A6CE39"/><circle cx="7.6" cy="6.9" r="1.15" fill="#fff"/>'
+    + '<path fill="#fff" d="M6.7 9.4h1.8v8.2H6.7z"/><path fill="#fff" fill-rule="evenodd" '
+    + 'd="M10.4 9.4h3.4c2.6 0 4.3 1.7 4.3 4.1s-1.7 4.1-4.3 4.1h-3.4zm1.8 1.5v5.2h1.5c1.6 0 2.6-1 2.6-2.6s-1-2.6-2.6-2.6z"/></svg>';
+
+  const CATEGORIES = {
+    'permanent': 'Personnel permanent', 'non-permanent': 'Personnel non permanent', 'these-soutenue': 'Thèse soutenue',
+    'doctorat-annonce': 'Arrivée en doctorat annoncée', 'doctorant': 'Doctorat en cours', 'postdoc': 'Post-doctorat',
+    'etudiant': 'Étudiant ou étudiante',
+  };
+  const TEAM_ROLES = [
+    ['chef', "Chef d'équipe", "Chefs d'équipe"], ['chercheur', 'Chercheur', 'Chercheurs'],
+    ['enseignant-chercheur', 'Enseignant-chercheur', 'Enseignants-chercheurs'], ['praticien', 'Praticien hospitalier', 'Praticiens hospitaliers'],
+    ['these-soutenue', 'Thèse soutenue', 'Thèses soutenues'], ['doctorat-annonce', 'Arrivée en doctorat annoncée', 'Arrivées en doctorat annoncées'],
+    ['doctorant', 'Doctorant', 'Doctorants'], ['etudiant', 'Étudiant', 'Étudiants'],
+    ['ingenieur-technicien', 'Technicien ou ingénieur', 'Techniciens et ingénieurs'], ['gestionnaire', 'Gestionnaire', 'Gestionnaires'],
+    ['autre', 'Autre membre', 'Autres membres'],
+  ];
+  const GRADES = {
+    'PU-PH': 'Professeur des universités - praticien hospitalier', 'MCU-PH': 'Maître de conférences des universités - praticien hospitalier',
+    'MCF': 'Maître de conférences', 'PR': 'Professeur des universités', 'PU': 'Professeur des universités', 'DR': 'Directeur de recherche',
+    'DR émérite': 'Directeur de recherche émérite', 'CR': 'Chargé de recherche', 'PH': 'Praticien hospitalier',
+    'AHU': 'Assistant hospitalo-universitaire', 'Postdoc': 'Chercheur post-doctoral', 'IE': "Ingénieur d'études", 'AI': 'Assistant ingénieur',
+    'Tech': 'Technicien', 'TCH': 'Technicien',
+  };
+
+  /**
+   * Membre préparé comme load_members() : champs en texte, nom complet. `source` résout une image (chemin du dépôt
+   * ou image nouvellement ajoutée) en adresse affichable.
+   */
+  function membre(id, fiche) {
+    const m = {id};
+    for (const k of ['prenom', 'nom', 'grade', 'equipe', 'categorie', 'fonction', 'orcid', 'site', 'email', 'photo', 'presentation', 'role_equipe', 'direction_these', 'these_url', 'libelle_grade']) {
+      m[k] = String(fiche[k] ?? '').trim();
+    }
+    m.nom_complet = (m.prenom + ' ' + m.nom).trim();
+    return m;
+  }
+
+  const trier = (liste) => liste.slice().sort((a, b) => {
+    const x = norm(a.nom), y = norm(b.nom);
+    return x < y ? -1 : x > y ? 1 : (norm(a.prenom) < norm(b.prenom) ? -1 : norm(a.prenom) > norm(b.prenom) ? 1 : 0);
+  });
+
+  function teamRole(m) {
+    if (m.role_equipe) return m.role_equipe;
+    const num = m.equipe.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (m.equipe && new RegExp("co-direction de l'équipe " + num + '(?![\\p{L}\\p{N}_])', 'iu').test(m.fonction)) return 'chef';
+    if (['doctorant', 'doctorat-annonce', 'these-soutenue', 'etudiant'].includes(m.categorie)) return m.categorie;
+    const g = m.grade.toUpperCase().replace(/ /g, '');
+    if (g.startsWith('DR') || g.startsWith('CR') || g === 'POSTDOC') return 'chercheur';
+    if (['PU', 'MCU', 'MCF', 'PR', 'AHU', 'CCA'].some((p) => g.startsWith(p))) return 'enseignant-chercheur';
+    if (g.startsWith('PH')) return 'praticien';
+    if (['IE', 'IR', 'AI', 'TCH', 'TECH', 'ADJ'].some((p) => g.startsWith(p))) return 'ingenieur-technicien';
+    return 'autre';
+  }
+
+  function initials(m) {
+    const first = m.prenom.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 1);
+    const last = m.nom.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 1);
+    return (first + last).toUpperCase();
+  }
+
+  const memberUrl = (m) => 'membres/' + m.id + '.html';
+
+  /** Fabrique les fonctions de rendu pour un contexte : portraits de l'équipe, résolution des images. */
+  function contexte(opts) {
+    const pool = opts.portraits || [];
+    const source = opts.source || ((s) => s);
+    const flous = opts.flous || new Set();     // images qui ont une variante floutée (-flou.jpg) sur le site
+    const pic = (src, alt, lazy = true) => '<picture><img src="' + esc(source(src)) + '"' + (lazy ? ' loading="lazy"' : '') + ' alt="' + esc(alt || '') + '"></picture>';
+
+    function portraitSrc(m) {
+      if (m.photo) return [m.photo, false];
+      if (pool.length) {
+        let s = 0;
+        for (let i = 0; i < m.id.length; i++) s += m.id.charCodeAt(i) * (i + 1);
+        return [pool[s % pool.length], true];
+      }
+      return ['', false];
+    }
+
+    function avatar(m, size) {
+      const cls = 'avatar' + (size ? ' avatar-' + size : '') + ' t' + (m.equipe || '0');
+      const [src, theme] = portraitSrc(m);
+      if (src) return '<span class="' + cls + ' has-photo' + (theme ? ' is-theme' : '') + '" aria-hidden="true">' + pic(src) + '</span>';
+      return '<span class="' + cls + '" aria-hidden="true">' + esc(initials(m)) + '</span>';
+    }
+
+    const mailLink = (m) => m.email
+      ? '<a class="person-mail" href="contact.html" data-courriel="' + esc([...m.email].reverse().join('')) + '">' + SVG(COURRIER) + '<span>Contacter</span></a>' : '';
+    const orcidLink = (m) => m.orcid
+      ? '<a class="orcid" href="https://orcid.org/' + m.orcid + '" aria-label="Profil ORCID de ' + esc(m.nom_complet) + '">' + ORCID_ICON + '<span>ORCID</span></a>' : '';
+
+    function carousel(slides, label) {
+      const fig = (sl, i) => {
+        let cls = sl.ajustement === 'contenir' ? 'carousel-slide fit-contain' : 'carousel-slide';
+        cls += ({haut: ' focus-top', bas: ' focus-bottom'})[sl.point_focal || ''] || '';
+        const cap = sl.legende || '';
+        const base = sl.image.replace(/^\//, '');
+        const fond = flous.has(base) ? base.replace(/\.[^.]+$/, '') + '-flou.jpg' : source(sl.image);
+        const style = sl.ajustement === 'contenir' ? ' style="background-image: url(&#39;' + esc(fond) + '&#39;)"' : '';
+        return '<figure class="' + cls + '"' + style + '>' + pic(sl.image, sl.conceptuelle ? '' : cap, i !== 0)
+          + (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>';
+      };
+      if (slides.length === 1) return '<div class="carousel single">' + fig(slides[0], 0) + '</div>';
+      return '<section class="carousel" data-carousel aria-roledescription="carrousel" aria-label="' + esc(label) + '">\n'
+        + '  <div class="carousel-track" tabindex="0">' + slides.map(fig).join('') + '</div>\n'
+        + '  <div class="carousel-controls js-only"><button type="button" class="carousel-prev" aria-label="Image précédente">'
+        + '<span aria-hidden="true">&#8249;</span></button><div class="carousel-dots"></div>'
+        + '<button type="button" class="carousel-next" aria-label="Image suivante"><span aria-hidden="true">&#8250;</span></button></div>\n'
+        + '  <p class="visually-hidden carousel-status" aria-live="polite"></p>\n</section>';
+    }
+
+    function teamHero(t) {
+      const banner = t.diaporama.length ? carousel(t.diaporama, "Images de l'équipe " + t.num) : '';
+      return '<section class="team-hero">' + (banner ? '<div class="team-banner">' + banner + '</div>' : '') + '<div class="container team-hero-text">'
+        + '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Recherche / '
+        + '<a href="equipes.html">Nos équipes</a> / Équipe ' + t.num + '</nav><div class="team-title">'
+        + (t.logo ? '<div class="team-logo">' + pic(t.logo, "Logo de l'équipe " + t.num, false) + '</div>' : '') + '<div>'
+        + '<p class="eyebrow team-eyebrow t' + t.num + '">Équipe ' + t.num + '</p><h1>' + esc(t.titre) + '</h1>'
+        + (t.codirection.length ? '<p class="leads">' + esc(t.codirection.join(' et ')) + '</p>' : '') + '</div></div></div></section>';
+    }
+
+    function teamTabs(t, avecFormation) {
+      const tabs = [];
+      if (t.presentation) tabs.push(['presentation', 'Présentation']);
+      tabs.push(['axes', 'Axes de recherche'], ['membres', 'Membres'], ['publications', 'Publications récentes']);
+      if (avecFormation) tabs.push(['formation', 'Formation']);
+      if (t.publications_phares.length) tabs.push(['publications-phares', 'Publications phares']);
+      const icons = {presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', formation: 'degree', 'publications-phares': 'feature'};
+      return '<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>'
+        + tabs.map(([k, v]) => '<li><a href="#' + k + '"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false">'
+          + '<use href="assets/img/navigation.svg#' + icons[k] + '"/></svg>' + esc(v) + '</a></li>').join('') + '</ul></div></nav>';
+    }
+
+    function personLink(label, annuaire) {
+      const toks = (x) => norm(x).replace(/-/g, ' ').replace(/\./g, ' ').split(' ').filter(Boolean);
+      const parts = toks(label);
+      if (!parts.length) return esc(label);
+      const initial = parts.length > 1 && parts[0].length === 1 ? parts[0] : '';
+      const family = initial ? parts.slice(1) : parts;
+      const hits = annuaire.filter((m) => {
+        const noms = new Set(toks(m.nom));
+        const prenoms = toks(m.prenom);
+        return family.every((f) => noms.has(f)) && (!initial || (prenoms.length && prenoms[0][0] === initial));
+      });
+      return hits.length === 1 ? '<a href="' + memberUrl(hits[0]) + '">' + esc(label) + '</a>' : esc(label);
+    }
+
+    function axesBlock(t, annuaire) {
+      const out = ['<div class="axes-detail">'];
+      t.axes.forEach((a, i) => {
+        const resp = (a.responsables || []).filter((r) => String(r).trim());
+        const s = resp.length > 1 ? 's' : '';
+        const leads = resp.length ? '  <p class="axe-leads">Responsable' + s + ' scientifique' + s + ' : ' + resp.map((r) => personLink(r, annuaire)).join(', ') + '</p>\n' : '';
+        out.push('<section class="axe">\n  <h3><span class="axe-num">' + (esc((a.libelle || '').trim()) || '2.' + t.num + '.' + (i + 1)) + '</span>' + esc(a.titre) + '</h3>\n'
+          + leads + (a.texte ? '  ' + md(a.texte) + '\n' : '') + '</section>');
+      });
+      out.push('</div>');
+      return out.join('\n');
+    }
+
+    function teamMembers(rows) {
+      const card = (m) => {
+        const [src, theme] = portraitSrc(m);
+        const image = src ? pic(src) : '<span class="person-initials">' + esc(initials(m)) + '</span>';
+        const extra = m.categorie === 'doctorant' && m.fonction.startsWith('Thèse : ') ? '<p class="person-card-topic">' + esc(m.fonction.slice(8)) + '</p>' : '';
+        const role = teamRole(m) === 'doctorant' ? '' : m.grade;
+        return '<li class="person-card">\n  <a class="person-photo' + (theme ? ' is-theme' : '') + '" href="' + memberUrl(m) + '" tabindex="-1" aria-hidden="true">' + image + '</a>\n'
+          + '  <h4 class="person-card-name"><a href="' + memberUrl(m) + '">' + esc(m.prenom) + ' <span class="nom">' + esc(m.nom) + '</span></a></h4>\n'
+          + '  ' + (role ? '<p class="person-card-role">' + esc(role) + '</p>\n  ' : '') + extra + '<p class="person-card-links">' + mailLink(m) + orcidLink(m) + '</p>\n</li>';
+      };
+      const nDoc = rows.filter((m) => teamRole(m) === 'doctorant').length;
+      const out = ['<p class="count-line">' + rows.length + ' membres' + (nDoc ? ', dont ' + nDoc + ' doctorants' : '') + '</p>'];
+      for (const [key, one, many] of TEAM_ROLES) {
+        const group = rows.filter((m) => teamRole(m) === key);
+        if (group.length) {
+          out.push('<div class="people-group" style="--n: ' + Math.min(group.length, 6) + '"><h3 class="team-members-sub">' + (group.length === 1 ? one : many)
+            + ' <span class="count">(' + group.length + ')</span></h3>\n<ul class="people-grid">' + group.map(card).join('\n') + '</ul></div>');
+        }
+      }
+      return out[0] + '\n<div class="people-groups">' + out.slice(1).join('\n') + '</div>';
+    }
+
+    function teamAside(t, rows) {
+      const parts = [];
+      if (t.codirection.length) parts.push('  <h3>Co-direction</h3>\n  <p>' + t.codirection.map(esc).join('<br>') + '</p>');
+      if (rows.length) {
+        const groups = [];
+        for (const [key, one, many] of TEAM_ROLES) {
+          const group = rows.filter((m) => teamRole(m) === key);
+          if (group.length) {
+            groups.push('    <h4>' + (group.length === 1 ? one : many) + ' <span class="count">(' + group.length + ')</span></h4>\n    <ul class="aside-members">'
+              + group.map((m) => '<li><a href="' + memberUrl(m) + '">' + avatar(m, 'thumb') + '<span class="aside-person"><span class="aside-first">' + esc(m.prenom)
+                + '</span><span class="nom">' + esc(m.nom) + '</span></span></a></li>').join('') + '</ul>');
+          }
+        }
+        parts.push('  <h3 class="aside-members-title">Membres de l\'équipe <span class="count">(' + rows.length + ')</span></h3>\n  <div class="aside-groups">\n' + groups.join('\n') + '\n  </div>');
+      }
+      if (t.services.length) parts.push('  <h3>Services associés</h3>\n  <ul>' + t.services.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>');
+      if (t.mots_cles.length) parts.push('  <h3>Mots-clés</h3>\n  <ul class="tags">' + t.mots_cles.map((k) => '<li>' + esc(k) + '</li>').join('') + '</ul>');
+      const links = t.flux ? ['<li><a href="' + esc(t.flux) + '">Flux RSS PubMed</a></li>'] : [];
+      for (const p of t.publications) links.push('<li><a href="' + esc(p.url || '') + '">' + esc(p.titre || '') + '</a></li>');
+      if (links.length) parts.push('  <h3>Publications</h3>\n  <ul>' + links.join('\n') + '</ul>');
+      parts.push('  <h3>Autres équipes</h3>\n  <ul><li><a href="equipes.html">Nos équipes</a></li></ul>');
+      return parts.join('\n');
+    }
+
+    /** Haut de la fiche membre (photo, nom, statut, boutons) et colonne d'informations, comme member_main(). */
+    function memberHero(m, t) {
+      const gradeTitle = m.libelle_grade || GRADES[m.grade] || '';
+      const gradeLine = (gradeTitle ? gradeTitle + ' (' + m.grade + ')' : m.grade) || CATEGORIES[m.categorie] || '';
+      let eyebrow = t ? 'Équipe ' + m.equipe : 'UMR-S 1144';
+      if (CATEGORIES[m.categorie]) eyebrow += ' · ' + CATEGORIES[m.categorie];
+      const [src] = portraitSrc(m);
+      const photo = m.photo ? pic(m.photo, 'Photo de ' + m.nom_complet, false) : src ? pic(src, '', false) : '<span class="member-initials" aria-hidden="true">' + esc(initials(m)) + '</span>';
+      const buttons = [m.email
+        ? '<a class="btn btn-accent btn-contact" href="contact.html" data-courriel="' + esc([...m.email].reverse().join('')) + '">' + SVG(COURRIER) + 'Contacter</a>'
+        : '<a class="btn btn-outline" href="contact.html">' + SVG(COURRIER) + 'Contacter l\'unité</a>'];
+      if (m.orcid) buttons.push('<a class="btn btn-outline" href="https://orcid.org/' + m.orcid + '">' + ORCID_ICON + 'Profil ORCID</a>');
+      const fonction = m.fonction && !m.fonction.startsWith('Thèse : ');
+      return '<section class="page-hero member-hero t' + (m.equipe || '0') + '"><div class="container member-hero-grid">\n'
+        + '  <div class="member-photo">' + photo + '</div>\n  <div>\n'
+        + '    <nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Laboratoire / <a href="membres.html">Membres</a> / ' + esc(m.nom_complet) + '</nav>\n'
+        + '    <p class="eyebrow team-eyebrow t' + (m.equipe || '0') + '">' + esc(eyebrow) + '</p>\n    <h1>' + esc(m.prenom) + ' <span class="nom">' + esc(m.nom) + '</span></h1>\n'
+        + '    <p class="member-grade">' + esc(gradeLine) + '</p>\n' + (fonction ? '    <p class="member-fonction">' + esc(m.fonction) + '</p>\n' : '')
+        + '    <div class="btn-row">' + buttons.join('') + '</div>\n  </div>\n</div></section>';
+    }
+
+    function memberFacts(m, t) {
+      const gradeTitle = m.libelle_grade || GRADES[m.grade] || '';
+      const gradeLine = (gradeTitle ? gradeTitle + ' (' + m.grade + ')' : m.grade) || CATEGORIES[m.categorie] || '';
+      return '  <h3>Informations</h3>\n  <dl class="facts">'
+        + (t ? '<dt>Équipe</dt><dd><a href="equipe-' + m.equipe + '.html">Équipe ' + m.equipe + '</a><br><span class="meta">' + esc(t.titre) + '</span></dd>' : '')
+        + (gradeLine ? '<dt>Statut</dt><dd>' + esc(gradeLine) + '</dd>' : '')
+        + (m.fonction && !m.fonction.startsWith('Thèse : ') ? '<dt>Fonction</dt><dd>' + esc(m.fonction) + '</dd>' : '')
+        + (m.site ? '<dt>Lieu de travail</dt><dd>' + m.site.split(' / ').map((x) => esc(x.trim())).join('<br>') + '</dd>' : '') + '</dl>';
+    }
+
+    return {portraitSrc, avatar, carousel, teamHero, teamTabs, axesBlock, personLink, teamMembers, teamAside, memberHero, memberFacts};
+  }
+
+  /** Équipe préparée comme load_teams(). */
+  function equipe(fiche) {
+    const t = Object.assign({}, fiche);
+    t.num = parseInt(t.num, 10);
+    t.axes = (t.axes || []).map((a) => {
+      a = typeof a === 'string' ? {titre: a} : Object.assign({}, a);
+      a.texte = a.texte || '';
+      a.libelle = (a.libelle || '').trim();
+      a.responsables = (a.responsables || []).filter((r) => String(r).trim());
+      return a;
+    });
+    for (const k of ['codirection', 'services', 'mots_cles', 'publications', 'diaporama', 'publications_phares']) t[k] = t[k] || [];
+    return t;
+  }
+
+  return {esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, CATEGORIES, TEAM_ROLES, GRADES};
+})();
+
+if (typeof module !== 'undefined') {
+  module.exports = RenduSite;
+}
+
+// ======================================================================================================= Application
+(function () {
+  'use strict';
+  if (typeof Drupal === 'undefined' || typeof document === 'undefined') return;
+
+  const R = () => drupalSettings.umrsEquipe;
+  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo'];
+  const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
+  const copie = (x) => JSON.parse(JSON.stringify(x));
+  const pareil = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+
+  /** État : ce qui est en ligne (origine) et le brouillon. */
+  const S = {
+    commit: '', origEquipe: null, origMembres: new Map(), equipe: null, membres: new Map(), nouveaux: [],
+    retires: new Set(), images: {}, annuaire: [], portraits: [], flous: new Set(), onglet: 'page', ouvert: null, pages: {}, apercu: 'equipe',
+    blocsVus: {}, cadrePret: false, publication: null,
+  };
+
+  // ------------------------------------------------------------------------------------------------- Petits outils
+  /** Crée un élément : h('button.eq-bouton', {type: 'button', onclick}, 'Texte', enfant…). Texte toujours en textContent. */
+  function h(sel, attrs, ...enfants) {
+    const [tag, ...classes] = sel.split('.');
+    const e = document.createElement(tag || 'div');
+    if (classes.length) e.className = classes.join(' ');
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (k === 'value') e.value = v;
+      else if (k === 'checked') e.checked = !!v;
+      else if (k === 'html') e.innerHTML = v;            // réservé aux icônes écrites ici
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of enfants.flat()) {
+      if (c === null || c === undefined || c === false) continue;
+      e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    }
+    return e;
+  }
+  const $ = (sel, racine = document) => racine.querySelector(sel);
+  const ICONES = {
+    haut: '<path d="m6 14 6-6 6 6"/>', bas: '<path d="m6 10 6 6 6-6"/>', croix: '<path d="M6 6l12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    retour: '<path d="M15 6l-6 6 6 6"/>', courrier: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/>',
+    copier: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    oeil: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    crayon: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', depart: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  };
+  const icone = (nom, taille = 18) => h('span.eq-icone', {'aria-hidden': 'true', html: '<svg width="' + taille + '" height="' + taille + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONES[nom] + '</svg>'});
+  const nouvelleCle = () => 'nouvelle:' + Math.random().toString(36).slice(2, 12).padEnd(8, '0');
+  const sourceImage = (v) => (v && v.startsWith('nouvelle:') ? (S.images[v] || '') : v);
+
+  /** Axes dépliés dans le formulaire (gardés d'un redessin à l'autre, jamais enregistrés). */
+  const AXES_OUVERTS = new WeakSet();
+
+  let minuteur = null;
+  /** Après chaque saisie : brouillon enregistré, compteur et aperçu mis à jour (regroupés). */
+  function change(cible) {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => { sauver(); compteur(); apercu(cible); }, 180);
+  }
+
+  // ------------------------------------------------------------------------------------------------- Chargement
+  async function charger() {
+    const panneau = $('[data-eq-panneau]');
+    try {
+      const reponse = await fetch(R().donnees, {credentials: 'same-origin'});
+      const d = await reponse.json();
+      if (!reponse.ok) throw new Error(d.erreur || 'Lecture impossible.');
+      S.commit = d.commit;
+      d.equipe.fiche = normaliser(d.equipe.fiche);
+      S.origEquipe = d.equipe;
+      S.origMembres = new Map(d.membres.map((m) => [m.id, m]));
+      S.annuaire = d.annuaire;
+      S.portraits = d.portraits;
+      S.equipe = copie(d.equipe.fiche);
+      S.membres = new Map(d.membres.map((m) => [m.id, copie(m.fiche)]));
+      S.nouveaux = [];
+      S.retires = new Set();
+      S.images = {};
+      reprendreBrouillon();
+      $('[data-eq-titre]').textContent = 'Équipe ' + R().num + ' · ' + (S.equipe.titre || '').replace(/\s*«.*$/, '');
+      $('[data-eq-en-ligne]').href = R().site + 'equipe-' + R().num + '.html';
+      dessiner();
+      compteur();
+      await ouvrirApercu('equipe');
+    }
+    catch (e) {
+      panneau.replaceChildren(h('div.eq-erreur', {role: 'alert'}, h('strong', {}, 'Le site public n’a pas pu être lu.'), h('p', {}, e.message),
+        h('button.eq-bouton', {type: 'button', onclick: () => location.reload()}, 'Réessayer')));
+      $('[data-eq-etat]').textContent = 'Erreur de lecture';
+    }
+  }
+
+  /** Même forme pour l'origine et le brouillon (listes présentes, axes en objets) : pas de fausse modification. */
+  function normaliser(f) {
+    f = copie(f);
+    f.axes = (f.axes || []).map((a) => (typeof a === 'string' ? {titre: a, texte: ''} : a));
+    f.axes.forEach((a) => { a.texte = a.texte || ''; a.responsables = a.responsables || []; });
+    for (const k of ['mots_cles', 'services', 'diaporama']) f[k] = f[k] || [];
+    return f;
+  }
+
+  // ------------------------------------------------------------------------------------------------- Brouillon
+  /** Les modifications, champ par champ, par rapport à ce qui est en ligne. */
+  function differences() {
+    const d = {equipe: {}, membres: {}, nouveaux: S.nouveaux, retires: [...S.retires]};
+    for (const k of CHAMPS_EQUIPE) {
+      if (!pareil(S.equipe[k], S.origEquipe.fiche[k])) d.equipe[k] = S.equipe[k];
+    }
+    for (const [id, fiche] of S.membres) {
+      const orig = S.origMembres.get(id).fiche;
+      const champs = {};
+      for (const k of CHAMPS_MEMBRE) if (!pareil(fiche[k], orig[k])) champs[k] = fiche[k] ?? '';
+      if (Object.keys(champs).length && !S.retires.has(id)) d.membres[id] = champs;
+    }
+    return d;
+  }
+
+  function nombreModifs(d = differences()) {
+    return Object.keys(d.equipe).length + Object.values(d.membres).reduce((n, c) => n + Object.keys(c).length, 0) + d.nouveaux.length + d.retires.length;
+  }
+
+  const cleBrouillon = () => 'umrs-equipe-' + R().num;
+
+  function sauver() {
+    if (S.bloque || !S.origEquipe) return;
+    const d = differences();
+    if (!nombreModifs(d)) {
+      localStorage.removeItem(cleBrouillon());
+      return;
+    }
+    const utilisees = JSON.stringify(d).match(/nouvelle:[a-z0-9]+/g) || [];
+    const images = Object.fromEntries(utilisees.map((k) => [k, S.images[k]]).filter(([, v]) => v));
+    try {
+      localStorage.setItem(cleBrouillon(), JSON.stringify({d, images, quand: Date.now()}));
+    }
+    catch (e) {
+      try { localStorage.setItem(cleBrouillon(), JSON.stringify({d, images: {}, quand: Date.now()})); } catch (e2) { /* stockage plein */ }
+    }
+  }
+
+  function reprendreBrouillon() {
+    let b = null;
+    try { b = JSON.parse(localStorage.getItem(cleBrouillon()) || 'null'); } catch (e) { b = null; }
+    if (!b || !b.d) return;
+    Object.assign(S.images, b.images || {});
+    for (const [k, v] of Object.entries(b.d.equipe || {})) S.equipe[k] = v;
+    for (const [id, champs] of Object.entries(b.d.membres || {})) {
+      if (S.membres.has(id)) Object.assign(S.membres.get(id), champs);
+    }
+    S.nouveaux = (b.d.nouveaux || []).filter((n) => n && n.fiche);
+    for (const id of b.d.retires || []) if (S.membres.has(id)) S.retires.add(id);
+    notifier('Brouillon du ' + new Date(b.quand).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) + ' repris.', 'info');
+  }
+
+  function compteur() {
+    const n = nombreModifs();
+    const etat = $('[data-eq-etat]');
+    etat.textContent = n ? n + ' modification' + (n > 1 ? 's' : '') + ' · brouillon gardé sur cet ordinateur' : 'À jour avec le site';
+    etat.classList.toggle('eq-etat--modifie', n > 0);
+    $('[data-eq-publier]').disabled = !n;
+    $('[data-eq-annuler]').hidden = !n;
+    const compte = $('[data-eq-compte]');
+    if (compte) compte.textContent = membresVisibles().length;
+  }
+
+  // ------------------------------------------------------------------------------------------------- Membres
+  /** Membres affichés sur le site après publication, préparés comme le fait le générateur. */
+  function membresVisibles() {
+    const liste = [];
+    for (const [id, fiche] of S.membres) if (!S.retires.has(id)) liste.push(RenduSite.membre(id, Object.assign({}, fiche, {equipe: String(R().num)})));
+    for (const n of S.nouveaux) liste.push(Object.assign(RenduSite.membre(n.tmp, Object.assign({}, n.fiche, {equipe: String(R().num)})), {nouveau: true}));
+    return RenduSite.trier(liste);
+  }
+
+  function ficheDe(cle) {
+    if (S.membres.has(cle)) return S.membres.get(cle);
+    const n = S.nouveaux.find((x) => x.tmp === cle);
+    return n ? n.fiche : null;
+  }
+
+  function annuaire() {
+    const autres = S.annuaire.filter((m) => m.equipe !== String(R().num));
+    return autres.map((m) => RenduSite.membre(m.id, m)).concat(membresVisibles());
+  }
+
+  // ------------------------------------------------------------------------------------------------- Aperçu
+  /** Script placé dans l'aperçu : remplace les blocs générés, bloque la navigation, signale les zones modifiées. */
+  const SCRIPT_APERCU = `(function(){
+    function bornes(nom){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT),d=null,f=null,n;
+      while((n=w.nextNode())){var t=n.data.trim();if(t.indexOf(nom+':debut')===0)d=n;else if(d&&t===nom+':fin'){f=n;break;}}return d&&f?[d,f]:null;}
+    function remplacer(nom,html){var b=bornes(nom);if(!b)return null;var n=b[0].nextSibling;while(n&&n!==b[1]){var s=n.nextSibling;n.parentNode.removeChild(n);n=s;}
+      var t=document.createElement('template');t.innerHTML=html;var premier=t.content.firstElementChild;b[1].parentNode.insertBefore(t.content,b[1]);return premier;}
+    function eclairer(el){if(!el)return;el.classList.add('eq-apercu-modifie');setTimeout(function(){el.classList.remove('eq-apercu-modifie');},1400);}
+    var st=document.createElement('style');st.textContent='.eq-apercu-modifie{outline:3px solid rgba(226,63,106,.55);outline-offset:6px;border-radius:6px;transition:outline-color 1s}'
+      +'html{scroll-behavior:smooth}';document.head.appendChild(st);
+    window.addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data||{};
+      if(d.type==='blocs'){var dernier=null;for(var k in d.blocs){var el=remplacer(k,d.blocs[k]);if(el){eclairer(el);dernier=el;}}
+        var c=d.cible?document.querySelector(d.cible):dernier;if(c&&d.defiler!==false)c.scrollIntoView({block:'start'});}
+      if(d.type==='aller'){var c2=document.querySelector(d.cible);if(c2)c2.scrollIntoView({block:'start'});}});
+    document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.closest('.carousel-controls')){e.preventDefault();e.stopPropagation();
+      var h=a.getAttribute('href')||'';if(h.charAt(0)==='#'){var c3=document.querySelector(h);if(c3)c3.scrollIntoView({block:'start'});}}},true);
+    parent.postMessage({type:'pret'},'*');})();`;
+
+  async function pagePublique(chemin) {
+    if (S.pages[chemin] !== undefined) return S.pages[chemin];
+    const r = await fetch(R().page + '?chemin=' + encodeURIComponent(chemin), {credentials: 'same-origin'});
+    S.pages[chemin] = r.ok ? await r.text() : '';
+    return S.pages[chemin];
+  }
+
+  /** Charge une page dans le cadre : 'equipe' ou l'identifiant (ou clé provisoire) d'un membre. */
+  async function ouvrirApercu(qui) {
+    S.apercu = qui;
+    S.cadrePret = false;
+    const cadre = $('[data-eq-cadre]');
+    const titre = $('[data-eq-apercu-titre]');
+    let html;
+    if (qui === 'equipe') {
+      titre.textContent = 'Aperçu : page de l’équipe';
+      html = await pagePublique('equipe-' + R().num + '.html');
+      S.flous = new Set([...(html || '').matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
+      $('[data-eq-en-ligne]').href = R().site + 'equipe-' + R().num + '.html';
+    }
+    else {
+      const existant = S.membres.has(qui);
+      const fiche = ficheDe(qui) || {};
+      titre.textContent = 'Aperçu : fiche de ' + ((fiche.prenom || '') + ' ' + (fiche.nom || '')).trim();
+      // Un nouveau membre n'a pas encore de page : celle d'un collègue sert de gabarit.
+      const modele = existant ? qui : [...S.membres.keys()][0];
+      html = await pagePublique('membres/' + modele + '.html');
+      $('[data-eq-en-ligne]').href = existant ? R().site + 'membres/' + qui + '.html' : R().site + 'equipe-' + R().num + '.html';
+      html = preparerFiche(html, !existant);
+    }
+    if (!html) {
+      cadre.srcdoc = '<p style="font:16px sans-serif;padding:2rem;color:#6b535a">La page en ligne n’a pas pu être lue. L’aperçu reviendra au prochain essai.</p>';
+      return;
+    }
+    S.blocsVus = {};
+    // Le cadre isolé ne peut pas lire le jeu d'icônes d'un autre site : il est intégré à la page.
+    if (S.sprite === undefined) S.sprite = (await pagePublique('assets/img/navigation.svg')).replace(/<\?xml[^>]*>/, '');
+    html = icones(html).replace(/<body([^>]*)>/i, '<body$1><div hidden>' + S.sprite + '</div>');
+    html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + R().site + '">');
+    S.htmlApercu = html;
+    html = html.replace(/<\/body>/i, '<script>' + SCRIPT_APERCU + '<\/script></body>');
+    cadre.srcdoc = html;
+  }
+
+  /**
+   * Fiche membre : le haut et la colonne d'informations sont remplacés en entier ; dans le texte, seule la
+   * présentation change (thèse, généalogie et publications restent celles du site).
+   */
+  function preparerFiche(html, nouveau) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const prose = doc.querySelector('.layout-aside .prose');
+    let reste = '';
+    if (prose && !nouveau) {
+      const enfants = [...prose.childNodes];
+      let saute = false;
+      for (const n of enfants) {
+        // La présentation s'arrête au bloc suivant qui porte un intertitre h2 (thèse, généalogie, publications).
+        if (n.nodeType === 1 && n.tagName === 'H2') saute = /^Présentation$/i.test(n.textContent.trim());
+        else if (n.nodeType === 1 && n.querySelector('h2')) saute = false;
+        if (!saute) reste += n.nodeType === 1 ? n.outerHTML : (n.nodeType === 3 ? RenduSite.esc(n.textContent) : '');
+      }
+    }
+    else {
+      reste = '<h2>Publications récentes</h2><p class="note">Elles s’afficheront après la publication, d’après ORCID et les flux PubMed de l’unité.</p>';
+    }
+    S.resteFiche = reste;
+    const debut = html.search(/<section class="page-hero member-hero/);
+    const finAside = html.indexOf('</aside></div></section>', debut);
+    if (debut < 0 || finAside < 0) return html;
+    const fin = finAside + '</aside></div></section>'.length;
+    return html.slice(0, debut) + '<!-- fiche:debut -->\n' + html.slice(debut, fin) + '\n<!-- fiche:fin -->' + html.slice(fin);
+  }
+
+  /** Icônes du site : référence au jeu intégré à l'aperçu plutôt qu'au fichier externe. */
+  const icones = (html) => html.replace(/(href=")(?:\.\.\/)?assets\/img\/navigation\.svg#/g, '$1#');
+
+  /** Blocs de la page affichée, rendus à partir du brouillon. */
+  function blocs() {
+    const ctx = RenduSite.contexte({portraits: S.portraits, source: sourceImage, flous: S.flous});
+    const t = RenduSite.equipe(Object.assign({}, S.equipe));
+    const n = R().num;
+    if (S.apercu === 'equipe') {
+      const rows = membresVisibles();
+      const page = S.pages['equipe-' + n + '.html'] || '';
+      return {
+        ['equipe-' + n + ':entete']: ctx.teamHero(t),
+        ['equipe-' + n + ':onglets']: ctx.teamTabs(t, page.includes('id="formation"')),
+        ['equipe-' + n + ':presentation']: RenduSite.md(t.presentation || '', 'lead-p'),
+        ['axes:equipe-' + n]: ctx.axesBlock(t, annuaire()),
+        ['membres:equipe-' + n]: ctx.teamMembers(rows),
+        ['equipe-' + n + ':encart']: ctx.teamAside(t, rows),
+      };
+    }
+    const fiche = ficheDe(S.apercu);
+    if (!fiche) return {};
+    const m = RenduSite.membre(S.membres.has(S.apercu) ? S.apercu : 'nouveau', Object.assign({}, fiche, {equipe: String(n)}));
+    const collegues = membresVisibles().filter((c) => c.id !== S.apercu);
+    const body = (m.presentation ? '<h2 style="margin-top:0">Présentation</h2>\n' + RenduSite.md(m.presentation) + '\n' : '') + S.resteFiche;
+    return {
+      fiche: ctx.memberHero(m, t) + '\n<section class="block t' + n + '"><div class="container layout-aside"><div class="prose">\n' + body + '\n</div>'
+        + '<aside class="aside-card aside-static">\n' + ctx.memberFacts(m, t)
+        + (collegues.length ? '\n  <h3>Équipe ' + n + ' <span class="count">(' + collegues.length + ' autres membres)</span></h3>\n  <ul class="aside-members">'
+          + collegues.map((c) => '<li><a href="membres/' + c.id + '.html">' + ctx.avatar(c, 'xs') + RenduSite.esc(c.prenom) + ' <span class="nom">' + RenduSite.esc(c.nom) + '</span></a></li>').join('') + '</ul>' : '')
+        + '\n  <h3>Annuaire</h3>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>\n</aside></div></section>',
+    };
+  }
+
+  /** Envoie au cadre les blocs qui ont changé ; `cible` : zone à montrer (sélecteur dans la page). */
+  function apercu(cible, defiler = true) {
+    if (!S.cadrePret) return;
+    const tous = blocs();
+    const changes = {};
+    for (const [k, v] of Object.entries(tous)) {
+      const forme = comparable(v);
+      if (S.blocsVus[k] !== forme) changes[k] = icones(v);
+      S.blocsVus[k] = forme;
+    }
+    if (Object.keys(changes).length) $('[data-eq-cadre]').contentWindow.postMessage({type: 'blocs', blocs: changes, cible: cible || null, defiler}, '*');
+    else if (cible) $('[data-eq-cadre]').contentWindow.postMessage({type: 'aller', cible}, '*');
+  }
+
+  /** Forme comparable d'un bloc : images ramenées à leur adresse (le site ajoute variantes WebP et tailles). */
+  const comparable = (html) => String(html || '').replace(/<picture>[\s\S]*?<\/picture>/g, (p) => 'IMG(' + ((p.match(/<img[^>]*?\ssrc="([^"]+)"/) || [])[1] || '') + ')').trim();
+
+  /** Contenu d'un bloc <!-- nom:debut --> … <!-- nom:fin --> de la page chargée dans l'aperçu. */
+  function blocEnLigne(html, nom) {
+    const debut = html.indexOf('<!-- ' + nom + ':debut');
+    if (debut < 0) return null;
+    const ouverture = html.indexOf('-->', debut) + 3;
+    const fin = html.indexOf('<!-- ' + nom + ':fin -->', ouverture);
+    return fin < 0 ? null : html.slice(ouverture, fin);
+  }
+
+  window.addEventListener('message', (e) => {
+    const cadre = $('[data-eq-cadre]');
+    if (!cadre || e.source !== cadre.contentWindow || !e.data || e.data.type !== 'pret') return;
+    S.cadrePret = true;
+    // Référence : ce que la page chargée contient vraiment. Juste après une publication, la page en ligne peut encore
+    // être l'ancienne : les blocs qui diffèrent du brouillon sont alors redessinés, l'aperçu reste juste.
+    S.blocsVus = {};
+    for (const k of Object.keys(blocs())) {
+      const enLigne = blocEnLigne(S.htmlApercu || '', k);
+      if (enLigne !== null) S.blocsVus[k] = comparable(enLigne);
+    }
+    apercu(null, false);
+  });
+
+  // ------------------------------------------------------------------------------------------------- Interface
+  function dessiner() {
+    const panneau = $('[data-eq-panneau]');
+    panneau.replaceChildren(S.onglet === 'page' ? vuePage() : S.onglet === 'membres' ? (S.ouvert ? vueFiche(S.ouvert) : vueMembres()) : vueContacter());
+    panneau.scrollTop = 0;
+  }
+
+  function carte(titre, aide, cible, ...contenu) {
+    return h('section.eq-carte', {}, h('header', {},
+      h('h2', {}, titre),
+      cible ? h('button.eq-lien', {type: 'button', title: 'Voir dans l’aperçu', onclick: () => apercu(cible)}, icone('oeil', 16), 'Voir') : null),
+    aide ? h('p.eq-aide', {}, aide) : null, ...contenu);
+  }
+
+  /** Champ texte lié à obj[cle]. */
+  function champ(label, obj, cle, opts = {}) {
+    const id = 'eq-' + Math.random().toString(36).slice(2, 9);
+    const attrs = {id, value: obj[cle] ?? '', maxlength: opts.max, placeholder: opts.placeholder || '', list: opts.liste, type: opts.type || 'text', autocomplete: 'off',
+      oninput: (e) => { obj[cle] = e.target.value; if (opts.apres) opts.apres(e.target.value); change(opts.cible); }};
+    const saisie = opts.lignes ? h('textarea', Object.assign(attrs, {rows: opts.lignes})) : h('input', attrs);
+    const outils = opts.lignes && opts.markdown ? barreMarkdown(saisie) : null;
+    const compte = opts.max && opts.lignes ? h('span.eq-compteur', {}, (obj[cle] || '').length + ' / ' + opts.max) : null;
+    if (compte) saisie.addEventListener('input', () => { compte.textContent = saisie.value.length + ' / ' + opts.max; });
+    return h('div.eq-champ' + (opts.large ? '.eq-champ--large' : ''), {}, h('label', {for: id}, label, opts.facultatif ? h('small', {}, ' facultatif') : null),
+      outils, saisie, h('div.eq-champ-pied', {}, opts.aide ? h('small.eq-aide', {}, opts.aide) : h('span'), compte));
+  }
+
+  /** Mise en forme sans HTML : gras, italique, lien, liste, intertitre. */
+  function barreMarkdown(zone) {
+    const entourer = (avant, apres, defaut) => () => {
+      const {selectionStart: d, selectionEnd: f, value} = zone;
+      const choisi = value.slice(d, f) || defaut;
+      zone.setRangeText(avant + choisi + apres, d, f, 'end');
+      zone.focus();
+      zone.dispatchEvent(new Event('input'));
+    };
+    const lignes = (prefixe) => () => {
+      const {selectionStart: d, selectionEnd: f, value} = zone;
+      const debut = value.lastIndexOf('\n', d - 1) + 1;
+      const morceau = value.slice(debut, f).split('\n').map((l) => (l.startsWith(prefixe) ? l : prefixe + l)).join('\n');
+      zone.setRangeText(morceau, debut, f, 'end');
+      zone.focus();
+      zone.dispatchEvent(new Event('input'));
+    };
+    return h('div.eq-md', {role: 'toolbar', 'aria-label': 'Mise en forme'},
+      h('button', {type: 'button', title: 'Gras', onclick: entourer('**', '**', 'texte')}, h('b', {}, 'G')),
+      h('button', {type: 'button', title: 'Italique', onclick: entourer('*', '*', 'texte')}, h('i', {}, 'I')),
+      h('button', {type: 'button', title: 'Lien', onclick: entourer('[', '](https://)', 'texte du lien')}, 'Lien'),
+      h('button', {type: 'button', title: 'Liste à puces', onclick: lignes('- ')}, '• Liste'),
+      h('button', {type: 'button', title: 'Intertitre', onclick: lignes('## ')}, 'Intertitre'),
+      h('span.eq-md-aide', {}, 'Une ligne vide sépare deux paragraphes.'));
+  }
+
+  /** Liste de pastilles (mots-clés, services, responsables d'axe). */
+  function pastilles(label, liste, opts = {}) {
+    const zone = h('div.eq-pastilles');
+    const id = 'eq-' + Math.random().toString(36).slice(2, 9);
+    const saisie = h('input', {id, placeholder: opts.placeholder || 'Ajouter puis Entrée', list: opts.liste, autocomplete: 'off',
+      onkeydown: (e) => {
+        if ((e.key === 'Enter' || e.key === ',') && saisie.value.trim()) {
+          e.preventDefault();
+          const v = saisie.value.trim().replace(/,$/, '');
+          if (!liste.includes(v)) liste.push(v);
+          saisie.value = '';
+          rendre();
+          change(opts.cible);
+        }
+        else if (e.key === 'Backspace' && !saisie.value && liste.length) {
+          liste.pop();
+          rendre();
+          change(opts.cible);
+        }
+      }});
+    function rendre() {
+      zone.replaceChildren(...liste.map((v, i) => h('span.eq-pastille-texte', {}, v,
+        h('button', {type: 'button', 'aria-label': 'Retirer ' + v, onclick: () => { liste.splice(i, 1); rendre(); change(opts.cible); saisie.focus(); }}, '×'))), saisie);
+    }
+    rendre();
+    return h('div.eq-champ', {}, h('label', {for: id}, label), zone, opts.aide ? h('small.eq-aide', {}, opts.aide) : null);
+  }
+
+  function boutonsOrdre(liste, i, cible) {
+    return h('div.eq-ordre', {},
+      h('button.eq-mini', {type: 'button', title: 'Monter', disabled: i === 0, onclick: () => { [liste[i - 1], liste[i]] = [liste[i], liste[i - 1]]; dessinerGarde(); change(cible); }}, icone('haut', 16)),
+      h('button.eq-mini', {type: 'button', title: 'Descendre', disabled: i === liste.length - 1, onclick: () => { [liste[i + 1], liste[i]] = [liste[i], liste[i + 1]]; dessinerGarde(); change(cible); }}, icone('bas', 16)),
+      h('button.eq-mini.eq-mini--danger', {type: 'button', title: 'Supprimer', onclick: () => { liste.splice(i, 1); dessinerGarde(); change(cible); }}, icone('croix', 16)));
+  }
+
+  /** Redessine en gardant la position de défilement. */
+  function dessinerGarde() {
+    const panneau = $('[data-eq-panneau]');
+    const y = panneau.scrollTop;
+    dessiner();
+    panneau.scrollTop = y;
+  }
+
+  // ------------------------------------------------------------------------------------------------- Images
+  /**
+   * Prépare une image dans le navigateur : orientation corrigée, métadonnées (EXIF, GPS) retirées, JPEG allégé.
+   * forme : 'portrait' (recadrage 3:4, 600 × 800), 'bandeau' (1920 px de large au plus), 'carte' (1440), 'logo' (600).
+   */
+  async function preparerImage(fichier, forme) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(fichier.type)) throw new Error('Choisissez une image JPEG, PNG ou WebP.');
+    if (fichier.size > 25 * 1024 * 1024) throw new Error('Image trop lourde (25 Mo au plus).');
+    const bitmap = await createImageBitmap(fichier, {imageOrientation: 'from-image'});
+    let {width: w, height: hh} = bitmap;
+    let sx = 0, sy = 0, sw = w, sh = hh, dw, dh;
+    if (forme === 'portrait') {
+      const ratio = 3 / 4;
+      if (w / hh > ratio) { sw = Math.round(hh * ratio); sx = Math.round((w - sw) / 2); }
+      else { sh = Math.round(w / ratio); sy = Math.round((hh - sh) * 0.3); }      // garde le haut (visage)
+      dw = Math.min(600, sw); dh = Math.round(dw / ratio);
+    }
+    else {
+      const max = {bandeau: 1920, carte: 1440, logo: 600}[forme] || 1600;
+      const k = Math.min(1, max / Math.max(w, forme === 'logo' ? hh : 0, 1));
+      dw = Math.round(w * k); dh = Math.round(hh * k);
+    }
+    const toile = document.createElement('canvas');
+    toile.width = dw; toile.height = dh;
+    const c = toile.getContext('2d');
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, dw, dh);
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(bitmap, sx, sy, sw, sh, 0, 0, dw, dh);
+    let qualite = 0.86;
+    let url = toile.toDataURL('image/jpeg', qualite);
+    while (url.length > 4.5e6 && qualite > 0.5) { qualite -= 0.1; url = toile.toDataURL('image/jpeg', qualite); }
+    const cle = nouvelleCle();
+    S.images[cle] = url;
+    return cle;
+  }
+
+  /** Zone d'image : vignette, bouton Remplacer (et Retirer si permis), dépôt par glisser-déposer. */
+  function zoneImage(label, obj, cle, forme, opts = {}) {
+    const entree = h('input', {type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true});
+    const vignette = h('div.eq-vignette.eq-vignette--' + forme);
+    const erreur = h('p.eq-erreur-ligne', {role: 'alert'});
+    function rendre() {
+      const src = sourceImage(obj[cle] || '');
+      vignette.replaceChildren(src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: ''}) : h('span', {}, icone('image', 28), opts.vide || 'Aucune image'));
+    }
+    async function choisir(fichier) {
+      erreur.textContent = '';
+      vignette.classList.add('eq-occupe');
+      try {
+        obj[cle] = await preparerImage(fichier, forme);
+        rendre();
+        change(opts.cible);
+        if (opts.apres) opts.apres();
+      }
+      catch (e) { erreur.textContent = e.message; }
+      vignette.classList.remove('eq-occupe');
+    }
+    entree.addEventListener('change', () => entree.files[0] && choisir(entree.files[0]));
+    vignette.addEventListener('dragover', (e) => { e.preventDefault(); vignette.classList.add('eq-survol'); });
+    vignette.addEventListener('dragleave', () => vignette.classList.remove('eq-survol'));
+    vignette.addEventListener('drop', (e) => { e.preventDefault(); vignette.classList.remove('eq-survol'); if (e.dataTransfer.files[0]) choisir(e.dataTransfer.files[0]); });
+    rendre();
+    return h('div.eq-champ.eq-image', {}, h('span.eq-etiquette', {}, label), vignette,
+      h('div.eq-image-actions', {},
+        h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => entree.click()}, obj[cle] ? 'Remplacer' : 'Choisir une image'),
+        opts.retirable && obj[cle] ? h('button.eq-bouton.eq-bouton--petit.eq-bouton--discret', {type: 'button', onclick: () => { obj[cle] = ''; rendre(); change(opts.cible); dessinerGarde(); }}, 'Retirer') : null,
+        opts.aide ? h('small.eq-aide', {}, opts.aide) : null),
+      erreur, entree);
+  }
+
+  // ------------------------------------------------------------------------------------------------- Onglet Page
+  function vuePage() {
+    const e = S.equipe;
+    e.axes = e.axes || [];
+    e.diaporama = e.diaporama || [];
+    e.mots_cles = e.mots_cles || [];
+    e.services = e.services || [];
+    const noms = h('datalist', {id: 'eq-noms'}, membresVisibles().map((m) => h('option', {value: (m.prenom ? m.prenom[0] + '. ' : '') + m.nom.charAt(0) + m.nom.slice(1).toLowerCase()})));
+
+    const axes = e.axes.map((a, i) => {
+      if (typeof a === 'string') e.axes[i] = a = {titre: a, texte: ''};
+      a.responsables = a.responsables || [];
+      const details = h('details.eq-axe', {open: e.axes.length <= 2 || AXES_OUVERTS.has(a) || undefined, ontoggle: (ev) => { ev.target.open ? AXES_OUVERTS.add(a) : AXES_OUVERTS.delete(a); }},
+        h('summary', {}, h('span.eq-axe-num', {}, (a.libelle || '').trim() || '2.' + R().num + '.' + (i + 1)), h('span.eq-axe-titre', {}, a.titre || 'Nouvel axe'), boutonsOrdre(e.axes, i, '#axes')),
+        h('div.eq-grille', {},
+          champ('Titre de l’axe', a, 'titre', {max: 220, cible: '#axes', large: true}),
+          champ('Numéro affiché', a, 'libelle', {max: 30, cible: '#axes', facultatif: true, placeholder: '2.' + R().num + '.' + (i + 1), aide: 'Par exemple « Axe 1 ». Vide : numérotation automatique.'})),
+        pastilles('Responsables scientifiques', a.responsables, {cible: '#axes', liste: 'eq-noms', placeholder: 'C. Paquet, puis Entrée', aide: 'Le nom devient un lien vers la fiche quand il désigne un seul membre de l’unité.'}),
+        champ('Description', a, 'texte', {lignes: 6, max: 8000, cible: '#axes', markdown: true, facultatif: true}));
+      return details;
+    });
+
+    const diapos = e.diaporama.map((d, i) => h('div.eq-diapo', {},
+      h('div.eq-diapo-image', {}, h('img', {src: (sourceImage(d.image) || '').startsWith('data:') ? sourceImage(d.image) : R().site + d.image, alt: ''}), boutonsOrdre(e.diaporama, i, '.team-hero')),
+      h('div.eq-diapo-champs', {},
+        champ('Légende', d, 'legende', {max: 220, cible: '.team-hero', facultatif: true}),
+        h('div.eq-ligne', {},
+          choix('Cadrage', d, 'ajustement', [['', 'Remplir le bandeau'], ['contenir', 'Image entière']], '.team-hero'),
+          choix('Point fort', d, 'point_focal', [['', 'Centre'], ['haut', 'Haut'], ['bas', 'Bas']], '.team-hero')),
+        h('label.eq-case', {}, h('input', {type: 'checkbox', checked: d.conceptuelle, onchange: (ev) => { d.conceptuelle = ev.target.checked || undefined; change('.team-hero'); }}),
+          'Illustration conceptuelle (pas une photo de l’équipe)'))));
+
+    const ajoutDiapo = h('input', {type: 'file', accept: 'image/jpeg,image/png,image/webp', multiple: true, hidden: true});
+    const erreurDiapo = h('p.eq-erreur-ligne', {role: 'alert'});
+    async function ajouterDiapos(fichiers) {
+      for (const f of fichiers) {
+        try { e.diaporama.push({image: await preparerImage(f, 'bandeau'), legende: ''}); }
+        catch (err) { erreurDiapo.textContent = err.message; }
+      }
+      dessinerGarde();
+      change('.team-hero');
+    }
+    ajoutDiapo.addEventListener('change', () => ajouterDiapos([...ajoutDiapo.files]));
+    const depot = h('button.eq-depot', {type: 'button', onclick: () => ajoutDiapo.click()}, icone('plus', 22), h('span', {}, h('strong', {}, 'Ajouter des images au bandeau'), h('small', {}, 'Glissez-les ici ou cliquez. Format paysage conseillé (au moins 1600 px de large).')));
+    depot.addEventListener('dragover', (ev) => { ev.preventDefault(); depot.classList.add('eq-survol'); });
+    depot.addEventListener('dragleave', () => depot.classList.remove('eq-survol'));
+    depot.addEventListener('drop', (ev) => { ev.preventDefault(); depot.classList.remove('eq-survol'); ajouterDiapos([...ev.dataTransfer.files]); });
+
+    return h('div.eq-pile', {},
+      noms,
+      carte('Titre et présentation', null, '.team-hero',
+        champ('Nom de l’équipe', e, 'titre', {max: 220, cible: '.team-hero', large: true}),
+        champ('Présentation', e, 'presentation', {lignes: 7, max: 10000, cible: '#presentation', markdown: true, aide: 'Le premier paragraphe est mis en valeur en haut de la page.'}),
+        champ('Résumé pour la carte de l’équipe', e, 'resume', {lignes: 3, max: 700, facultatif: true, aide: 'Affiché sur l’accueil et la page « Nos équipes ».'})),
+      carte('Axes de recherche', 'Ouvrez un axe pour le modifier ; les flèches changent l’ordre.', '#axes', ...axes,
+        h('button.eq-bouton.eq-bouton--ajout', {type: 'button', onclick: () => { const axe = {titre: '', texte: '', responsables: []}; e.axes.push(axe); AXES_OUVERTS.add(axe); dessinerGarde(); change('#axes'); }}, icone('plus', 16), 'Ajouter un axe')),
+      carte('Bandeau d’images', 'Les images défilent en haut de la page de l’équipe.', '.team-hero', ...diapos, depot, erreurDiapo, ajoutDiapo),
+      carte('Illustrations de l’équipe', null, null, h('div.eq-ligne.eq-ligne--images', {},
+        zoneImage('Image de la carte (accueil, Nos équipes)', e, 'illustration', 'carte', {aide: 'Paysage, 1200 px de large au moins.'}),
+        zoneImage('Logo', e, 'logo', 'logo', {retirable: true, cible: '.team-hero', vide: 'Pas de logo', aide: 'Affiché à côté du nom de l’équipe.'}))),
+      carte('Mots-clés et services', null, '.aside-card',
+        pastilles('Mots-clés', e.mots_cles, {cible: '.aside-card'}),
+        pastilles('Services associés', e.services, {cible: '.aside-card', placeholder: 'Service hospitalier, plateforme…'})),
+      h('p.eq-note', {}, 'Les publications phares, le flux PubMed et la co-direction se modifient avec l’administrateur du site.'));
+  }
+
+  function choix(label, obj, cle, options, cible) {
+    const id = 'eq-' + Math.random().toString(36).slice(2, 9);
+    return h('div.eq-champ', {}, h('label', {for: id}, label),
+      h('select', {id, onchange: (ev) => { obj[cle] = ev.target.value || undefined; if (!ev.target.value) delete obj[cle]; change(cible); }},
+        options.map(([v, t]) => h('option', {value: v, selected: (obj[cle] || '') === v || undefined}, t))));
+  }
+
+  // ------------------------------------------------------------------------------------------------- Onglet Membres
+  function vueMembres() {
+    const rows = membresVisibles();
+    const recherche = h('input.eq-recherche', {type: 'search', placeholder: 'Rechercher un membre', 'aria-label': 'Rechercher un membre',
+      oninput: () => {
+        const q = RenduSite.norm(recherche.value);
+        liste.querySelectorAll('[data-cherche]').forEach((c) => { c.hidden = q && !c.dataset.cherche.includes(q); });
+      }});
+    const liste = h('div.eq-groupes');
+    for (const [key, , many] of RenduSite.TEAM_ROLES) {
+      const groupe = rows.filter((m) => RenduSite.teamRole(m) === key);
+      if (!groupe.length) continue;
+      liste.append(h('section', {}, h('h3.eq-groupe-titre', {}, many, h('span', {}, ' ' + groupe.length)),
+        h('div.eq-cartes', {}, groupe.map(carteMembre))));
+    }
+    const partis = [...S.retires].map((id) => {
+      const f = S.membres.get(id);
+      return h('li', {}, (f.prenom || '') + ' ' + (f.nom || ''), h('button.eq-lien', {type: 'button', onclick: () => { S.retires.delete(id); dessinerGarde(); change('#membres'); }}, 'Annuler le départ'));
+    });
+    return h('div.eq-pile', {},
+      h('div.eq-membres-haut', {}, recherche,
+        h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: ajouterMembre}, icone('plus', 16), 'Ajouter un membre')),
+      liste,
+      partis.length ? carte('Départs à publier', 'Ces fiches seront retirées du site.', null, h('ul.eq-partis', {}, partis)) : null);
+  }
+
+  function carteMembre(m) {
+    const orig = S.origMembres.get(m.id);
+    const modifie = orig && CHAMPS_MEMBRE.some((k) => !pareil(S.membres.get(m.id)[k], orig.fiche[k]));
+    const ctx = RenduSite.contexte({portraits: S.portraits, source: sourceImage});
+    const [src, theme] = ctx.portraitSrc(m);
+    const visuel = src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: '', loading: 'lazy', class: theme ? 'est-theme' : ''}) : h('span', {}, RenduSite.initials(m));
+    return h('button.eq-membre', {type: 'button', 'data-cherche': RenduSite.norm(m.prenom + ' ' + m.nom + ' ' + m.grade + ' ' + m.fonction), onclick: () => ouvrirFiche(m.id)},
+      h('span.eq-membre-photo.t' + R().num, {}, visuel),
+      h('span.eq-membre-texte', {}, h('strong', {}, m.prenom + ' ', h('span.eq-nom', {}, m.nom)), h('small', {}, [m.grade, m.fonction].filter(Boolean).join(' · ') || RenduSite.CATEGORIES[m.categorie] || '')),
+      m.nouveau ? h('em.eq-badge.eq-badge--nouveau', {}, 'Nouveau') : modifie ? h('em.eq-badge', {}, 'Modifié') : null,
+      !m.presentation ? h('em.eq-badge.eq-badge--vide', {title: 'Pas encore de biographie'}, 'Sans bio') : null);
+  }
+
+  function ajouterMembre() {
+    const tmp = 'nouveau-' + Math.random().toString(36).slice(2, 8);
+    S.nouveaux.push({tmp, fiche: {prenom: '', nom: '', grade: '', categorie: 'permanent', fonction: '', site: '', email: '', orcid: '', presentation: '', photo: ''}});
+    ouvrirFiche(tmp);
+    change();
+  }
+
+  function ouvrirFiche(cle) {
+    S.ouvert = cle;
+    dessiner();
+    ouvrirApercu(cle);
+  }
+
+  function fermerFiche() {
+    S.ouvert = null;
+    dessiner();
+    ouvrirApercu('equipe').then(() => {});
+  }
+
+  function vueFiche(cle) {
+    const f = ficheDe(cle);
+    if (!f) { S.ouvert = null; return vueMembres(); }
+    const nouveau = !S.membres.has(cle);
+    const R0 = R();
+    const sites = [...new Set([...S.membres.values()].map((x) => x.site).filter(Boolean))];
+    const titre = h('h2', {}, ((f.prenom || '') + ' ' + (f.nom || '')).trim() || 'Nouveau membre');
+    const majTitre = () => { titre.textContent = ((f.prenom || '') + ' ' + (f.nom || '')).trim() || 'Nouveau membre'; };
+    return h('div.eq-pile', {},
+      h('div.eq-fiche-haut', {},
+        h('button.eq-bouton.eq-bouton--discret', {type: 'button', onclick: fermerFiche}, icone('retour', 16), 'Tous les membres'),
+        titre),
+      carte('Photo', null, '.member-photo',
+        h('div.eq-ligne.eq-ligne--photo', {},
+          zoneImage('Portrait', f, 'photo', 'portrait', {retirable: true, cible: '.member-photo', vide: 'Pas de photo', aide: 'Recadrée en portrait 3:4. Sans photo, le site affiche une illustration de l’équipe.'}),
+          h('p.eq-aide', {}, 'Vérifiez que la personne accepte la publication de sa photo sur le site public de l’unité.'))),
+      carte('Identité et statut', null, '.member-hero',
+        h('div.eq-grille', {},
+          champ('Prénom', f, 'prenom', {max: 60, cible: '.member-hero', apres: majTitre}),
+          champ('Nom', f, 'nom', {max: 80, cible: '.member-hero', apres: majTitre, aide: 'En majuscules, comme dans l’annuaire (ex. DECLEVES).'}),
+          champ('Grade', f, 'grade', {max: 40, liste: 'eq-grades', cible: '.member-hero', placeholder: 'MCF, DR, PU-PH…'}),
+          choix('Catégorie', f, 'categorie', [['', 'Non précisée']].concat(Object.entries(R0.categories).filter(([k]) => k !== 'doctorat-annonce' || f.categorie === k)), '.member-hero'),
+          choix('Groupe sur la page de l’équipe', f, 'role_equipe', [['', 'Automatique (d’après le grade)']].concat(Object.entries(R0.roles).map(([k, v]) => [k, v[0]])), '#membres'),
+          champ('Fonction', f, 'fonction', {max: 200, cible: '.member-hero', facultatif: true, placeholder: 'Co-direction de l’équipe ' + R0.num + ', Thèse : …', aide: 'Pour un doctorant : « Thèse : sujet ».'})),
+        h('datalist', {id: 'eq-grades'}, R0.grades.map((g) => h('option', {value: g}))),
+        h('datalist', {id: 'eq-sites'}, sites.map((s) => h('option', {value: s})))),
+      carte('Coordonnées', 'L’adresse sert au bouton « Contacter » du site. Elle est masquée aux robots sur les pages, mais enregistrée dans le dépôt public du site : ne saisissez qu’une adresse professionnelle.', '.btn-row',
+        h('div.eq-grille', {},
+          champ('Adresse électronique', f, 'email', {max: 120, type: 'email', cible: '.member-hero', facultatif: true}),
+          champ('ORCID', f, 'orcid', {max: 19, cible: '.member-hero', facultatif: true, placeholder: '0000-0000-0000-0000', aide: 'Les publications de la fiche viennent d’ORCID.'}),
+          champ('Lieu de travail', f, 'site', {max: 200, liste: 'eq-sites', cible: '.facts', large: true}))),
+      carte('Biographie', 'Quelques phrases à la troisième personne : parcours, thèmes, responsabilités.', '.prose',
+        champ('Présentation', f, 'presentation', {lignes: 10, max: 8000, markdown: true, cible: '.prose'})),
+      h('div.eq-zone-danger', {},
+        nouveau
+          ? h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => { S.nouveaux = S.nouveaux.filter((n) => n.tmp !== cle); fermerFiche(); change(); }}, icone('croix', 16), 'Abandonner ce nouveau membre')
+          : h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => confirmerDepart(cle)}, icone('depart', 16), 'Départ de l’équipe : retirer la fiche du site')));
+  }
+
+  function confirmerDepart(id) {
+    const f = S.membres.get(id);
+    dialogue('Retirer ' + (f.prenom || '') + ' ' + (f.nom || '') + ' ?',
+      [h('p', {}, 'La fiche et la page personnelle disparaîtront du site à la publication. Vous pourrez annuler jusque-là.'),
+        h('p.eq-aide', {}, 'Si la personne change seulement d’équipe, prévenez plutôt l’administrateur.')],
+      [['Annuler', null], ['Retirer à la publication', () => { S.retires.add(id); S.ouvert = null; dessiner(); ouvrirApercu('equipe'); change('#membres'); }, 'danger']]);
+  }
+
+  // ------------------------------------------------------------------------------------------------- Onglet Contacter
+  function vueContacter() {
+    const rows = membresVisibles().filter((m) => !m.nouveau);
+    const choisis = new Set(rows.filter((m) => m.email).map((m) => m.id));
+    const groupes = RenduSite.TEAM_ROLES.filter(([k]) => rows.some((m) => RenduSite.teamRole(m) === k));
+    const nb = h('strong');
+    const liste = h('ul.eq-contacts');
+    function maj() {
+      nb.textContent = choisis.size + ' destinataire' + (choisis.size > 1 ? 's' : '');
+      liste.querySelectorAll('input[type=checkbox]').forEach((c) => { c.checked = choisis.has(c.value); });
+    }
+    for (const m of rows) {
+      liste.append(h('li', {class: m.email ? '' : 'eq-sans-adresse'},
+        h('label', {}, h('input', {type: 'checkbox', value: m.id, disabled: !m.email, onchange: (e) => { e.target.checked ? choisis.add(m.id) : choisis.delete(m.id); maj(); }}),
+          h('span', {}, h('strong', {}, m.prenom + ' ' + m.nom), h('small', {}, m.email || 'Pas d’adresse dans l’annuaire'))),
+        m.email ? h('a.eq-mini', {href: 'mailto:' + m.email, title: 'Écrire à ' + m.prenom}, icone('courrier', 16)) : null));
+    }
+    const adresses = () => rows.filter((m) => choisis.has(m.id)).map((m) => m.email);
+    const filtres = h('div.eq-filtres', {},
+      h('button.eq-filtre', {type: 'button', onclick: () => { rows.forEach((m) => m.email && choisis.add(m.id)); maj(); }}, 'Toute l’équipe'),
+      groupes.map(([k, , many]) => h('button.eq-filtre', {type: 'button', onclick: () => { choisis.clear(); rows.forEach((m) => m.email && RenduSite.teamRole(m) === k && choisis.add(m.id)); maj(); }}, many)),
+      h('button.eq-filtre', {type: 'button', onclick: () => { choisis.clear(); maj(); }}, 'Aucun'));
+    const retour = h('span.eq-aide', {role: 'status'});
+    maj();
+    return h('div.eq-pile', {},
+      carte('Écrire aux membres', 'Votre messagerie s’ouvre avec les adresses en copie cachée : personne ne voit la liste des destinataires.', null,
+        filtres,
+        h('div.eq-envoi', {}, nb,
+          h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: () => { const a = adresses(); if (a.length) location.href = 'mailto:?bcc=' + a.map(encodeURIComponent).join(','); }}, icone('courrier', 16), 'Écrire'),
+          h('button.eq-bouton', {type: 'button', onclick: async () => { await navigator.clipboard.writeText(adresses().join('; ')); retour.textContent = 'Adresses copiées.'; }}, icone('copier', 16), 'Copier les adresses'),
+          retour),
+        liste),
+      h('p.eq-note', {}, 'Les adresses viennent des fiches de l’annuaire. Pour en corriger une, ouvrez la fiche du membre.'));
+  }
+
+  // ------------------------------------------------------------------------------------------------- Publier
+  function resumeModifs() {
+    const d = differences();
+    const lignes = [];
+    const noms = {titre: 'nom de l’équipe', resume: 'résumé', presentation: 'présentation', axes: 'axes de recherche', mots_cles: 'mots-clés',
+      services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo'};
+    const nomsM = {prenom: 'prénom', nom: 'nom', grade: 'grade', categorie: 'catégorie', role_equipe: 'groupe', fonction: 'fonction', site: 'lieu',
+      email: 'adresse', orcid: 'ORCID', presentation: 'biographie', photo: 'photo'};
+    if (Object.keys(d.equipe).length) lignes.push('Page de l’équipe : ' + Object.keys(d.equipe).map((k) => noms[k]).join(', '));
+    for (const [id, c] of Object.entries(d.membres)) {
+      const f = S.membres.get(id);
+      lignes.push((f.prenom || '') + ' ' + (f.nom || '') + ' : ' + Object.keys(c).map((k) => nomsM[k]).join(', '));
+    }
+    for (const n of d.nouveaux) lignes.push('Nouveau membre : ' + ((n.fiche.prenom || '') + ' ' + (n.fiche.nom || '')).trim());
+    for (const id of d.retires) lignes.push('Départ : ' + (S.membres.get(id).prenom || '') + ' ' + (S.membres.get(id).nom || ''));
+    return lignes;
+  }
+
+  function demanderPublication() {
+    if (!R().publication) {
+      dialogue('Publication pas encore activée', [h('p', {}, 'L’administrateur de l’intranet doit enregistrer l’accès au site (jeton GitHub). Votre brouillon est conservé sur cet ordinateur.')], [['Compris', null]]);
+      return;
+    }
+    const sansNom = S.nouveaux.find((n) => !(n.fiche.nom || '').trim());
+    if (sansNom) {
+      dialogue('Un nouveau membre n’a pas de nom', [h('p', {}, 'Complétez ou abandonnez la fiche avant de publier.')], [['Ouvrir la fiche', () => { S.onglet = 'membres'; activerOnglet(); ouvrirFiche(sansNom.tmp); }]]);
+      return;
+    }
+    dialogue('Publier sur umrs1144.fr', [
+      h('p', {}, 'Ces modifications seront visibles par tous sur le site public dans environ deux minutes :'),
+      h('ul.eq-resume', {}, resumeModifs().map((l) => h('li', {}, l))),
+      h('p.eq-aide', {}, 'Chaque publication est enregistrée à votre nom et peut être annulée par l’administrateur.')],
+    [['Continuer à modifier', null], ['Publier', publier, 'plein']]);
+  }
+
+  async function publier() {
+    const d = differences();
+    const ret = (f) => Object.fromEntries(CHAMPS_MEMBRE.filter((k) => k in f).map((k) => [k, f[k] ?? '']));
+    const corps = {
+      commit: S.commit,
+      equipe: Object.keys(d.equipe).length ? {sha: S.origEquipe.sha, fiche: Object.fromEntries(CHAMPS_EQUIPE.filter((k) => k in S.equipe).map((k) => [k, S.equipe[k]]))} : null,
+      membres: Object.keys(d.membres).map((id) => ({id, sha: S.origMembres.get(id).sha, fiche: d.membres[id]}))
+        .concat(S.nouveaux.map((n) => ({id: '', sha: '', fiche: ret(n.fiche)}))),
+      retirer: d.retires.map((id) => ({id, sha: S.origMembres.get(id).sha})),
+      images: {},
+    };
+    for (const cle of new Set(JSON.stringify(corps).match(/nouvelle:[a-z0-9]+/g) || [])) {
+      if (!S.images[cle]) {
+        dialogue('Image à rajouter', [h('p', {}, 'Une image ajoutée lors d’une session précédente n’a pas pu être gardée dans le brouillon. Choisissez-la de nouveau.')], [['Compris', null]]);
+        return;
+      }
+      corps.images[cle] = S.images[cle].split(',')[1];
+    }
+    progression('envoi');
+    try {
+      const r = await fetch(R().publier, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': R().jeton}, body: JSON.stringify(corps)});
+      let j = {};
+      try { j = await r.json(); } catch (e) { /* réponse non JSON */ }
+      if (!r.ok || !j.ok) {
+        const erreur = new Error(j.erreur || (r.status === 413 ? 'Envoi trop volumineux : ajoutez les images en plusieurs fois.' : 'La publication n’a pas abouti.'));
+        erreur.conflit = !!j.conflit;
+        throw erreur;
+      }
+      S.publication = j.commit;
+      // Le brouillon est publié : il ne doit jamais revenir (fermeture de l'onglet, rechargement), sinon un nouveau
+      // membre serait créé une seconde fois. L'éditeur repart tout de suite du nouveau contenu de main.
+      S.bloque = true;
+      localStorage.removeItem(cleBrouillon());
+      progression('construction');
+      suivre(j.commit, Date.now());
+      S.pages = {};
+      await charger();
+      S.bloque = false;
+    }
+    catch (e) {
+      dialogue(e.conflit ? 'Quelqu’un a modifié le site entre-temps' : 'Publication impossible', [h('p', {}, e.message)],
+        e.conflit ? [['Recharger et réappliquer mon brouillon', () => { sauver(); S.pages = {}; charger(); }, 'plein']] : [['Fermer', null]]);
+    }
+  }
+
+  /** Suit la construction et la mise en ligne. */
+  async function suivre(commit, debut) {
+    let etat = 'attente';
+    try {
+      const r = await fetch(R().etat + '?commit=' + commit, {credentials: 'same-origin'});
+      const j = await r.json();
+      etat = j.etat;
+      if (j.url) S.lienSuivi = j.url;
+    }
+    catch (e) { /* réessai plus bas */ }
+    if (etat === 'en-ligne') {
+      progression('en-ligne');
+      S.pages = {};
+      if (!nombreModifs()) ouvrirApercu(S.ouvert || 'equipe');     // page en ligne fraîche, sans perdre une saisie en cours
+      return;
+    }
+    if (etat === 'echec') {
+      progression('echec');
+      return;
+    }
+    progression(etat === 'transfert' ? 'transfert' : 'construction');
+    if (Date.now() - debut > 12 * 60 * 1000) {
+      progression('long');
+      return;
+    }
+    setTimeout(() => suivre(commit, debut), 6000);
+  }
+
+  function progression(etape) {
+    const ordre = ['envoi', 'construction', 'transfert', 'en-ligne'];
+    const textes = {envoi: 'Enregistrement des modifications', construction: 'Vérification et construction du site', transfert: 'Mise en ligne sur umrs1144.fr', 'en-ligne': 'En ligne'};
+    const i = ordre.indexOf(etape);
+    const lignes = ordre.map((k, j) => h('li', {class: j < i || etape === 'en-ligne' ? 'fait' : j === i ? 'en-cours' : ''}, textes[k]));
+    const corps = [h('ol.eq-etapes', {}, lignes)];
+    let boutons = [];
+    if (etape === 'en-ligne') {
+      corps.push(h('p', {}, 'C’est publié. Rechargez la page publique si l’ancienne version s’affiche encore.'));
+      boutons = [['Voir la page', () => window.open(R().site + 'equipe-' + R().num + '.html', '_blank', 'noopener')], ['Fermer', null, 'plein']];
+    }
+    else if (etape === 'echec') {
+      corps.push(h('p', {}, 'Le site a refusé ces modifications : le site en ligne n’a pas changé. Prévenez l’administrateur du site'
+        + (S.lienSuivi ? ' (le détail de l’erreur est sur GitHub).' : '.')));
+      boutons = [['Fermer', null]];
+    }
+    else if (etape === 'long') {
+      corps.push(h('p', {}, 'La mise en ligne prend plus de temps que d’habitude. Vos modifications sont enregistrées ; elles apparaîtront dès que GitHub aura fini.'));
+      boutons = [['Fermer', null]];
+    }
+    else {
+      corps.push(h('p.eq-aide', {}, 'Vous pouvez fermer cette fenêtre : la publication continue.'));
+      boutons = [['Fermer', null]];
+    }
+    dialogue(etape === 'en-ligne' ? 'Publié' : etape === 'echec' ? 'Publication refusée' : 'Publication en cours', corps, boutons);
+  }
+
+  // ------------------------------------------------------------------------------------------------- Fenêtres
+  function dialogue(titre, contenu, boutons) {
+    const d = $('[data-eq-dialogue]');
+    const corps = $('[data-eq-dialogue-corps]');
+    corps.replaceChildren(h('h2', {id: 'eq-dialogue-titre'}, titre), ...contenu,
+      h('footer', {}, boutons.map(([texte, action, genre]) => h('button.eq-bouton' + (genre ? '.eq-bouton--' + genre : ''), {type: 'button', onclick: () => { d.close(); if (action) action(); }}, texte))));
+    if (!d.open) d.showModal();
+  }
+
+  let avisMinuteur = null;
+  function notifier(texte) {
+    let avis = $('.eq-avis');
+    if (!avis) { avis = h('div.eq-avis', {role: 'status'}); document.body.append(avis); }
+    avis.textContent = texte;
+    avis.classList.add('visible');
+    clearTimeout(avisMinuteur);
+    avisMinuteur = setTimeout(() => avis.classList.remove('visible'), 4000);
+  }
+
+  function activerOnglet() {
+    document.querySelectorAll('[data-onglet]').forEach((b) => {
+      const actif = b.dataset.onglet === S.onglet;
+      b.classList.toggle('actif', actif);
+      b.setAttribute('aria-selected', actif ? 'true' : 'false');
+    });
+  }
+
+  // ------------------------------------------------------------------------------------------------- Démarrage
+  function demarrer() {
+    const racine = $('[data-eq]');
+    if (!racine || racine.dataset.pret) return;
+    racine.dataset.pret = '1';
+    document.querySelectorAll('[data-onglet]').forEach((b) => b.addEventListener('click', () => {
+      S.onglet = b.dataset.onglet;
+      const fiche = S.ouvert;
+      S.ouvert = null;
+      activerOnglet();
+      dessiner();
+      if (fiche || S.apercu !== 'equipe') ouvrirApercu('equipe');
+      else apercu(S.onglet === 'membres' ? '#membres' : null);
+    }));
+    document.querySelectorAll('[data-largeur]').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-largeur]').forEach((x) => { x.classList.toggle('actif', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      $('[data-eq-zone]').classList.toggle('eq-mobile', b.dataset.largeur === 'mobile');
+    }));
+    $('[data-eq-publier]').addEventListener('click', demanderPublication);
+    $('[data-eq-annuler]').addEventListener('click', () => dialogue('Tout annuler ?', [h('p', {}, 'Le brouillon sera effacé et l’éditeur reviendra à ce qui est en ligne.')],
+      [['Garder mes modifications', null], ['Tout annuler', () => { localStorage.removeItem(cleBrouillon()); S.ouvert = null; charger(); }, 'danger']]));
+    window.addEventListener('beforeunload', () => sauver());
+    charger();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
+  else demarrer();
+})();

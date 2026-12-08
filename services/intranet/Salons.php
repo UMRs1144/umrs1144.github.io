@@ -365,6 +365,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       '#logo' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/logo.svg',
       '#icones' => self::choixPictogrammes(),
       '#couleurs' => self::COULEURS,
+      '#equipe' => Equipe::equipesDe($compte) ? Url::fromRoute('umrs1144.equipes')->toString() : '',
       '#attached' => [
         'library' => ['umrs1144/salons'],
         'drupalSettings' => ['umrsSalons' => [

@@ -1,0 +1,44 @@
+/**
+ * Compare le rendu JavaScript de « Mon équipe » (interface/equipe.js, RenduSite) à celui de scripts/build_site.py,
+ * sur toutes les fiches réelles du dépôt. Lancer : node services/intranet/tests/equipe-rendu.test.js
+ * (Python 3 requis). Les images sont comparées par leur adresse (le site ajoute les variantes WebP et les tailles).
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const {execFileSync} = require('child_process');
+const R = require('../interface/equipe.js');
+
+const racine = path.resolve(__dirname, '..', '..', '..');
+const attendu = JSON.parse(execFileSync(process.platform === 'win32' ? 'python' : 'python3', [path.join(__dirname, 'rendu_python.py')], {encoding: 'utf8', maxBuffer: 64 << 20}));
+const lire = (p) => JSON.parse(fs.readFileSync(path.join(racine, p), 'utf8'));
+const images = (html) => html.replace(/<picture>.*?<\/picture>/gs, (p) => 'IMG(' + (p.match(/<img[^>]*?\ssrc="([^"]+)"/) || [])[1] + ')');
+
+const fiches = fs.readdirSync(path.join(racine, 'content/membres')).filter((f) => f.endsWith('.json'))
+  .map((f) => R.membre(f.slice(0, -5), lire('content/membres/' + f)));
+let echecs = 0, essais = 0;
+function egal(nom, a, b) {
+  essais++;
+  if (a === b) return;
+  echecs++;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  console.log('ÉCART ' + nom + '\n  js : ' + JSON.stringify(a.slice(Math.max(0, i - 60), i + 80)) + '\n  py : ' + JSON.stringify(b.slice(Math.max(0, i - 60), i + 80)));
+}
+for (const [num, py] of Object.entries(attendu.equipes)) {
+  const t = R.equipe(lire('content/equipes/equipe-' + num + '.json'));
+  const flous = new Set([...py.entete.matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
+  const ctx = R.contexte({portraits: py.portraits, flous});
+  const rows = R.trier(fiches.filter((m) => m.equipe === num));
+  egal('équipe ' + num + ' entête', images(ctx.teamHero(t)), images(py.entete));
+  egal('équipe ' + num + ' onglets', ctx.teamTabs(t, py.formation), py.onglets);
+  egal('équipe ' + num + ' présentation', R.md(t.presentation || '', 'lead-p'), py.presentation);
+  egal('équipe ' + num + ' axes', ctx.axesBlock(t, fiches), py.axes);
+  egal('équipe ' + num + ' membres', images(ctx.teamMembers(rows)), images(py.membres));
+  egal('équipe ' + num + ' encart', images(ctx.teamAside(t, rows)), images(py.encart));
+}
+for (const m of fiches) egal('biographie ' + m.id, R.md(m.presentation), attendu.membres[m.id]);
+// Cas limites de la mise en forme (rendus par Python dans rendu_python.py).
+for (const [texte, html] of attendu.cas) egal('cas ' + JSON.stringify(texte), R.md(texte), html);
+console.log(essais + ' blocs comparés, ' + echecs + ' écart(s).');
+process.exitCode = echecs ? 1 : 0;

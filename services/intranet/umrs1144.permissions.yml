@@ -1,0 +1,4 @@
+modifier toutes les equipes:
+  title: 'Modifier la page de toutes les équipes sur le site public'
+  description: 'Mon équipe, pour chacune des équipes, sans être désigné responsable.'
+  restrict access: true

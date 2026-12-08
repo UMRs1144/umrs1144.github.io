@@ -56,9 +56,11 @@ function umrs1144_theme() {
     'umrs1144_accueil' => ['variables' => ['outils' => [], 'salons' => [], 'prenom' => '', 'pret' => FALSE], 'path' => $templates],
     'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
-    'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => []], 'path' => $templates],
+    'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => ''], 'path' => $templates],
     'umrs1144_salons' => ['variables' => $salon, 'path' => $templates],
     'umrs1144_explorer' => ['variables' => ['salons' => []], 'path' => $templates],
+    'umrs1144_equipe' => ['variables' => ['num' => 0, 'publication' => FALSE], 'path' => $templates],
+    'umrs1144_equipes' => ['variables' => ['equipes' => []], 'path' => $templates],
   ];
 }
 
@@ -88,11 +90,12 @@ function umrs1144_preprocess_page(&$variables) {
     'umrs1144.documents' => 'documents',
     'umrs1144.tutoriels' => 'tutoriels',
     'umrs1144.demandes' => 'demandes',
+    'umrs1144.equipes', 'umrs1144.equipe' => 'equipe',
     'entity.user.canonical', 'entity.user.edit_form' => 'compte',
     default => str_starts_with($nom, 'entity.webform.') ? 'demandes' : '',
   };
   $variables['rail'] = ['#lazy_builder' => [\Drupal\umrs1144\Controller\Salons::class . '::rail', [$actif]], '#create_placeholder' => TRUE];
-  $variables['application'] = in_array($nom, ['umrs1144.discussion', 'umrs1144.salon'], TRUE);
+  $variables['application'] = in_array($nom, ['umrs1144.discussion', 'umrs1144.salon', 'umrs1144.equipe'], TRUE);
 }
 
 /**

@@ -267,6 +267,15 @@ function umrs1144_schema(): array {
       ],
       'primary key' => ['message', 'uid', 'emoji'],
     ],
+    // « Mon équipe » : personnes autorisées à modifier la page publique d'une équipe (voir Equipe.php).
+    'umrs1144_chef' => [
+      'fields' => [
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'equipe' => ['type' => 'int', 'size' => 'tiny', 'unsigned' => TRUE, 'not null' => TRUE],
+      ],
+      'primary key' => ['uid', 'equipe'],
+      'indexes' => ['equipe' => ['equipe']],
+    ],
   ];
 }
 
@@ -439,4 +448,15 @@ function umrs1144_installer_partage() {
  */
 function umrs1144_update_11005() {
   umrs1144_installer_partage();
+}
+
+/**
+ * « Mon équipe » : table des responsables de page d'équipe. N'ajoute qu'une table ; peut être rejouée sans effet.
+ */
+function umrs1144_update_11006() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('umrs1144_chef')) {
+    $schema->createTable('umrs1144_chef', umrs1144_schema()['umrs1144_chef']);
+  }
+  return 'Mon équipe installé : désignez les responsables sur /admin/config/umrs1144/equipes.';
 }

@@ -99,3 +99,66 @@ umrs1144.action:
   methods: [POST]
   options:
     no_cache: TRUE
+umrs1144.equipes:
+  path: '/mon-equipe'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Equipe::liste'
+    _title: 'Mon équipe'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesListe'
+  options:
+    no_cache: TRUE
+umrs1144.equipe:
+  path: '/mon-equipe/{num}'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Equipe::editeur'
+    _title: 'Mon équipe'
+  requirements:
+    num: '[1-9]'
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesEquipe'
+  options:
+    no_cache: TRUE
+umrs1144.equipe_donnees:
+  path: '/mon-equipe/{num}/donnees'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Equipe::donnees'
+  requirements:
+    num: '[1-9]'
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesEquipe'
+  methods: [GET]
+  options:
+    no_cache: TRUE
+umrs1144.equipe_publier:
+  path: '/mon-equipe/{num}/publier'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Equipe::publier'
+  requirements:
+    num: '[1-9]'
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesEquipe'
+    _csrf_request_header_token: 'TRUE'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+umrs1144.equipe_page:
+  path: '/mon-equipe/apercu/page'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Equipe::page'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesListe'
+  methods: [GET]
+umrs1144.equipe_etat:
+  path: '/mon-equipe/apercu/etat'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Equipe::etat'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesListe'
+  methods: [GET]
+  options:
+    no_cache: TRUE
+umrs1144.responsables:
+  path: '/admin/config/umrs1144/equipes'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\ResponsablesEquipes'
+    _title: 'Mon équipe : responsables et publication'
+  requirements:
+    _permission: 'administer users'
