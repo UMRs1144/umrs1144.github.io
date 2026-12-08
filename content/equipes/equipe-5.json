@@ -1,9 +1,12 @@
 {
   "num": 5,
-  "titre": "Approche translationnelle des maladies neurodégénératives",
-  "codirection": [],
+  "titre": "Approche translationnelle des maladies neurodégénératives « Transand »",
+  "codirection": [
+    "François Mouton-Liger",
+    "Claire Paquet"
+  ],
   "resume": "",
-  "presentation": "",
+  "presentation": "Transand (*Translational approaches on neurodegenerative disorders*) étudie la maladie à corps de Lewy, les liens entre audition et maladie d’Alzheimer, la nutricognition et les biomarqueurs des troubles neurocognitifs.",
   "axes": [
     {
       "titre": "Maladie à corps de Lewy : de la physiopathologie aux biomarqueurs",
@@ -90,5 +93,6 @@
       "figure_label": "Fig. 1",
       "figure_alt": "Fig. 1 de l'article : Effect of clinical outcomes and sex on the relationship between Alzheimer’s disease CSF biomarkers and malnutritionLogistic regression models odds ratios are adjusted for age, modified CCI score, MMSE score, and presence"
     }
-  ]
+  ],
+  "logo": "assets/img/equipes/equipe-5-logo.png"
 }

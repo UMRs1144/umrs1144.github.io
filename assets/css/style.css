@@ -1259,3 +1259,14 @@ details.fold { background: var(--surface); }
   .main-nav > ul > li > :is(a, button.sub-toggle) { font-size: .9rem; padding-inline: .5rem; }
   .main-nav .nav-support > a { padding-inline: .85rem; }
 }
+
+
+/* Keep the complete Transand wordmark and branches on a light ground. */
+.team-title:has(.team-eyebrow.t5) .team-logo {
+  width: clamp(86px, 11vw, 140px);
+  height: auto;
+  aspect-ratio: 1378 / 1179;
+  border-radius: .55rem;
+  background: white;
+}
+.team-title:has(.team-eyebrow.t5) .team-logo img { object-fit: contain; }

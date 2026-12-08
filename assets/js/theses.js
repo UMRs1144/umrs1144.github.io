@@ -26,7 +26,7 @@ const CONFIG = {
     2: "Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »",
     3: "Barrières hémato-encéphaliques : physiopathologie et thérapie",
     4: "Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques",
-    5: "Approche translationnelle des maladies neurodégénératives",
+    5: "Approche translationnelle des maladies neurodégénératives « Transand »",
   },
   thesisYears: [1, 2, 3, 4],        // "4" stands for 4th year and beyond
   defenceHours: 3,                  // indicative length written in the calendar file (.ics)
