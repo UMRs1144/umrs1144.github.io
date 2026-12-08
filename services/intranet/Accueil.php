@@ -29,7 +29,7 @@ class Accueil extends ControllerBase {
         ['icone' => 'guide', 'url' => Url::fromRoute('umrs1144.tutoriels')->toString(), 'titre' => 'Tutoriels', 'texte' => 'Prendre en main l’intranet et consulter les guides de l’équipe.'],
         ['icone' => 'calendrier', 'url' => 'https://umr1144.mygrr.net/', 'titre' => 'Réservations', 'texte' => 'Réserver une salle ou un appareil dans GRR.'],
         ['icone' => 'envoi', 'url' => 'https://filesender.renater.fr/', 'titre' => 'FileSender RENATER', 'usage' => 'Fichiers volumineux', 'texte' => 'Envoyer des fichiers volumineux avec RENATER.'],
-        ['icone' => 'administration', 'url' => 'https://francetransfert.numerique.gouv.fr/', 'titre' => 'France Transfert', 'usage' => 'Échanges avec l’État', 'texte' => 'Échanger des fichiers volumineux avec les services de l’État.'],
+        ['icone' => 'administration', 'url' => 'https://francetransfert.numerique.gouv.fr/', 'titre' => 'Fichier', 'usage' => 'Échanges avec l’État', 'texte' => 'Échanger des fichiers volumineux avec les services de l’État.'],
         // L’entrée du portail initialise la session avant de rediriger vers /my.policy.
         ['icone' => 'assistants', 'url' => 'https://portail.nhds.inserm.fr/', 'titre' => 'Assistants IA Inserm', 'texte' => 'Accéder aux assistants IA du cloud Inserm.'],
         ['icone' => 'biblio', 'url' => 'https://github.com/Andrianarivelo/ReviewHunter', 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie', 'texte' => 'Retrouver l’outil de recherche bibliographique sur GitHub.'],
