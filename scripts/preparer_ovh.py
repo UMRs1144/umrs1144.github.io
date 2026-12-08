@@ -68,8 +68,9 @@ RewriteRule ^(.+)$ $1.html [L]
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Pages et données : le navigateur vérifie à chaque visite s'il existe une version plus récente.
   <FilesMatch "\\.(html|json|xml|txt|yml)$">
-    Header set Cache-Control "max-age=600"
+    Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\\.(css|js|svg|webp|jpg|png|pdf)$">
     Header set Cache-Control "max-age=86400"
