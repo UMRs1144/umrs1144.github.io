@@ -1,6 +1,9 @@
 # Fichier produit par scripts/preparer_ovh.py : ne pas le modifier ici.
 Options -Indexes
 DirectoryIndex index.html
+<Files "destinataires-etudes.json">
+  Require all denied
+</Files>
 AddDefaultCharset utf-8
 ErrorDocument 404 /404.html
 

@@ -1,0 +1,21 @@
+.etude-page { display: grid; gap: clamp(2rem, 5vw, 4rem); padding-block: clamp(2rem, 5vw, 4rem); }
+.etude-page section { min-width: 0; }
+.etude-page h2 { margin: 0 0 1rem; text-wrap: balance; }
+.etude-vide, .etude-carte, .etude-contact { padding: clamp(1.2rem, 4vw, 2.4rem); border: 1px solid var(--line); border-radius: 1rem; }
+.etude-vide { background: var(--surface); color: var(--ink-soft); }
+.etude-contact { border-block-start: 4px solid var(--brand); background: var(--surface); }
+.etude-contact > p, .etude-carte > p, .etude-formulaire p { max-width: 72ch; }
+.etude-carte { margin-block: 1rem; overflow-wrap: anywhere; }
+.etude-carte h3 { margin: .25rem 0; }
+.etude-carte dt { font-weight: 700; }
+.etude-carte dd { margin: 0 0 .6rem; }
+.etude-carte summary { color: var(--accent); cursor: pointer; font-weight: 700; }
+.etude-formulaire { margin-top: 1.4rem; }
+.etude-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.etude-champs label { font-weight: 650; }
+.etude-champs input { display: block; width: 100%; margin-top: .35rem; padding: .65rem; border: 1px solid var(--ink-soft); border-radius: .45rem; color: var(--ink); background: var(--surface); font: inherit; }
+.etude-accord { display: flex; align-items: baseline; gap: .6rem; margin-block: 1rem; }
+.etude-accord input { flex: none; accent-color: var(--accent); }
+.etude-formulaire p, .etude-confidentialite { font-size: .92rem; color: var(--ink-soft); }
+.etude-confidentialite { display: inline-block; margin: .6rem; }
+.etude-formulaire button { font: inherit; cursor: pointer; }
