@@ -1,0 +1,205 @@
+<?php
+
+/**
+ * @file
+ * Construit l'intranet à l'installation : accès, documents, demandes, présentation.
+ */
+
+use Drupal\block\Entity\Block;
+use Drupal\Core\Entity\Entity\EntityFormDisplay;
+use Drupal\Core\Entity\Entity\EntityViewDisplay;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\node\Entity\NodeType;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\taxonomy\Entity\Vocabulary;
+use Drupal\user\Entity\Role;
+use Drupal\webform\Entity\Webform;
+
+/**
+ * Implements hook_install().
+ */
+function umrs1144_install() {
+  $config = \Drupal::configFactory();
+
+  // Site : rien n'est visible sans connexion, seuls les administrateurs créent les comptes.
+  $config->getEditable('system.site')
+    ->set('name', 'Intranet UMR-S 1144')
+    ->set('mail', 'contact@umrs1144.fr')
+    ->set('page.front', '/accueil')
+    ->set('page.403', '/user/login')
+    ->save();
+  $config->getEditable('user.settings')->set('register', 'admin_only')->set('verify_mail', TRUE)->save();
+  $config->getEditable('system.date')->set('timezone.default', 'Europe/Paris')->set('country.default', 'FR')->set('first_day', 1)->save();
+  $config->getEditable('system.file')->set('default_scheme', 'private')->save();
+
+  // Présentation.
+  $config->getEditable('system.theme')->set('default', 'olivero')->set('admin', 'claro')->save();
+  $config->getEditable('node.settings')->set('use_admin_theme', TRUE)->save();
+  $config->getEditable('olivero.settings')
+    ->set('base_primary_color', '#8a1538')
+    ->set('mobile_menu_all_widths', 0)
+    ->set('site_branding_bg_color', 'default')
+    ->set('logo.use_default', FALSE)
+    ->set('logo.path', 'profiles/umrs1144/logo.svg')
+    ->set('favicon.use_default', FALSE)
+    ->set('favicon.path', 'profiles/umrs1144/logo.svg')
+    ->set('favicon.mimetype', 'image/svg+xml')
+    ->save();
+  foreach (\Drupal::entityTypeManager()->getStorage('block')->loadMultiple() as $bloc) {
+    $bloc->delete();
+  }
+  $blocs = [
+    ['olivero', 'marque', 'system_branding_block', 'header', ['use_site_logo' => TRUE, 'use_site_name' => TRUE, 'use_site_slogan' => FALSE]],
+    ['olivero', 'menu', 'system_menu_block:main', 'primary_menu', ['level' => 1, 'depth' => 2]],
+    ['olivero', 'compte', 'system_menu_block:account', 'secondary_menu', ['level' => 1, 'depth' => 1]],
+    ['olivero', 'messages', 'system_messages_block', 'highlighted', []],
+    ['olivero', 'titre', 'page_title_block', 'content_above', []],
+    ['olivero', 'onglets', 'local_tasks_block', 'highlighted', ['primary' => TRUE, 'secondary' => TRUE]],
+    ['olivero', 'contenu', 'system_main_block', 'content', []],
+    ['claro', 'titre', 'page_title_block', 'header', []],
+    ['claro', 'fil', 'system_breadcrumb_block', 'breadcrumb', []],
+    ['claro', 'messages', 'system_messages_block', 'highlighted', []],
+    ['claro', 'onglets', 'local_tasks_block', 'header', ['primary' => TRUE, 'secondary' => FALSE]],
+    ['claro', 'onglets2', 'local_tasks_block', 'pre_content', ['primary' => FALSE, 'secondary' => TRUE]],
+    ['claro', 'actions', 'local_actions_block', 'content', []],
+    ['claro', 'contenu', 'system_main_block', 'content', []],
+  ];
+  foreach ($blocs as $poids => [$theme, $id, $plugin, $region, $reglages]) {
+    Block::create([
+      'id' => $theme . '_' . $id,
+      'theme' => $theme,
+      'plugin' => $plugin,
+      'region' => $region,
+      'weight' => $poids,
+      'settings' => $reglages + ['label_display' => '0'],
+    ])->save();
+  }
+
+  // Nom affiché des personnes (l'identifiant est l'adresse électronique).
+  umrs1144_champ('user', 'user', 'field_nom_complet', 'Nom complet', 'string', ['max_length' => 120]);
+  EntityFormDisplay::load('user.user.default')?->setComponent('field_nom_complet', ['type' => 'string_textfield', 'weight' => -10])->save();
+
+  // Documents.
+  Vocabulary::create(['vid' => 'categorie', 'name' => 'Catégories de documents'])->save();
+  $categories = ['Administratif', 'Hygiène et sécurité', 'Ressources humaines', 'Protocoles', 'Comptes rendus', 'Modèles et logos'];
+  foreach ($categories as $poids => $nom) {
+    Term::create(['vid' => 'categorie', 'name' => $nom, 'weight' => $poids])->save();
+  }
+  NodeType::create([
+    'type' => 'document',
+    'name' => 'Document',
+    'description' => 'Document interne, accessible aux personnes connectées.',
+    'new_revision' => TRUE,
+    'display_submitted' => FALSE,
+    'preview_mode' => 0,
+  ])->save();
+  umrs1144_champ('node', 'document', 'field_description', 'Description', 'string_long');
+  umrs1144_champ('node', 'document', 'field_categorie', 'Catégorie', 'entity_reference', ['target_type' => 'taxonomy_term'],
+    ['handler' => 'default:taxonomy_term', 'handler_settings' => ['target_bundles' => ['categorie' => 'categorie']]], 1, TRUE);
+  umrs1144_champ('node', 'document', 'field_fichiers', 'Fichiers', 'file', ['uri_scheme' => 'private'], [
+    'file_directory' => 'documents/[date:custom:Y]',
+    'file_extensions' => 'pdf doc docx odt xls xlsx ods csv ppt pptx odp txt zip jpg jpeg png',
+    'description_field' => TRUE,
+  ], -1, TRUE);
+  EntityFormDisplay::create(['targetEntityType' => 'node', 'bundle' => 'document', 'mode' => 'default', 'status' => TRUE])
+    ->setComponent('title', ['type' => 'string_textfield', 'weight' => 0])
+    ->setComponent('field_categorie', ['type' => 'options_select', 'weight' => 1])
+    ->setComponent('field_description', ['type' => 'string_textarea', 'weight' => 2])
+    ->setComponent('field_fichiers', ['type' => 'file_generic', 'weight' => 3])
+    ->setComponent('status', ['type' => 'boolean_checkbox', 'weight' => 4, 'settings' => ['display_label' => TRUE]])
+    ->removeComponent('promote')->removeComponent('sticky')->removeComponent('path')->removeComponent('uid')->removeComponent('created')
+    ->save();
+  EntityViewDisplay::create(['targetEntityType' => 'node', 'bundle' => 'document', 'mode' => 'default', 'status' => TRUE])
+    ->setComponent('field_categorie', ['type' => 'entity_reference_label', 'label' => 'inline', 'settings' => ['link' => FALSE], 'weight' => 0])
+    ->setComponent('field_description', ['type' => 'basic_string', 'label' => 'hidden', 'weight' => 1])
+    ->setComponent('field_fichiers', ['type' => 'file_table', 'label' => 'hidden', 'weight' => 2])
+    ->removeComponent('links')
+    ->save();
+
+  // Demandes, envoyées au secrétariat et conservées un an.
+  Webform::load('contact')?->delete();
+  $urgence = ['#type' => 'radios', '#title' => 'Urgence', '#options' => ['normale' => 'Normale', 'urgente' => 'Urgente'], '#default_value' => 'normale', '#required' => TRUE];
+  umrs1144_demande('secretariat', 'Question ou demande au secrétariat', 'Mission, commande, informatique, documents administratifs.', [
+    'sujet' => ['#type' => 'select', '#title' => 'Sujet', '#options' => ['mission' => 'Mission', 'commande' => 'Commande', 'informatique' => 'Informatique', 'administratif' => 'Document administratif', 'autre' => 'Autre'], '#required' => TRUE],
+    'message' => ['#type' => 'textarea', '#title' => 'Votre demande', '#required' => TRUE],
+    'urgence' => $urgence,
+  ]);
+  umrs1144_demande('arrivee', 'Annoncer un nouvel arrivant', 'À remplir par la personne qui accueille, avant l’arrivée.', [
+    'nom' => ['#type' => 'textfield', '#title' => 'Prénom et nom de la personne', '#required' => TRUE],
+    'courriel' => ['#type' => 'email', '#title' => 'Adresse électronique'],
+    'statut' => ['#type' => 'select', '#title' => 'Statut', '#options' => ['stage' => 'Stagiaire', 'doctorat' => 'Doctorant', 'postdoc' => 'Post-doctorant', 'personnel' => 'Personnel permanent ou contractuel', 'visite' => 'Visiteur'], '#required' => TRUE],
+    'equipe' => ['#type' => 'select', '#title' => 'Équipe', '#options' => ['1' => 'Équipe 1', '2' => 'Équipe 2', '3' => 'Équipe 3', '4' => 'Équipe 4', '5' => 'Équipe 5', 'unite' => 'Services communs'], '#required' => TRUE],
+    'debut' => ['#type' => 'date', '#title' => 'Date d’arrivée', '#required' => TRUE],
+    'fin' => ['#type' => 'date', '#title' => 'Date de départ prévue'],
+    'besoins' => ['#type' => 'checkboxes', '#title' => 'Besoins', '#options' => ['badge' => 'Badge', 'bureau' => 'Bureau', 'informatique' => 'Compte informatique', 'reservation' => 'Accès au site de réservation', 'intranet' => 'Compte intranet']],
+    'precisions' => ['#type' => 'textarea', '#title' => 'Précisions'],
+  ]);
+  umrs1144_demande('equipement', 'Signaler un problème d’équipement', 'Appareil commun, salle, paillasse. En cas de danger, prévenez d’abord de vive voix.', [
+    'equipement' => ['#type' => 'textfield', '#title' => 'Appareil ou salle', '#required' => TRUE],
+    'lieu' => ['#type' => 'textfield', '#title' => 'Emplacement'],
+    'probleme' => ['#type' => 'textarea', '#title' => 'Que se passe-t-il ?', '#required' => TRUE],
+    'utilisable' => ['#type' => 'radios', '#title' => 'Encore utilisable ?', '#options' => ['oui' => 'Oui', 'non' => 'Non', 'incertain' => 'Je ne sais pas'], '#required' => TRUE],
+    'urgence' => $urgence,
+  ]);
+
+  // Droits.
+  Role::load('anonymous')?->set('permissions', [])->save();
+  user_role_grant_permissions('authenticated', ['access content']);
+  Role::create(['id' => 'gestionnaire', 'label' => 'Gestionnaire', 'weight' => 2])->save();
+  user_role_grant_permissions('gestionnaire', [
+    'create document content', 'edit any document content', 'delete any document content', 'view document revisions', 'revert document revisions',
+    'access content overview', 'view own unpublished content', 'access toolbar', 'view the administration theme', 'access administration pages',
+    'access taxonomy overview', 'create terms in categorie', 'edit terms in categorie', 'delete terms in categorie',
+    'access webform overview', 'view any webform submission',
+  ]);
+  Role::create(['id' => 'administrator', 'label' => 'Administrateur', 'weight' => 3, 'is_admin' => TRUE])->save();
+}
+
+/**
+ * Crée un champ et le rattache à un type de contenu.
+ */
+function umrs1144_champ($entite, $type, $nom, $titre, $genre, array $stockage = [], array $reglages = [], $nombre = 1, $requis = FALSE) {
+  FieldStorageConfig::create(['field_name' => $nom, 'entity_type' => $entite, 'type' => $genre, 'cardinality' => $nombre, 'settings' => $stockage])->save();
+  FieldConfig::create(['field_name' => $nom, 'entity_type' => $entite, 'bundle' => $type, 'label' => $titre, 'required' => $requis, 'settings' => $reglages])->save();
+}
+
+/**
+ * Crée un formulaire de demande réservé aux personnes connectées.
+ */
+function umrs1144_demande($id, $titre, $description, array $champs) {
+  $champs['actions'] = ['#type' => 'webform_actions', '#title' => 'Envoi', '#submit__label' => 'Envoyer la demande'];
+  $formulaire = Webform::create(['id' => $id, 'title' => $titre, 'description' => $description, 'langcode' => 'fr', 'status' => 'open']);
+  $formulaire->setElements($champs);
+  $formulaire->setSettings([
+    'confirmation_type' => 'page',
+    'confirmation_message' => 'Votre demande a été envoyée au secrétariat. Vous serez recontacté par courriel.',
+    'form_disable_remote_addr' => TRUE,
+    'purge' => 'all',
+    'purge_days' => 365,
+    'page_submit_path' => '/demandes/' . $id,
+  ] + Webform::getDefaultSettings());
+  // Envoi réservé aux personnes connectées ; lecture réservée aux gestionnaires.
+  $regles = \Drupal::service('webform.access_rules_manager')->getDefaultAccessRules();
+  $regles['create']['roles'] = ['authenticated'];
+  $regles['view_any']['roles'] = ['gestionnaire'];
+  $formulaire->setAccessRules($regles);
+  $formulaire->addWebformHandler(\Drupal::service('plugin.manager.webform.handler')->createInstance('email', [
+    'id' => 'email',
+    'handler_id' => 'secretariat',
+    'label' => 'Courriel au secrétariat',
+    'status' => TRUE,
+    'weight' => 0,
+    'settings' => [
+      'states' => ['completed'],
+      'to_mail' => 'secretariat@umrs1144.fr',
+      'from_mail' => 'contact@umrs1144.fr',
+      'from_name' => 'Intranet UMR-S 1144',
+      'reply_to' => '[webform_submission:user:mail]',
+      'subject' => '[Intranet] ' . $titre . ' · [webform_submission:user:display-name]',
+      'body' => "Demande de [webform_submission:user:display-name] ([webform_submission:user:mail])\n\n[webform_submission:values]\n",
+      'html' => FALSE,
+    ],
+  ]));
+  $formulaire->save();
+}
