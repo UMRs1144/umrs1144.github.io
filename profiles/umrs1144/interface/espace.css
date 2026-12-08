@@ -177,7 +177,7 @@
   gap: clamp(24px, 3vw, 38px);
   margin-block: clamp(20px, 2.8vw, 35px) 16px;
 }
-.accueil-salons { min-width: 0; container-type: inline-size; }
+.accueil-salons, .accueil-outils { min-width: 0; container-type: inline-size; }
 .accueil-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .accueil-intertitre {
   display: flex;
@@ -205,15 +205,18 @@
 .espace a.accueil-explorer:hover { text-decoration: underline; text-underline-offset: 4px; }
 /* Une même hauteur pour toutes les rangées, y compris la dernière. Elle suit
    le plus grand contenu si le membre agrandit la taille de ses caractères. */
-.accueil-liste-salons {
+.accueil-grille {
   display: grid;
   grid-auto-rows: 1fr;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
-.espace .accueil-liste-salons a.espace-salon {
+.espace .accueil-grille .accueil-tuile {
+  display: grid;
+  align-items: center;
+  text-decoration: none;
   min-height: 78px;
-  grid-template-columns: auto minmax(0, 1fr) 9px;
+  grid-template-columns: auto minmax(0, 1fr) 14px;
   gap: 12px;
   padding: 14px;
   border: 1px solid #603447;
@@ -222,12 +225,12 @@
   color: #fff5ed;
   box-shadow: 0 2px 5px #34182215;
 }
-.espace .accueil-liste-salons a.espace-salon::before { display: none; }
-.espace .accueil-liste-salons a.espace-salon:is(:hover, :focus-visible) {
+.espace .accueil-grille .accueil-tuile::before { display: none; }
+.espace .accueil-grille .accueil-tuile:is(:hover, :focus-visible) {
   border-color: #a46d79;
   box-shadow: 0 5px 12px #42243324;
 }
-.accueil-liste-salons .espace-salon-corps strong {
+.accueil-grille .accueil-libelle strong {
   display: flex;
   align-items: baseline;
   font: 650 1rem/1.25 metropolis, Arial, sans-serif;
@@ -236,53 +239,39 @@
 }
 .accueil-liste-salons .espace-cadenas { flex: none; }
 .accueil-liste-salons .espace-salon-corps .espace-cadenas { color: #f0c6c9; }
-.accueil-chevron { color: #826e77; flex: none; }
+.accueil-chevron { color: #f0c6c9; justify-self: end; }
 .espace .accueil-unite .accueil-creer { min-height: 44px; }
-.accueil-liste-outils {
-  display: grid;
-  grid-auto-rows: 1fr;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-  gap: 10px;
+.accueil-libelle { min-width: 0; }
+.accueil-outil small {
+  display: block;
+  margin-top: 3px;
+  color: #ead8dd;
+  font: 450 .77rem/1.35 metropolis, sans-serif;
 }
-.espace a.accueil-outil {
-  display: grid;
-  align-items: center;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 13px;
-  min-height: 76px;
-  padding: 15px clamp(12px, 1.3vw, 20px);
-  color: var(--encre);
-  text-decoration: none;
-  border: 1px solid #dfd8d4;
-  border-radius: 13px;
-  background: #fff;
-}
-.espace a.accueil-outil:hover { background: #f9f5f2; }
-.accueil-outil strong { display: block; font: 700 .96rem/1.35 metropolis, Arial, sans-serif; }
-.accueil-outil small { display: block; margin-top: 4px; color: #635961; font: 400 .81rem/1.45 metropolis, Arial, sans-serif; }
-.accueil-outil-icone { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #eff0e5; color: #515a3b; }
-.accueil-outil--dossier .accueil-outil-icone { background: #f4e7db; color: #85562f; }
-.accueil-outil--demande .accueil-outil-icone { background: #f3e5eb; color: #8a4766; }
-.accueil-outil--guide .accueil-outil-icone { background: #e2eeef; color: #42646c; }
+.espace .accueil-grille .accueil-tuile:hover { transform: translateY(-2px); }
 /* La place réellement disponible tient compte de la navigation latérale. */
+@container (max-width: 31rem) {
+  /* Le nom du service reste visible et sa description est associée au lien. */
+  .accueil-outil--envoi small, .accueil-outil--administration small { display: none; }
+}
 @container (min-width: 18rem) {
-  .accueil-liste-salons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .accueil-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (min-width: 40rem) {
-  .accueil-liste-salons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .accueil-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @container (min-width: 59rem) {
-  .accueil-liste-salons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .accueil-grille { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @container (min-width: 18rem) and (max-width: 31rem) {
-  .espace .accueil-liste-salons a.espace-salon {
+  .espace .accueil-grille .accueil-tuile {
     grid-template-columns: 1fr auto;
     align-content: start;
     gap: 9px;
     padding: 12px;
   }
-  .accueil-liste-salons .espace-salon-corps { grid-column: 1 / -1; grid-row: 2; }
-  .accueil-liste-salons .espace-nonlus { grid-area: 1 / 2; }
+  .accueil-grille .accueil-libelle { grid-column: 1 / -1; grid-row: 2; }
+  .accueil-grille .espace-nonlus, .accueil-grille .accueil-chevron { grid-area: 1 / 2; }
 }
 @media (max-width: 600px) {
   .accueil-banniere {
