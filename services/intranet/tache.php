@@ -13,6 +13,10 @@ chdir(dirname(__DIR__));
 if (!is_file('sites/default/settings.php')) {
   exit("Intranet pas encore installé.\n");
 }
+// Les sous-commandes de Drush utilisent « /usr/bin/env php », y compris dans le cron OVH.
+$chemin = getenv('PATH') ?: '/usr/bin:/bin';
+putenv('PATH=' . dirname(PHP_BINARY) . PATH_SEPARATOR . $chemin);
+
 foreach (['updatedb -y', 'cache:rebuild', 'locale:update', 'cron'] as $commande) {
   echo "== $commande\n";
   passthru(escapeshellarg(PHP_BINARY) . ' vendor/bin/drush.php --root=' . escapeshellarg(getcwd()) . ' --uri=https://intranet.umrs1144.fr ' . $commande . ' 2>&1', $code);
