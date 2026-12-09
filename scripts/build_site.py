@@ -1235,11 +1235,18 @@ def hdr_canopy(people, children, number, ongoing, incoming=()):
             year = (t["inscription"] if ongoing else t["soutenance"])[:4]
             status = "En cours" if ongoing else "Soutenue"
             if year:
-                status += " depuis " + year if ongoing else " le " + "/".join(reversed(t["soutenance"].split("-")))
+                if ongoing:
+                    status += " depuis " + year
+                elif t.get("parcours_membre"):
+                    status += " en " + year
+                else:
+                    status += " le " + "/".join(reversed(t["soutenance"].split("-")))
+            if t.get("parcours_membre"):
+                status += " · parcours de membre"
             if len(t["directeurs"]) > 1:
                 status += " · codirection"
             author = esc((t["prenom"] + " " + t["nom"]).strip())
-            subject = f'<em class="hdr-subject">{esc(t["titre"])}</em>' if ongoing else ""
+            subject = f'<em class="hdr-subject">{esc(t["titre"])}</em>' if ongoing and t["titre"] else ""
             target = t["url"] or "#notice-" + t["id"]
             leaves.append(f'<li><a href="{esc(target)}" data-hdr-thesis="{esc(t["id"])}" title="{esc(t["titre"])}">'
                           f'<i class="hdr-bud" aria-hidden="true"></i><span>{author}</span><small>{status}</small>{subject}</a></li>')
@@ -1258,16 +1265,34 @@ def hdr_canopy(people, children, number, ongoing, incoming=()):
             f'aria-label="{title}, équipe {number}"><h4 class="hdr-stage-title">{title}</h4>{body}</div>')
 
 
-def hdr_tree(members, teams, registry):
+def hdr_tree(members, teams, registry, notices):
     """Relie les directions du registre aux membres et présente les HDR documentées."""
     sources = {}
     for entry in load_json(os.path.join(ROOT, "content", "hdr.json")):
         for member_id in entry["membres"]:
             sources[member_id] = entry
     children = {}
-    for thesis in (registry or {}).get("theses", []):
+    records = (registry or {}).get("theses", [])
+    for thesis in records:
         for director_id in {d[1] for d in thesis["directeurs"] if d[1]}:
             children.setdefault(director_id, []).append(thesis)
+
+    # A member's own ABES notice can document supervision outside the unit registry.
+    directory = ThesisDirectory(members)
+    registered_ids = {t["id"] for t in records}
+    registered_students = {t["membre"] for t in records if t["membre"]}
+    for notice in notices:
+        student = directory.thesis_urls.get(notice["url"])
+        if not student or notice["id"] in registered_ids or student["id"] in registered_students:
+            continue
+        supervisors = (directory.supervisor(person) for person in notice["directeurs"])
+        for director_id in {m["id"] for m in supervisors if m and m["equipe"] == student["equipe"]}:
+            children.setdefault(director_id, []).append({
+                **notice, "prenom": student["prenom"], "nom": student["nom"],
+                "titre": student["fonction"].removeprefix("Thèse : ") if student["fonction"].startswith("Thèse : ") else "",
+                "statut": "soutenue" if notice.get("soutenance") else "en cours",
+                "parcours_membre": True,
+            })
 
     links, panels = [], []
     for team in teams:
@@ -1614,7 +1639,8 @@ def page_text(s):
 def build():
     teams, members, news = load_teams(), load_members(), load_news()
     registry = read_thesis_registry(members)
-    notices = {t["id"]: t for t in load_json(os.path.join(ROOT, "content/academic-tree-theses.json"))}
+    member_notices = load_json(os.path.join(ROOT, "content/academic-tree-theses.json"))
+    notices = {t["id"]: t for t in member_notices}
     notices.update((t["id"], t) for t in (registry or {}).get("theses", []))
     parents, students = doctoral_network(members,
         load_json(os.path.join(ROOT, "content/academic-tree-doctorats.json")), notices.values())
@@ -1666,7 +1692,7 @@ def build():
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil":
             "".join(feed_article(dict(n, texte=summary(n))) for n in news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
-        "theses:registre": theses_registry(theses), "theses:hdr": hdr_tree(members, teams, theses),
+        "theses:registre": theses_registry(theses), "theses:hdr": hdr_tree(members, teams, theses, member_notices),
     }
     for t in teams:
         n = t["num"]
