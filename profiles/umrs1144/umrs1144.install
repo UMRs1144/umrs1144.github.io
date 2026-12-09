@@ -261,6 +261,9 @@ function umrs1144_schema(): array {
         'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
         'role' => ['type' => 'varchar', 'length' => 8, 'not null' => TRUE, 'default' => 'membre'],
         'lu' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+        // Dernier message lors de la fermeture (NULL si ouverte), et limite d’historique personnelle.
+        'ferme_apres' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
+        'efface_jusque' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
         // NULL : aucun courriel. Sinon, dernier identifiant déjà pris en compte.
         'notifie' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => FALSE],
         'rejoint' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
@@ -552,4 +555,14 @@ function umrs1144_update_11012() {
       ['unique keys' => ['conversation' => ['conversation']]]);
   }
   return 'Conversations privées prêtes.';
+}
+
+/** Fermeture des conversations et effacement de l’historique pour chaque participant. */
+function umrs1144_update_11013() {
+  $schema = \Drupal::database()->schema();
+  foreach (['ferme_apres', 'efface_jusque'] as $champ) {
+    if (!$schema->fieldExists('umrs1144_membre', $champ)) {
+      $schema->addField('umrs1144_membre', $champ, umrs1144_schema()['umrs1144_membre']['fields'][$champ]);
+    }
+  }
 }

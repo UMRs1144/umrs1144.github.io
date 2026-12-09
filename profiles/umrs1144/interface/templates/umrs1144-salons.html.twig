@@ -110,6 +110,12 @@
         {% elseif not canal and salon.description %}<p>{{ salon.description }}</p>{% endif %}
         {% if peut.regler_canal %}<button type="button" class="salons-bouton" data-ouvrir="canal-reglages">Modifier</button>{% endif %}
       {% endif %}
+      {% if peut.historique %}
+        <div class="salons-actions-privees">
+          <button type="button" class="salons-bouton" data-umrs-action="fermer-conversation" data-salon="{{ salon.id }}" title="Retirer cette conversation de ma barre">Fermer</button>
+          <button type="button" class="salons-bouton" data-umrs-action="effacer-historique" data-salon="{{ salon.id }}" data-confirmer="Effacer votre historique avec {{ salon.nom }} ? Les messages et les fichiers de cette conversation disparaîtront pour vous. L’autre personne conservera son historique. Cette action est définitive.">Effacer pour moi</button>
+        </div>
+      {% endif %}
     </header>
 
     {% if vue == 'discussion' or vue == 'annonces' or sujet %}
