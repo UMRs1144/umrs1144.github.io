@@ -116,7 +116,7 @@ def doctoral_students(entries, trainees, area, host):
             f'<ul role="list">{"".join(items)}</ul></details>')
 
 
-def member_tree(member, profile, host, groups, attribution, doctoral=False):
+def member_tree(member, profile, host, groups, attribution, doctoral=False, doctoral_mentors=()):
     area = profile[0] if profile else "neurotree"
     url = member["academic_tree_link"]
     mentors = visible_mentors(groups["mentors"])
@@ -136,6 +136,9 @@ def member_tree(member, profile, host, groups, attribution, doctoral=False):
                      + botanical_plate(member, mentors, lambda p: person_url(p, area, host))
                      + '<details class="nt-index"><summary>Lire les noms par lignée</summary>'
                      + lineage_list(mentors, area, host) + "</details></section>")
+    if doctoral_mentors:
+        parts.append('<details class="nt-index"><summary>Direction de thèse selon l’Abes</summary>'
+                     + lineage_list(doctoral_mentors, area, host) + "</details>")
     for kind, title in GROUPS[1:]:
         items = [f'<li><a href="{tree_url(area, p["pid"], host)}">{html.escape(p["name"])}</a></li>'
                  for p in groups.get(kind, [])]
@@ -225,4 +228,7 @@ def attach_trees(members, snapshot, verified=None, doctorates=None, students=Non
         if local and not record["mentors"]:
             member["academic_tree_figure"] = doctoral_tree(member, profile, local, host, record, attribution)
         else:
-            member["academic_tree_figure"] = member_tree(member, profile, host, record, attribution)
+            recorded_names = {normalized_name(p["name"]) for p in record["mentors"]}
+            additional = local if any(normalized_name(p["name"]) not in recorded_names for p in local or []) else []
+            member["academic_tree_figure"] = member_tree(member, profile, host, record, attribution, doctoral_mentors=additional)
+        member["academic_tree_label"] = "Généalogie académique"

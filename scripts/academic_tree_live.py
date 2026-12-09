@@ -116,7 +116,9 @@ def discover(member, expected=None):
 def read_relations(area, pid, host, name):
     parser = ProfileTables(pid)
     parser.feed(fetch(f"https://{host}/{area}/peopleinfo.php?pid={pid}"))
-    if (not parser.confirmed_pid or normalized_name(parser.name) != normalized_name(name)
+    # Profile headings may append degrees that are absent from the relationship tables.
+    heading = re.sub(r"(?:,\s*(?:Ph\.?D|Pharm\.?D|M\.?D|Full Professor)\.?)+$", "", parser.name, flags=re.I)
+    if (not parser.confirmed_pid or normalized_name(heading) != normalized_name(name)
             or set(parser.tables) != set(parser.groups.values())):
         raise ValueError(f"Identité ou relations à vérifier pour {pid}")
     return parser.tables

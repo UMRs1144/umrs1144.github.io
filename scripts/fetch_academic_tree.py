@@ -195,7 +195,10 @@ def refresh_recent_profiles(previous, restore_only=False):
     path = ROOT / "assets/data/academic-tree-live.json"
     live = json.loads(path.read_text(encoding="utf-8"))
     if previous and previous.is_file() and previous.stat().st_size:
-        live = {**json.loads(previous.read_text(encoding="utf-8")), **live}
+        for pid, record in json.loads(previous.read_text(encoding="utf-8")).items():
+            # Keep a later published observation when main still contains the initial import.
+            if pid not in live or record.get("date", "") > live[pid].get("date", ""):
+                live[pid] = record
     verified = json.loads((ROOT / "content/academic-tree-verifie.json").read_text(encoding="utf-8"))
     directories = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "content/membres").glob("*.json")}
     live = {pid: entry for pid, entry in live.items() if entry.get("member_id") in directories}
@@ -244,9 +247,11 @@ def refresh_recent_profiles(previous, restore_only=False):
                 live[pid] = {"member_id": slug, "name": name, "mentors": [], "trainees": [], "collaborators": []}
             if failures["profile"] >= 2:
                 continue
-            record, available = read_profile(url, name, old)
+            record, available = read_profile(url, old.get("source_name", name), old)
             failures["profile"] = 0
             live[pid] = {**record, "member_id": slug, "name": name}
+            if old.get("source_name"):
+                live[pid]["source_name"] = old["source_name"]
             linked = referenced_profiles(live, verified, directories, expected)
             if not available:
                 print("AcademicTree indisponible pendant la lecture des branches. Données déjà vérifiées conservées.")
