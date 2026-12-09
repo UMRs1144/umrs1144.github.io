@@ -3,8 +3,25 @@
   width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
   background: transparent; color: var(--muted); cursor: pointer;
 }
-.nt-launch svg { width: 17px; height: 17px; }
-.nt-launch:hover, .nt-launch:focus-visible, .nt-close:hover { color: var(--accent); background: var(--bg-soft); }
+.nt-launch {
+  position: relative; width: 48px; height: 48px;
+  color: #fff3db; border: 1px solid #784354;
+  background: radial-gradient(ellipse at 32% 16%, #9b5266, #783048 58%, #542037);
+  box-shadow: inset 0 1px 0 #ffffff45, inset 0 -2px 2px #360e2440, 0 2px 4px #310e242c;
+}
+.nt-launch::before {
+  content: ""; position: absolute; inset: 3px; border: 1px solid #f2c4ab55;
+  border-radius: inherit; pointer-events: none;
+}
+.nt-launch svg { width: 32px; height: 32px; filter: drop-shadow(0 1px 1px #370d23); }
+.nt-launch svg path:last-child { fill: currentColor; }
+.nt-launch:hover, .nt-launch:focus-visible { color: #fff8e9; border-color: #c58c9c; }
+.nt-launch:active { box-shadow: inset 0 2px 4px #360e2455; }
+.nt-close:hover { color: var(--accent); background: var(--bg-soft); }
+@media (forced-colors: active) {
+  .nt-launch { color: LinkText; border-color: LinkText; }
+  .nt-launch svg { filter: none; }
+}
 .nt-launch:focus-visible, .nt-modal :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .nt-modal {
   --nt-ink: var(--team, var(--accent));
