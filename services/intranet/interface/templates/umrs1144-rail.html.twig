@@ -75,9 +75,11 @@
   <div class="rail-bas">
     <a class="rail-bouton rail-moi{{ actif == 'compte' ? ' actif' }}" href="{{ path('user.page') }}" style="--teinte: {{ moi.couleur }}" aria-label="Mon compte : {{ moi.nom }}">
       <span aria-hidden="true">{{ moi.initiales }}</span>
+      <span class="rail-libelle" aria-hidden="true">Compte</span>
     </a>
     <a class="rail-bouton rail-outil" href="{{ path('user.logout') }}" aria-label="Se déconnecter">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m5-12 4 4-4 4m-6-4h10"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Déconnexion</span>
     </a>
   </div>
 </nav>
