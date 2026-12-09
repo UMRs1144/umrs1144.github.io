@@ -129,7 +129,7 @@ ASSET_VERSIONS = {}
 
 
 def asset_version(rel):
-    """Short content hash of a CSS/JS file: changes whenever the file changes, so browsers fetch the new one
+    """Short content hash of a site asset: changes whenever the file changes, so browsers fetch the new one
     instead of a cached copy (GitHub Pages lets browsers keep files for 10 minutes)."""
     if rel not in ASSET_VERSIONS:
         with open(os.path.join(ROOT, rel), "rb") as fh:
@@ -139,6 +139,9 @@ def asset_version(rel):
 
 def stamp_assets(text):
     """Refresh the version on shared assets and on the training and tutorial page assets."""
+    image = "assets/img/brand/og-image.jpg"
+    text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
+                  lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
     return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
@@ -1548,10 +1551,16 @@ def member_page(m, teams, members, feeds, header, footer, orcid_records):
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#8a1538">\n'
             '<title>%s | UMR-S 1144</title>\n<meta name="description" content="%s">\n'
             '<meta property="og:title" content="%s | UMR-S 1144">\n<meta property="og:description" content="%s">\n'
-            '<meta property="og:type" content="profile">\n<meta property="og:image" content="%sassets/img/brand/og-image.jpg">\n'
+            '<meta property="og:type" content="profile">\n<meta property="og:image" content="https://umrs1144.fr/assets/img/brand/og-image.jpg">\n'
+            '<meta property="og:image:type" content="image/jpeg">\n'
+            '<meta property="og:image:width" content="1200">\n'
+            '<meta property="og:image:height" content="630">\n'
+            '<meta property="og:image:alt" content="UMR-S 1144">\n'
+            '<meta name="twitter:image" content="https://umrs1144.fr/assets/img/brand/og-image.jpg">\n'
+            '<meta name="twitter:image:alt" content="UMR-S 1144">\n'
             '<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="%s%s">\n'
             '<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="../assets/css/style.css">\n</head>\n'
-            % (esc(m["nom_complet"]), esc(desc), esc(m["nom_complet"]), esc(desc), BASE_URL, BASE_URL, member_url(m)))
+            % (esc(m["nom_complet"]), esc(desc), esc(m["nom_complet"]), esc(desc), BASE_URL, member_url(m)))
     h = header.replace('<li class="has-sub" data-section="laboratoire">', '<li class="has-sub is-current" data-section="laboratoire">')
     body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
             '<script src="assets/js/main.js"></script>\n</body>\n</html>\n'
