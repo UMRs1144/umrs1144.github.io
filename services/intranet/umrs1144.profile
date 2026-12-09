@@ -130,9 +130,11 @@ function umrs1144_file_access(\Drupal\file\FileInterface $fichier, $operation, \
   if (!in_array($operation, ['download', 'view'], TRUE) || !str_starts_with($fichier->getFileUri(), 'private://salons/')) {
     return \Drupal\Core\Access\AccessResult::neutral();
   }
-  $salon = \Drupal::database()->query('SELECT salon FROM {umrs1144_message} WHERE fid = :fid', [':fid' => $fichier->id()])->fetchField();
-  $salon = $salon ? \Drupal\umrs1144\Controller\Salons::charger((int) $salon) : NULL;
-  return \Drupal\Core\Access\AccessResult::allowedIf($salon && \Drupal\umrs1144\Controller\Salons::peutLire($salon, $compte))->setCacheMaxAge(0);
+  $message = \Drupal::database()->query('SELECT id, salon FROM {umrs1144_message} WHERE fid = :fid', [':fid' => $fichier->id()])->fetchObject();
+  $salon = $message ? \Drupal\umrs1144\Controller\Salons::charger((int) $message->salon) : NULL;
+  $visible = $salon && \Drupal\umrs1144\Controller\Salons::peutLire($salon, $compte)
+    && (int) $message->id > \Drupal\umrs1144\Controller\Salons::limiteHistorique($salon, $compte);
+  return ($visible ? \Drupal\Core\Access\AccessResult::allowed() : \Drupal\Core\Access\AccessResult::forbidden())->setCacheMaxAge(0);
 }
 
 /**

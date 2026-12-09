@@ -24,6 +24,8 @@ Tout se fait sur l'intranet, une fois connecté. Les changements sont visibles t
 | Renommer une discussion | Qui l'a ouverte, ou un responsable du salon | *Modifier*, en haut de la discussion |
 | Supprimer une discussion (avec ses messages et fichiers) | Responsables du salon | *Modifier*, puis *Supprimer la discussion* |
 | Écrire en privé à quelqu'un | Tous les membres | Bulle à côté de son nom dans la liste des membres, ou bouton bulle du rail |
+| Ranger une conversation à deux | Chaque participant | *Fermer* retire la conversation de votre barre. Un nouveau message la fait réapparaître. Vous pouvez aussi la rouvrir depuis l’annuaire. |
+| Effacer son historique privé | Chaque participant | *Effacer pour moi*, puis confirmer. Les anciens messages et fichiers disparaissent pour vous. L’autre personne conserve sa copie. |
 | Ouvrir un groupe privé | Tous les membres | Bouton bulle du rail, choisir plusieurs personnes (nom facultatif) |
 | Supprimer un message d'un salon | Son auteur, ou un gestionnaire (sauf salons privés) | Survoler le message, puis la corbeille |
 

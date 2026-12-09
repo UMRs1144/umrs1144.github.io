@@ -214,6 +214,16 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       ->condition('salon', $salon)->condition('uid', $uid)->execute()->fetchObject() ?: NULL;
   }
 
+  private static function historiquePret(): bool {
+    static $pret;
+    return $pret ??= self::base()->schema()->fieldExists('umrs1144_membre', 'efface_jusque');
+  }
+
+  public static function limiteHistorique(object $salon, AccountInterface $compte): int {
+    return self::typeConversation($salon) === 'p'
+      ? (int) (self::adhesion((int) $salon->id, (int) $compte->id())->efface_jusque ?? 0) : 0;
+  }
+
   /** Gestionnaires et administrateurs modèrent les salons de l'unité et les salons ouverts. */
   public static function moderateur(AccountInterface $compte): bool {
     return in_array('gestionnaire', $compte->getRoles(), TRUE) || $compte->hasPermission('administer users');
@@ -376,6 +386,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $requete = $base->select('umrs1144_salon', 's')->fields('s');
     $requete->innerJoin('umrs1144_membre', 'm', 'm.salon = s.id AND m.uid = :moi', [':moi' => $uid]);
     $requete->addField('m', 'role');
+    if (self::historiquePret()) {
+      $requete->addField('m', 'ferme_apres');
+    }
     $nonlus = self::salonsNonLus($uid);
     $lignes = $requete->execute()->fetchAll();
     // Conversations : participants et dernière activité lus en deux requêtes pour toutes.
@@ -391,6 +404,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     }
     $salons = [];
     foreach ($lignes as $ligne) {
+      if (isset($ligne->ferme_apres) && (int) ($activite[$ligne->id] ?? 0) <= (int) $ligne->ferme_apres) {
+        continue;
+      }
       $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => isset($nonlus[$ligne->id]), 'activite' => (int) ($activite[$ligne->id] ?? 0)];
     }
     usort($salons, fn($a, $b) => [$a['conversation'] !== '', $a['acces'] !== 'tous', -$a['activite'], mb_strtolower($a['nom'])]
@@ -415,6 +431,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   /** Messages d'un fil : un canal (sujet 0 ; voir cleCanal()) ou un sujet de forum et ses réponses. */
   private function fil(object $salon, int $sujet, string $canal = ''): array {
     $requete = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('salon', $salon->id);
+    $requete->condition('m.id', self::limiteHistorique($salon, $this->currentUser()), '>');
     if ($sujet) {
       $requete->condition($requete->orConditionGroup()->condition('id', $sujet)->condition('parent', $sujet));
     }
@@ -593,6 +610,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $s = self::presenter($ligne);
     $peut = [
       'ecrire' => $membre,
+      'historique' => $membre && $conversation === 'p' && self::historiquePret(),
       'notifications' => $membre && self::base()->schema()->fieldExists('umrs1144_membre', 'notifie'),
       'abonne' => isset(self::adhesion((int) $ligne->id, (int) $compte->id())->notifie),
       'annoncer' => self::aAnnonces($ligne) && self::gere($ligne, $compte),
@@ -635,7 +653,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       ],
       'compte_annonces' => (int) self::base()->query("SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND canal = 'annonces'", [':s' => $ligne->id])->fetchField(),
       'compte_sujets' => (int) self::base()->query('SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND parent = 0 AND titre IS NOT NULL', [':s' => $ligne->id])->fetchField(),
-      'compte_fichiers' => (int) self::base()->query('SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND fid IS NOT NULL', [':s' => $ligne->id])->fetchField(),
+      'compte_fichiers' => (int) self::base()->query('SELECT COUNT(id) FROM {umrs1144_message} WHERE salon = :s AND fid IS NOT NULL AND id > :limite', [':s' => $ligne->id, ':limite' => self::limiteHistorique($ligne, $compte)])->fetchField(),
       'sujets' => [],
       'fichiers' => [],
       'candidats' => [],
@@ -723,7 +741,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   /** Fichiers partagés dans le salon, du plus récent au plus ancien. */
   private function fichiers(object $salon): array {
     $lignes = self::base()->select('umrs1144_message', 'm')->fields('m', ['id', 'uid', 'created', 'fid'])->condition('salon', $salon->id)
-      ->isNotNull('fid')->orderBy('id', 'DESC')->range(0, 300)->execute()->fetchAll();
+      ->condition('m.id', self::limiteHistorique($salon, $this->currentUser()), '>')->isNotNull('fid')->orderBy('id', 'DESC')->range(0, 300)->execute()->fetchAll();
     $fichiers = File::loadMultiple(array_map('intval', array_column($lignes, 'fid')));
     $comptes = $this->entityTypeManager()->getStorage('user')->loadMultiple(array_unique(array_column($lignes, 'uid')));
     $dates = \Drupal::service('date.formatter');
@@ -751,6 +769,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $effectifs = $base->query('SELECT salon, COUNT(uid) FROM {umrs1144_membre} GROUP BY salon')->fetchAllKeyed();
     $salons = [];
     foreach ($requete->execute() as $ligne) {
+      if (isset($ligne->ferme_apres) && (int) ($activite[$ligne->id] ?? 0) <= (int) $ligne->ferme_apres) {
+        continue;
+      }
       $salons[] = self::presenter($ligne) + ['membre' => in_array($ligne->id, $mes), 'effectif' => (int) ($effectifs[$ligne->id] ?? 0)];
     }
     return [
@@ -816,6 +837,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       'supprimer-canal' => 'supprimerCanal',
       'personnes' => 'personnes',
       'conversation' => 'ouvrirConversation',
+      'fermer-conversation' => 'rangerConversation',
+      'effacer-historique' => 'rangerConversation',
     ];
     if (!isset($actions[$action])) {
       return new JsonResponse(['erreur' => 'Action inconnue.'], 404);
@@ -868,7 +891,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
 
   private function messageDemande(Request $requete): object {
     $message = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('id', (int) $requete->request->get('message'))->execute()->fetchObject();
-    if (!$message) {
+    $salon = $message ? self::charger((int) $message->salon) : NULL;
+    if (!$salon || (int) $message->id <= self::limiteHistorique($salon, $this->currentUser())) {
       throw new \InvalidArgumentException('Ce message n’existe plus.');
     }
     return $message;
@@ -1227,6 +1251,26 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     return ['url' => Url::fromRoute('umrs1144.discussion')->toString()];
   }
 
+  /** La fermeture et l’effacement s’appliquent uniquement à la personne connectée. */
+  private function rangerConversation(Request $requete): array {
+    $salon = $this->salonDemande($requete);
+    if (self::typeConversation($salon) !== 'p' || !self::historiquePret()) {
+      throw new \DomainException('Cette action est réservée aux conversations à deux.');
+    }
+    $dernier = max(self::dernierMessage((int) $salon->id), self::limiteHistorique($salon, $this->currentUser()));
+    $maj = self::base()->update('umrs1144_membre')
+      ->condition('salon', $salon->id)->condition('uid', $this->currentUser()->id());
+    $champs = ['ferme_apres' => $dernier];
+    if ($requete->attributes->get('action') === 'effacer-historique') {
+      $champs['efface_jusque'] = $dernier;
+      $maj->condition('efface_jusque', $dernier, '<=');
+    }
+    $maj->fields($champs)->execute();
+    self::base()->update('umrs1144_membre')->fields(['lu' => $dernier])
+      ->condition('salon', $salon->id)->condition('uid', $this->currentUser()->id())->condition('lu', $dernier, '<')->execute();
+    return ['url' => Url::fromRoute('umrs1144.discussion')->toString()];
+  }
+
   /** Personnes avec qui ouvrir une conversation : les comptes actifs, sauf soi (chargées à l'ouverture de la fenêtre). */
   private function personnes(Request $requete): array {
     $moi = (int) $this->currentUser()->id();
@@ -1276,6 +1320,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     $lien = fn($id) => ['url' => Url::fromRoute('umrs1144.salon', ['salon' => $id])->toString()];
     $existante = fn() => $base->query('SELECT id FROM {umrs1144_salon} WHERE conversation = :c', [':c' => $cle])->fetchField();
     if ($deux && ($id = $existante())) {
+      if (self::historiquePret()) {
+        $base->update('umrs1144_membre')->fields(['ferme_apres' => NULL])->condition('salon', $id)->condition('uid', $moi)->execute();
+      }
       return $lien($id);
     }
     try {
