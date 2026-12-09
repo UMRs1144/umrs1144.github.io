@@ -8,12 +8,34 @@
         "type": "4"
       }
     ],
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "depth_requested": 4,
     "member_id": "romain-icick",
-    "mentors": [],
+    "mentors": [
+      {
+        "institution": "Université Paris 7",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "name": "Marion Leboyer",
+            "pid": "984860",
+            "type": "1"
+          }
+        ],
+        "name": "Frank Bellivier",
+        "pid": "984778",
+        "type": "1"
+      }
+    ],
     "name": "Romain ICICK",
-    "trainees": []
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Laetitia Gerbaka",
+        "pid": "984788",
+        "type": "1"
+      }
+    ]
   },
   "984206": {
     "collaborators": [],
@@ -155,19 +177,185 @@
   },
   "984546": {
     "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "bruno-megarbane",
-    "mentors": [],
+    "mentors": [
+      {
+        "institution": "Université Paris 5",
+        "mentors": [
+          {
+            "institution": "",
+            "mentors": [
+              {
+                "institution": "Hôpital Necker",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "name": "Louis Lapicque",
+                    "pid": "4384",
+                    "type": "0"
+                  }
+                ],
+                "name": "Jean Hamburger",
+                "pid": "984593",
+                "type": "1"
+              },
+              {
+                "institution": "Hôpital Fernand-Widal",
+                "name": "Étienne Fournier",
+                "pid": "984594",
+                "type": "2"
+              }
+            ],
+            "name": "Chantal Favre-Bismuth",
+            "pid": "984563",
+            "type": "1"
+          }
+        ],
+        "name": "Frédéric Baud",
+        "pid": "984548",
+        "type": "1"
+      }
+    ],
     "name": "Bruno MEGARBANE",
-    "trainees": []
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Perla Sader",
+        "pid": "984703",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Guitta Badran",
+        "pid": "984704",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Alexander Balcerac",
+        "pid": "984706",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Camelia Behnia",
+        "pid": "984705",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Lucie Chevillard",
+        "pid": "984549",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Hisham Alhaddad",
+        "pid": "984550",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Sébastien Beaune",
+        "pid": "984551",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Camille Cohier",
+        "pid": "984552",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Anne-Sophie Hanak",
+        "pid": "984553",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Anne-Sophie Hanak",
+        "pid": "984554",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Camille Lagard",
+        "pid": "984555",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Dominique Vodovar",
+        "pid": "984557",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Luisa Alessandra Atehortua Martinez",
+        "pid": "984558",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Mathieu Klein",
+        "pid": "984559",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Sébastien Larréché",
+        "pid": "984560",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Isabelle Malissin",
+        "pid": "984561",
+        "type": "1"
+      }
+    ]
   },
   "984549": {
     "collaborators": [],
-    "date": "2026-12-08",
-    "depth_requested": 0,
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "lucie-chevillard",
     "mentors": [
       {
         "institution": "Université Paris 5",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Necker",
+                    "name": "Jean Hamburger",
+                    "pid": "984593",
+                    "type": "1"
+                  },
+                  {
+                    "institution": "Hôpital Fernand-Widal",
+                    "name": "Étienne Fournier",
+                    "pid": "984594",
+                    "type": "2"
+                  }
+                ],
+                "name": "Chantal Favre-Bismuth",
+                "pid": "984563",
+                "type": "1"
+              }
+            ],
+            "name": "Frédéric Baud",
+            "pid": "984548",
+            "type": "1"
+          }
+        ],
         "name": "Bruno Mégarbane",
         "pid": "984546",
         "type": "1"
@@ -198,17 +386,73 @@
         "name": "Camelia Behnia",
         "pid": "984705",
         "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Anne-Sophie Hanak",
+        "pid": "984553",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Camille Lagard",
+        "pid": "984555",
+        "type": "1"
       }
     ]
   },
   "984560": {
     "collaborators": [],
-    "date": "2026-12-08",
-    "depth_requested": 0,
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "sebastien-larreche",
     "mentors": [
       {
         "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "name": "Marc Gentilini",
+            "pid": "984880",
+            "type": "1"
+          }
+        ],
+        "name": "Jean-Philippe Chippaux",
+        "pid": "984835",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Necker",
+                    "name": "Jean Hamburger",
+                    "pid": "984593",
+                    "type": "1"
+                  },
+                  {
+                    "institution": "Hôpital Fernand-Widal",
+                    "name": "Étienne Fournier",
+                    "pid": "984594",
+                    "type": "2"
+                  }
+                ],
+                "name": "Chantal Favre-Bismuth",
+                "pid": "984563",
+                "type": "1"
+              }
+            ],
+            "name": "Frédéric Baud",
+            "pid": "984548",
+            "type": "1"
+          }
+        ],
         "name": "Bruno Mégarbane",
         "pid": "984546",
         "type": "1"
@@ -219,33 +463,373 @@
   },
   "984564": {
     "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "nadia-benturquia",
-    "mentors": [],
+    "mentors": [
+      {
+        "institution": "Universite Lyon 1",
+        "mentors": [
+          {
+            "institution": "Universite Lyon 1",
+            "mentors": [
+              {
+                "institution": "Université de Paris",
+                "mentors": [
+                  {
+                    "institution": "Université de Lyon",
+                    "name": "Claude Fromageot",
+                    "pid": "984713",
+                    "type": "1"
+                  }
+                ],
+                "name": "Paulette Chaix",
+                "pid": "984712",
+                "type": "1"
+              }
+            ],
+            "name": "Danièle Gautheron",
+            "pid": "984710",
+            "type": "1"
+          },
+          {
+            "institution": "Universite Lyon 1",
+            "mentors": [
+              {
+                "institution": "Université de Lyon",
+                "name": "Jean-François Cier",
+                "pid": "984714",
+                "type": "1"
+              }
+            ],
+            "name": "Jean Sassard",
+            "pid": "984711",
+            "type": "1"
+          },
+          {
+            "institution": "Flinders University",
+            "name": "John Chalmers",
+            "pid": "982668",
+            "type": "3"
+          }
+        ],
+        "name": "Luc Denoroy",
+        "pid": "984566",
+        "type": "1"
+      }
+    ],
     "name": "Nadia BENTURQUIA",
-    "trainees": []
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Luna Arbassette",
+        "pid": "984709",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Clara Eskenazi",
+        "pid": "984708",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Théo Aliotti",
+        "pid": "984702",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Luisa Alessandra Atehortua Martinez",
+        "pid": "984558",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Laurène Dufayet",
+        "pid": "984569",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Joséphine Gasparri",
+        "pid": "984568",
+        "type": "1"
+      }
+    ]
   },
   "984570": {
     "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "cynthia-marie-claire",
-    "mentors": [],
+    "mentors": [
+      {
+        "institution": "",
+        "mentors": [
+          {
+            "institution": "University of Aberdeen",
+            "mentors": [
+              {
+                "institution": "",
+                "mentors": [
+                  {
+                    "institution": "Oxford",
+                    "name": "Joshua Harold Burn",
+                    "pid": "12491",
+                    "type": "0"
+                  },
+                  {
+                    "institution": "Oxford",
+                    "name": "Geoffrey S. Dawes",
+                    "pid": "56815",
+                    "type": "1"
+                  }
+                ],
+                "name": "John R. Vane",
+                "pid": "65232",
+                "type": "1"
+              }
+            ],
+            "name": "John Hughes",
+            "pid": "984600",
+            "type": "3"
+          }
+        ],
+        "name": "Ann Beaumont",
+        "pid": "984599",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Bernard Roques",
+        "pid": "984572",
+        "type": "1"
+      }
+    ],
     "name": "Cynthia MARIE-CLAIRE",
-    "trainees": []
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Vincent Hennion",
+        "pid": "984840",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Clelia Siefer Gaillardin",
+        "pid": "984798",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Pascal André",
+        "pid": "984577",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Emilie Belkaï",
+        "pid": "984578",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Pierre-Alexis Geoffroy",
+        "pid": "984575",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Jeverson Moreira",
+        "pid": "984576",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Diane Grillault-Laroche",
+        "pid": "984574",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Luana Spano",
+        "pid": "984573",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Johanna Thurin",
+        "pid": "984857",
+        "type": "1"
+      }
+    ]
   },
   "984579": {
     "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "xavier-decleves",
-    "mentors": [],
+    "mentors": [
+      {
+        "institution": "Université Paris 5",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Hôpital Lariboisière",
+                "mentors": [
+                  {
+                    "institution": "Sorbonne",
+                    "name": "Eugène Darmois",
+                    "pid": "984598",
+                    "type": "1"
+                  }
+                ],
+                "name": "Maurice-Louis Girard",
+                "pid": "984597",
+                "type": "1"
+              }
+            ],
+            "name": "Raymond Bourdon",
+            "pid": "984596",
+            "type": "1"
+          }
+        ],
+        "name": "Jean-Michel Scherrmann",
+        "pid": "984595",
+        "type": "1"
+      }
+    ],
     "name": "Xavier DECLEVES",
-    "trainees": []
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Siak Leng Choi",
+        "pid": "984804",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Célia Lloret Linares",
+        "pid": "984591",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 5",
+        "name": "Kathryn Ball",
+        "pid": "984590",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Catarina Alexandra da",
+        "pid": "984589",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Betty Gourdon",
+        "pid": "984588",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Huilong Luo",
+        "pid": "984586",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Camille Taccola",
+        "pid": "984587",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Nina Choublier",
+        "pid": "984585",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Céline Cegarra",
+        "pid": "984583",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Thibaud Derippe",
+        "pid": "984582",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Lucas Lecorgne",
+        "pid": "984581",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Blaise Pasquiers",
+        "pid": "984580",
+        "type": "1"
+      }
+    ]
   },
   "984702": {
     "collaborators": [],
-    "date": "2026-12-08",
-    "depth_requested": 0,
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "theo-aliotti",
     "mentors": [
       {
         "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Universite Lyon 1",
+            "mentors": [
+              {
+                "institution": "Universite Lyon 1",
+                "mentors": [
+                  {
+                    "institution": "Université de Paris",
+                    "name": "Paulette Chaix",
+                    "pid": "984712",
+                    "type": "1"
+                  }
+                ],
+                "name": "Danièle Gautheron",
+                "pid": "984710",
+                "type": "1"
+              },
+              {
+                "institution": "Universite Lyon 1",
+                "mentors": [
+                  {
+                    "institution": "Université de Lyon",
+                    "name": "Jean-François Cier",
+                    "pid": "984714",
+                    "type": "1"
+                  }
+                ],
+                "name": "Jean Sassard",
+                "pid": "984711",
+                "type": "1"
+              },
+              {
+                "institution": "Flinders University",
+                "name": "John Chalmers",
+                "pid": "982668",
+                "type": "3"
+              }
+            ],
+            "name": "Luc Denoroy",
+            "pid": "984566",
+            "type": "1"
+          }
+        ],
         "name": "Nadia Benturquia",
         "pid": "984564",
         "type": "1"
@@ -256,8 +840,8 @@
   },
   "984703": {
     "collaborators": [],
-    "date": "2026-12-08",
-    "depth_requested": 0,
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "perla-sader",
     "mentors": [
       {
@@ -265,6 +849,22 @@
         "mentors": [
           {
             "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Université Paris 5",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "name": "Chantal Favre-Bismuth",
+                    "pid": "984563",
+                    "type": "1"
+                  }
+                ],
+                "name": "Frédéric Baud",
+                "pid": "984548",
+                "type": "1"
+              }
+            ],
             "name": "Bruno Mégarbane",
             "pid": "984546",
             "type": "1"
@@ -276,6 +876,42 @@
       },
       {
         "institution": "Université Paris Cité",
+        "name": "Joseph Kattan",
+        "pid": "984842",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Necker",
+                    "name": "Jean Hamburger",
+                    "pid": "984593",
+                    "type": "1"
+                  },
+                  {
+                    "institution": "Hôpital Fernand-Widal",
+                    "name": "Étienne Fournier",
+                    "pid": "984594",
+                    "type": "2"
+                  }
+                ],
+                "name": "Chantal Favre-Bismuth",
+                "pid": "984563",
+                "type": "1"
+              }
+            ],
+            "name": "Frédéric Baud",
+            "pid": "984548",
+            "type": "1"
+          }
+        ],
         "name": "Bruno Mégarbane",
         "pid": "984546",
         "type": "1"
@@ -286,15 +922,37 @@
   },
   "984704": {
     "collaborators": [],
-    "date": "2026-12-08",
-    "depth_requested": 0,
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "guitta-badran",
     "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Amal Al Hajje",
+        "pid": "984827",
+        "type": "1"
+      },
       {
         "institution": "Université Paris Cité",
         "mentors": [
           {
             "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Université Paris 5",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "name": "Chantal Favre-Bismuth",
+                    "pid": "984563",
+                    "type": "1"
+                  }
+                ],
+                "name": "Frédéric Baud",
+                "pid": "984548",
+                "type": "1"
+              }
+            ],
             "name": "Bruno Mégarbane",
             "pid": "984546",
             "type": "1"
@@ -306,6 +964,36 @@
       },
       {
         "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Necker",
+                    "name": "Jean Hamburger",
+                    "pid": "984593",
+                    "type": "1"
+                  },
+                  {
+                    "institution": "Hôpital Fernand-Widal",
+                    "name": "Étienne Fournier",
+                    "pid": "984594",
+                    "type": "2"
+                  }
+                ],
+                "name": "Chantal Favre-Bismuth",
+                "pid": "984563",
+                "type": "1"
+              }
+            ],
+            "name": "Frédéric Baud",
+            "pid": "984548",
+            "type": "1"
+          }
+        ],
         "name": "Bruno Mégarbane",
         "pid": "984546",
         "type": "1"
@@ -316,8 +1004,8 @@
   },
   "984705": {
     "collaborators": [],
-    "date": "2026-12-08",
-    "depth_requested": 0,
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "camelia-behnia",
     "mentors": [
       {
@@ -325,6 +1013,22 @@
         "mentors": [
           {
             "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Université Paris 5",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "name": "Chantal Favre-Bismuth",
+                    "pid": "984563",
+                    "type": "1"
+                  }
+                ],
+                "name": "Frédéric Baud",
+                "pid": "984548",
+                "type": "1"
+              }
+            ],
             "name": "Bruno Mégarbane",
             "pid": "984546",
             "type": "1"
@@ -336,6 +1040,36 @@
       },
       {
         "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Necker",
+                    "name": "Jean Hamburger",
+                    "pid": "984593",
+                    "type": "1"
+                  },
+                  {
+                    "institution": "Hôpital Fernand-Widal",
+                    "name": "Étienne Fournier",
+                    "pid": "984594",
+                    "type": "2"
+                  }
+                ],
+                "name": "Chantal Favre-Bismuth",
+                "pid": "984563",
+                "type": "1"
+              }
+            ],
+            "name": "Frédéric Baud",
+            "pid": "984548",
+            "type": "1"
+          }
+        ],
         "name": "Bruno Mégarbane",
         "pid": "984546",
         "type": "1"
@@ -346,12 +1080,56 @@
   },
   "984708": {
     "collaborators": [],
-    "date": "2026-12-08",
-    "depth_requested": 0,
+    "date": "2026-12-09",
+    "depth_requested": 4,
     "member_id": "clara-eskenazi",
     "mentors": [
       {
         "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Universite Lyon 1",
+            "mentors": [
+              {
+                "institution": "Universite Lyon 1",
+                "mentors": [
+                  {
+                    "institution": "Université de Paris",
+                    "name": "Paulette Chaix",
+                    "pid": "984712",
+                    "type": "1"
+                  }
+                ],
+                "name": "Danièle Gautheron",
+                "pid": "984710",
+                "type": "1"
+              },
+              {
+                "institution": "Universite Lyon 1",
+                "mentors": [
+                  {
+                    "institution": "Université de Lyon",
+                    "name": "Jean-François Cier",
+                    "pid": "984714",
+                    "type": "1"
+                  }
+                ],
+                "name": "Jean Sassard",
+                "pid": "984711",
+                "type": "1"
+              },
+              {
+                "institution": "Flinders University",
+                "name": "John Chalmers",
+                "pid": "982668",
+                "type": "3"
+              }
+            ],
+            "name": "Luc Denoroy",
+            "pid": "984566",
+            "type": "1"
+          }
+        ],
         "name": "Nadia Benturquia",
         "pid": "984564",
         "type": "1"
@@ -359,5 +1137,1859 @@
     ],
     "name": "Clara ESKENAZI",
     "trainees": []
+  },
+  "984778": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "frank-bellivier",
+    "mentors": [
+      {
+        "institution": "Université Paris 6",
+        "name": "Marion Leboyer",
+        "pid": "984860",
+        "type": "1"
+      }
+    ],
+    "name": "Frank BELLIVIER",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Nathan Neu",
+        "pid": "984780",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris-Est",
+        "name": "Bruno Etain",
+        "pid": "984839",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Pierre-Alexis Geoffroy",
+        "pid": "984575",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris 7",
+        "name": "Romain Icick",
+        "pid": "932410",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Mohamed El Hadi Zerdazi",
+        "pid": "984853",
+        "type": "1"
+      }
+    ]
+  },
+  "984781": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "maribel-pino",
+    "mentors": [],
+    "name": "Maribel PINO",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Jeanne Cattoni",
+        "pid": "984820",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Sebastien Da Cunha",
+        "pid": "984813",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Chloe Dugast",
+        "pid": "984782",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Lauriane Blavette",
+        "pid": "984803",
+        "type": "1"
+      }
+    ]
+  },
+  "984782": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "chloe-dugast",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Maribel Pino",
+        "pid": "984781",
+        "type": "1"
+      }
+    ],
+    "name": "Chloé DUGAST",
+    "trainees": []
+  },
+  "984783": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "benoit-ho-tin-noe",
+    "mentors": [
+      {
+        "institution": "Université Paris 7",
+        "name": "Eduardo Anglés-Cano",
+        "pid": "984861",
+        "type": "1"
+      }
+    ],
+    "name": "Benoit HO-TIN-NOE",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "David Weisenburger",
+        "pid": "984828",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Diane Guyot",
+        "pid": "984815",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Jeremy Neel",
+        "pid": "984785",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Jean-Philippe Desilles",
+        "pid": "984823",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Sabrina Mavouna",
+        "pid": "984818",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Astride Perrot",
+        "pid": "984806",
+        "type": "1"
+      }
+    ]
+  },
+  "984784": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "mikael-mazighi",
+    "mentors": [],
+    "name": "Mikael MAZIGHI",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Carine Farkh",
+        "pid": "984831",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Capucine Habay",
+        "pid": "984787",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Jeremy Neel",
+        "pid": "984785",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Jean-Philippe Desilles",
+        "pid": "984823",
+        "type": "1"
+      }
+    ]
+  },
+  "984785": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "jeremy-neel",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Eduardo Anglés-Cano",
+            "pid": "984861",
+            "type": "1"
+          }
+        ],
+        "name": "Benoit Ho-Tin-Noé",
+        "pid": "984783",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Mikael Mazighi",
+        "pid": "984784",
+        "type": "1"
+      }
+    ],
+    "name": "Jeremy NEEL",
+    "trainees": []
+  },
+  "984786": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "dorothee-faille",
+    "mentors": [],
+    "name": "Dorothée FAILLE",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Capucine Habay",
+        "pid": "984787",
+        "type": "1"
+      }
+    ]
+  },
+  "984787": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "capucine-habay",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Dorothée Faille",
+        "pid": "984786",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Mikael Mazighi",
+        "pid": "984784",
+        "type": "1"
+      }
+    ],
+    "name": "Capucine HABAY",
+    "trainees": []
+  },
+  "984788": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "laetitia-gerbaka",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "mentors": [
+              {
+                "institution": "Université Paris 6",
+                "name": "Marion Leboyer",
+                "pid": "984860",
+                "type": "1"
+              }
+            ],
+            "name": "Frank Bellivier",
+            "pid": "984778",
+            "type": "1"
+          }
+        ],
+        "name": "Romain Icick",
+        "pid": "932410",
+        "type": "1"
+      }
+    ],
+    "name": "Laetitia GERBAKA",
+    "trainees": []
+  },
+  "984789": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "benoit-hosten",
+    "mentors": [
+      {
+        "institution": "Université Paris-Sud",
+        "name": "Laurence Bonhomme-Faivre",
+        "pid": "984862",
+        "type": "1"
+      }
+    ],
+    "name": "Benoit HOSTEN",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Cedric Mwamba",
+        "pid": "984790",
+        "type": "1"
+      }
+    ]
+  },
+  "984790": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "cedric-mwamba",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris-Sud",
+            "name": "Laurence Bonhomme-Faivre",
+            "pid": "984862",
+            "type": "1"
+          }
+        ],
+        "name": "Benoit Hosten",
+        "pid": "984789",
+        "type": "1"
+      }
+    ],
+    "name": "Cedric MWAMBA",
+    "trainees": []
+  },
+  "984791": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "claire-paquet",
+    "mentors": [],
+    "name": "Claire PAQUET",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Clément Aveneau",
+        "pid": "984841",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Karl Gotze",
+        "pid": "984826",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Charlotte Burdon",
+        "pid": "984793",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Agathe Vrillon",
+        "pid": "984847",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Périne Millot",
+        "pid": "984843",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Sinead Gaubert",
+        "pid": "984812",
+        "type": "1"
+      }
+    ]
+  },
+  "984793": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "charlotte-burdon",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "mentors": [
+              {
+                "institution": "",
+                "name": "Sylviane Chéry-Croze",
+                "pid": "825328",
+                "type": "1"
+              }
+            ],
+            "name": "Anne-Lise Giraud",
+            "pid": "89033",
+            "type": "1"
+          }
+        ],
+        "name": "Luc Arnal",
+        "pid": "984792",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Claire Paquet",
+        "pid": "984791",
+        "type": "1"
+      }
+    ],
+    "name": "Charlotte BURDON",
+    "trainees": []
+  },
+  "984794": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "francois-mouton-liger",
+    "mentors": [
+      {
+        "institution": "Université Paris 7",
+        "name": "Nicole Créau",
+        "pid": "984863",
+        "type": "1"
+      }
+    ],
+    "name": "François MOUTON-LIGER",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Merywell Hanna",
+        "pid": "984811",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Astrid Castellanos Salinas",
+        "pid": "984795",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Périne Millot",
+        "pid": "984843",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Laurine Duquesne",
+        "pid": "984859",
+        "type": "1"
+      }
+    ]
+  },
+  "984795": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "astrid-castellanos-salinas",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Nicole Créau",
+            "pid": "984863",
+            "type": "1"
+          }
+        ],
+        "name": "François Mouton-Liger",
+        "pid": "984794",
+        "type": "1"
+      }
+    ],
+    "name": "Astrid CASTELLANOS SALINAS",
+    "trainees": []
+  },
+  "984796": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "vanessa-bloch",
+    "mentors": [],
+    "name": "Vanessa BLOCH",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Margot Chouchana",
+        "pid": "984845",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Jeremy Maussibot-Juany",
+        "pid": "984797",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Margaux Poireau",
+        "pid": "984838",
+        "type": "1"
+      }
+    ]
+  },
+  "984797": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "jeremy-maussibot-juany",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Vanessa Bloch",
+        "pid": "984796",
+        "type": "1"
+      }
+    ],
+    "name": "Jeremy MAUSSIBOT-JUANY",
+    "trainees": []
+  },
+  "984798": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "clelia-siefer-gaillardin",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "",
+            "mentors": [
+              {
+                "institution": "University of Aberdeen",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "name": "John R. Vane",
+                    "pid": "65232",
+                    "type": "1"
+                  }
+                ],
+                "name": "John Hughes",
+                "pid": "984600",
+                "type": "3"
+              }
+            ],
+            "name": "Ann Beaumont",
+            "pid": "984599",
+            "type": "1"
+          },
+          {
+            "institution": "Université Paris 5",
+            "name": "Bernard Roques",
+            "pid": "984572",
+            "type": "1"
+          }
+        ],
+        "name": "Cynthia Marie-Claire",
+        "pid": "984570",
+        "type": "1"
+      }
+    ],
+    "name": "Clelia SIEFER GAILLARDIN",
+    "trainees": []
+  },
+  "984799": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "david-boels",
+    "mentors": [
+      {
+        "institution": "Université Rennes 1",
+        "name": "Pascale Jolliet",
+        "pid": "984865",
+        "type": "1"
+      },
+      {
+        "institution": "Université Rennes 1",
+        "name": "Bruno Laviolle",
+        "pid": "984864",
+        "type": "1"
+      }
+    ],
+    "name": "David BOELS",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Emmanuel Bourdet",
+        "pid": "984801",
+        "type": "1"
+      }
+    ]
+  },
+  "984802": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "anne-sophie-rigaud",
+    "mentors": [
+      {
+        "institution": "Université Paris 6",
+        "name": "Elisabeth Pinard",
+        "pid": "984868",
+        "type": "1"
+      }
+    ],
+    "name": "Anne-Sophie RIGAUD",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Matthieu Piccoli",
+        "pid": "984849",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Sebastien Da Cunha",
+        "pid": "984813",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Lauriane Blavette",
+        "pid": "984803",
+        "type": "1"
+      }
+    ]
+  },
+  "984803": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "lauriane-blavette",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Maribel Pino",
+        "pid": "984781",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "name": "Elisabeth Pinard",
+            "pid": "984868",
+            "type": "1"
+          }
+        ],
+        "name": "Anne-Sophie Rigaud",
+        "pid": "984802",
+        "type": "1"
+      }
+    ],
+    "name": "Lauriane BLAVETTE",
+    "trainees": []
+  },
+  "984804": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "choi-siak-leng",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Université Paris 5",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Lariboisière",
+                    "name": "Maurice-Louis Girard",
+                    "pid": "984597",
+                    "type": "1"
+                  }
+                ],
+                "name": "Raymond Bourdon",
+                "pid": "984596",
+                "type": "1"
+              }
+            ],
+            "name": "Jean-Michel Scherrmann",
+            "pid": "984595",
+            "type": "1"
+          }
+        ],
+        "name": "Xavier Declèves",
+        "pid": "984579",
+        "type": "1"
+      }
+    ],
+    "name": "CHOI SIAK LENG",
+    "source_name": "Siak Leng Choi",
+    "trainees": []
+  },
+  "984805": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "nathalie-kubis",
+    "mentors": [
+      {
+        "institution": "Université Paris 7",
+        "name": "Bernard Lévy",
+        "pid": "984869",
+        "type": "1"
+      }
+    ],
+    "name": "Nathalie KUBIS",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Demiana Fanous",
+        "pid": "984829",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Sabrina Mavouna",
+        "pid": "984818",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Astride Perrot",
+        "pid": "984806",
+        "type": "1"
+      }
+    ]
+  },
+  "984807": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "sebastian-voicu",
+    "mentors": [
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Jacques Callebert",
+        "pid": "984870",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Patrick Henry",
+        "pid": "984871",
+        "type": "1"
+      }
+    ],
+    "name": "Sebastian VOICU",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Aymen M'rad",
+        "pid": "984808",
+        "type": "1"
+      }
+    ]
+  },
+  "984808": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "aymen-m-rad",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "name": "Jacques Callebert",
+            "pid": "984870",
+            "type": "1"
+          },
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "name": "Patrick Henry",
+            "pid": "984871",
+            "type": "1"
+          }
+        ],
+        "name": "Sebastian Voicu",
+        "pid": "984807",
+        "type": "1"
+      }
+    ],
+    "name": "Aymen M'RAD",
+    "trainees": []
+  },
+  "984809": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "georges-jourdi",
+    "mentors": [
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Isabelle Gouin-Thibault",
+        "pid": "984873",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Bernard Le Bonniec",
+        "pid": "984872",
+        "type": "1"
+      }
+    ],
+    "name": "Georges JOURDI",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Quentin Pomorski",
+        "pid": "984810",
+        "type": "1"
+      }
+    ]
+  },
+  "984810": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "quentin-pomorski",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "name": "Isabelle Gouin-Thibault",
+            "pid": "984873",
+            "type": "1"
+          },
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "name": "Bernard Le Bonniec",
+            "pid": "984872",
+            "type": "1"
+          }
+        ],
+        "name": "Georges Jourdi",
+        "pid": "984809",
+        "type": "1"
+      }
+    ],
+    "name": "Quentin POMORSKI",
+    "trainees": []
+  },
+  "984811": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "merywell-hanna",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Nicole Créau",
+            "pid": "984863",
+            "type": "1"
+          }
+        ],
+        "name": "François Mouton-Liger",
+        "pid": "984794",
+        "type": "1"
+      }
+    ],
+    "name": "Merywell HANNA",
+    "trainees": []
+  },
+  "984813": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "sebastien-da-cunha",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Maribel Pino",
+        "pid": "984781",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "name": "Elisabeth Pinard",
+            "pid": "984868",
+            "type": "1"
+          }
+        ],
+        "name": "Anne-Sophie Rigaud",
+        "pid": "984802",
+        "type": "1"
+      }
+    ],
+    "name": "Sébastien DA CUNHA",
+    "trainees": []
+  },
+  "984815": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "diane-guyot",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Guy Deniau",
+        "pid": "984814",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Eduardo Anglés-Cano",
+            "pid": "984861",
+            "type": "1"
+          }
+        ],
+        "name": "Benoit Ho-Tin-Noé",
+        "pid": "984783",
+        "type": "1"
+      }
+    ],
+    "name": "Diane GUYOT",
+    "trainees": []
+  },
+  "984816": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "salvatore-cisternino",
+    "mentors": [],
+    "name": "Salvatore CISTERNINO",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Nicolas Vignal",
+        "pid": "984851",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Laetitia Federici-De Botton",
+        "pid": "984817",
+        "type": "1"
+      }
+    ]
+  },
+  "984820": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "jeanne-cattoni",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "name": "Jean-Luc Zarader",
+            "pid": "984874",
+            "type": "1"
+          }
+        ],
+        "name": "Mohamed Chetouani",
+        "pid": "984819",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Maribel Pino",
+        "pid": "984781",
+        "type": "1"
+      }
+    ],
+    "name": "Jeanne CATTONI",
+    "trainees": []
+  },
+  "984821": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "valerie-besson",
+    "mentors": [
+      {
+        "institution": "Université Paris 5",
+        "name": "Catherine Marchand",
+        "pid": "984875",
+        "type": "1"
+      }
+    ],
+    "name": "Valérie BESSON",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Clément Delage",
+        "pid": "984850",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Albert Gómez Morillas",
+        "pid": "984822",
+        "type": "1"
+      }
+    ]
+  },
+  "984823": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "jean-philippe-desilles",
+    "mentors": [
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Eduardo Anglés-Cano",
+            "pid": "984861",
+            "type": "1"
+          }
+        ],
+        "name": "Benoit Ho-Tin-Noé",
+        "pid": "984783",
+        "type": "1"
+      },
+      {
+        "institution": "Université Sorbonne Paris Cité",
+        "name": "Mikael Mazighi",
+        "pid": "984784",
+        "type": "1"
+      }
+    ],
+    "name": "Jean-Philippe DESILLES",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Aurelien Freiherr von Seckendorff",
+        "pid": "984824",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "David Weisenburger",
+        "pid": "984828",
+        "type": "1"
+      }
+    ]
+  },
+  "984824": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "aurelien-freiherr-von-seckendorff",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "mentors": [
+              {
+                "institution": "Université Paris 7",
+                "name": "Eduardo Anglés-Cano",
+                "pid": "984861",
+                "type": "1"
+              }
+            ],
+            "name": "Benoit Ho-Tin-Noé",
+            "pid": "984783",
+            "type": "1"
+          },
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "name": "Mikael Mazighi",
+            "pid": "984784",
+            "type": "1"
+          }
+        ],
+        "name": "Jean-Philippe Desilles",
+        "pid": "984823",
+        "type": "1"
+      }
+    ],
+    "name": "Aurelien FREIHERR VON SECKENDORFF",
+    "trainees": []
+  },
+  "984825": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "matthieu-lilamand",
+    "mentors": [
+      {
+        "institution": "Université Paris-Saclay",
+        "name": "Sandrine Andrieu",
+        "pid": "984876",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris-Saclay",
+        "name": "Matteo Cesari",
+        "pid": "984877",
+        "type": "1"
+      }
+    ],
+    "name": "Matthieu LILAMAND",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Karl Gotze",
+        "pid": "984826",
+        "type": "1"
+      }
+    ]
+  },
+  "984826": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "karl-gotze",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris-Saclay",
+            "name": "Sandrine Andrieu",
+            "pid": "984876",
+            "type": "1"
+          },
+          {
+            "institution": "Université Paris-Saclay",
+            "name": "Matteo Cesari",
+            "pid": "984877",
+            "type": "1"
+          }
+        ],
+        "name": "Matthieu Lilamand",
+        "pid": "984825",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Claire Paquet",
+        "pid": "984791",
+        "type": "1"
+      }
+    ],
+    "name": "Karl GÖTZE",
+    "trainees": []
+  },
+  "984828": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "david-weisenburger",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "mentors": [
+              {
+                "institution": "Université Paris 7",
+                "name": "Eduardo Anglés-Cano",
+                "pid": "984861",
+                "type": "1"
+              }
+            ],
+            "name": "Benoit Ho-Tin-Noé",
+            "pid": "984783",
+            "type": "1"
+          },
+          {
+            "institution": "Université Sorbonne Paris Cité",
+            "name": "Mikael Mazighi",
+            "pid": "984784",
+            "type": "1"
+          }
+        ],
+        "name": "Jean-Philippe Desilles",
+        "pid": "984823",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Eduardo Anglés-Cano",
+            "pid": "984861",
+            "type": "1"
+          }
+        ],
+        "name": "Benoit Ho-Tin-Noé",
+        "pid": "984783",
+        "type": "1"
+      }
+    ],
+    "name": "David WEISENBURGER",
+    "trainees": []
+  },
+  "984829": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "demiana-fanous",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Bernard Lévy",
+            "pid": "984869",
+            "type": "1"
+          }
+        ],
+        "name": "Nathalie Kubis",
+        "pid": "984805",
+        "type": "1"
+      }
+    ],
+    "name": "Demiana FANOUS",
+    "trainees": []
+  },
+  "984830": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "nadine-ajzenberg",
+    "mentors": [
+      {
+        "institution": "Université Paris-Sud",
+        "name": "Dominique Baruch",
+        "pid": "984878",
+        "type": "1"
+      }
+    ],
+    "name": "Nadine AJZENBERG",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Carine Farkh",
+        "pid": "984831",
+        "type": "1"
+      }
+    ]
+  },
+  "984831": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "carine-farkh",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris-Sud",
+            "name": "Dominique Baruch",
+            "pid": "984878",
+            "type": "1"
+          }
+        ],
+        "name": "Nadine Ajzenberg",
+        "pid": "984830",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Mikael Mazighi",
+        "pid": "984784",
+        "type": "1"
+      }
+    ],
+    "name": "Carine FARKH",
+    "trainees": []
+  },
+  "984832": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "pascal-houze",
+    "mentors": [
+      {
+        "institution": "Université Paris 5",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Hôpital Lariboisière",
+                "mentors": [
+                  {
+                    "institution": "Sorbonne",
+                    "name": "Eugène Darmois",
+                    "pid": "984598",
+                    "type": "1"
+                  }
+                ],
+                "name": "Maurice-Louis Girard",
+                "pid": "984597",
+                "type": "1"
+              }
+            ],
+            "name": "Raymond Bourdon",
+            "pid": "984596",
+            "type": "1"
+          }
+        ],
+        "name": "Jean-Michel Scherrmann",
+        "pid": "984595",
+        "type": "1"
+      }
+    ],
+    "name": "Pascal HOUZE",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Pauline Girardot",
+        "pid": "984844",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Carla Fournie",
+        "pid": "984834",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Pauline Thiebot",
+        "pid": "984858",
+        "type": "1"
+      }
+    ]
+  },
+  "984833": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "laurence-labat-deveaux",
+    "mentors": [
+      {
+        "institution": "Université de Bordeaux",
+        "name": "Bernard Bannwarth",
+        "pid": "984879",
+        "type": "1"
+      }
+    ],
+    "name": "Laurence LABAT-DEVEAUX",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Pauline Girardot",
+        "pid": "984844",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Carla Fournie",
+        "pid": "984834",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Pauline Thiebot",
+        "pid": "984858",
+        "type": "1"
+      }
+    ]
+  },
+  "984834": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "carla-fournie",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Université Paris 5",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Lariboisière",
+                    "name": "Maurice-Louis Girard",
+                    "pid": "984597",
+                    "type": "1"
+                  }
+                ],
+                "name": "Raymond Bourdon",
+                "pid": "984596",
+                "type": "1"
+              }
+            ],
+            "name": "Jean-Michel Scherrmann",
+            "pid": "984595",
+            "type": "1"
+          }
+        ],
+        "name": "Pascal Houzé",
+        "pid": "984832",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université de Bordeaux",
+            "name": "Bernard Bannwarth",
+            "pid": "984879",
+            "type": "1"
+          }
+        ],
+        "name": "Laurence Labat-Deveaux",
+        "pid": "984833",
+        "type": "1"
+      }
+    ],
+    "name": "Carla FOURNIE",
+    "trainees": []
+  },
+  "984837": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "florence-vorspan",
+    "mentors": [
+      {
+        "institution": "Université Paris 5",
+        "name": "Jean-Pierre Lépine",
+        "pid": "984881",
+        "type": "1"
+      }
+    ],
+    "name": "Florence VORSPAN",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Margot Chouchana",
+        "pid": "984845",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Virgile Clergue-Duval",
+        "pid": "984848",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Margaux Poireau",
+        "pid": "984838",
+        "type": "1"
+      }
+    ]
+  },
+  "984839": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "bruno-etain",
+    "mentors": [
+      {
+        "institution": "Université Paris-Est",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "name": "Marion Leboyer",
+            "pid": "984860",
+            "type": "1"
+          }
+        ],
+        "name": "Frank Bellivier",
+        "pid": "984778",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris-Est",
+        "name": "Marion Leboyer",
+        "pid": "984860",
+        "type": "1"
+      }
+    ],
+    "name": "Bruno ETAIN",
+    "trainees": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Vincent Hennion",
+        "pid": "984840",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Diane Grillault-Laroche",
+        "pid": "984574",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "name": "Luana Spano",
+        "pid": "984573",
+        "type": "1"
+      }
+    ]
+  },
+  "984840": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "vincent-hennion",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris-Est",
+            "mentors": [
+              {
+                "institution": "Université Paris 6",
+                "name": "Marion Leboyer",
+                "pid": "984860",
+                "type": "1"
+              }
+            ],
+            "name": "Frank Bellivier",
+            "pid": "984778",
+            "type": "1"
+          },
+          {
+            "institution": "Université Paris-Est",
+            "name": "Marion Leboyer",
+            "pid": "984860",
+            "type": "1"
+          }
+        ],
+        "name": "Bruno Etain",
+        "pid": "984839",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "",
+            "mentors": [
+              {
+                "institution": "University of Aberdeen",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "name": "John R. Vane",
+                    "pid": "65232",
+                    "type": "1"
+                  }
+                ],
+                "name": "John Hughes",
+                "pid": "984600",
+                "type": "3"
+              }
+            ],
+            "name": "Ann Beaumont",
+            "pid": "984599",
+            "type": "1"
+          },
+          {
+            "institution": "Université Paris 5",
+            "name": "Bernard Roques",
+            "pid": "984572",
+            "type": "1"
+          }
+        ],
+        "name": "Cynthia Marie-Claire",
+        "pid": "984570",
+        "type": "1"
+      }
+    ],
+    "name": "Vincent HENNION",
+    "trainees": []
+  },
+  "984841": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "clement-aveneau",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Claire Paquet",
+        "pid": "984791",
+        "type": "1"
+      }
+    ],
+    "name": "Clément AVENEAU",
+    "trainees": []
+  },
+  "984844": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "pauline-girardot",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "mentors": [
+              {
+                "institution": "Université Paris 5",
+                "mentors": [
+                  {
+                    "institution": "Hôpital Lariboisière",
+                    "name": "Maurice-Louis Girard",
+                    "pid": "984597",
+                    "type": "1"
+                  }
+                ],
+                "name": "Raymond Bourdon",
+                "pid": "984596",
+                "type": "1"
+              }
+            ],
+            "name": "Jean-Michel Scherrmann",
+            "pid": "984595",
+            "type": "1"
+          }
+        ],
+        "name": "Pascal Houzé",
+        "pid": "984832",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université de Bordeaux",
+            "name": "Bernard Bannwarth",
+            "pid": "984879",
+            "type": "1"
+          }
+        ],
+        "name": "Laurence Labat-Deveaux",
+        "pid": "984833",
+        "type": "1"
+      }
+    ],
+    "name": "Pauline GIRARDOT",
+    "trainees": []
+  },
+  "984845": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "margot-chouchana",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Vanessa Bloch",
+        "pid": "984796",
+        "type": "1"
+      },
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "name": "Jean-Pierre Lépine",
+            "pid": "984881",
+            "type": "1"
+          }
+        ],
+        "name": "Florence Vorspan",
+        "pid": "984837",
+        "type": "1"
+      }
+    ],
+    "name": "Margot CHOUCHANA",
+    "trainees": []
+  },
+  "984847": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "agathe-vrillon",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "name": "Claire Paquet",
+        "pid": "984791",
+        "type": "1"
+      }
+    ],
+    "name": "Agathe VRILLON",
+    "trainees": []
+  },
+  "984849": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "matthieu-piccoli",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 6",
+            "name": "Elisabeth Pinard",
+            "pid": "984868",
+            "type": "1"
+          }
+        ],
+        "name": "Anne-Sophie Rigaud",
+        "pid": "984802",
+        "type": "1"
+      }
+    ],
+    "name": "Matthieu PICCOLI",
+    "trainees": []
+  },
+  "984850": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "clement-delage",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 5",
+            "name": "Catherine Marchand",
+            "pid": "984875",
+            "type": "1"
+          }
+        ],
+        "name": "Valérie Besson",
+        "pid": "984821",
+        "type": "1"
+      }
+    ],
+    "name": "Clément DELAGE",
+    "trainees": []
+  },
+  "984857": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "johanna-thurin",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "",
+            "mentors": [
+              {
+                "institution": "University of Aberdeen",
+                "mentors": [
+                  {
+                    "institution": "",
+                    "name": "John R. Vane",
+                    "pid": "65232",
+                    "type": "1"
+                  }
+                ],
+                "name": "John Hughes",
+                "pid": "984600",
+                "type": "3"
+              }
+            ],
+            "name": "Ann Beaumont",
+            "pid": "984599",
+            "type": "1"
+          },
+          {
+            "institution": "Université Paris 5",
+            "name": "Bernard Roques",
+            "pid": "984572",
+            "type": "1"
+          }
+        ],
+        "name": "Cynthia Marie-Claire",
+        "pid": "984570",
+        "type": "1"
+      }
+    ],
+    "name": "Johanna THURIN",
+    "trainees": []
+  },
+  "984859": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "laurine-duquesne",
+    "mentors": [
+      {
+        "institution": "Université Paris Cité",
+        "mentors": [
+          {
+            "institution": "Université Paris 7",
+            "name": "Nicole Créau",
+            "pid": "984863",
+            "type": "1"
+          }
+        ],
+        "name": "François Mouton-Liger",
+        "pid": "984794",
+        "type": "1"
+      }
+    ],
+    "name": "Laurine DUQUESNE",
+    "trainees": []
+  },
+  "984861": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "eduardo-angles-cano",
+    "mentors": [],
+    "name": "Eduardo ANGLES-CANO",
+    "trainees": [
+      {
+        "institution": "Université Paris 7",
+        "name": "Benoit Ho-Tin-Noé",
+        "pid": "984783",
+        "type": "1"
+      }
+    ]
   }
 }
