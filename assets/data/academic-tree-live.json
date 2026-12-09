@@ -2853,5 +2853,51 @@
         "type": "1"
       }
     ]
+  },
+  "984884": {
+    "collaborators": [],
+    "date": "2026-12-09",
+    "depth_requested": 4,
+    "member_id": "chloe-blondel",
+    "mentors": [
+      {
+        "institution": "Université de Lille",
+        "mentors": [
+          {
+            "institution": "ULB",
+            "mentors": [
+              {
+                "institution": "Universite Joseph Fourier",
+                "name": "Jean-Marc Verna",
+                "pid": "984887",
+                "type": "1"
+              }
+            ],
+            "name": "David Blum",
+            "pid": "941443",
+            "type": "1"
+          },
+          {
+            "institution": "ULB",
+            "mentors": [
+              {
+                "institution": "ULB",
+                "name": "Jean-Jacques Vanderhaeghen",
+                "pid": "984886",
+                "type": "1"
+              }
+            ],
+            "name": "Serge N. Schiffmann",
+            "pid": "984885",
+            "type": "1"
+          }
+        ],
+        "name": "Kadiombo Bantubungi",
+        "pid": "984883",
+        "type": "1"
+      }
+    ],
+    "name": "Chloé BLONDEL",
+    "trainees": []
   }
 }
