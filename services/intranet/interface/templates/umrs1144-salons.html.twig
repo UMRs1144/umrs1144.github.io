@@ -112,8 +112,12 @@
       {% endif %}
       {% if peut.historique %}
         <div class="salons-actions-privees">
-          <button type="button" class="salons-bouton" data-umrs-action="fermer-conversation" data-salon="{{ salon.id }}" title="Retirer cette conversation de ma barre">Fermer</button>
-          <button type="button" class="salons-bouton" data-umrs-action="effacer-historique" data-salon="{{ salon.id }}" data-confirmer="Effacer votre historique avec {{ salon.nom }} ? Les messages et les fichiers de cette conversation disparaîtront pour vous. L’autre personne conservera son historique. Cette action est définitive.">Effacer pour moi</button>
+          <button type="button" class="salons-bouton" data-umrs-action="fermer-conversation" data-salon="{{ salon.id }}" aria-label="Fermer la conversation" title="Fermer la conversation">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <button type="button" class="salons-bouton" data-umrs-action="effacer-historique" aria-label="Effacer mon historique" title="Effacer mon historique" data-salon="{{ salon.id }}" data-confirmer="Effacer votre historique avec {{ salon.nom }} ? Les messages et les fichiers de cette conversation disparaîtront pour vous. L’autre personne conservera son historique. Cette action est définitive.">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h17M9 6.5V4h6v2.5M6 6.5l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 10v7m4-7v7"/></svg>
+          </button>
         </div>
       {% endif %}
     </header>

@@ -644,10 +644,8 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
   .rail-bas .rail-bouton::before, .rail-salons + .rail-filet { display: none; }
 }
 
-.salons-actions-privees { display: flex; gap: .4rem; margin-inline-start: auto; align-items: center; }
-.salons-barre .salons-actions-privees .salons-bouton { margin: 0; white-space: nowrap; }
-@media (max-width: 600px) {
-  .salons-barre:has(.salons-actions-privees) { flex-wrap: wrap; }
-  .salons-actions-privees { flex-basis: 100%; justify-content: flex-end; }
-  .salons-actions-privees .salons-bouton { padding-inline: .7rem; }
+.salons-actions-privees { display: flex; flex: none; gap: .25rem; margin-inline-start: auto; align-items: center; }
+.salons-barre .salons-actions-privees .salons-bouton {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
 }
+.salons-actions-privees svg { width: 20px; height: 20px; }
