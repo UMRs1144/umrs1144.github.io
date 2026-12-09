@@ -2,35 +2,22 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Image de partage (1200 x 630)</title>
+<title>Vignette de partage de l’UMR-S 1144</title>
 <meta name="robots" content="noindex">
-<!--
-  Source of assets/img/brand/og-image.jpg, the picture shown when a link to the site is shared.
-  To regenerate: open this file in Chrome at exactly 1200 x 630 px and take a screenshot
-  (or use any headless browser), then save it as assets/img/brand/og-image.jpg (JPEG, quality about 85).
--->
+<!-- Exporter cette page à 1200 × 630 px en JPEG dans assets/img/brand/og-image.jpg. -->
 <style>
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  html, body { margin: 0; width: 1200px; height: 630px; }
   body {
-    font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; color: #fff;
-    background: url(../img/brand/courtyard-light.svg) left -80px bottom -10px / 1250px auto no-repeat,
-                radial-gradient(700px 400px at 85% 0%, rgba(230, 68, 21, .16), transparent 62%),
-                linear-gradient(155deg, #2a0c18 0%, #5e0f27 52%, #8a1538 100%);
-    display: grid; grid-template-columns: 1fr 330px; align-items: center; gap: 40px; padding: 0 80px; box-sizing: border-box;
+    display: grid; place-content: center; justify-items: center; gap: 20px;
+    background: #fcf8f5; color: #61152f;
   }
-  .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 22px; font-weight: 700; color: #f2c4cf; margin: 0 0 22px; }
-  h1 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; font-size: 64px; line-height: 1.12; margin: 0 0 26px; }
-  h1 span { color: #f2c4cf; font-style: italic; font-weight: 500; }
-  p { font-size: 25px; color: #f3dfe4; margin: 0; }
-  img { width: 330px; height: auto; display: block; filter: drop-shadow(0 22px 34px rgba(20, 4, 10, .5)); }
+  img { display: block; width: 355px; height: 350px; object-fit: contain; }
+  h1 { margin: 0; font: bold 78px/1.1 Georgia, "Liberation Serif", serif; letter-spacing: -2px; }
+  h1 span { color: #db4d28; }
 </style>
 </head>
 <body>
-  <div>
-    <p class="eyebrow">Inserm UMR-S 1144</p>
-    <h1>Optimisation Thérapeutique <span>en Neuropharmacologie</span></h1>
-    <p>Université Paris Cité · Faculté de Pharmacie de Paris</p>
-  </div>
-  <img src="../img/brand/hero-art.svg" alt="">
+  <img src="../img/brand/emblem.svg" width="355" height="350" alt="">
+  <h1>UMR-S 1144<span>.</span></h1>
 </body>
 </html>
