@@ -5,17 +5,19 @@ window.UMRSFilActualites = (() => {
   const ROTATION = 9000;
   const paris = new Intl.DateTimeFormat('sv-SE', {timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit'});
   const heure = new Intl.DateTimeFormat('fr-FR', {timeZone: ZONE, hour: '2-digit', minute: '2-digit'});
-  const dateLongue = new Intl.DateTimeFormat('fr-FR', {timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
-  const moisLong = new Intl.DateTimeFormat('fr-FR', {timeZone: 'UTC', month: 'long', year: 'numeric'});
   const site = 'https://umrs1144.fr/';
-  const cadences = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
 
   function titreAffiche(item) {
     return item.type === 'Félicitations' ? item.titre + ' 🎉' : item.titre;
   }
 
   /** Installe le calendrier et le ruban sur une page publique ou sur l’intranet. */
-  function installer(racine, preparerEdition) {
+  function installer(racine, preparerEdition, english = false) {
+    const locale = english ? 'en-GB' : 'fr-FR';
+    const dateLongue = new Intl.DateTimeFormat(locale, {timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+    const moisLong = new Intl.DateTimeFormat(locale, {timeZone: 'UTC', month: 'long', year: 'numeric'});
+    const cadences = english ? {hebdomadaire: 'Weekly', quinzaine: 'Fortnightly', mensuelle: 'Monthly'} : {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
+    const categories = {Agenda: 'Event', 'Actualité': 'News', Soutenance: 'PhD defence', 'Félicitations': 'Congratulations'};
     const champ = nom => racine.querySelector('[data-actu="' + nom + '"]');
     const edition = champ('edition');
     const modele = edition.cloneNode(true);
@@ -36,8 +38,9 @@ window.UMRSFilActualites = (() => {
     /** Le titre affiché et les sujets de mesure utilisent strictement le même rendu. */
     function remplirArticle(article, item) {
       const element = nom => article.querySelector('[data-actu="' + nom + '"]');
-      element('type').textContent = [item?.type || 'Agenda', cadences[item?.recurrence?.frequence]].filter(Boolean).join(' · ');
-      element('titre').textContent = item ? titreAffiche(item) : (filtre ? 'Aucune actualité ce mois-ci' : (racine.dataset.vide || 'Aucune annonce récente'));
+      const type = item?.type || 'Agenda';
+      element('type').textContent = [english ? (categories[type] || type) : type, cadences[item?.recurrence?.frequence]].filter(Boolean).join(' · ');
+      element('titre').textContent = item ? titreAffiche(item) : (filtre ? (english ? 'No updates this month' : 'Aucune actualité ce mois-ci') : (racine.dataset.vide || 'Aucune annonce récente'));
       for (const [nom, contenu] of [['detail', item?.texte], ['lieu', item?.lieu]]) {
         const paragraphe = element(nom);
         paragraphe.textContent = contenu || '';
@@ -47,12 +50,12 @@ window.UMRSFilActualites = (() => {
       date.hidden = !item;
       if (item) {
         date.dateTime = item.horaire ? new Date(item.horaire).toISOString() : item.jour;
-        date.textContent = dateLongue.format(Date.parse(item.jour + 'T12:00:00Z')) + ((item.heureLocale || item.horaire) ? ' · ' + (item.heureLocale || heure.format(item.horaire)).replace(':', ' h ') : '');
+        date.textContent = dateLongue.format(Date.parse(item.jour + 'T12:00:00Z')) + ((item.heureLocale || item.horaire) ? ' · ' + (item.heureLocale || heure.format(item.horaire)).replace(':', english ? ':' : ' h ') + (english ? ' (Paris)' : '') : '');
       }
       const source = element('source');
       const destination = new URL(item?.url || site + 'actualites.html', site);
       source.href = ['https:', 'http:'].includes(destination.protocol) ? destination.href : site + 'actualites.html';
-      source.textContent = item?.lien || 'Voir les actualités';
+      source.textContent = item?.lien || (english ? 'View news (FR)' : 'Voir les actualités');
       const memePage = !destination.hash && destination.origin === location.origin && destination.pathname === location.pathname;
       source.hidden = (item ? !item.url : Boolean(racine.dataset.vide)) || memePage;
     }
@@ -114,7 +117,7 @@ window.UMRSFilActualites = (() => {
           cellule.type = 'button';
           cellule.dataset.jour = date;
           cellule.classList.add('marked');
-          cellule.setAttribute('aria-label', dateLongue.format(Date.parse(date + 'T12:00:00Z')) + ', ' + nombre + (nombre > 1 ? ' actualités' : ' actualité'));
+          cellule.setAttribute('aria-label', dateLongue.format(Date.parse(date + 'T12:00:00Z')) + ', ' + nombre + (english ? (nombre > 1 ? ' updates' : ' update') : (nombre > 1 ? ' actualités' : ' actualité')));
           cellule.setAttribute('aria-pressed', String(filtre === date));
         }
         fragment.append(cellule);
@@ -180,9 +183,9 @@ window.UMRSFilActualites = (() => {
       champ('suivant').disabled = items.length < 2;
       champ('pause').disabled = media.matches || (items.length < 2 && !filtre);
       champ('pause').hidden = media.matches;
-      const libelle = pause ? 'Reprendre' : 'Pause';
+      const libelle = pause ? (english ? 'Resume' : 'Reprendre') : 'Pause';
       (champ('pause-texte') || champ('pause')).textContent = libelle;
-      champ('pause').setAttribute('aria-label', pause ? 'Reprendre le défilement' : 'Mettre le défilement en pause');
+      champ('pause').setAttribute('aria-label', english ? (pause ? 'Resume rotation' : 'Pause rotation') : (pause ? 'Reprendre le défilement' : 'Mettre le défilement en pause'));
       champ('position').textContent = items.length ? (index + 1) + ' / ' + items.length : '';
       champ('toutes').hidden = !filtre;
       const prochain = champ('prochain');

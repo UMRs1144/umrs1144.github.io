@@ -6,7 +6,7 @@
 
   const recurrence = typeof module !== 'undefined' && module.exports ? require('./recurrence.js') : window.UMRSRecurrence;
 
-  function lireArticle(article, type) {
+  function lireArticle(article, type, english) {
     const jour = article.querySelector('time').dateTime;
     const titre = article.querySelector('h3').textContent;
     const details = article.querySelector('small');
@@ -17,24 +17,26 @@
       texte: article.querySelector('p')?.textContent || '',
       lieu: details?.dataset.lieu || article.dataset.lieu || '', heureLocale: details?.dataset.heure || article.dataset.heure || '',
       recurrence: article.dataset.frequence ? {frequence: article.dataset.frequence, fin: article.dataset.fin} : null,
-      url: lien?.href, lien: type === 'Publication' ? 'Lire sur PubMed' : 'Lire l’actualité',
+      url: lien?.href, lien: type === 'Publication' ? 'Lire sur PubMed' : (english ? 'Read in French' : 'Lire l’actualité'),
     };
   }
 
-  function evenementPublic([date, titre, texte, lieu]) {
+  function evenementPublic([date, titre, texte, lieu, traduction], english) {
     const horaire = Date.parse(date);
     const these = titre.startsWith('Soutenance de ');
-    return {id: date + '|' + titre, jour: date.slice(0, 10), horaire, titre, texte, lieu,
+    return {id: date + '|' + titre, jour: date.slice(0, 10), horaire,
+      titre: english && traduction ? traduction[0] : titre, texte: english && traduction ? traduction[1] : texte, lieu,
+      candidat: these ? titre.slice('Soutenance de '.length) : '',
       type: these ? 'Soutenance' : 'Agenda', url: new URL(these ? 'theses.html' : 'actualites.html', document.baseURI).href,
-      lien: these ? 'Voir les thèses' : 'Voir les actualités'};
+      lien: english ? (these ? 'View doctoral research (FR)' : 'News and events (FR)') : (these ? 'Voir les thèses' : 'Voir les actualités')};
   }
 
-  function felicitationsRecentes(theses, evenements, jour, maintenant) {
+  function felicitationsRecentes(theses, evenements, jour, maintenant, english) {
     // Sept jours civils à Paris, y compris au changement de mois ou d’heure.
     const limite = new Date(Date.parse(jour + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10);
     const cle = (date, nom) => date + '|' + nom.trim().normalize('NFC').toLocaleLowerCase('fr');
     const horaires = new Map(evenements.filter(e => e.type === 'Soutenance')
-      .map(e => [cle(e.jour, e.titre.slice('Soutenance de '.length)), e]));
+      .map(e => [cle(e.jour, e.candidat || e.titre.slice('Soutenance de '.length)), e]));
     const resultat = [];
     for (const these of theses) {
       const date = these.soutenance;
@@ -43,13 +45,14 @@
       const seance = horaires.get(cle(date, nom));
       if (date === jour && (!seance?.horaire || maintenant < seance.horaire)) continue;
       resultat.push({id: seance?.id || 'these|' + these.id, jour: date, type: 'Félicitations',
-        titre: 'Félicitations à ' + nom + ' pour sa soutenance !', texte: these.titre,
-        url: 'https://umrs1144.fr/theses.html', lien: 'Voir les thèses'});
+        titre: english ? 'Congratulations to ' + nom + ' on their PhD defence!' : 'Félicitations à ' + nom + ' pour sa soutenance !',
+        texte: english ? (seance?.texte || '') : these.titre,
+        url: 'https://umrs1144.fr/theses.html', lien: english ? 'View doctoral research (FR)' : 'Voir les thèses'});
     }
     return resultat.sort((a, b) => b.jour.localeCompare(a.jour));
   }
 
-  function preparer(actualites, evenements, publications, maintenant, mois, theses = []) {
+  function preparer(actualites, evenements, publications, maintenant, mois, theses = [], english = false) {
     const jour = formatJour.format(maintenant);
     const heure = formatHeure.format(maintenant);
     const unique = items => [...new Map(items.map(a => [a.id, a])).values()];
@@ -59,7 +62,7 @@
     const nouvelles = actualites.filter(a => !a.recurrence && a.jour <= jour);
     const moisCourant = jour.slice(0, 7);
     const duMois = item => item.jour.startsWith(moisCourant);
-    const recentes = [...felicitationsRecentes(theses, evenements, jour, maintenant), ...nouvelles.filter(duMois)];
+    const recentes = [...felicitationsRecentes(theses, evenements, jour, maintenant, english), ...nouvelles.filter(duMois)];
     const ponctuels = evenements.filter(a => !a.recurrence);
     const prochains = ponctuels.filter(a => a.horaire ? a.horaire > maintenant :
       (a.jour > jour || (a.jour === jour && (!a.heureLocale || a.heureLocale >= heure))));
@@ -93,10 +96,11 @@
     }
     async afficher(signal) {
       const unite = this.hasAttribute('data-unite');
+      const english = this.ownerDocument.documentElement.lang === 'en';
       const modele = document.querySelector('#modele-fil-actualites');
       if (!modele || !window.UMRSFilActualites) return;
       const articles = (racine, selecteur, type) =>
-        [...racine.querySelectorAll(selecteur)].map(article => lireArticle(article, type));
+        [...racine.querySelectorAll(selecteur)].map(article => lireArticle(article, type, english));
       const source = this.querySelector('[data-actualites]');
       const actualites = articles(source?.content || source || this, 'article', 'Actualité');
       let evenements = articles(this, '[data-evenements] article', 'Agenda');
@@ -107,7 +111,7 @@
       if (unite) {
         try {
           const {events} = await import('./agenda-data.js?v=2');
-          evenements = events.map(evenementPublic).sort((a, b) => a.horaire - b.horaire);
+          evenements = events.map(event => evenementPublic(event, english)).sort((a, b) => a.horaire - b.horaire);
         } catch { /* Le fil des nouvelles reste accessible si l’agenda est indisponible. */ }
       }
       const theses = await confirmations;
@@ -125,11 +129,11 @@
         panneau.querySelector('.actu-calendrier').append(prochain);
       }
       const nom = unite ? 'de l’unité' : 'de l’équipe';
-      panneau.querySelector('.actu-entete h2').lastChild.textContent = 'Actualités ' + nom;
-      panneau.querySelector('.actu-calendrier').setAttribute('aria-label', 'Calendrier ' + nom);
-      panneau.dataset.vide = 'Aucune actualité publiée pour le moment';
+      panneau.querySelector('.actu-entete h2').lastChild.textContent = english ? 'Unit news' : 'Actualités ' + nom;
+      panneau.querySelector('.actu-calendrier').setAttribute('aria-label', english ? 'Unit calendar' : 'Calendrier ' + nom);
+      panneau.dataset.vide = english ? 'No recent updates' : 'Aucune actualité publiée pour le moment';
       this.prepend(panneau);
-      this.arreter = window.UMRSFilActualites.installer(panneau, (instant, mois) => preparer(actualites, evenements, publications, instant, mois, theses));
+      this.arreter = window.UMRSFilActualites.installer(panneau, (instant, mois) => preparer(actualites, evenements, publications, instant, mois, theses, english), english);
       this.classList.add('fil-pret');
     }
     disconnectedCallback() {

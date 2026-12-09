@@ -551,15 +551,15 @@ def section_icon(name):
             '<use href="assets/img/navigation.svg#%s"/></svg>' % name)
 
 
-def feed_article(item):
+def feed_article(item, english=False):
     day = item["date"]
     details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
-    cadence = schedule_label(item, details=False)
+    cadence = schedule_label(item, english, details=False)
     return ('<article%s><time datetime="%s">%s</time><h3>%s</h3>%s%s%s%s</article>'
             % (recurrence_attrs(item), esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
                '<span class="meta">%s</span>' % cadence if cadence else "",
                "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
-               '<a href="actualites.html#%s">Lire l’actualité</a>' % esc(item["id"]) if item.get("id") else ""))
+               '<a href="actualites.html#%s">%s</a>' % (esc(item["id"]), "Read in French" if english else "Lire l’actualité") if item.get("id") else ""))
 
 
 def team_life(t, news):
@@ -1648,6 +1648,7 @@ def build():
                      direction_these=", ".join(d[0] for d in t["directeurs"]))
     blocks = {
         **participation(),
+        "fil:modele:en": read("partials/fil-actualites-en.html").strip(),
         "fil:modele": read("partials/fil-actualites.html").strip(),
         "agenda": read("partials/agenda.html").strip(),
         "don:equipes": "\n".join(
@@ -1660,6 +1661,8 @@ def build():
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
         "news:en": news_cards(news, english=True),
+        "news:feed:en": "".join(feed_article(dict(n, titre=n["titre_en"], texte=n["resume_en"]), english=True)
+                                for n in news if n.get("titre_en") and n.get("resume_en")),
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil":
             "".join(feed_article(dict(n, texte=summary(n))) for n in news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
@@ -1667,6 +1670,7 @@ def build():
     }
     for t in teams:
         n = t["num"]
+        blocks["effectif:equipe-%d" % n] = str(sum(m["equipe"] == str(n) for m in members))
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
@@ -1698,6 +1702,7 @@ def build():
         s = read(page)
         if page in ENGLISH_PAGES:
             nav = english_header.replace('href="index.html" lang="fr"', 'href="%s" lang="fr"' % ENGLISH_PAGES[page])
+            nav = nav.replace('href="%s#' % page, 'href="#')
             s = inject_partials(page, s, nav, english_footer)
         else:
             nav = header.replace('href="en.html" lang="en"', 'href="%s" lang="en"' % english_for.get(page, "en.html"))
