@@ -3,6 +3,18 @@
 Please refer to [UPGRADING](UPGRADING.md) guide for upgrading to a major version.
 
 
+## 7.17.5 - 2026-12-09
+
+### Fixed
+
+- Fix every later request failing with cURL error 65 on libcurl 8.14 and 8.15
+- Reject a TLS 1.3 `crypto_method` on the stream handler when PHP lacks TLS 1.3
+- Free cancelled cURL multi transfers without waiting for garbage collection
+- Free `CurlHandler` transfers when a callback throws during the transfer
+- Fail only the cURL transfer whose sink, request body or `progress` throws
+- Stop the cURL handlers reusing a connection after an upload is cut short
+
+
 ## 7.17.4 - 2026-12-07
 
 ### Security

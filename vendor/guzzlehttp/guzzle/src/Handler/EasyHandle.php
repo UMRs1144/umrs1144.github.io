@@ -63,6 +63,12 @@ final class EasyHandle
     public $errno = 0;
 
     /**
+     * @var bool Whether libcurl read from the request body and may still want
+     *           to rewind it
+     */
+    public $bodyRewindPending = false;
+
+    /**
      * @var string|null Effective CURLOPT_PROXY value the handle was created with (if any)
      */
     public $effectiveProxy;
@@ -79,6 +85,12 @@ final class EasyHandle
      * @var \Throwable|null Exception during on_headers (if any)
      */
     public $onHeadersException;
+
+    /**
+     * @var \Throwable|null Exception during a callback other than
+     *                      on_headers (if any)
+     */
+    public $callbackException;
 
     /**
      * @var \Throwable|null Exception during createResponse (if any)
