@@ -1,7 +1,24 @@
 {
  "source": "theses.fr (ABES)",
- "mis_a_jour": "2026-12-08T16:16Z",
+ "mis_a_jour": "2026-12-10T07:49Z",
  "theses": [
+  {
+   "id": "s378363",
+   "prenom": "Johanna",
+   "nom": "Thurin",
+   "statut": "en cours",
+   "inscription": "2023-09-05",
+   "soutenance": "2026-12-04",
+   "titre": "Caractérisation des effets moléculaires des régulateurs de l’humeur sur l’homéostasie des télomères dans le trouble bipolaire",
+   "directeurs": [
+    {
+     "prenom": "Cynthia",
+     "nom": "Marie-claire"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s378363"
+  },
   {
    "id": "s448448",
    "prenom": "Nathan",
@@ -863,23 +880,6 @@
    ],
    "etablissement": "Université Paris Cité",
    "url": "https://theses.fr/s369184"
-  },
-  {
-   "id": "s378363",
-   "prenom": "Johanna",
-   "nom": "Thurin",
-   "statut": "en cours",
-   "inscription": "2023-09-05",
-   "soutenance": "",
-   "titre": "Caractérisation des effets moléculaires des régulateurs de l’humeur sur l’homéostasie des télomères dans le trouble bipolaire",
-   "directeurs": [
-    {
-     "prenom": "Cynthia",
-     "nom": "Marie-claire"
-    }
-   ],
-   "etablissement": "Université Paris Cité",
-   "url": "https://theses.fr/s378363"
   },
   {
    "id": "2023UNIP5064",
