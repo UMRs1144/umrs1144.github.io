@@ -73,6 +73,7 @@ collections:
         required: false
         options:
           - { label: "Chef d'équipe", value: "chef" }
+          - { label: "Praticien hospitalier et enseignant-chercheur", value: "hospitalo-universitaire" }
           - { label: "Chercheur ou chercheuse", value: "chercheur" }
           - { label: "Enseignant-chercheur ou enseignante-chercheuse", value: "enseignant-chercheur" }
           - { label: "Praticien ou praticienne hospitalier", value: "praticien" }

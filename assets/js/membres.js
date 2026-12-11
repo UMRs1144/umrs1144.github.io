@@ -589,7 +589,7 @@ function Explorer(ctx) {
   let listeners = [];
   let current = [];
 
-  const defaults = () => ({ q: "", statut: "", eq: [], site: "", orcid: false, resp: false, reseau: "", tri: "nom" });
+  const defaults = () => ({ q: "", statut: "", eq: [], site: "", orcid: false, resp: false, reseau: "", tri: "statut" });
   let state = defaults();
 
   // ---- address <-> state ----
@@ -603,7 +603,7 @@ function Explorer(ctx) {
     s.orcid = p.get("orcid") === "1";
     s.resp = p.get("resp") === "1";
     s.reseau = byId.has(p.get("reseau")) && nb.get(p.get("reseau")).size ? p.get("reseau") : "";
-    s.tri = ["nom", "equipe", "statut"].includes(p.get("tri")) ? p.get("tri") : "nom";
+    s.tri = ["nom", "equipe", "statut"].includes(p.get("tri")) ? p.get("tri") : s.tri;
     return s;
   }
   function writeAddress(push, keepHash) {
@@ -624,7 +624,7 @@ function Explorer(ctx) {
   const words = () => fold(state.q).split(/\s+/).filter(Boolean);
   function passes(m, skip, w) {
     skip = skip || {};
-    if (!skip.statut && state.statut && (state.statut === "nr" ? m.role !== "" : m.role !== state.statut)) { return false; }
+    if (!skip.statut && state.statut && (state.statut === "nr" ? !(m.statut_non_renseigne || !m.role) : m.role !== state.statut)) { return false; }
     if (!skip.eq && state.eq.length && !state.eq.includes(m.equipe)) { return false; }
     if (!skip.site && state.site && (state.site === "nr" ? m.siteKeys.length > 0 : !m.siteKeys.includes(state.site))) { return false; }
     if (!skip.orcid && state.orcid && !m.orcid) { return false; }
@@ -663,7 +663,6 @@ function Explorer(ctx) {
     // status (groups of the team sidebar, only those present, then "Non renseigné")
     roleBox.appendChild(typeRow("mbx-type--all", "", "Tous les statuts"));
     roles.filter((r) => members.some((m) => m.role === r.key)).forEach((r) => roleBox.appendChild(typeRow("", r.key, r.many)));
-    if (members.some((m) => m.role === "")) { roleBox.appendChild(typeRow("mbx-type--nr", "nr", "Non renseigné")); }
     roleBox.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-value]");
       if (!b) { return; }
