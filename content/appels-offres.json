@@ -1,5 +1,23 @@
 [
   {
+    "id": "autoimmunite-insight-2027",
+    "titre": "Mécanismes communs de l’auto-immunité",
+    "financeur": "Breakthrough T1D · Lupus Research Alliance · National MS Society",
+    "resume": "Un an pour étudier un mécanisme commun à la sclérose en plaques, au lupus et au diabète de type 1. Les universités et organismes de recherche français peuvent candidater. La clôture à 17 h sur la côte Est américaine correspond à 23 h à Paris.",
+    "etape": "Dossier de candidature",
+    "echeance": "2027-01-07T23:00:00+01:00",
+    "url": "https://www.decodingautoimmunity.org/wp-content/uploads/2026/11/Common-Mechanisms-RFA-FY27.pdf"
+  },
+  {
+    "id": "erc-consolidator-2027",
+    "titre": "Consolider son équipe de recherche",
+    "financeur": "Conseil européen de la recherche · ERC",
+    "resume": "La bourse Consolidator finance un projet de recherche exploratoire porté par un chercheur ou une chercheuse avec un établissement d’accueil. Pour 2027, la fenêtre habituelle est de 5 à 15 ans après la thèse, avec des prolongations possibles.",
+    "etape": "Dossier de candidature",
+    "echeance": "2027-01-12T17:00:00+01:00",
+    "url": "https://erc.europa.eu/apply-grant/consolidator-grant"
+  },
+  {
     "id": "nanodiagncd-2027",
     "titre": "NanoDiagNCD",
     "financeur": "ERA4Health · ANR",
@@ -16,6 +34,33 @@
     "etape": "Préproposition",
     "echeance": "2027-01-20T14:00:00+01:00",
     "url": "https://anr.fr/fr/detail/call/ep-permed-appel-a-projets-transnational-conjoint-2027-therapie-cellulaire-et-genique-pour-la-med/"
+  },
+  {
+    "id": "thcs-2027",
+    "titre": "Organisation du travail et parcours des professionnels de santé",
+    "financeur": "THCS · ANR et DGOS",
+    "resume": "Pour les équipes étudiant la formation, le déploiement ou la fidélisation des professionnels de santé avec les soignants concernés. Le consortium doit réunir au moins trois partenaires éligibles de trois pays participants.",
+    "etape": "Préproposition",
+    "echeance": "2027-01-21T14:00:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/thcs-appel-transnational-conjoint-2027-transformer-les-professionnels-de-sante-et-du-soin-pour-d/"
+  },
+  {
+    "id": "arsla-projets-scientifiques-2027",
+    "titre": "SLA et maladies du neurone moteur de l’adulte",
+    "financeur": "ARSLA · Projets scientifiques",
+    "resume": "Les équipes académiques et cliniques peuvent demander jusqu’à 80 000 € pour étudier les mécanismes de la maladie, évaluer une cible thérapeutique ou valider un biomarqueur.",
+    "etape": "Dossier scientifique",
+    "echeance": "2027-01-26T15:00:00+01:00",
+    "url": "https://www.arsla.org/actus/appel-a-projets-arsla-2027/"
+  },
+  {
+    "id": "arsla-jeunes-chercheurs-2027",
+    "titre": "Financer une quatrième année de thèse sur la SLA",
+    "financeur": "ARSLA · Jeunes chercheurs",
+    "resume": "Ce volet finance le salaire de quatrième année des doctorants inscrits dans un laboratoire en France et travaillant sur la sclérose latérale amyotrophique ou une autre maladie du neurone moteur de l’adulte.",
+    "etape": "Dossier doctoral",
+    "echeance": "2027-01-26T15:00:00+01:00",
+    "url": "https://www.arsla.org/actus/appel-a-projets-arsla-2027/"
   },
   {
     "id": "erdera-2027",
