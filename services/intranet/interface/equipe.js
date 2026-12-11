@@ -255,8 +255,18 @@ const RenduSite = (function () {
       if (t.codirection.length) parts.push('  <h3>Co-direction</h3>\n  <p>' + t.codirection.map(esc).join('<br>') + '</p>');
       if (rows.length) {
         const groups = [];
-        for (const [key, one, many] of TEAM_ROLES) {
-          const group = rows.filter((m) => teamRole(m) === key);
+        const roles = [
+          ['hospitalo-universitaire', 'Praticien hospitalier et enseignant-chercheur', 'Praticiens hospitaliers et enseignants-chercheurs'],
+          ...TEAM_ROLES,
+        ];
+        const byRole = new Map(roles.map(([key]) => [key, []]));
+        for (const member of rows) {
+          const grade = member.grade.replace(/[-\s]+/g, '').toUpperCase();
+          const key = ['PUPH', 'MCUPH', 'MCFPH'].includes(grade) ? 'hospitalo-universitaire' : teamRole(member);
+          byRole.get(key).push(member);
+        }
+        for (const [key, one, many] of roles) {
+          const group = byRole.get(key);
           if (group.length) {
             groups.push('    <h4>' + (group.length === 1 ? one : many) + ' <span class="count">(' + group.length + ')</span></h4>\n    <ul class="aside-members">'
               + group.map((m) => '<li><a href="' + memberUrl(m) + '">' + avatar(m, 'thumb') + '<span class="aside-person"><span class="aside-first">' + esc(m.prenom)

@@ -693,8 +693,15 @@ def team_aside(t, members):
     rows = [m for m in members if m["equipe"] == str(t["num"])]
     if rows:
         groups = []
-        for key, (one, many) in TEAM_ROLES.items():
-            group = [m for m in rows if team_role(m) == key]
+        roles = {"hospitalo-universitaire": ("Praticien hospitalier et enseignant-chercheur",
+                                            "Praticiens hospitaliers et enseignants-chercheurs"), **TEAM_ROLES}
+        by_role = {key: [] for key in roles}
+        for member in rows:
+            grade = re.sub(r"[-\s]+", "", member["grade"]).upper()
+            key = "hospitalo-universitaire" if grade in ("PUPH", "MCUPH", "MCFPH") else team_role(member)
+            by_role[key].append(member)
+        for key, (one, many) in roles.items():
+            group = by_role[key]
             if group:
                 groups.append('    <h4>%s <span class="count">(%d)</span></h4>\n    <ul class="aside-members">%s</ul>'
                               % (one if len(group) == 1 else many, len(group),
