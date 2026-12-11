@@ -38,9 +38,9 @@
             'dev_requirement' => false,
         ),
         'composer/semver' => array(
-            'pretty_version' => '3.4.4',
-            'version' => '3.4.4.0',
-            'reference' => '198166618906cb2de69b95d7d47e5fa8aa1b2b95',
+            'pretty_version' => '3.6.0',
+            'version' => '3.6.0.0',
+            'reference' => 'd92543b7ede9c4ec6b59853cefb061e39866d2cf',
             'type' => 'library',
             'install_path' => __DIR__ . '/./semver',
             'aliases' => array(),
@@ -92,20 +92,11 @@
             'dev_requirement' => false,
         ),
         'consolidation/robo' => array(
-            'pretty_version' => '5.2.4',
-            'version' => '5.2.4.0',
-            'reference' => '2a2327b8dc6c893b76a6fc1cfe51cb785a38b7e2',
+            'pretty_version' => '5.1.1',
+            'version' => '5.1.1.0',
+            'reference' => '6d02c7d800b5e1a3a8977ae74d23bce723486025',
             'type' => 'library',
             'install_path' => __DIR__ . '/../consolidation/robo',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
-        'consolidation/self-update' => array(
-            'pretty_version' => '3.2.1',
-            'version' => '3.2.1.0',
-            'reference' => 'eb8e044f46e1a29a49eaaaa35a9f5f6b14408707',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../consolidation/self-update',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
@@ -146,9 +137,9 @@
             'dev_requirement' => false,
         ),
         'drupal/core' => array(
-            'pretty_version' => '11.4.14',
-            'version' => '11.4.14.0',
-            'reference' => '898cfdbbe6cc58c108d9f90fd3c0e8c3cb70dcf5',
+            'pretty_version' => '11.5.0',
+            'version' => '11.5.0.0',
+            'reference' => '54b61a745705072e3516b66409664591203774b7',
             'type' => 'drupal-core',
             'install_path' => __DIR__ . '/../../core',
             'aliases' => array(),
@@ -157,25 +148,25 @@
         'drupal/core-annotation' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-assertion' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-class-finder' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-composer-scaffold' => array(
-            'pretty_version' => '11.4.14',
-            'version' => '11.4.14.0',
-            'reference' => '678f9ecb912958ebb046d6f9122b84a0cc6401ff',
+            'pretty_version' => '11.5.0',
+            'version' => '11.5.0.0',
+            'reference' => 'c897b5b00ffabe21b03ddb2339de2523b15fb7ef',
             'type' => 'composer-plugin',
             'install_path' => __DIR__ . '/../drupal/core-composer-scaffold',
             'aliases' => array(),
@@ -184,97 +175,97 @@
         'drupal/core-datetime' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-dependency-injection' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-diff' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-discovery' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-event-dispatcher' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-file-cache' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-file-security' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-filesystem' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-front-matter' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-gettext' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-graph' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-http-foundation' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-php-storage' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-plugin' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-proxy-builder' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-recommended' => array(
-            'pretty_version' => '11.4.14',
-            'version' => '11.4.14.0',
-            'reference' => '3d8ef41b4127947f17738c0345d747a5f4285289',
+            'pretty_version' => '11.5.0',
+            'version' => '11.5.0.0',
+            'reference' => '04408f2ae89252ad1af535d49295d492e3057646',
             'type' => 'metapackage',
             'install_path' => null,
             'aliases' => array(),
@@ -283,37 +274,37 @@
         'drupal/core-render' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-serialization' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-transliteration' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-utility' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-uuid' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/core-vendor-hardening' => array(
-            'pretty_version' => '11.4.14',
-            'version' => '11.4.14.0',
-            'reference' => '1df275fca6b89c94cc32a432023c6a4456cc4f47',
+            'pretty_version' => '11.5.0',
+            'version' => '11.5.0.0',
+            'reference' => '42e417a7673b9313bb3eeb1546341993b61e918d',
             'type' => 'composer-plugin',
             'install_path' => __DIR__ . '/../drupal/core-vendor-hardening',
             'aliases' => array(),
@@ -322,7 +313,7 @@
         'drupal/core-version' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.4.14',
+                0 => '11.5.0',
             ),
         ),
         'drupal/search' => array(
@@ -395,47 +386,38 @@
             'dev_requirement' => false,
         ),
         'guzzlehttp/guzzle' => array(
-            'pretty_version' => '7.17.5',
-            'version' => '7.17.5.0',
-            'reference' => 'e69909f90dfeee0bd3e170057b18e0e82df030dc',
+            'pretty_version' => '8.7.0',
+            'version' => '8.7.0.0',
+            'reference' => 'a3ffebc7223679af42c81b7047ae660e854540cc',
             'type' => 'library',
             'install_path' => __DIR__ . '/../guzzlehttp/guzzle',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'guzzlehttp/promises' => array(
-            'pretty_version' => '2.6.2',
-            'version' => '2.6.2.0',
-            'reference' => '72e93ed2b1f3d8c09d1460c950bd5726face7ccd',
+            'pretty_version' => '3.2.0',
+            'version' => '3.2.0.0',
+            'reference' => 'a201cc78db93065f891278f86eaeaa1c97c5a158',
             'type' => 'library',
             'install_path' => __DIR__ . '/../guzzlehttp/promises',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'guzzlehttp/psr7' => array(
-            'pretty_version' => '2.13.7',
-            'version' => '2.13.7.0',
-            'reference' => 'efbd6638fa19e42cefbe89ed4f3467ed473991bb',
+            'pretty_version' => '3.6.1',
+            'version' => '3.6.1.0',
+            'reference' => '6f23394b2526b93712bd77d2036243304c90beaa',
             'type' => 'library',
             'install_path' => __DIR__ . '/../guzzlehttp/psr7',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'justinrainbow/json-schema' => array(
-            'pretty_version' => '6.8.2',
-            'version' => '6.8.2.0',
-            'reference' => '2c89ebb95ca9cedc9347f780333f7b25792dcb76',
+            'pretty_version' => '6.14.0',
+            'version' => '6.14.0.0',
+            'reference' => 'bae415e135dd68260c2d020ba392850231e9b1ab',
             'type' => 'library',
             'install_path' => __DIR__ . '/../justinrainbow/json-schema',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
-        'kevinrob/guzzle-cache-middleware' => array(
-            'pretty_version' => '6.0.0',
-            'version' => '6.0.0.0',
-            'reference' => '61305ed694e763e887a04f61e71e2292bb4fbad1',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../kevinrob/guzzle-cache-middleware',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
@@ -476,9 +458,9 @@
             'dev_requirement' => false,
         ),
         'mck89/peast' => array(
-            'pretty_version' => 'v1.17.7',
-            'version' => '1.17.7.0',
-            'reference' => '89ee39f81e82cb7ed36cc5abaf2edd43cef71770',
+            'pretty_version' => 'v1.18.3',
+            'version' => '1.18.3.0',
+            'reference' => '53b82702c25d709b4d51d10709412e090f6eb878',
             'type' => 'library',
             'install_path' => __DIR__ . '/../mck89/peast',
             'aliases' => array(),
@@ -571,21 +553,6 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'psr/cache' => array(
-            'pretty_version' => '3.0.0',
-            'version' => '3.0.0.0',
-            'reference' => 'aa5030cfa5405eccfdcb1083ce040c2cb8d253bf',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../psr/cache',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
-        'psr/cache-implementation' => array(
-            'dev_requirement' => false,
-            'provided' => array(
-                0 => '2.0|3.0',
-            ),
-        ),
         'psr/container' => array(
             'pretty_version' => '2.0.2',
             'version' => '2.0.2.0',
@@ -644,7 +611,7 @@
         'psr/http-factory-implementation' => array(
             'dev_requirement' => false,
             'provided' => array(
-                0 => '1.0',
+                0 => '1.1',
             ),
         ),
         'psr/http-message' => array(
@@ -659,7 +626,7 @@
         'psr/http-message-implementation' => array(
             'dev_requirement' => false,
             'provided' => array(
-                0 => '1.0',
+                0 => '2.0',
             ),
         ),
         'psr/log' => array(
@@ -672,12 +639,6 @@
             'dev_requirement' => false,
         ),
         'psr/log-implementation' => array(
-            'dev_requirement' => false,
-            'provided' => array(
-                0 => '1.0|2.0|3.0',
-            ),
-        ),
-        'psr/simple-cache-implementation' => array(
             'dev_requirement' => false,
             'provided' => array(
                 0 => '1.0|2.0|3.0',
@@ -725,30 +686,6 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
-        'symfony/cache' => array(
-            'pretty_version' => 'v7.4.26',
-            'version' => '7.4.26.0',
-            'reference' => '062a3bf80ed2ac44f837e164549c731fb1769c86',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../symfony/cache',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
-        'symfony/cache-contracts' => array(
-            'pretty_version' => 'v3.8.1',
-            'version' => '3.8.1.0',
-            'reference' => 'af26a91232085b7edd4e04be62f75e7c25159ece',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../symfony/cache-contracts',
-            'aliases' => array(),
-            'dev_requirement' => false,
-        ),
-        'symfony/cache-implementation' => array(
-            'dev_requirement' => false,
-            'provided' => array(
-                0 => '1.1|2.0|3.0',
-            ),
-        ),
         'symfony/console' => array(
             'pretty_version' => 'v7.4.26',
             'version' => '7.4.26.0',
@@ -768,9 +705,9 @@
             'dev_requirement' => false,
         ),
         'symfony/deprecation-contracts' => array(
-            'pretty_version' => 'v3.7.1',
-            'version' => '3.7.1.0',
-            'reference' => 'f3202fa1b5097b0af062dc978b32ecf63404e31d',
+            'pretty_version' => 'v3.8.1',
+            'version' => '3.8.1.0',
+            'reference' => 'feb1edf4e546af3b85c5caebe8359a20db230ca3',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/deprecation-contracts',
             'aliases' => array(),
@@ -795,9 +732,9 @@
             'dev_requirement' => false,
         ),
         'symfony/event-dispatcher-contracts' => array(
-            'pretty_version' => 'v3.7.1',
-            'version' => '3.7.1.0',
-            'reference' => 'c7de7a00ffb67842132da02ea92988a39ccd9f4e',
+            'pretty_version' => 'v3.8.1',
+            'version' => '3.8.1.0',
+            'reference' => '658e29751424da3ef4758c60f769e59d1b2981eb',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/event-dispatcher-contracts',
             'aliases' => array(),
@@ -935,6 +872,15 @@
             'aliases' => array(),
             'dev_requirement' => false,
         ),
+        'symfony/polyfill-php82' => array(
+            'pretty_version' => 'v1.43.0',
+            'version' => '1.43.0.0',
+            'reference' => '843bbe8b2a7934307b749751eede0f111f5d1cfc',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../symfony/polyfill-php82',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
         'symfony/polyfill-php83' => array(
             'pretty_version' => 'v1.44.1',
             'version' => '1.44.1.0',
@@ -1017,9 +963,9 @@
             'dev_requirement' => false,
         ),
         'symfony/service-contracts' => array(
-            'pretty_version' => 'v3.7.3',
-            'version' => '3.7.3.0',
-            'reference' => '15e6a07ec2a2c75ceb1b21dd98105ee8456d2257',
+            'pretty_version' => 'v3.8.1',
+            'version' => '3.8.1.0',
+            'reference' => '052852a96fd5e5ebdb617dba22031e41a3300fb5',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/service-contracts',
             'aliases' => array(),
@@ -1041,9 +987,9 @@
             'dev_requirement' => false,
         ),
         'symfony/translation-contracts' => array(
-            'pretty_version' => 'v3.7.1',
-            'version' => '3.7.1.0',
-            'reference' => 'ccb206b98faccc511ebae8e5fad50f2dc0b30621',
+            'pretty_version' => 'v3.8.1',
+            'version' => '3.8.1.0',
+            'reference' => '0a3ae917402632fcba2aeddae9c98332f3d7dd05',
             'type' => 'library',
             'install_path' => __DIR__ . '/../symfony/translation-contracts',
             'aliases' => array(),
