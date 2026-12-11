@@ -55,7 +55,7 @@ final class Equipe extends ControllerBase {
   const CHAMPS_EQUIPE = ['titre' => 220, 'resume' => 700, 'presentation' => 10000, 'illustration' => 200, 'logo' => 200];
 
   /** Rubriques des actualités proposées aux équipes (filtres de la page Actualités du site). */
-  const CATEGORIES_ACTU = ['Vie de l’unité', 'Congrès scientifiques', 'Publications et médias', 'Annonce', 'Hommage'];
+  const CATEGORIES_ACTU = ['Vie de l’unité', 'Congrès scientifiques', 'Appels d’offres', 'Publications et médias', 'Annonce', 'Hommage'];
 
   /** Champs texte d'une actualité => [longueur maximale, une seule ligne]. */
   const CHAMPS_ACTU = [
