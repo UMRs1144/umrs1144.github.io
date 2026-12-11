@@ -35,7 +35,9 @@ final class Equipe extends ControllerBase {
 
   /** Groupes de la page d'équipe (scripts/build_site.py, TEAM_ROLES), dans l'ordre d'affichage. */
   const ROLES = [
-    'chef' => ['Chef d\'équipe', 'Chefs d\'équipe'], 'chercheur' => ['Chercheur', 'Chercheurs'],
+    'chef' => ['Chef d\'équipe', 'Chefs d\'équipe'],
+    'hospitalo-universitaire' => ['Praticien hospitalier et enseignant-chercheur', 'Praticiens hospitaliers et enseignants-chercheurs'],
+    'chercheur' => ['Chercheur', 'Chercheurs'],
     'enseignant-chercheur' => ['Enseignant-chercheur', 'Enseignants-chercheurs'],
     'praticien' => ['Praticien hospitalier', 'Praticiens hospitaliers'], 'these-soutenue' => ['Thèse soutenue', 'Thèses soutenues'],
     'doctorat-annonce' => ['Arrivée en doctorat annoncée', 'Arrivées en doctorat annoncées'], 'doctorant' => ['Doctorant', 'Doctorants'],
