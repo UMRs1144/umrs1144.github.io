@@ -255,6 +255,9 @@
         m.classList.toggle("is-hidden", !ok);
         if (ok) { shown++; }
       });
+      dir.querySelectorAll("section").forEach(function (group) {
+        group.hidden = !group.querySelector(".member:not(.is-hidden)");
+      });
       if (count) { count.textContent = shown + " membre" + (shown > 1 ? "s" : "") + " affiché" + (shown > 1 ? "s" : "") + " sur " + members.length + "."; }
     };
     chips.forEach(function (c) {

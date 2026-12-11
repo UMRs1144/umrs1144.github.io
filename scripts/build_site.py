@@ -52,9 +52,10 @@ CATEGORIES = {   # member category -> label (directory filters use the keys)
     "doctorant": "Doctorat en cours", "postdoc": "Post-doctorat", "etudiant": "Étudiant ou étudiante",
 }
 # Groups of the team sidebar, in display order: key -> (singular label, plural label).
-# The group comes from the "role_equipe" field when it is set in /admin, otherwise from team_role().
+# team_role() applies the same membership rules to the sidebar, cards and directory.
 TEAM_ROLES = {
     "chef": ("Chef d'équipe", "Chefs d'équipe"),
+    "hospitalo-universitaire": ("Praticien hospitalier et enseignant-chercheur", "Praticiens hospitaliers et enseignants-chercheurs"),
     "chercheur": ("Chercheur", "Chercheurs"),
     "enseignant-chercheur": ("Enseignant-chercheur", "Enseignants-chercheurs"),
     "praticien": ("Praticien hospitalier", "Praticiens hospitaliers"),
@@ -605,12 +606,13 @@ def team_hero(t):
 
 
 def team_role(m):
-    """Group of a member in the team sidebar: the /admin choice if any, otherwise deduced from
-    the role (team co-direction), the category and the grade code of the unit's member list."""
+    """Shared display category for team pages and the directory; team leadership comes first."""
+    if m["role_equipe"] == "chef" or (m["equipe"] and re.search(r"co-direction de l'équipe %s\b" % re.escape(m["equipe"]), m["fonction"], re.I)):
+        return "chef"
+    if re.sub(r"[-\s]+", "", m["grade"]).upper() in ("PUPH", "MCUPH", "MCFPH"):
+        return "hospitalo-universitaire"
     if m["role_equipe"]:
         return m["role_equipe"]
-    if m["equipe"] and re.search(r"co-direction de l'équipe %s\b" % re.escape(m["equipe"]), m["fonction"], re.I):
-        return "chef"
     if m["categorie"] in ("doctorant", "doctorat-annonce", "these-soutenue", "etudiant"):
         return m["categorie"]
     g = m["grade"].upper().replace(" ", "")
@@ -694,15 +696,8 @@ def team_aside(t, members):
     rows = [m for m in members if m["equipe"] == str(t["num"])]
     if rows:
         groups = []
-        roles = {"hospitalo-universitaire": ("Praticien hospitalier et enseignant-chercheur",
-                                            "Praticiens hospitaliers et enseignants-chercheurs"), **TEAM_ROLES}
-        by_role = {key: [] for key in roles}
-        for member in rows:
-            grade = re.sub(r"[-\s]+", "", member["grade"]).upper()
-            key = "hospitalo-universitaire" if grade in ("PUPH", "MCUPH", "MCFPH") else team_role(member)
-            by_role[key].append(member)
-        for key, (one, many) in roles.items():
-            group = by_role[key]
+        for key, (one, many) in TEAM_ROLES.items():
+            group = [m for m in rows if team_role(m) == key]
             if group:
                 groups.append('    <h4>%s <span class="count">(%d)</span></h4>\n    <ul class="aside-members">%s</ul>'
                               % (one if len(group) == 1 else many, len(group),
@@ -818,8 +813,11 @@ def directory_thumbnail(member):
 
 def directory(members, teams):
     titles = {str(t["num"]): t["titre"] for t in teams}
-    out = ['<ul class="members" id="annuaire-liste">']
+    groups = {key: [] for key in TEAM_ROLES}
     for m in members:
+        groups[team_role(m)].append(m)
+
+    def card(m):
         tags = " ".join(k for k in ("permanent", "direction", "doc") if m[k])
         search = norm(" ".join([m["prenom"], m["nom"], m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m["fonction"], m["site"],
                                 CATEGORIES.get(m["categorie"], ""), "equipe " + m["equipe"] if m["equipe"] else ""]))
@@ -830,7 +828,7 @@ def directory(members, teams):
             meta.append(esc(m["fonction"]))
         src = directory_thumbnail(m)
         portrait = ('<img class="mbx-portrait" src="%s" width="52" height="65" alt="" loading="lazy" decoding="async">' % esc(src)) if src else ""
-        out.append(
+        return (
             '<li class="member" id="m-%s" data-equipe="%s" data-tags="%s" data-search="%s">\n'
             '  <div class="mbx-identity"><div class="member-body">\n'
             '    <p class="member-name"><a href="%s">%s <span class="nom">%s</span></a></p>\n'
@@ -839,7 +837,15 @@ def directory(members, teams):
                '    <p class="member-meta">%s</p>\n' % " · ".join(meta) if meta else "",
                '    <p class="member-site">%s</p>\n' % esc(m["site"]) if m["site"] else "",
                portrait, team, orcid_link(m)))
-    out.append("</ul>")
+    out = ['<div id="annuaire-liste">']
+    for key, group in groups.items():
+        if group:
+            one, many = TEAM_ROLES[key]
+            out.append('<section><h3>%s <span class="count">(%d)</span></h3><ul class="members">' %
+                       (one if len(group) == 1 else many, len(group)))
+            out.extend(card(m) for m in group)
+            out.append("</ul></section>")
+    out.append("</div>")
     return "\n".join(out)
 
 
@@ -1425,13 +1431,12 @@ def members_data(members, teams, theses):
     out = []
     for m in members:
         role = team_role(m)
-        if role == "autre" and not (m["categorie"] or m["grade"] or m["role_equipe"]):
-            role = ""                                 # nothing known about the position: "Non renseigné"
         thesis = m["fonction"][len("Thèse :"):].strip() if m["fonction"].startswith("Thèse :") else ""
         entry = {
             "id": m["id"], "prenom": m["prenom"], "nom": m["nom"], "url": member_url(m),
             "equipe": int(m["equipe"]) if m["equipe"].isdigit() else 0,
-            "categorie": m["categorie"], "role": role, "role_label": TEAM_ROLES[role][0] if role else "",
+            "categorie": m["categorie"], "role": role, "role_label": TEAM_ROLES[role][0],
+            **({"statut_non_renseigne": True} if role == "autre" and not (m["categorie"] or m["grade"] or m["role_equipe"]) else {}),
             "grade": m["grade"], "grade_label": m.get("libelle_grade") or GRADES.get(m["grade"], ""),
             "fonction": "" if thesis else m["fonction"], "these": thesis,
             "site": m["site"], "sites": member_sites(m), "orcid": m["orcid"], "initiales": initials(m),
