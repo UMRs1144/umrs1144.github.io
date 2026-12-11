@@ -1,8 +1,22 @@
 {
  "equipe": 2,
  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&utm_campaign=pubmed-2&fc=20261104053520",
- "mis_a_jour": "2026-12-10T20:59Z",
+ "mis_a_jour": "2026-12-11T11:00Z",
  "articles": [
+  {
+   "pmid": "43166655",
+   "titre": "ΨImpact of FXI(a) inhibitors on coagulation assays",
+   "revue": "Blood advances",
+   "date": "2026-12-10",
+   "auteurs": [
+    "Georges Jourdi",
+    "Emmanuel Curis",
+    "Virginie Siguret"
+   ],
+   "et_al": false,
+   "doi": "10.1182/bloodadvances.2026023051",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43166655/"
+  },
   {
    "pmid": "43099891",
    "titre": "Evaluation of the M444/Solanidine Metabolic Ratio for CYP2D6 Activity Assessment: Comparison With Dextromethorphan Phenotyping",
@@ -231,23 +245,6 @@
    "et_al": true,
    "doi": "10.1080/15563650.2026.2657990",
    "lien": "https://pubmed.ncbi.nlm.nih.gov/42084333/"
-  },
-  {
-   "pmid": "41804921",
-   "titre": "Specific Features of Cerebral Venous Thrombosis Associated With Iron Deficiency Anemia",
-   "revue": "Journal of the American Heart Association",
-   "date": "2026-03-10",
-   "auteurs": [
-    "Diana Doukhi",
-    "Agnes Aghetti",
-    "Virginie Siguret",
-    "Julien Labreuche",
-    "Maxime Delrue",
-    "Peggy Reiner"
-   ],
-   "et_al": true,
-   "doi": "10.1161/JAHA.125.046478",
-   "lien": "https://pubmed.ncbi.nlm.nih.gov/41804921/"
   }
  ]
 }
