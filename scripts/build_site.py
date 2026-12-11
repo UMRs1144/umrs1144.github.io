@@ -22,7 +22,8 @@ from academic_tree_doctorates import doctoral_network
 from thesis_affiliation import ThesisDirectory, name_key
 
 from urllib.parse import urlsplit
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import glob
 import hashlib
@@ -42,7 +43,7 @@ ENGLISH_PAGES = {"en.html": "index.html", "training.html": "formations.html",
                  "facilities.html": "plateaux.html"}
 NOT_IN_SITEMAP = {"404.html", "recherche.html", "intranet.html"}
 NOT_IN_SEARCH = {"intranet.html"}
-SECTION_OF = {"publications-equipe-2.html": "recherche"}
+SECTION_OF = {"appels-offres.html": "laboratoire", "publications-equipe-2.html": "recherche"}
 EVENT_HINT = "evenement"
 
 CATEGORIES = {   # member category -> label (directory filters use the keys)
@@ -142,7 +143,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -975,6 +976,43 @@ def implantations(members):
 
 
 # ------------------------------------------------------------------ news, events, offers
+def funding_calls():
+    path = "content/appels-offres.json"
+    calls = load_json(os.path.join(ROOT, path))
+    months = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+    deadlines, ids = [], set()
+    for entry in calls:
+        for key in ("id", "titre", "financeur", "resume", "etape", "echeance", "url"):
+            need(entry, key, path)
+        key = entry["id"]
+        if not re.fullmatch(r"[a-z0-9-]+", key) or key in ids or not entry["url"].startswith("https://"):
+            raise ContentError(f"{path} : identifiant ou lien invalide pour {key}")
+        ids.add(key)
+        end = datetime.fromisoformat(entry["echeance"])
+        if end.tzinfo is None:
+            raise ContentError(f"{path} : fuseau manquant pour {key}")
+        deadlines.append((end.astimezone(ZoneInfo("Europe/Paris")), entry))
+    now = datetime.now(ZoneInfo("Europe/Paris"))
+    rows = []
+    for end, entry in sorted(deadlines, key=lambda item: item[0]):
+        if end <= now:
+            continue
+        month = months[end.month - 1]
+        rows.append(
+            f'<article class="appel-ligne" id="{esc(entry["id"])}" data-appel>'
+            f'<div class="appel-feuillet" aria-hidden="true"><b>{end.day:02d}</b><span>{month}</span></div>'
+            f'<div class="appel-texte"><p class="appel-organisme">{esc(entry["financeur"])}</p>'
+            f'<h2>{esc(entry["titre"])}</h2><p>{esc(entry["resume"])}</p>'
+            f'<a class="appel-source" href="{esc(entry["url"])}" aria-label="Consulter l’appel — {esc(entry["titre"])}">'
+            'Consulter l’appel <span aria-hidden="true">↗</span></a></div>'
+            f'<div class="appel-echeance"><strong>{esc(entry["etape"])}</strong>'
+            f'<time datetime="{end.isoformat()}">{end.day} {month} {end.year} à {end:%H} h {end:%M}</time>'
+            '<span data-decompte hidden></span></div></article>'
+        )
+    return "\n".join(rows + ['<p data-appels-vide%s>Aucun appel en cours dans cette sélection.</p>'
+                              % (' hidden' if rows else '')])
+
+
 def news_figure(n, lazy=True):
     if n.get("image"):
         return "<figure>%s</figure>" % picture(n["image"], n.get("alt", ""), lazy=lazy)
@@ -998,7 +1036,7 @@ def news_filters(news):
     chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">%sToutes</button>' % section_icon("teams")]
     chips.append('<button type="button" class="chip" aria-pressed="false" data-events>%sÉvénements</button>' % section_icon("calendar"))
     for c in dict.fromkeys(n["categorie"] for n in news):
-        category_icon = {"Vie de l’unité": "people", "Congrès scientifiques": "science", "Publications et médias": "book"}.get(c, "news")
+        category_icon = {"Vie de l’unité": "people", "Congrès scientifiques": "science", "Appels d’offres": "clipboard", "Publications et médias": "book"}.get(c, "news")
         chips.append('<button type="button" class="chip" aria-pressed="false" data-cat="%s">%s%s</button>' % (esc(c), section_icon(category_icon), esc(c)))
     for e in sorted({n["equipe"] for n in news if n["equipe"]}):
         chips.append('<button type="button" class="chip" aria-pressed="false" data-eq="%s">%sÉquipe %s</button>' % (e, section_icon("people"), e))
@@ -1681,6 +1719,7 @@ def build():
                      direction_these=", ".join(d[0] for d in t["directeurs"]))
     blocks = {
         **participation(),
+        "appels:liste": funding_calls(),
         "fil:modele:en": read("partials/fil-actualites-en.html").strip(),
         "fil:modele": read("partials/fil-actualites.html").strip(),
         "agenda": read("partials/agenda.html").strip(),

@@ -335,7 +335,7 @@ const RenduSite = (function () {
     function newsFilters(news) {
       const chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">' + sectionIcon('teams') + 'Toutes</button>',
         '<button type="button" class="chip" aria-pressed="false" data-events>' + sectionIcon('calendar') + 'Événements</button>'];
-      const icones = {'Vie de l’unité': 'people', 'Congrès scientifiques': 'science', 'Publications et médias': 'book'};
+      const icones = {'Vie de l’unité': 'people', 'Congrès scientifiques': 'science', 'Appels d’offres': 'clipboard', 'Publications et médias': 'book'};
       for (const c of new Set(news.map((n) => n.categorie))) {
         chips.push('<button type="button" class="chip" aria-pressed="false" data-cat="' + esc(c) + '">' + sectionIcon(icones[c] || 'news') + esc(c) + '</button>');
       }

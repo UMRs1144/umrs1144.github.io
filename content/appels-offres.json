@@ -1,0 +1,38 @@
+[
+  {
+    "id": "nanodiagncd-2027",
+    "titre": "NanoDiagNCD",
+    "financeur": "ERA4Health · ANR",
+    "resume": "Développer des outils de diagnostic pour les maladies non transmissibles en associant nanotechnologies et technologies clés génériques. L’appel s’adresse à des consortiums transnationaux.",
+    "etape": "Préproposition",
+    "echeance": "2027-01-19T12:00:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/era4health-2027-nanodiagncd-nanotechnologies-et-technologies-cles-generiques-pour-le-developpement-doutils-de-diagnostic-visant-a-ameliorer-la-detection-et-la-prise-en-charge-clinique-des-maladies-non-transmissibles/"
+  },
+  {
+    "id": "cgt4pm-2027",
+    "titre": "Thérapies cellulaires et géniques en médecine personnalisée",
+    "financeur": "EP PerMed · ANR",
+    "resume": "L’appel CGT4PM2027 soutient des collaborations internationales sur les thérapies cellulaires et géniques en médecine personnalisée.",
+    "etape": "Préproposition",
+    "echeance": "2027-01-20T14:00:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/ep-permed-appel-a-projets-transnational-conjoint-2027-therapie-cellulaire-et-genique-pour-la-med/"
+  },
+  {
+    "id": "erdera-2027",
+    "titre": "Maladies rares récemment identifiées",
+    "financeur": "ERDERA · ANR",
+    "resume": "Former un consortium pour mieux caractériser des maladies rares récemment identifiées. L’annonce détaille le périmètre scientifique et les conditions de financement des partenaires français.",
+    "etape": "Préproposition",
+    "echeance": "2027-02-01T14:00:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/erdera-2027-catalyser-la-recherche-collaborative-pour-les-maladies-rares-recemment-identifiees/"
+  },
+  {
+    "id": "emergence-2027",
+    "titre": "Émergence en recherche « Début de carrière »",
+    "financeur": "Université Paris Cité",
+    "resume": "Financer les premiers travaux sur une nouvelle thématique. Les conditions d’éligibilité dépendent notamment du statut et de l’ancienneté de la personne qui porte le projet.",
+    "etape": "Dossier de candidature",
+    "echeance": "2027-02-02T11:00:00+01:00",
+    "url": "https://u-paris.fr/appel-emergence-en-recherche-2027/"
+  }
+]
