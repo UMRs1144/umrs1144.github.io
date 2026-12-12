@@ -115,5 +115,14 @@
     "etape": "Première étape",
     "echeance": "2027-02-17T17:00:00+01:00",
     "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-HLTH-2027-02-DISEASE-01-two-stage"
+  },
+  {
+    "id": "eic-pathfinder-open-2027",
+    "titre": "EIC Pathfinder Open : établir une preuve de concept technologique",
+    "financeur": "Conseil européen de l’innovation",
+    "resume": "Pour les consortiums interdisciplinaires qui veulent démontrer la faisabilité d’une technologie nouvelle, sans thème imposé. La proposition courte doit inclure une lettre d’engagement de chaque organisme partenaire.",
+    "etape": "Proposition courte",
+    "echeance": "2027-02-25T17:00:00+01:00",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-EIC-2027-PATHFINDEROPEN-two-stage"
   }
 ]
