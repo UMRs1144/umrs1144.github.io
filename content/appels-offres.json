@@ -79,5 +79,41 @@
     "etape": "Dossier de candidature",
     "echeance": "2027-02-02T11:00:00+01:00",
     "url": "https://u-paris.fr/appel-emergence-en-recherche-2027/"
+  },
+  {
+    "id": "horizon-hlth-2027-02-disease-14-two-stage",
+    "titre": "Essais cliniques sur les maladies neurodégénératives",
+    "financeur": "Horizon Europe · DISEASE-14",
+    "resume": "Pour les consortiums qui préparent un essai clinique précoce associant une substance active à une approche complémentaire, comme la réadaptation ou l’entraînement cognitif. Les maladies neurodégénératives rares sont exclues de ce sujet.",
+    "etape": "Première étape",
+    "echeance": "2027-02-17T17:00:00+01:00",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-HLTH-2027-02-DISEASE-14-two-stage"
+  },
+  {
+    "id": "horizon-hlth-2027-02-tool-01-two-stage",
+    "titre": "Biomarqueurs prédictifs et intelligence artificielle",
+    "financeur": "Horizon Europe · TOOL-01",
+    "resume": "Valider en clinique des biomarqueurs de progression ou de réponse au traitement dans les maladies chroniques non transmissibles, hors cancer. Les équipes doivent s’appuyer sur des méthodes d’IA déjà établies.",
+    "etape": "Première étape",
+    "echeance": "2027-02-17T17:00:00+01:00",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-HLTH-2027-02-TOOL-01-two-stage"
+  },
+  {
+    "id": "horizon-hlth-2027-02-ind-02-two-stage",
+    "titre": "Tests diagnostiques portables au point de soin",
+    "financeur": "Horizon Europe · IND-02",
+    "resume": "Développer des tests polyvalents, sensibles et simples à utiliser auprès des patients. Les conditions de cette action d’innovation précisent les exigences de validation clinique et de conformité réglementaire.",
+    "etape": "Première étape",
+    "echeance": "2027-02-17T17:00:00+01:00",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-HLTH-2027-02-IND-02-two-stage"
+  },
+  {
+    "id": "horizon-hlth-2027-02-disease-01-two-stage",
+    "titre": "Essais cliniques sur quatre groupes de maladies chroniques",
+    "financeur": "Horizon Europe · DISEASE-01",
+    "resume": "Pour les consortiums disposant déjà de données cliniques de preuve de concept. Les essais précoces doivent cibler une maladie cardiovasculaire, respiratoire chronique ou rénale chronique, ou le diabète.",
+    "etape": "Première étape",
+    "echeance": "2027-02-17T17:00:00+01:00",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-HLTH-2027-02-DISEASE-01-two-stage"
   }
 ]
