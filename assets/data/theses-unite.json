@@ -1,7 +1,24 @@
 {
  "source": "theses.fr (ABES)",
- "mis_a_jour": "2026-12-10T07:49Z",
+ "mis_a_jour": "2026-12-12T07:54Z",
  "theses": [
+  {
+   "id": "s449417",
+   "prenom": "Massimo",
+   "nom": "Brasdu marrone",
+   "statut": "en cours",
+   "inscription": "2026-12-07",
+   "soutenance": "",
+   "titre": "Aide attendue, aide rendue : attentes, représentations et acceptabilité d'un robot social médiateur chez les personnes âgées migrantes en consultation gériatrique",
+   "directeurs": [
+    {
+     "prenom": "Maribel",
+     "nom": "Pino"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s449417"
+  },
   {
    "id": "s378363",
    "prenom": "Johanna",
