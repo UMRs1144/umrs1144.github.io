@@ -166,3 +166,13 @@
 @media (prefers-reduced-motion: reduce) {
   .actu-piste { animation: none; }
 }
+
+/* Conserver les logos des financeurs en entier, y compris en mode sombre. */
+article.news figure img[src*="assets/img/financeurs/"],
+.news-card .thumb img[src*="assets/img/financeurs/"] {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  padding: 8% 10%;
+  background: #fff;
+}
