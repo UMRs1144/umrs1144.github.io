@@ -348,7 +348,7 @@ img.missing { opacity: 0; }
 /* Barre d'utilitaires (Rechercher, Contact, langue) */
 /* Barre institutionnelle : tutelles (logos officiels en couleur, sur fond blanc) et liens utilitaires */
 .utility-bar { background: #fff; border-bottom: 1px solid var(--line); font-size: .82rem; }
-.utility-inner { display: flex; justify-content: space-between; align-items: center; gap: 1.2rem; min-height: 48px; }
+.utility-inner { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .3rem clamp(1.5rem, 4vw, 3.5rem); min-height: 48px; }
 .inst-logos { display: flex; align-items: center; gap: 1.2rem; }
 .inst-logo { display: block; line-height: 0; padding: 4px 0; }   /* marge de protection autour des logos */
 .inst-logo img { width: auto; display: block; }
@@ -361,7 +361,7 @@ img.missing { opacity: 0; }
 .utility-links .lang { border: 1px solid var(--line); border-radius: 6px; padding: .05rem .45rem; font-weight: 700; color: var(--brand-deep); }
 .utility-links .lang:hover { border-color: var(--brand); text-decoration: none; }
 @media (max-width: 620px) {
-  .utility-inner { gap: .6rem; min-height: 42px; }
+  .utility-inner { column-gap: 1rem; min-height: 42px; }
   .inst-logos { gap: .7rem; }
   .inst-upc img { height: 24px; }
   .inst-inserm img { height: 20px; }
@@ -1015,7 +1015,6 @@ html.js .featured-abstract.is-open { max-height: none; overflow: visible; paddin
 @media (max-width: 760px) {
   .theme-toggle { padding-inline: .4rem; }
   .theme-toggle span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .utility-inner { flex-wrap: wrap; row-gap: .15rem; }
 }
 @media print { .theme-toggle { display: none; } }
 
