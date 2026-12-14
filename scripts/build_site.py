@@ -623,7 +623,7 @@ def team_role(m):
         return "enseignant-chercheur"
     if g.startswith("PH"):
         return "praticien"
-    if g.startswith(("IE", "IR", "AI", "TCH", "TECH", "ADJ")):
+    if g.startswith(("IE", "IR", "AI", "ASI", "TCH", "TECH", "ADJ")):
         return "ingenieur-technicien"
     return "autre"
 

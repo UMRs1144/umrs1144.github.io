@@ -1,7 +1,8 @@
 {
   "prenom": "Nathalie",
   "nom": "PRINCE",
-  "grade": "TCH",
+  "grade": "ASI",
+  "libelle_grade": "Assistante ingénieure",
   "equipe": "1",
   "categorie": "permanent",
   "fonction": "Correspondante formation",
