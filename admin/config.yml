@@ -65,7 +65,8 @@ collections:
           - { label: "Arrivée en doctorat annoncée", value: "doctorat-annonce" }
           - { label: "Doctorant ou doctorante", value: "doctorant" }
           - { label: "Post-doctorant ou post-doctorante", value: "postdoc" }
-          - { label: "Étudiant ou étudiante (master, stage)", value: "etudiant" }
+          - { label: "Étudiant ou étudiante (master)", value: "etudiant" }
+          - { label: "Stagiaire", value: "stagiaire" }
         hint: "Sert aux filtres de l'annuaire (Permanents, Doctorants et post-doctorants)."
       - name: role_equipe
         label: "Rôle dans l'équipe (colonne de droite des pages d'équipe)"
@@ -77,9 +78,10 @@ collections:
           - { label: "Chercheur ou chercheuse", value: "chercheur" }
           - { label: "Enseignant-chercheur ou enseignante-chercheuse", value: "enseignant-chercheur" }
           - { label: "Praticien ou praticienne hospitalier", value: "praticien" }
+          - { label: "Technicien, technicienne, ingénieur ou ingénieure", value: "ingenieur-technicien" }
           - { label: "Doctorant ou doctorante", value: "doctorant" }
           - { label: "Étudiant ou étudiante", value: "etudiant" }
-          - { label: "Technicien, technicienne, ingénieur ou ingénieure", value: "ingenieur-technicien" }
+          - { label: "Stagiaire", value: "stagiaire" }
           - { label: "Gestionnaire", value: "gestionnaire" }
           - { label: "Autre", value: "autre" }
         hint: "Laisser vide : rôle déduit automatiquement (co-direction de l'équipe, puis catégorie, puis grade)."
