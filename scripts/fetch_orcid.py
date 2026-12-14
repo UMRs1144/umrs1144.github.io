@@ -12,6 +12,8 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "assets/data/orcid.json"
+# Public work details missing from the summary endpoint, keyed by ORCID and work put-code.
+DETAILS = json.loads((ROOT / "content/publications-orcid.json").read_text())
 # Bibliographic records only. Software, datasets, patents and activities are distinct outputs.
 PUBLICATIONS = set("""book book-chapter book-review edited-book journal-article journal-issue
 magazine-article manual newsletter-article newspaper-article preprint report review
@@ -42,6 +44,8 @@ def bibliography(record, identifier):
         doi = next((i["external-id-value"].strip() for i in ids if i["external-id-type"] == "doi"
                     and i["external-id-relationship"] == "self"), "")
         doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi, flags=re.I)
+        details = DETAILS.get(identifier, {}).get(str(summary["put-code"]), {})
+        doi = details.get("doi", doi)
         url = value(summary.get("url"))
         if doi.startswith("10."):
             url = "https://doi.org/" + quote(doi, safe="/():;")
@@ -59,6 +63,10 @@ def bibliography(record, identifier):
                 pmid = item["external-id-value"].strip()
                 if pmid.isdigit():
                     work["pmid"] = pmid
+        if details:
+            work.update({k: v for k, v in details.items() if k != "doi"})
+            if not doi:
+                work["url"] = f"https://orcid.org/{identifier}"
         works.append(work)
     return sorted(works, key=lambda w: w["date"], reverse=True)
 

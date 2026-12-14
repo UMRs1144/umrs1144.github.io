@@ -55,6 +55,8 @@ TEAMS = ["1", "2", "3", "4", "5"]
 VERIFIED_PMIDS = {
     "27357952", "29966201", "31203140", "31428832", "32370984", "33486797",
     "34785043", "34867507", "35846663", "36301211", "39053904", "42070965",
+    # Elisa Rossi: U1144 affiliation, ORCID titles and Brescia pathology coauthors.
+    "41552756", "19035275", "19047975", "23888072", "27994708",
 }
 # Publications already indexed for team 2 when Dominique Vodovar and Minh Lê left its directory.
 # Refresh these notices by PMID while querying only the current staff's ORCIDs for new publications.

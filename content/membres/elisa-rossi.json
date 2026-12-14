@@ -1,7 +1,8 @@
 {
   "prenom": "Elisa",
   "nom": "ROSSI",
-  "grade": "MCF",
+  "grade": "PU",
+  "libelle_grade": "Professeure des universités en hématologie",
   "equipe": "3",
   "categorie": "permanent",
   "fonction": "",

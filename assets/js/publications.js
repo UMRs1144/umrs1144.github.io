@@ -666,7 +666,7 @@
     perPage.hidden = false;
     root.classList.add("is-ready");
     var updated = el("p", "pubfeed-updated pubx-updated",
-      (data.partiel ? "Source : flux PubMed récents des équipes" : "Sources : PubMed, ORCID, Europe PMC et Crossref") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
+      (data.partiel ? "Source : flux PubMed récents des équipes" : "Sources : PubMed, ORCID, Europe PMC, Crossref et HAL") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
     root.querySelector(".pubx-main").insertBefore(updated, root.querySelector(".pubx-method"));
     render(false);
     followRail();

@@ -46,6 +46,27 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(recent(data, 1)["articles"], [])
         self.assertEqual(recent(data, 5)["articles"], [])
 
+    def test_conference_records_and_author_identity(self):
+        oid = "0000-0000-0000-0001"
+        people = [dict(id="a", prenom="Alice", nom="Durand", orcid=oid, equipe="3"),
+                  dict(id="b", prenom="Bruno", nom="Robert", orcid="", equipe="4")]
+        title = "A research article and a conference abstract with the same title"
+        article = dict(titre=title, date="2024", revue="Journal", pmid="123", membres=["a"])
+        raw = dict(mis_a_jour="2026-12-01", articles=[article], requetes={})
+        abstract = dict(title=title, date="2024", journal="Proceedings", volume="16",
+                        url="https://orcid.org/" + oid, auteurs=["A. Durand", "S. Durand"], position=0)
+        records = {oid: dict(works=[abstract], checked="2026-12-01")}
+        posters = [dict(titre="Poster " + str(i), date="2024-02", revue="Poster",
+                        url="https://hal.science/hal-" + str(i), auteurs=["Alice Durand", "Bruno Robert"])
+                   for i in (1, 2)]
+        data, profiles = catalogue(people, raw, records, {}, [], hal=posters)
+        self.assertEqual(len(data["articles"]), 4)
+        self.assertEqual(len(profiles["a"]), 4)
+        self.assertEqual(len(profiles["b"]), 2)
+        self.assertTrue(all(a["equipes"] == [3, 4] for a in profiles["b"]))
+        work = next(a for a in profiles["a"] if a["revue"] == "Proceedings")
+        self.assertEqual([row[1] for row in work["auteurs"]], ["a", ""])
+
     def test_real_profiles_and_teams(self):
         data, feeds, orcids = read("publications"), read("publications-recentes"), read("orcid")
         articles = data["articles"]

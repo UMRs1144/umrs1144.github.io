@@ -16,7 +16,7 @@ def link(a):
     return a["url"]
 
 
-def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset()):
+def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), hal=()):
     directory = {m["id"]: m for m in members}
     orcids = {orcid_norm(m["orcid"]): mid for mid, m in directory.items() if m["orcid"]}
     names = defaultdict(set)
@@ -62,10 +62,19 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset()):
         doi, pmid = identifiers(source)
         extra = meta.get(doi) or meta.get(pmid) or {}
         title = source.get("titre") or source["title"]
+        # A congress abstract may share its title and year with a different journal article.
+        # Check the venue for detailed citations. Summary-only records often abbreviate it.
+        venue = source.get("journal") or source.get("revue")
+        def compatible(row):
+            return (not source.get("auteurs") or not venue or not row.get("revue")
+                    or fold(venue) == fold(row["revue"]))
+
         if not (doi or pmid):
             matches = by_title.get(title_key(title, source["date"]), {})
             if len(matches) == 1:
-                extra = next(iter(matches.values()))
+                candidate = next(iter(matches.values()))
+                if compatible(candidate):
+                    extra = candidate
         doi, pmid = doi or extra.get("doi", ""), pmid or extra.get("pmid", "")
         issued = extra.get("date") or source["date"]
         if issued and source["date"].startswith(issued) and owner:
@@ -73,10 +82,14 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset()):
         key = title_key(title, issued)
         a = by_id.get(pmid) or by_id.get(doi)
         # Exact long title + year only for an unambiguous work without identifiers.
-        if not a and not (doi or pmid) and key and len(titles[key]) == 1:
+        if not a and not (doi or pmid) and key and len(titles[key]) == 1 and compatible(titles[key][0]):
             a = titles[key][0]
         if not a:
-            authors = [list(row) for row in source.get("auteurs", [])]
+            if owner and "position" in source:
+                authors = [[name, owner if i == source["position"] else "", i]
+                           for i, name in enumerate(source["auteurs"])]
+            else:
+                authors = [list(row) for row in source.get("auteurs", [])]
             detailed = byline(extra.get("authors", []))
             if not authors or (team and detailed):
                 authors = detailed
@@ -144,6 +157,13 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset()):
         for item in feed["articles"]:
             add(dict(item, auteurs=[[name, "", i] for i, name in enumerate(item["auteurs"])],
                      n_auteurs=len(item["auteurs"]) + int(item.get("et_al", False))), team=feed["equipe"])
+    # HAL posters can share a proceedings DOI. Use only individual DOIs and HAL records.
+    for notice in hal:
+        authors = []
+        for i, name in enumerate(notice["auteurs"]):
+            ids = full_names.get(fold(name), set())
+            authors.append([name, next(iter(ids)) if len(ids) == 1 else "", i])
+        add(dict(notice, auteurs=authors, type="autre"))
     for mid, w in works:
         if not any(identifiers(w)):
             add(w, mid)
@@ -166,7 +186,7 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset()):
     used = {mid: dict(nom=m["nom"], prenom=m["prenom"], equipe=int(m["equipe"] or 0))
             for mid, m in directory.items() if mid in profiles}
     data = dict(mis_a_jour=max([pubmed["mis_a_jour"]] + [r["checked"] for r in records.values()]),
-                source="PubMed, ORCID, Europe PMC, Crossref", requetes=pubmed["requetes"],
+                source="PubMed, ORCID, Europe PMC, Crossref, HAL", requetes=pubmed["requetes"],
                 membres=used, articles=articles)
     return data, profiles
 
@@ -187,4 +207,4 @@ def load_catalogue(members):
     return catalogue(members, json.loads((DATA / "pubmed.json").read_text()),
                      json.loads((DATA / "orcid.json").read_text()), json.loads(CACHE.read_text()),
                      [json.loads(p.read_text()) for p in sorted(DATA.glob("pubmed-equipe-*.json"))],
-                     profile_only_dois())
+                     profile_only_dois(), json.loads((DATA.parents[1] / "content/publications-hal.json").read_text()))
