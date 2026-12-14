@@ -59,7 +59,11 @@ Bouton « Mon équipe » du rail de gauche (visible des seules personnes désign
 - **Réunion récurrente** : dans « Actualités », cocher « Ajouter cet événement au calendrier », saisir la date de la première séance puis choisir la répétition (semaine, quinzaine ou mois). L’heure de Paris, le lieu et la date de fin sont facultatifs. Une seule fiche permet de modifier ou de retirer toute la série. Le calendrier de l’équipe affiche chaque séance et le bandeau annonce la prochaine.
 - **Gérer les droits** : un responsable choisit un compte actif de l’intranet pour lui confier l’édition de cette page et peut retirer son droit à tout moment. La délégation reste dans Drupal. Elle ne donne ni la gestion des délégations ni la modification des fiches individuelles.
 - **Membres** : fiche de chaque membre (identité, grade, groupe, fonction, lieu, adresse, ORCID), **biographie** et
-  **photo** (recadrée en portrait dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre, départ.
+  **photo** (recadrée en portrait dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre.
+  Un responsable peut ouvrir une fiche depuis la liste ou l’aperçu pour la corriger ou la supprimer.
+  En cas de départ, choisir « Supprimer la fiche », vérifier le nom puis « Retirer à la publication ».
+  « Annuler le retrait » reste disponible en tête de liste jusqu’à « Publier ». Le compte intranet est conservé.
+  Pour un changement d’équipe, demander le transfert à l’administrateur.
 - **Actualités** : rédiger, modifier ou retirer les actualités **de l'équipe** (titre, date, rubrique, événement,
   image, résumé, texte, version anglaise facultative). Elles paraissent sur la page Actualités, l'accueil (les trois plus
   récentes) et, pour un événement, l'agenda des séminaires. Une mise en forme HTML déjà posée par l'administrateur
