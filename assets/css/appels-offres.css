@@ -94,3 +94,31 @@
 @media (max-width: 360px) {
   .appel-echeance { grid-column: 1 / -1; padding-inline-start: .85rem; }
 }
+
+/* Official marks keep their original colours in both themes. */
+.appel-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .65rem;
+}
+.appel-logos img {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  width: auto;
+  height: 3.5rem;
+  max-width: min(12rem, 100%);
+  padding: .45rem .65rem;
+  object-fit: contain;
+  border-radius: .55rem;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.appel-logos img.fond-sombre { background: #20294b; }
+@media (max-width: 760px) {
+  .appel-logos { gap: .35rem; }
+  .appel-logos img { height: 3rem; max-width: min(10rem, 100%); padding: .36rem .5rem; }
+  .appel-logos img:not(:only-child) { max-width: min(9rem, calc(50% - .18rem)); }
+  .appel-logos img:nth-child(3):last-child { max-width: min(10rem, 100%); }
+}
