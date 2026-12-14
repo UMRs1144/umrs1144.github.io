@@ -1,5 +1,23 @@
 [
   {
+    "id": "anr-srsei-2026",
+    "titre": "SRSEI · Préparer la prochaine étape d’un projet international",
+    "financeur": "ANR",
+    "resume": "Une équipe française invitée à poursuivre la sélection d’un projet collaboratif européen ou international peut obtenir 17 000 € sur douze mois. La coordination et l’établissement doivent rester les mêmes. Déposez la demande dans les 15 jours calendaires suivant la notification du résultat et au plus tard à la clôture de l’appel.",
+    "etape": "Demande après invitation",
+    "echeance": "2026-12-31T23:59:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/soutien-aux-reseaux-scientifiques-europeens-ou-internationaux-srsei-2026/"
+  },
+  {
+    "id": "anr-j-mrsei-2026",
+    "titre": "J-MRSEI · Monter un réseau européen ou international",
+    "financeur": "ANR",
+    "resume": "Les responsables scientifiques en France d’un projet PRCI ou FRAL qui se termine dans les deux ans ou s’est achevé depuis moins d’un an peuvent solliciter 36 000 € sur deux ans pour coordonner un futur projet collaboratif. La date limite de l’appel visé doit se situer au moins trois mois après la demande.",
+    "etape": "Demande au fil de l’eau",
+    "echeance": "2026-12-31T23:59:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/jeton-au-montage-de-reseaux-scientifiques-europeens-ou-internationaux-j-mrsei/"
+  },
+  {
     "id": "autoimmunite-insight-2027",
     "titre": "Mécanismes communs de l’auto-immunité",
     "financeur": "Breakthrough T1D · Lupus Research Alliance · National MS Society",
@@ -7,6 +25,15 @@
     "etape": "Dossier de candidature",
     "echeance": "2027-01-07T23:00:00+01:00",
     "url": "https://www.decodingautoimmunity.org/wp-content/uploads/2026/11/Common-Mechanisms-RFA-FY27.pdf"
+  },
+  {
+    "id": "iresp-sip-2027",
+    "titre": "SIP · Services, interventions et politiques favorables à la santé",
+    "financeur": "IReSP",
+    "resume": "Les équipes de recherche en santé publique peuvent étudier la prévention primaire, la promotion de la santé ou l’organisation et le financement des soins en France. La prévention des infections et de l’antibiorésistance entre dans le champ de l’appel. Les addictions et les recherches cliniques ou translationnelles en sont exclues.",
+    "etape": "Dossier complet sur EVA3",
+    "echeance": "2027-01-08T12:00:00+01:00",
+    "url": "https://iresp.net/appel_a_projets/appel-a-projets-de-recherche-sip-2027-services-interventions-et-politiques-favorables-a-la-sante/"
   },
   {
     "id": "erc-consolidator-2027",
@@ -45,6 +72,15 @@
     "url": "https://anr.fr/fr/detail/call/thcs-appel-transnational-conjoint-2027-transformer-les-professionnels-de-sante-et-du-soin-pour-d/"
   },
   {
+    "id": "frm-fin-these-2027",
+    "titre": "Fin de thèse de sciences hors cancérologie",
+    "financeur": "Fondation pour la Recherche Médicale",
+    "resume": "Pour une quatrième année de thèse en 2027-2028 dans une université française, la FRM finance un contrat à temps plein de six ou douze mois et 2 000 € de frais de mission. Le doctorant ou la doctorante dépose la demande avec l’accord du responsable d’équipe. Des conditions spécifiques s’appliquent aux doubles cursus.",
+    "etape": "Dossier complet sur Synto",
+    "echeance": "2027-01-21T16:00:00+01:00",
+    "url": "https://www.frm.org/fr/programmes"
+  },
+  {
     "id": "arsla-projets-scientifiques-2027",
     "titre": "SLA et maladies du neurone moteur de l’adulte",
     "financeur": "ARSLA · Projets scientifiques",
@@ -79,6 +115,15 @@
     "etape": "Dossier de candidature",
     "echeance": "2027-02-02T11:00:00+01:00",
     "url": "https://u-paris.fr/appel-emergence-en-recherche-2027/"
+  },
+  {
+    "id": "iresp-reseaux-addictions-2027",
+    "titre": "Réseaux de recherche sur les conduites addictives",
+    "financeur": "IReSP",
+    "resume": "De 10 000 à 300 000 € sur 12 à 36 mois pour structurer un réseau sur les addictions avec ou sans substances. Le réseau doit associer la santé publique ou les sciences humaines et sociales. La coordination revient à un titulaire de doctorat résidant en France, rattaché à un laboratoire et en poste pour la durée du projet.",
+    "etape": "Dossier complet sur EVA3",
+    "echeance": "2027-02-16T16:00:00+01:00",
+    "url": "https://iresp.net/appel_a_projets/appel-a-actions-structurantes-2027-afin-de-soutenir-les-reseaux-de-recherche-sur-les-conduites-addictives-avec-ou-sans-substances/"
   },
   {
     "id": "horizon-hlth-2027-02-disease-14-two-stage",
