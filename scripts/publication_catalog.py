@@ -5,7 +5,7 @@ import re
 from urllib.parse import quote
 
 from fetch_citations import DATA, CACHE, identifiers, title_key
-from fetch_publications import fold, orcid_norm, BYLINE_ALIASES
+from fetch_publications import fold, orcid_norm, BYLINE_ALIASES, profile_only_dois
 
 
 def link(a):
@@ -16,7 +16,7 @@ def link(a):
     return a["url"]
 
 
-def catalogue(members, pubmed, records, cache, feeds):
+def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset()):
     directory = {m["id"]: m for m in members}
     orcids = {orcid_norm(m["orcid"]): mid for mid, m in directory.items() if m["orcid"]}
     names = defaultdict(set)
@@ -151,9 +151,13 @@ def catalogue(members, pubmed, records, cache, feeds):
     articles.sort(key=lambda a: a["date"], reverse=True)
     profiles = defaultdict(list)
     for a in articles:
+        # Apply after all sources and DOI aliases have been merged, before team feeds.
+        if profile_only.intersection([a["doi"], *a.get("doi_aliases", [])]):
+            a["profil_uniquement"] = True
+            a["equipes"] = []
         for mid in a["membres"]:
             team = directory[mid]["equipe"]
-            if team and int(team) not in a["equipes"]:
+            if team and not a.get("profil_uniquement") and int(team) not in a["equipes"]:
                 raise ValueError(f"Missing team {team} for {mid}: {link(a)}")
             profiles[mid].append(a)
     for mid, a in expected:
@@ -182,4 +186,5 @@ def recent(data, team):
 def load_catalogue(members):
     return catalogue(members, json.loads((DATA / "pubmed.json").read_text()),
                      json.loads((DATA / "orcid.json").read_text()), json.loads(CACHE.read_text()),
-                     [json.loads(p.read_text()) for p in sorted(DATA.glob("pubmed-equipe-*.json"))])
+                     [json.loads(p.read_text()) for p in sorted(DATA.glob("pubmed-equipe-*.json"))],
+                     profile_only_dois())

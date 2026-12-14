@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from publication_catalog import catalogue, link, recent
 from fetch_citations import DATA, identifiers
+from fetch_publications import profile_only_dois
 
 
 def read(name):
@@ -38,9 +39,22 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(data["articles"][0]["equipes"], [1, 5])
         self.assertEqual(data["articles"][0]["pages"], "12-18")
 
+        # A re-import through both PubMed and ORCID must respect the editorial exception.
+        data, profiles = catalogue(people, raw, records, cache, [], {"10.1234/abc"})
+        self.assertEqual(len(profiles["a"]), 1)
+        self.assertEqual(profiles["a"][0]["equipes"], [])
+        self.assertEqual(recent(data, 1)["articles"], [])
+        self.assertEqual(recent(data, 5)["articles"], [])
+
     def test_real_profiles_and_teams(self):
         data, feeds, orcids = read("publications"), read("publications-recentes"), read("orcid")
         articles = data["articles"]
+        excluded = profile_only_dois()
+        for a in articles:
+            private_to_profile = bool(excluded.intersection([a["doi"], *a.get("doi_aliases", [])]))
+            self.assertEqual(bool(a.get("profil_uniquement")), private_to_profile)
+            if private_to_profile:
+                self.assertEqual(a["equipes"], [])
         for field in ("doi", "pmid"):
             ids = [r[field].lower() for r in articles if r[field]]
             self.assertEqual(len(ids), len(set(ids)), field)
@@ -54,7 +68,7 @@ class CatalogueTest(unittest.TestCase):
             urls = re.findall(r'class="work-title" href="([^"]+)"', page)
             self.assertEqual(Counter(map(html.unescape, urls)), Counter(map(link, group)), mid)
             if m["equipe"]:
-                self.assertTrue(all(int(m["equipe"]) in a["equipes"] for a in group), mid)
+                self.assertTrue(all(int(m["equipe"]) in a["equipes"] for a in group if not a.get("profil_uniquement")), mid)
             keys = {k for a in group for k in identifiers(a) if k}
             keys.update(doi for a in group for doi in a.get("doi_aliases", []))
             for w in orcids.get(m["orcid"], {}).get("works", []):

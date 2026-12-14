@@ -60,6 +60,8 @@ def parse(xml_bytes):
 
 
 def main():
+    from fetch_publications import profile_only_dois
+    excluded = profile_only_dois()
     teams = []
     for name in sorted(os.listdir(TEAMS_DIR)):
         if name.endswith(".json"):
@@ -74,7 +76,7 @@ def main():
         try:
             req = urllib.request.Request(t["flux"], headers={"User-Agent": "umrs1144-site-feeds/1.0"})
             with urllib.request.urlopen(req, timeout=60) as r:
-                items = parse(r.read())
+                items = [a for a in parse(r.read()) if a["doi"].casefold() not in excluded]
             if not items:
                 raise ValueError("feed returned no item")
         except Exception as e:  # keep the previous snapshot

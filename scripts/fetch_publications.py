@@ -262,6 +262,12 @@ def fetch(pmids, members, by_name, aliases):
     return out
 
 
+def profile_only_dois():
+    """Editorial exceptions remain in author bibliographies, even after reindexing."""
+    with open(os.path.join(ROOT, "content", "publications-doi.json"), encoding="utf-8") as fh:
+        return {row["doi"].casefold() for row in json.load(fh) if row.get("profil_uniquement")}
+
+
 def ajouter_notices_doi(articles, membres):
     """Complément éditorial pour les publications absentes de la recherche PubMed."""
     par_doi = {a["doi"].casefold(): a for a in articles if a["doi"]}
@@ -269,9 +275,15 @@ def ajouter_notices_doi(articles, membres):
         for notice in json.load(fh):
             ids = [aid for _, aid, _ in notice["auteurs"] if aid]
             equipes = {int(membres[aid]["equipe"]) for aid in ids}
+            if notice.get("profil_uniquement"):
+                equipes.clear()
             existante = par_doi.get(notice["doi"].casefold())
             if existante is not None:
-                existante["equipes"] = sorted(equipes.union(existante["equipes"]))
+                if notice.get("profil_uniquement"):
+                    existante["profil_uniquement"] = True
+                    existante["equipes"] = []
+                else:
+                    existante["equipes"] = sorted(equipes.union(existante["equipes"]))
                 existante["membres"] = sorted(set(ids).union(existante["membres"]))
                 continue
             article = dict(notice, pmid="", revue_abr="", n_auteurs=len(notice["auteurs"]),
