@@ -122,3 +122,4 @@
   .appel-logos img:not(:only-child) { max-width: min(9rem, calc(50% - .18rem)); }
   .appel-logos img:nth-child(3):last-child { max-width: min(10rem, 100%); }
 }
+.appel-entree[hidden] { display: none; }

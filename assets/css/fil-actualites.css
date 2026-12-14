@@ -176,3 +176,31 @@ article.news figure img[src*="assets/img/financeurs/"],
   padding: 8% 10%;
   background: #fff;
 }
+
+/* Carte de Noël de l’unité, avec le dessin de la cour de la Faculté. */
+#noel-unite-2026 .thumb, .news-card[href$="#noel-unite-2026"] .thumb {
+  position: relative;
+  background: url(../img/brand/courtyard-light.svg) center bottom / 120% auto no-repeat,
+    radial-gradient(ellipse at 50% 95%, #963650, #421527 80%) !important;
+  font-size: 0;
+}
+:is(#noel-unite-2026, .news-card[href$="#noel-unite-2026"]) .thumb::before {
+  content: "Noël";
+  position: absolute;
+  top: 24%;
+  left: 0;
+  width: 100%;
+  color: #fff5df;
+  font: italic 2.7rem/1 var(--serif);
+  text-align: center;
+}
+:is(#noel-unite-2026, .news-card[href$="#noel-unite-2026"]) .thumb::after {
+  content: "";
+  position: absolute;
+  top: 9%;
+  left: calc(50% - .45rem);
+  width: .9rem;
+  height: 1.15rem;
+  background: #ffda92;
+  clip-path: polygon(50% 0, 62% 40%, 100% 50%, 62% 60%, 50% 100%, 38% 60%, 0 50%, 38% 40%);
+}

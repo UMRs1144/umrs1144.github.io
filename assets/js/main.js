@@ -292,20 +292,40 @@
     var articles = document.querySelectorAll("article.news");
     var agenda = document.getElementById("agenda-actualites");
     var newsCount = document.getElementById("news-count");
-    newsChips.forEach(function (c) {
-      c.addEventListener("click", function () {
-        newsChips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
-        var cat = c.getAttribute("data-cat"), eq = c.getAttribute("data-eq"), shown = 0;
-        var eventsOnly = c.hasAttribute("data-events");
-        if (agenda) { agenda.hidden = Boolean(cat || eq); }
-        articles.forEach(function (a) {
-          var ok = eventsOnly ? a.hasAttribute("data-event") : eq ? a.getAttribute("data-equipe") === eq : (!cat || a.getAttribute("data-categorie") === cat);
-          a.classList.toggle("is-hidden", !ok);
-          if (ok) { shown++; }
-        });
-        if (newsCount) { newsCount.textContent = shown + " actualité" + (shown > 1 ? "s" : "") + " affichée" + (shown > 1 ? "s" : "") + "."; }
+    var unitChip = document.querySelector('.news-filters [data-cat="Vie de l’unité"]');
+    var allChip = document.querySelector('.news-filters [data-cat=""]');
+    var fundingLink = document.querySelector(".appel-entree");
+    if (unitChip) { unitChip.parentElement.prepend(unitChip); }
+
+    function showNews(c) {
+      newsChips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
+      var cat = c.getAttribute("data-cat"), eq = c.getAttribute("data-eq"), shown = 0;
+      var eventsOnly = c.hasAttribute("data-events");
+      if (agenda) { agenda.hidden = c !== unitChip && Boolean(cat || eq); }
+      if (fundingLink) { fundingLink.hidden = c !== allChip && cat !== "Appels d’offres"; }
+      articles.forEach(function (a) {
+        var ok = eventsOnly ? a.hasAttribute("data-event") : eq ? a.getAttribute("data-equipe") === eq : (!cat || a.getAttribute("data-categorie") === cat);
+        a.classList.toggle("is-hidden", !ok);
+        if (ok) { shown++; }
       });
+      if (newsCount) { newsCount.textContent = shown + " actualité" + (shown > 1 ? "s" : "") + " affichée" + (shown > 1 ? "s" : "") + "."; }
+    }
+
+    // Un lien direct doit ouvrir la bonne rubrique, même si elle était masquée.
+    function openNewsLink() {
+      var target = document.getElementById(location.hash.slice(1));
+      var story = target && target.closest("article.news");
+      var chip = story && Array.from(newsChips).find(function (c) {
+        return c.dataset.cat === story.dataset.categorie;
+      });
+      showNews(chip || unitChip || allChip);
+      if (story) { story.scrollIntoView({block: "start", behavior: "instant"}); }
+    }
+    newsChips.forEach(function (c) {
+      c.addEventListener("click", function () { showNews(c); });
     });
+    openNewsLink();
+    window.addEventListener("hashchange", openNewsLink);
   }
 
   // ---------------------------------------------------------------------------
