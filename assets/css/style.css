@@ -348,20 +348,20 @@ img.missing { opacity: 0; }
 /* Barre d'utilitaires (Rechercher, Contact, langue) */
 /* Barre institutionnelle : tutelles (logos officiels en couleur, sur fond blanc) et liens utilitaires */
 .utility-bar { background: #fff; border-bottom: 1px solid var(--line); font-size: .82rem; }
-.utility-inner { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .3rem clamp(1.5rem, 4vw, 3.5rem); min-height: 48px; }
+.utility-inner { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .3rem 1rem; min-height: 48px; }
 .inst-logos { display: flex; align-items: center; gap: 1.2rem; }
 .inst-logo { display: block; line-height: 0; padding: 4px 0; }   /* marge de protection autour des logos */
 .inst-logo img { width: auto; display: block; }
 .inst-upc img { height: 36px; }
 .inst-inserm img { height: 26px; }
 .inst-sep { display: block; width: 1px; height: 30px; background: #d9c9cf; }
-.utility-links { display: flex; align-items: center; gap: 1.2rem; }
+.utility-links { display: flex; flex: 1 0 auto; align-items: center; justify-content: space-evenly; gap: 1rem; }
 .utility-links a { color: var(--ink-soft); text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; }
 .utility-links a:hover { color: var(--brand); text-decoration: underline; }
 .utility-links .lang { border: 1px solid var(--line); border-radius: 6px; padding: .05rem .45rem; font-weight: 700; color: var(--brand-deep); }
 .utility-links .lang:hover { border-color: var(--brand); text-decoration: none; }
 @media (max-width: 620px) {
-  .utility-inner { column-gap: 1rem; min-height: 42px; }
+  .utility-inner { min-height: 42px; }
   .inst-logos { gap: .7rem; }
   .inst-upc img { height: 24px; }
   .inst-inserm img { height: 20px; }
