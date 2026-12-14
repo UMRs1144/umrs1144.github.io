@@ -559,10 +559,11 @@ def section_icon(name):
 
 def feed_article(item, english=False):
     day = item["date"]
+    featured = ' data-une' if item.get("a_la_une") and item.get("evenement") else ""
     details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
     cadence = schedule_label(item, english, details=False)
     return ('<article%s><time datetime="%s">%s</time><h3>%s</h3>%s%s%s%s</article>'
-            % (recurrence_attrs(item), esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
+            % (recurrence_attrs(item) + featured, esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
                '<span class="meta">%s</span>' % cadence if cadence else "",
                "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
                '<a href="actualites.html#%s">%s</a>' % (esc(item["id"]), "Read in French" if english else "Lire l’actualité") if item.get("id") else ""))

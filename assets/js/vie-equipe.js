@@ -10,10 +10,11 @@
     const jour = article.querySelector('time').dateTime;
     const titre = article.querySelector('h3').textContent;
     const details = article.querySelector('small');
+    if (article.hasAttribute('data-une')) type = english ? 'Unit life' : 'Vie de l’unité';
     const lien = article.matches('a') ? article : article.querySelector('a');
     return {
       id: lien?.href || [jour, details?.dataset.heure, titre].join('|'),
-      jour, titre, type,
+      jour, titre, type, une: article.hasAttribute('data-une'),
       texte: article.querySelector('p')?.textContent || '',
       lieu: details?.dataset.lieu || article.dataset.lieu || '', heureLocale: details?.dataset.heure || article.dataset.heure || '',
       recurrence: article.dataset.frequence ? {frequence: article.dataset.frequence, fin: article.dataset.fin} : null,
@@ -59,7 +60,9 @@
     // Une même fiche peut être présente dans les sources Actualités et Agenda.
     const series = unique([...actualites, ...evenements].filter(a => a.recurrence));
     const seances = series.flatMap(serie => recurrence.duMois(serie, mois || jour.slice(0, 7)));
-    const nouvelles = actualites.filter(a => !a.recurrence && a.jour <= jour);
+    // Une fête annoncée par date civile reste en tête jusqu’à minuit à Paris.
+    const une = actualites.filter(a => a.une && !a.recurrence && a.jour >= jour);
+    const nouvelles = actualites.filter(a => !a.recurrence && a.jour <= jour && !a.une);
     const moisCourant = jour.slice(0, 7);
     const duMois = item => item.jour.startsWith(moisCourant);
     const recentes = [...felicitationsRecentes(theses, evenements, jour, maintenant, english), ...nouvelles.filter(duMois)];
@@ -70,14 +73,14 @@
     const parDate = (a, b) => a.jour.localeCompare(b.jour) || (a.heureLocale || (a.horaire ? formatHeure.format(a.horaire) : ''))
       .localeCompare(b.heureLocale || (b.horaire ? formatHeure.format(b.horaire) : ''));
     prochains.sort(parDate);
-    const fil = [];
+    const fil = [...une];
     for (let i = 0; i < Math.max(prochains.length, recentes.length); i++) {
       if (prochains[i]) fil.push(prochains[i]);
       if (recentes[i]) fil.push(recentes[i]);
     }
     const sujets = unique(fil);
     const complement = sujets.length < 2 ? publications.filter(a => a.jour <= jour) : [];
-    const calendrier = unique([...ponctuels, ...seances, ...nouvelles, ...recentes, ...complement]).sort(parDate);
+    const calendrier = unique([...actualites.filter(a => a.une), ...ponctuels, ...seances, ...nouvelles, ...recentes, ...complement]).sort(parDate);
     // Rafraîchit les dates locales même si le visiteur laisse la page ouverte.
     const revision = Math.min(maintenant - maintenant % 60000 + 60000, ...prochains.filter(a => a.horaire).map(a => a.horaire));
     return {jour, revision, fil: unique([...sujets, ...complement.filter(duMois)]), calendrier, prochain: prochains[0]};

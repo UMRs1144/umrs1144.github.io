@@ -91,3 +91,10 @@ test('Un rendez-vous interne est à la une jusqu’à la fin de son jour parisie
   assert.ok(lendemain.fil.every(item => item.titre !== fete.titre));
   assert.ok(lendemain.calendrier.some(item => item.titre === fete.titre));
 });
+
+test('Un rendez-vous également annoncé au public conserve sa version interne sans doublon', () => {
+  const fete = {titre: 'Fête de l’unité', date: '2026-12-17', texte: 'Annonce publique'};
+  const etat = edition({...vide, vieUnite: [{...fete, texte: 'Détails internes'}], actualites: [fete]}, '2026-12-17T12:00Z');
+  assert.deepEqual(etat.fil.map(a => a.texte), ['Détails internes']);
+  assert.equal(etat.calendrier.length, 1);
+});

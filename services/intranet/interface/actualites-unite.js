@@ -106,6 +106,8 @@
 
     const moisCourant = jour.slice(0, 7);
     for (const publication of donnees.actualites) {
+      // La version destinée aux membres contient déjà les informations pratiques.
+      if ((donnees.vieUnite || []).some(v => v.date === publication.date && v.titre === publication.titre)) continue;
       const distinction = publication.type === 'prix';
       const item = {
         id: publication.url + '|' + publication.titre, jour: publication.date, horaire: null,

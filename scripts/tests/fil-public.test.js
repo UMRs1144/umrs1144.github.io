@@ -35,3 +35,15 @@ test('Les publications de remplacement respectent aussi le mois courant', () => 
   assert.deepEqual(edition.fil.map(a => a.id), ['récente']);
   assert.equal(edition.calendrier.length, 2);
 });
+
+test('Une fête en tête du fil jusqu’à minuit à Paris, sans masquer la soutenance du même jour', () => {
+  const fete = {...nouvelle('fete', '2026-12-17'), une: true};
+  const soutenance = {...nouvelle('these', '2026-12-17'), horaire: Date.parse('2026-12-17T15:00:00Z')};
+  const fil = t => preparer([fete], [soutenance], [], Date.parse(t));
+  for (const t of ['2026-12-14T12:00Z', '2026-12-17T22:59Z']) {
+    assert.equal(fil(t).fil[0].id, 'fete');
+    assert.deepEqual(fil(t).calendrier.map(e => e.id), ['fete', 'these']);
+  }
+  assert.equal(fil('2026-12-17T23:00Z').fil.length, 0);
+  assert.equal(fil('2026-12-17T23:00Z').calendrier.length, 2);
+});
