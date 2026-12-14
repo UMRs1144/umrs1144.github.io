@@ -1,5 +1,5 @@
-"""Build the complete publication list of the five teams (assets/data/publications.json),
-read by the explorer of publications.html.
+"""Build the complete publication list of the five teams (assets/data/pubmed.json),
+merged with the ORCID bibliographies by publication_catalog.py.
 
 Usage:  python scripts/fetch_publications.py
 Runs in GitHub Actions before each publication and once a day (.github/workflows/pages.yml).
@@ -42,7 +42,7 @@ from datetime import datetime, timezone
 # ---------------------------------------------------------------------------
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 MEMBERS_DIR = os.path.join(ROOT, "content", "membres")
-OUT = os.path.join(ROOT, "assets", "data", "publications.json")
+OUT = os.path.join(ROOT, "assets", "data", "pubmed.json")
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 TOOL = "umrs1144-site"            # NCBI asks automated clients to name themselves (no e-mail sent)
 PAUSE = 0.4                       # seconds between requests (NCBI: at most 3 per second without a key)
@@ -115,40 +115,23 @@ def request(endpoint, params, post=False):
         return r.read()
 
 
-def iso_date(year, month, day):
-    """Year, month (number or English abbreviation) and day -> 'YYYY-MM-DD' (missing parts -> 01)."""
-    if not (year or "").isdigit():
-        return ""
-    m = (month or "1").strip()
-    m = int(m) if m.isdigit() else MONTHS.get(m[:3].lower(), 1)
-    d = int(day) if (day or "").isdigit() else 1
-    return "%s-%02d-%02d" % (year, m, d)
-
-
 def article_date(art):
-    """First date the paper was public: the earliest of the electronic publication date, the PubMed entry dates
-    and the journal issue date (the RSS feeds of the teams give the same date for almost every paper).
-    An issue date without a day counts as the first of its month; a year-only issue date is used only alone."""
-    dates = []
-    a = art.find("MedlineCitation/Article/ArticleDate")
-    if a is not None and a.findtext("Year"):
-        dates.append(iso_date(a.findtext("Year"), a.findtext("Month"), a.findtext("Day")))
-    for h in art.findall("PubmedData/History/PubMedPubDate"):
-        if h.get("PubStatus") in ("entrez", "pubmed"):
-            dates.append(iso_date(h.findtext("Year"), h.findtext("Month"), h.findtext("Day")))
-    p = art.find("MedlineCitation/Article/Journal/JournalIssue/PubDate")
-    issue = ""
-    if p is not None:
-        if p.findtext("Year"):
-            issue = iso_date(p.findtext("Year"), p.findtext("Month"), p.findtext("Day")) if p.findtext("Month") else ""
-        else:
-            m = re.match(r"(\d{4})\s*([A-Za-z]{3})?", p.findtext("MedlineDate") or "")
-            issue = iso_date(m.group(1), m.group(2), None) if m and m.group(2) else ""
-    dates = [d for d in dates + [issue] if d]
-    if dates:
-        return min(dates)
-    year = (p.findtext("Year") if p is not None else "") or ""
-    return iso_date(year, "1", "1")
+    """Prefer the journal issue, then online publication. Keep the precision reported."""
+    for path in ("Journal/JournalIssue/PubDate", "ArticleDate"):
+        node = art.find("MedlineCitation/Article/" + path)
+        if node is None:
+            continue
+        year, month, day = (node.findtext(key) or "" for key in ("Year", "Month", "Day"))
+        if not year:
+            match = re.match(r"(\d{4})\s*([A-Za-z]{3})?", node.findtext("MedlineDate") or "")
+            if not match:
+                continue
+            year, month = match[1], match[2] or ""
+        number = int(month) if month.isdigit() else MONTHS.get(month[:3].lower())
+        if not number:
+            return year
+        return f"{year}-{number:02d}" + (f"-{int(day):02d}" if day.isdigit() else "")
+    return ""
 
 
 def kind(types):
@@ -225,12 +208,13 @@ def search(term):
 
 
 def parse(article, members, by_name, aliases):
-    """One <PubmedArticle> -> the dict stored in publications.json."""
+    """One <PubmedArticle> -> the dict stored in pubmed.json."""
     cit = article.find("MedlineCitation")
     art = cit.find("Article")
     authors, member_ids, unit = [], [], False
     for a in art.findall("AuthorList/Author"):
         name = text(a.find("CollectiveName")) or " ".join(filter(None, [a.findtext("ForeName"), a.findtext("LastName")]))
+        name = re.sub(r"(?i)\.?\s*electronic address:.*", "", name)
         orcid = next((orcid_norm(i.text) for i in a.findall("Identifier") if i.get("Source") == "ORCID"), "")
         member = members.get(orcid) if orcid else by_name_match(a.findtext("ForeName"), a.findtext("LastName"), by_name, aliases)
         if member and member["id"] not in member_ids:
@@ -248,6 +232,9 @@ def parse(article, members, by_name, aliases):
         "revue": text(art.find("Journal/Title")),
         "revue_abr": text(art.find("Journal/ISOAbbreviation")),
         "date": article_date(article),
+        "volume": text(art.find("Journal/JournalIssue/Volume")),
+        "numero": text(art.find("Journal/JournalIssue/Issue")),
+        "pages": text(art.find("Pagination/MedlinePgn")),
         # each kept author: [name, member id or "", position in the full list] (the page marks the gaps with "...")
         "auteurs": [[a["nom"], a["membre"], i] for i, a in kept],
         "n_auteurs": len(authors),

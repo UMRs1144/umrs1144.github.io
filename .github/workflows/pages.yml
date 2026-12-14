@@ -39,7 +39,7 @@ jobs:
         run: python3 scripts/fetch_feeds.py
         continue-on-error: true
       # Liste complète des publications (page publications.html) : recherche PubMed sur les ORCID des membres.
-      # En cas d'échec, le fichier assets/data/publications.json du dépôt est conservé.
+      # En cas d'échec, le fichier assets/data/pubmed.json du dépôt est conservé.
       - name: Mettre à jour la liste complète des publications
         run: python3 scripts/fetch_publications.py
         continue-on-error: true
@@ -54,6 +54,13 @@ jobs:
           git show FETCH_HEAD:assets/data/academic-tree.json > "$RUNNER_TEMP/academic-tree.json"
           cp "$RUNNER_TEMP/academic-tree.json" assets/data/academic-tree.json
           python3 scripts/fetch_academic_tree.py --restore-only --previous-live "$RUNNER_TEMP/academic-tree-live.json"
+      - name: Compléter les références bibliographiques des membres
+        run: |
+          if git show FETCH_HEAD:assets/data/citations.json > "$RUNNER_TEMP/citations.json"; then
+            mv "$RUNNER_TEMP/citations.json" "$RUNNER_TEMP/citations.previous"
+          fi
+          python3 scripts/fetch_citations.py
+        continue-on-error: true
       - name: Actualiser les généalogies AcademicTree
         if: github.event_name != 'push'
         run: python3 scripts/fetch_academic_tree.py
@@ -69,6 +76,8 @@ jobs:
       # en ligne reste dans son état précédent. Le message d'erreur est dans le journal.
       - name: Générer les pages à partir des contenus
         run: python3 scripts/build_site.py
+      - name: Vérifier les publications des membres et des équipes
+        run: python3 -m unittest discover -s scripts/tests -p 'test_publications.py'
       - name: Désigner umrs1144.fr comme adresse officielle
         run: find . -name '*.html' -exec sed -i '/rel="canonical"/s|//umrs1144.github.io/|//umrs1144.fr/|' {} +
       - uses: actions/configure-pages@v6

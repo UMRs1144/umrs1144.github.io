@@ -1,0 +1,185 @@
+"""One catalogue for profiles, the publication explorer, coauthorships and the five team feeds."""
+from collections import defaultdict
+import json
+import re
+from urllib.parse import quote
+
+from fetch_citations import DATA, CACHE, identifiers, title_key
+from fetch_publications import fold, orcid_norm, BYLINE_ALIASES
+
+
+def link(a):
+    if a["pmid"]:
+        return "https://pubmed.ncbi.nlm.nih.gov/" + a["pmid"] + "/"
+    if a["doi"]:
+        return "https://doi.org/" + quote(a["doi"], safe="/():;")
+    return a["url"]
+
+
+def catalogue(members, pubmed, records, cache, feeds):
+    directory = {m["id"]: m for m in members}
+    orcids = {orcid_norm(m["orcid"]): mid for mid, m in directory.items() if m["orcid"]}
+    names = defaultdict(set)
+    for mid, m in directory.items():
+        names[fold(m["prenom"]), fold(m["nom"])].add(mid)
+    for name, mid in BYLINE_ALIASES.items():
+        if mid in directory:
+            names[name].add(mid)
+
+    full_names = defaultdict(set)
+    for (first, last), ids in names.items():
+        full_names[first + " " + last].update(ids)
+
+    def byline(authors):
+        rows = []
+        for parts in authors:
+            name = " ".join(filter(None, parts[:2]))
+            if not name:
+                continue
+            mid = ""
+            if len(parts) == 3 and parts[2]:
+                mid = orcids.get(parts[2], "")
+            elif len(parts) >= 2:
+                candidates = names[fold(parts[0]), fold(parts[1])]
+                if len(candidates) == 1:
+                    mid = next(iter(candidates))
+            rows.append([name, mid, len(rows)])
+        return rows
+
+    # A PMID-only ORCID work and a publisher DOI may refer to the same paper.
+    meta, by_title = {}, defaultdict(dict)
+    for row in cache.values():
+        key = title_key(row.get("titre", ""), row.get("date", ""))
+        if key and row.get("pmid"):
+            by_title[key][row["pmid"]] = row
+        for key in identifiers(row):
+            if key:
+                meta[key] = row
+    articles, by_id, titles = [], {}, defaultdict(list)
+    expected = []
+
+    def add(source, owner="", team=None):
+        doi, pmid = identifiers(source)
+        extra = meta.get(doi) or meta.get(pmid) or {}
+        title = source.get("titre") or source["title"]
+        if not (doi or pmid):
+            matches = by_title.get(title_key(title, source["date"]), {})
+            if len(matches) == 1:
+                extra = next(iter(matches.values()))
+        doi, pmid = doi or extra.get("doi", ""), pmid or extra.get("pmid", "")
+        issued = extra.get("date") or source["date"]
+        if issued and source["date"].startswith(issued) and owner:
+            issued = source["date"]
+        key = title_key(title, issued)
+        a = by_id.get(pmid) or by_id.get(doi)
+        # Exact long title + year only for an unambiguous work without identifiers.
+        if not a and not (doi or pmid) and key and len(titles[key]) == 1:
+            a = titles[key][0]
+        if not a:
+            authors = [list(row) for row in source.get("auteurs", [])]
+            detailed = byline(extra.get("authors", []))
+            if not authors or (team and detailed):
+                authors = detailed
+            elif len(detailed) == source.get("n_auteurs") and all(
+                    fold(name) == fold(detailed[pos][0]) for name, _, pos in authors):
+                for _, mid, pos in authors:
+                    if mid:
+                        detailed[pos][1] = mid
+                authors = detailed
+            for row in authors:
+                if row[1] not in directory:
+                    matches = full_names.get(fold(row[0]), set()) if team and not detailed else set()
+                    row[1] = next(iter(matches)) if len(matches) == 1 else ""
+            a = dict(titre=title, date=issued, doi=doi, pmid=pmid,
+                     revue=source.get("revue") or source.get("journal") or extra.get("revue", ""),
+                     revue_abr=source.get("revue_abr") or extra.get("revue_abr", ""),
+                     auteurs=authors, n_auteurs=max(len(authors), source.get("n_auteurs", 0)),
+                     membres=[], equipes=[], type=source.get("type") or extra.get("type", "autre"),
+                     unite=source.get("unite") or extra.get("unite", False),
+                     retire=source.get("retire") or extra.get("retire", False))
+            for field in ("volume", "numero", "pages", "numero_article"):
+                value = source.get(field) or extra.get(field)
+                if value:
+                    a[field] = str(value)
+            if "numero_article" in a:
+                a.pop("pages", None)
+            elif re.fullmatch(r"e\d+|\d{6,}", a.get("pages", ""), re.I):
+                a["numero_article"] = a.pop("pages")
+            if not doi and not pmid:
+                url = source["url"]
+                a["url"] = url if url.startswith(("https://", "http://")) else "https://orcid.org/" + directory[owner]["orcid"]
+            articles.append(a)
+            if key:
+                titles[key].append(a)
+        if doi:
+            by_id[doi] = a
+            a["doi"] = a["doi"] or doi
+            if a["doi"] != doi:  # alternate identifiers assigned to a single PMID
+                aliases = {a["doi"], doi, *a.get("doi_aliases", [])}
+                canonical = extra.get("doi") or a["doi"]
+                if canonical in aliases:
+                    a["doi"] = canonical
+                a["doi_aliases"] = sorted(aliases - {a["doi"]})
+        if pmid:
+            by_id[pmid] = a
+            a["pmid"] = a["pmid"] or pmid
+        if owner:
+            expected.append((owner, a))
+        ids = set(a["membres"]) | set(source.get("membres", [])) | {owner}
+        ids.update(x[1] for x in a["auteurs"])
+        a["membres"] = sorted(ids & directory.keys())
+        teams = {int(directory[mid]["equipe"]) for mid in a["membres"] if directory[mid]["equipe"]}
+        teams.update(source.get("equipes", []))
+        if team:
+            teams.add(team)
+        a["equipes"] = sorted(teams.union(a["equipes"]))
+
+    for row in pubmed["articles"]:
+        add(row)
+    works = [(mid, w) for oid, mid in orcids.items() for w in records.get(oid, {}).get("works", [])]
+    for mid, w in works:
+        if any(identifiers(w)):
+            add(w, mid)
+    for feed in feeds:
+        for item in feed["articles"]:
+            add(dict(item, auteurs=[[name, "", i] for i, name in enumerate(item["auteurs"])],
+                     n_auteurs=len(item["auteurs"]) + int(item.get("et_al", False))), team=feed["equipe"])
+    for mid, w in works:
+        if not any(identifiers(w)):
+            add(w, mid)
+
+    articles.sort(key=lambda a: a["date"], reverse=True)
+    profiles = defaultdict(list)
+    for a in articles:
+        for mid in a["membres"]:
+            team = directory[mid]["equipe"]
+            if team and int(team) not in a["equipes"]:
+                raise ValueError(f"Missing team {team} for {mid}: {link(a)}")
+            profiles[mid].append(a)
+    for mid, a in expected:
+        if mid not in a["membres"]:
+            raise ValueError(f"ORCID work missing for {mid}: {link(a)}")
+    used = {mid: dict(nom=m["nom"], prenom=m["prenom"], equipe=int(m["equipe"] or 0))
+            for mid, m in directory.items() if mid in profiles}
+    data = dict(mis_a_jour=max([pubmed["mis_a_jour"]] + [r["checked"] for r in records.values()]),
+                source="PubMed, ORCID, Europe PMC, Crossref", requetes=pubmed["requetes"],
+                membres=used, articles=articles)
+    return data, profiles
+
+
+def recent(data, team):
+    items = []
+    for a in data["articles"]:
+        if team not in a["equipes"] or a["retire"]:
+            continue
+        items.append(dict(titre=a["titre"], date=a["date"], revue=a["revue"], lien=link(a),
+                          auteurs=[v[0] for v in a["auteurs"][:6]], et_al=a["n_auteurs"] > 6))
+        if len(items) == 15:
+            break
+    return dict(equipe=team, mis_a_jour=data["mis_a_jour"], articles=items)
+
+
+def load_catalogue(members):
+    return catalogue(members, json.loads((DATA / "pubmed.json").read_text()),
+                     json.loads((DATA / "orcid.json").read_text()), json.loads(CACHE.read_text()),
+                     [json.loads(p.read_text()) for p in sorted(DATA.glob("pubmed-equipe-*.json"))])

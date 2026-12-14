@@ -53,7 +53,13 @@ def bibliography(record, identifier):
         if key in seen:
             continue
         seen.add(key)
-        works.append(dict(title=title, date=published, journal=value(summary.get("journal-title")), url=url))
+        work = dict(title=title, date=published, journal=value(summary.get("journal-title")), url=url)
+        for item in ids:
+            if item["external-id-type"] == "pmid" and item["external-id-relationship"] == "self":
+                pmid = item["external-id-value"].strip()
+                if pmid.isdigit():
+                    work["pmid"] = pmid
+        works.append(work)
     return sorted(works, key=lambda w: w["date"], reverse=True)
 
 

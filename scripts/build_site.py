@@ -21,7 +21,8 @@ from academic_tree import BRANCH, attach_trees
 from academic_tree_doctorates import doctoral_network
 from thesis_affiliation import ThesisDirectory, name_key
 
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
+from publication_catalog import load_catalogue, link as publication_link, recent
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -144,7 +145,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -1390,7 +1391,7 @@ def members_data(members, teams, theses):
     """assets/data/membres.json for the explorer of membres.html (script assets/js/membres.js).
 
     Only listed fields are copied (never the e-mail address). Co-authorships come from assets/data/publications.json
-    (articles of the PubMed list whose authors were matched to members, by ORCID or by name); supervisions from the
+    (articles of the shared catalogue whose authors were matched to members, by ORCID or by name); supervisions from the
     theses.json built just before (theses.fr registry, supervisors matched to members). Every source is optional:
     a missing or unreadable file leaves the matching fields empty instead of stopping the publication of the site."""
     ids = {m["id"] for m in members}
@@ -1407,7 +1408,7 @@ def members_data(members, teams, theses):
                 pubs[i] = pubs.get(i, 0) + 1
             signed += 1 if authors else 0
             if len(authors) >= 2:
-                references.append({key: a[key] for key in ("pmid", "titre", "revue_abr", "date", "membres")})
+                references.append(dict(lien=publication_link(a), **{key: a[key] for key in ("pmid", "titre", "revue_abr", "date", "membres")}))
             for x in range(len(authors)):
                 for y in range(x + 1, len(authors)):
                     pairs[(authors[x], authors[y])] = pairs.get((authors[x], authors[y]), 0) + 1
@@ -1479,29 +1480,6 @@ def prefix_paths(s, pre="../"):
     return re.sub(r'\b(href|src|srcset)="([^"]*)"', fix, s)
 
 
-def load_feeds():
-    items = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, "assets", "data", "pubmed-equipe-*.json"))):
-        try:
-            for a in load_json(path).get("articles", []):
-                items.setdefault(a["pmid"], a)
-        except ContentError:
-            continue                                 # a damaged feed file must not block the site
-    return sorted(items.values(), key=lambda a: a.get("date", ""), reverse=True)
-
-
-def is_author(m, author):
-    """Same family name and same first initial (full first name for very short family names)."""
-    a = norm(author).replace("-", " ").split()
-    if len(a) < 2 or not m["prenom"]:
-        return False
-    family = norm(m["nom"]).replace("-", " ").split()
-    first = norm(m["prenom"]).replace("-", " ").split()[0]
-    if a[-1] not in family:
-        return False
-    return a[0] == first if len(a[-1]) <= 3 else a[0][:1] == first[:1]
-
-
 def contact_button(m):
     if m["email"]:
         # the address is stored reversed and only turned into a mailto: link by main.js when clicked
@@ -1510,38 +1488,76 @@ def contact_button(m):
     return '<a class="btn btn-outline" href="contact.html">%sContacter l\'unité</a>' % (SVG % INTRANET_ICONS["courrier"])
 
 
-def orcid_bibliography(identifier, record):
-    """Render the complete bibliography as native year disclosures, usable without JavaScript."""
-    works = record["works"]
-    source = f'<a href="https://orcid.org/{identifier}">ORCID</a>'
-    checked = "/".join(reversed(record["checked"].split("-")))
+MONTH_NAMES = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+
+
+def member_citation(a, mid):
+    date_parts = a["date"].split("-")
+    when = date_parts[0]
+    if len(date_parts) > 1 and date_parts[1].isdigit() and 1 <= int(date_parts[1]) <= 12:
+        when = MONTH_NAMES[int(date_parts[1]) - 1] + " " + when
+    aliases = ' data-dois="' + esc(" ".join(a["doi_aliases"])) + '"' if a.get("doi_aliases") else ""
+    parts = [f'<li{aliases}><a class="work-title" href="{esc(publication_link(a))}">{esc(a["titre"])}</a>']
+    if a["retire"]:
+        parts.append('<strong class="work-warning">Article rétracté</strong>')
+    authors, prev = [], -1
+    for name, member_id, pos in a["auteurs"]:
+        if pos > prev + 1:
+            authors.append("…")
+        authors.append(f'<strong>{esc(name)}</strong>' if member_id == mid else esc(name))
+        prev = pos
+    if authors:
+        if prev + 1 < a["n_auteurs"]:
+            authors.append("et al.")
+        if len(authors) > 15 and len(authors) == a["n_auteurs"] and "…" not in authors:
+            preview = ", ".join(authors[:3]) + ", …, " + authors[-1]
+            parts.append(f'<details class="work-authors"><summary>{preview} · {len(authors)} auteurs</summary>'
+                         + ", ".join(authors) + '</details>')
+        else:
+            parts.append('<span class="work-authors">' + ", ".join(authors) + '</span>')
+    journal = a["revue"] or a["revue_abr"]
+    info = [f'<cite>{esc(journal)}</cite>' if journal else "", esc(when)]
+    for key, label in (("volume", "vol."), ("numero", "n°"), ("pages", "p."), ("numero_article", "art.")):
+        if a.get(key):
+            info.append(label + " " + esc(a[key]))
+    parts.append('<span class="work-meta">' + " · ".join(filter(None, info)) + '</span>')
+    links = []
+    if a["doi"]:
+        links.append(f'<a href="https://doi.org/{esc(quote(a["doi"], safe="/():;"))}">DOI {esc(a["doi"])}</a>')
+    if a["pmid"]:
+        links.append(f'<a href="https://pubmed.ncbi.nlm.nih.gov/{esc(a["pmid"])}/">PMID {esc(a["pmid"])}</a>')
+    if links:
+        parts.append('<span class="work-links">' + " ".join(links) + '</span>')
+    return "".join(parts) + "</li>"
+
+
+def bibliography(m, works):
+    """Use the same catalogue as the team filter. Year disclosures work without JavaScript."""
     years = {}
     for work in works:
         years.setdefault(work["date"][:4] or "Sans date", []).append(work)
     if not years:
-        return (f'<section class="orcid-works"><h2>Publications sur ORCID</h2>'
-                f'<p>Aucune publication publique recensée sur {source} au {checked}.</p></section>')
+        return '<h2>Publications</h2><p class="note">Aucune publication identifiée dans les sources consultées.</p>'
     total = len(works)
     label = "référence" if total == 1 else "références"
     parts = [f'<section class="orcid-works"><h2>Publications</h2>'
-             f'<p class="works-source">{total} {label} sur {source} · Relevé du {checked}</p>']
-    if total > 10:
+             f'<p class="works-source">{total} {label} · <a href="publications.html?membre={esc(m["id"])}">'
+             'Voir dans le catalogue de l’unité</a></p>']
+    if total > 5:
         parts.append('<div class="works-filter" hidden><label for="work-query">Rechercher dans les publications</label>'
-                     '<input id="work-query" type="search" placeholder="Titre, revue ou année">'
+                     '<input id="work-query" type="search" placeholder="Titre, auteur, année, DOI, PMID">'
                      '<span role="status" class="filter-count"></span></div>')
     for i, (year, entries) in enumerate(years.items()):
         opened = " open" if i == 0 else ""
         count = len(entries)
         parts.append(f'<details class="works-year"{opened}><summary>{esc(year)}'
                      f'<small>{count} {"référence" if count == 1 else "références"}</small></summary><ul>')
-        for work in entries:
-            journal = f'<cite>{esc(work["journal"])}</cite>' if work["journal"] else ""
-            parts.append(f'<li><a href="{esc(work["url"])}">{esc(work["title"])}</a>{journal}</li>')
+        parts.extend(member_citation(a, m["id"]) for a in entries)
         parts.append("</ul></details>")
     return "".join(parts) + "</section>"
 
 
-def member_main(m, teams, members, feeds, orcid_records):
+def member_main(m, teams, members, works):
     team = next((t for t in teams if str(t["num"]) == m["equipe"]), None)
     grade_title = m.get("libelle_grade") or GRADES.get(m["grade"], "")
     grade_line = ("%s (%s)" % (grade_title, m["grade"]) if grade_title else m["grade"]) or CATEGORIES.get(m["categorie"], "")
@@ -1564,7 +1580,6 @@ def member_main(m, teams, members, feeds, orcid_records):
                        f'title="{label}" aria-label="{label}">{BRANCH}</a>')
     if m["these_url"]:
         buttons.append('<a class="btn btn-outline" href="%s">%sFiche theses.fr</a>' % (esc(m["these_url"]), SVG % INTRANET_ICONS["livre"]))
-    pubs = [a for a in feeds if any(is_author(m, au) for au in a.get("auteurs", []))][:6]
     body = []
     if m["categorie"] == "doctorat-annonce":
         supervisor = next(d for d in members if d["id"] == m["direction_prevue"])
@@ -1580,22 +1595,7 @@ def member_main(m, teams, members, feeds, orcid_records):
             if m["direction_these"] else ""))
     if m.get("academic_tree_figure"):
         body.append(m["academic_tree_figure"])
-    record = orcid_records.get(m["orcid"])
-    if record is not None:
-        body.append(orcid_bibliography(m["orcid"], record))
-    if not record or not record["works"]:
-        body.append('<h2%s>Publications récentes</h2>' % ("" if body else ' style="margin-top:0"'))
-        if pubs:
-            body.append('<ul class="pubfeed-list">%s</ul>\n<p class="note">D\'après les flux PubMed des équipes de l\'unité (mise à jour quotidienne).%s</p>'
-                        % ("".join('<li class="t%s"><a class="pub-title" href="%s">%s</a><span class="pub-authors">%s%s</span>'
-                                   '<span class="pub-meta">%s · %s</span></li>'
-                                   % (m["equipe"] or "0", esc(a["lien"]), esc(a["titre"]), esc(", ".join(a.get("auteurs", []))),
-                                      " et al." if a.get("et_al") else "", esc(a.get("revue", "")), esc(a.get("date", "")[8:10] + "/" + a.get("date", "")[5:7] + "/" + a.get("date", "")[:4]))
-                                   for a in pubs),
-                           " Consulter également le profil ORCID." if m["orcid"] and record is None else ""))
-        else:
-            body.append('<p class="note">Aucune publication récente trouvée dans les flux PubMed de l\'unité.%s</p>'
-                        % (' Voir le <a href="https://orcid.org/%s">profil ORCID</a>.' % m["orcid"] if m["orcid"] and record is None else ""))
+    body.append(bibliography(m, works))
     aside = ['  <h3>Informations</h3>\n  <dl class="facts">%s%s%s%s</dl>' % (
         '<dt>Équipe</dt><dd><a href="equipe-%s.html">Équipe %s</a><br><span class="meta">%s</span></dd>' % (m["equipe"], m["equipe"], esc(team["titre"])) if team else "",
         "<dt>Statut</dt><dd>%s</dd>" % esc(grade_line) if grade_line else "",
@@ -1620,7 +1620,7 @@ def member_main(m, teams, members, feeds, orcid_records):
                "".join(buttons), m["equipe"] or "0", "\n".join(body), "\n".join(aside)))
 
 
-def member_page(m, teams, members, feeds, header, footer, orcid_records):
+def member_page(m, teams, members, works, header, footer):
     desc = ", ".join(filter(None, [m["grade"] or CATEGORIES.get(m["categorie"], ""), "équipe %s" % m["equipe"] if m["equipe"] else "", "UMR-S 1144"]))
     head = ('<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#8a1538">\n'
@@ -1639,12 +1639,12 @@ def member_page(m, teams, members, feeds, header, footer, orcid_records):
     h = header.replace('<li class="has-sub" data-section="laboratoire">', '<li class="has-sub is-current" data-section="laboratoire">')
     body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
             '<script src="assets/js/main.js"></script>\n</body>\n</html>\n'
-            % (h.rstrip("\n"), member_main(m, teams, members, feeds, orcid_records), footer.rstrip("\n")))
+            % (h.rstrip("\n"), member_main(m, teams, members, works), footer.rstrip("\n")))
     if m.get("academic_tree_link"):
         head = head.replace("</head>", '<link rel="stylesheet" href="../assets/css/neurotree.css">\n</head>')
     if m.get("academic_tree_figure"):
         head = head.replace("</head>", '<script defer src="../assets/js/neurotree.js"></script>\n</head>')
-    if m["orcid"] in orcid_records:
+    if works:
         head = head.replace("</head>", '<link rel="stylesheet" href="../assets/css/orcid.css">\n'
                             '<script defer src="../assets/js/orcid.js"></script>\n</head>')
     return head + prefix_paths(body)
@@ -1745,15 +1745,17 @@ def build():
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
         "theses:registre": theses_registry(theses), "theses:hdr": hdr_tree(members, teams, theses, member_notices),
     }
+    catalogue, profiles = load_catalogue(members)
+    feeds = {t["num"]: recent(catalogue, t["num"]) for t in teams}
     for t in teams:
         n = t["num"]
         blocks["effectif:equipe-%d" % n] = str(sum(m["equipe"] == str(n) for m in members))
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
-        flux = load_json(os.path.join(ROOT, "assets/data/pubmed-equipe-%d.json" % n))
+        flux = feeds[n]
         articles = sorted(flux.get("articles", []), key=lambda article: article.get("date", ""), reverse=True)
-        reperes = ['<article><time datetime="%s"></time><h3>%s</h3><p>%s</p><a href="%s">Lire sur PubMed</a></article>'
+        reperes = ['<article><time datetime="%s"></time><h3>%s</h3><p>%s</p><a href="%s">Voir la publication</a></article>'
                    % (esc(article["date"]), esc(article["titre"]), esc(article.get("revue")), esc(article["lien"]))
                    for article in articles if re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", ""))]
         blocks["equipe-%d:fil-publications" % n] = '<template id="fil-publications">%s</template>' % "".join(reperes[:3])
@@ -1763,13 +1765,15 @@ def build():
         blocks["equipe-%d:onglets" % n] = team_tabs(t, read("equipe-%d.html" % n))
         blocks["equipe-%d:phares" % n] = featured(t)
     changed, index, sitemap, used = [], [], [], set()
-    feeds = load_feeds()
-    orcid_records = load_json(os.path.join(ROOT, "assets/data/orcid.json"))
+    for filename, data in (("publications", catalogue), ("publications-recentes", feeds)):
+        path = f"assets/data/{filename}.json"
+        if write(path, json.dumps(data, ensure_ascii=False, separators=(",", ":"))):
+            changed.append(path)
     os.makedirs(os.path.join(ROOT, "membres"), exist_ok=True)
     wanted = set()
     for m in members:
         wanted.add(m["id"] + ".html")
-        if write(member_url(m), member_page(m, teams, members, feeds, header, footer, orcid_records)):
+        if write(member_url(m), member_page(m, teams, members, profiles[m["id"]], header, footer)):
             changed.append(member_url(m))
     for stale in sorted(set(os.listdir(os.path.join(ROOT, "membres"))) - wanted):
         if stale.endswith(".html"):

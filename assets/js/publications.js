@@ -5,7 +5,7 @@
  * cards with their count and share, years as a clickable bar chart and two selects, type with counts, unit member,
  * "UMR-S 1144 affiliation" switch, CSV export). Above the list, every active filter is a pill that removes it.
  *
- * Data: assets/data/publications.json (scripts/fetch_publications.py, refreshed daily). If that file is missing,
+ * Data: assets/data/publications.json (scripts/publication_catalog.py, refreshed daily). If that file is missing,
  * the five short team feeds (assets/data/pubmed-equipe-N.json) are merged instead, so the page never stays empty.
  * The state lives in the address (?q=...&eq=1,3&de=2020&a=2024&type=synthese&page=2): a filtered view can be shared
  * and the back button works. publications.html#equipe-2 (links from the team pages) opens with team 2 selected.
@@ -124,7 +124,7 @@
     var seen = {};
     d.articles.forEach(function (a) {
       a.annee = (a.date || "").slice(0, 4);
-      a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi].concat(a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
+      a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi, a.doi_aliases, a.numero_article, a.pages, a.date].concat(a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
       a._titre = fold(a.titre);
       a._revue = fold(a.revue);
       if (a.annee) { seen[a.annee] = true; }
@@ -393,7 +393,11 @@
 
   function authorsLine(a, words) {
     var line = el("p", "pubx-authors"), prev = -1;
-    a.auteurs.forEach(function (x, k) {
+    var authors = a.auteurs;
+    if (authors.length > 15) {
+      authors = authors.filter(function (x, k) { return x[1] || k < CONFIG.authorsShown || k === a.auteurs.length - 1; });
+    }
+    authors.forEach(function (x, k) {
       if (k > 0) { line.appendChild(document.createTextNode(x[2] > prev + 1 ? ", …, " : ", ")); }
       if (x[1]) {
         var link = el("a", "pubx-member");
@@ -423,7 +427,7 @@
     var body = el("div", "pubx-body");
     var h = el("h3", "pubx-title");
     var title = el("a");
-    title.href = a.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + a.pmid + "/" : "https://doi.org/" + a.doi;
+    title.href = a.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + a.pmid + "/" : a.doi ? "https://doi.org/" + encodeURI(a.doi).replace(/#/g, "%23") : a.url;
     highlighted(title, a.titre, words);
     h.appendChild(title);
     body.appendChild(h);
@@ -433,7 +437,9 @@
     var journal = el("cite", "pubx-journal");
     highlighted(journal, a.revue || a.revue_abr, words);
     meta.appendChild(journal);
-    if (a.volume && a.numero_article) { meta.appendChild(el("span", "", "vol. " + a.volume + ", art. " + a.numero_article)); }
+    var details = [a.volume && "vol. " + a.volume, a.numero && "n° " + a.numero,
+      a.numero_article ? "art. " + a.numero_article : a.pages && "p. " + a.pages].filter(Boolean);
+    if (details.length) { meta.appendChild(el("span", "", details.join(", "))); }
     a.equipes.forEach(function (n) { meta.appendChild(el("span", "pubx-tag t" + n, "Équipe " + n)); });
     if (CONFIG.typeTags[a.type]) { meta.appendChild(el("span", "pubx-tag pubx-tag--type", CONFIG.typeTags[a.type])); }
     if (a.retire) { meta.appendChild(el("span", "pubx-tag pubx-tag--warn", "Article rétracté")); }
@@ -446,7 +452,7 @@
     }
     if (a.doi) {
       var doi = el("a", "", "DOI");
-      doi.href = "https://doi.org/" + a.doi;
+      doi.href = "https://doi.org/" + encodeURI(a.doi).replace(/#/g, "%23");
       doi.setAttribute("aria-label", "DOI " + a.doi);
       links.appendChild(doi);
     }
@@ -657,7 +663,7 @@
     perPage.hidden = false;
     root.classList.add("is-ready");
     var updated = el("p", "pubfeed-updated pubx-updated",
-      (data.partiel ? "Source : flux PubMed récents des équipes" : "Sources : PubMed et notices des éditeurs") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
+      (data.partiel ? "Source : flux PubMed récents des équipes" : "Sources : PubMed, ORCID, Europe PMC et Crossref") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
     root.querySelector(".pubx-main").insertBefore(updated, root.querySelector(".pubx-method"));
     render(false);
     followRail();

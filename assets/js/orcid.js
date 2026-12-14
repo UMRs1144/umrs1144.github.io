@@ -7,7 +7,7 @@ if (filter) {
   const years = Array.from(document.querySelectorAll(".works-year"), group => ({
     group,
     rows: Array.from(group.querySelectorAll("li"), row => ({
-      row, text: normalise(group.querySelector("summary").firstChild.textContent + " " +
+      row, text: normalise((row.dataset.dois || "") + " " + group.querySelector("summary").firstChild.textContent + " " +
         Array.from(row.children, item => item.textContent).join(" "))
     }))
   }));
@@ -24,6 +24,7 @@ if (filter) {
         if (!row.hidden) hits++;
       }
       total += hits;
+      year.group.querySelector("small").textContent = hits + (hits === 1 ? " référence" : " références");
       year.group.hidden = !hits;
       year.group.open = query ? Boolean(hits) : year.wasOpen;
     }
