@@ -46,8 +46,15 @@ class Accueil extends ControllerBase {
         ['icone' => 'assistants', 'url' => 'https://portail.nhds.inserm.fr/', 'titre' => 'Assistants IA Inserm', 'texte' => 'Accéder aux assistants IA du cloud Inserm.'],
         // Portail documentaire de l'Inserm : revues et bases réservées, connexion avec le compte Inserm.
         ['icone' => 'bibliotheque', 'url' => 'https://insermbiblio.inserm.fr/', 'titre' => 'InsermBiblio', 'usage' => 'Revues et bases de données', 'texte' => 'Lire les revues et interroger les bases de données de l’Inserm (compte Inserm).'],
-        ['icone' => 'biblio', 'url' => 'https://github.com/Andrianarivelo/ReviewHunter', 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie', 'texte' => 'Retrouver l’outil de recherche bibliographique sur GitHub.'],
+        ['icone' => 'biblio', 'url' => Url::fromRoute('umrs1144.reviewhunter')->toString(), 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie · Windows', 'texte' => 'Découvrir ReviewHunter et télécharger la dernière version pour Windows.'],
       ],
+    ];
+  }
+
+  public function reviewHunter(): array {
+    return [
+      '#theme' => 'umrs1144_reviewhunter',
+      '#attached' => ['library' => ['umrs1144/reviewhunter']],
     ];
   }
 
