@@ -29,7 +29,7 @@ final class Equipe extends ControllerBase {
   /** Catégories du site (scripts/build_site.py, CATEGORIES). */
   const CATEGORIES = [
     'permanent' => 'Personnel permanent', 'non-permanent' => 'Personnel non permanent', 'doctorant' => 'Doctorat en cours',
-    'postdoc' => 'Post-doctorat', 'etudiant' => 'Étudiant ou étudiante', 'these-soutenue' => 'Thèse soutenue',
+    'postdoc' => 'Post-doctorat', 'etudiant' => 'Étudiant ou étudiante', 'stagiaire' => 'Stagiaire', 'these-soutenue' => 'Thèse soutenue',
     'doctorat-annonce' => 'Arrivée en doctorat annoncée',
   ];
 
@@ -39,13 +39,15 @@ final class Equipe extends ControllerBase {
     'hospitalo-universitaire' => ['Praticien hospitalier et enseignant-chercheur', 'Praticiens hospitaliers et enseignants-chercheurs'],
     'chercheur' => ['Chercheur', 'Chercheurs'],
     'enseignant-chercheur' => ['Enseignant-chercheur', 'Enseignants-chercheurs'],
-    'praticien' => ['Praticien hospitalier', 'Praticiens hospitaliers'], 'these-soutenue' => ['Thèse soutenue', 'Thèses soutenues'],
+    'praticien' => ['Praticien hospitalier', 'Praticiens hospitaliers'],
+    'ingenieur-technicien' => ['Technicien ou ingénieur', 'Techniciens et ingénieurs'],
+    'these-soutenue' => ['Thèse soutenue', 'Thèses soutenues'],
     'doctorat-annonce' => ['Arrivée en doctorat annoncée', 'Arrivées en doctorat annoncées'], 'doctorant' => ['Doctorant', 'Doctorants'],
-    'etudiant' => ['Étudiant', 'Étudiants'], 'ingenieur-technicien' => ['Technicien ou ingénieur', 'Techniciens et ingénieurs'],
+    'etudiant' => ['Étudiant', 'Étudiants'], 'stagiaire' => ['Stagiaire', 'Stagiaires'],
     'gestionnaire' => ['Gestionnaire', 'Gestionnaires'], 'autre' => ['Autre membre', 'Autres membres'],
   ];
 
-  const GRADES = ['PU-PH', 'MCU-PH', 'PR', 'MCF', 'DR', 'CR', 'PH', 'AHU', 'CCA', 'Postdoc', 'IR', 'IE', 'AI', 'Tech'];
+  const GRADES = ['PU-PH', 'MCU-PH', 'PR', 'MCF', 'DR', 'CR', 'PH', 'AHU', 'CCA', 'Postdoc', 'IR', 'IE', 'AI', 'ASI', 'Tech'];
 
   /** Champs d'une fiche membre modifiables depuis l'intranet => longueur maximale. */
   const CHAMPS_MEMBRE = [

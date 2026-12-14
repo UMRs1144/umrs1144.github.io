@@ -51,6 +51,7 @@ CATEGORIES = {   # member category -> label (directory filters use the keys)
     "permanent": "Personnel permanent", "non-permanent": "Personnel non permanent",
     "these-soutenue": "Thèse soutenue", "doctorat-annonce": "Arrivée en doctorat annoncée",
     "doctorant": "Doctorat en cours", "postdoc": "Post-doctorat", "etudiant": "Étudiant ou étudiante",
+    "stagiaire": "Stagiaire",
 }
 # Groups of the team sidebar, in display order: key -> (singular label, plural label).
 # team_role() applies the same membership rules to the sidebar, cards and directory.
@@ -60,11 +61,12 @@ TEAM_ROLES = {
     "chercheur": ("Chercheur", "Chercheurs"),
     "enseignant-chercheur": ("Enseignant-chercheur", "Enseignants-chercheurs"),
     "praticien": ("Praticien hospitalier", "Praticiens hospitaliers"),
+    "ingenieur-technicien": ("Technicien ou ingénieur", "Techniciens et ingénieurs"),
     "these-soutenue": ("Thèse soutenue", "Thèses soutenues"),
     "doctorat-annonce": ("Arrivée en doctorat annoncée", "Arrivées en doctorat annoncées"),
     "doctorant": ("Doctorant", "Doctorants"),
     "etudiant": ("Étudiant", "Étudiants"),
-    "ingenieur-technicien": ("Technicien ou ingénieur", "Techniciens et ingénieurs"),
+    "stagiaire": ("Stagiaire", "Stagiaires"),
     "gestionnaire": ("Gestionnaire", "Gestionnaires"),
     "autre": ("Autre membre", "Autres membres"),
 }
@@ -614,9 +616,11 @@ def team_role(m):
         return "hospitalo-universitaire"
     if m["role_equipe"]:
         return m["role_equipe"]
-    if m["categorie"] in ("doctorant", "doctorat-annonce", "these-soutenue", "etudiant"):
+    if m["categorie"] in ("doctorant", "doctorat-annonce", "these-soutenue", "etudiant", "stagiaire"):
         return m["categorie"]
     g = m["grade"].upper().replace(" ", "")
+    if g == "STAGIAIRE":
+        return "stagiaire"
     if g.startswith(("DR", "CR")) or g == "POSTDOC":
         return "chercheur"
     if g.startswith(("PU", "MCU", "MCF", "PR", "AHU", "CCA")):
@@ -885,10 +889,22 @@ def team_members(members, num):
     out = ['<p class="count-line">%d membres%s</p>' % (len(rows), ", dont %d doctorants" % n_doc if n_doc else "")]
     for key, (one, many) in TEAM_ROLES.items():
         group = [m for m in rows if team_role(m) == key]
+        if not group and key != "stagiaire":
+            continue
+        heading = one if len(group) == 1 else many
+        body = ""
         if group:
-            out.append('<div class="people-group" style="--n: %d"><h3 class="team-members-sub">%s <span class="count">(%d)</span></h3>\n'
-                       '<ul class="people-grid">%s</ul></div>'
-                       % (min(len(group), 6), one if len(group) == 1 else many, len(group), "\n".join(card(m) for m in group)))
+            heading += ' <span class="count">(%d)</span>' % len(group)
+            body = '<ul class="people-grid">%s</ul>' % "\n".join(card(m) for m in group)
+        anchor = ""
+        width = min(len(group), 6)
+        if key == "stagiaire":
+            anchor = ' id="stagiaires"'
+            width = max(2, width)
+            body += ('<a class="stage-link" href="formations.html?stage=%d#candidature">'
+                     'Candidater à un stage <span aria-hidden="true">→</span></a>' % num)
+        out.append('<div class="people-group"%s style="--n: %d"><h3 class="team-members-sub">%s</h3>\n%s</div>'
+                   % (anchor, width, heading, body))
     return out[0] + '\n<div class="people-groups">' + "\n".join(out[1:]) + "</div>"
 
 

@@ -73,16 +73,17 @@ const RenduSite = (function () {
   const CATEGORIES = {
     'permanent': 'Personnel permanent', 'non-permanent': 'Personnel non permanent', 'these-soutenue': 'Thèse soutenue',
     'doctorat-annonce': 'Arrivée en doctorat annoncée', 'doctorant': 'Doctorat en cours', 'postdoc': 'Post-doctorat',
-    'etudiant': 'Étudiant ou étudiante',
+    'etudiant': 'Étudiant ou étudiante', 'stagiaire': 'Stagiaire',
   };
   const TEAM_ROLES = [
     ['chef', "Chef d'équipe", "Chefs d'équipe"],
     ['hospitalo-universitaire', 'Praticien hospitalier et enseignant-chercheur', 'Praticiens hospitaliers et enseignants-chercheurs'],
     ['chercheur', 'Chercheur', 'Chercheurs'],
     ['enseignant-chercheur', 'Enseignant-chercheur', 'Enseignants-chercheurs'], ['praticien', 'Praticien hospitalier', 'Praticiens hospitaliers'],
+    ['ingenieur-technicien', 'Technicien ou ingénieur', 'Techniciens et ingénieurs'],
     ['these-soutenue', 'Thèse soutenue', 'Thèses soutenues'], ['doctorat-annonce', 'Arrivée en doctorat annoncée', 'Arrivées en doctorat annoncées'],
     ['doctorant', 'Doctorant', 'Doctorants'], ['etudiant', 'Étudiant', 'Étudiants'],
-    ['ingenieur-technicien', 'Technicien ou ingénieur', 'Techniciens et ingénieurs'], ['gestionnaire', 'Gestionnaire', 'Gestionnaires'],
+    ['stagiaire', 'Stagiaire', 'Stagiaires'], ['gestionnaire', 'Gestionnaire', 'Gestionnaires'],
     ['autre', 'Autre membre', 'Autres membres'],
   ];
   const GRADES = {
@@ -117,12 +118,13 @@ const RenduSite = (function () {
     if (m.role_equipe === 'chef') return 'chef';
     if (['PUPH', 'MCUPH', 'MCFPH'].includes(m.grade.replace(/[-\s]+/g, '').toUpperCase())) return 'hospitalo-universitaire';
     if (m.role_equipe) return m.role_equipe;
-    if (['doctorant', 'doctorat-annonce', 'these-soutenue', 'etudiant'].includes(m.categorie)) return m.categorie;
+    if (['doctorant', 'doctorat-annonce', 'these-soutenue', 'etudiant', 'stagiaire'].includes(m.categorie)) return m.categorie;
     const g = m.grade.toUpperCase().replace(/ /g, '');
+    if (g === 'STAGIAIRE') return 'stagiaire';
     if (g.startsWith('DR') || g.startsWith('CR') || g === 'POSTDOC') return 'chercheur';
     if (['PU', 'MCU', 'MCF', 'PR', 'AHU', 'CCA'].some((p) => g.startsWith(p))) return 'enseignant-chercheur';
     if (g.startsWith('PH')) return 'praticien';
-    if (['IE', 'IR', 'AI', 'TCH', 'TECH', 'ADJ'].some((p) => g.startsWith(p))) return 'ingenieur-technicien';
+    if (['IE', 'IR', 'AI', 'ASI', 'TCH', 'TECH', 'ADJ'].some((p) => g.startsWith(p))) return 'ingenieur-technicien';
     return 'autre';
   }
 
@@ -232,7 +234,7 @@ const RenduSite = (function () {
       return out.join('\n');
     }
 
-    function teamMembers(rows) {
+    function teamMembers(rows, num) {
       const card = (m) => {
         const [src, theme] = portraitSrc(m);
         const image = src ? pic(src) : '<span class="person-initials">' + esc(initials(m)) + '</span>';
@@ -246,10 +248,21 @@ const RenduSite = (function () {
       const out = ['<p class="count-line">' + rows.length + ' membres' + (nDoc ? ', dont ' + nDoc + ' doctorants' : '') + '</p>'];
       for (const [key, one, many] of TEAM_ROLES) {
         const group = rows.filter((m) => teamRole(m) === key);
+        if (!group.length && key !== 'stagiaire') continue;
+        let heading = group.length === 1 ? one : many;
+        let body = '';
         if (group.length) {
-          out.push('<div class="people-group" style="--n: ' + Math.min(group.length, 6) + '"><h3 class="team-members-sub">' + (group.length === 1 ? one : many)
-            + ' <span class="count">(' + group.length + ')</span></h3>\n<ul class="people-grid">' + group.map(card).join('\n') + '</ul></div>');
+          heading += ' <span class="count">(' + group.length + ')</span>';
+          body = '<ul class="people-grid">' + group.map(card).join('\n') + '</ul>';
         }
+        let anchor = '';
+        let width = Math.min(group.length, 6);
+        if (key === 'stagiaire') {
+          anchor = ' id="stagiaires"';
+          width = Math.max(2, width);
+          body += '<a class="stage-link" href="formations.html?stage=' + Number(num) + '#candidature">Candidater à un stage <span aria-hidden="true">→</span></a>';
+        }
+        out.push('<div class="people-group"' + anchor + ' style="--n: ' + width + '"><h3 class="team-members-sub">' + heading + '</h3>\n' + body + '</div>');
       }
       return out[0] + '\n<div class="people-groups">' + out.slice(1).join('\n') + '</div>';
     }
@@ -775,7 +788,7 @@ if (typeof module !== 'undefined') {
         ['equipe-' + n + ':onglets']: ctx.teamTabs(t, page.includes('id="formation"')),
         ['equipe-' + n + ':presentation']: RenduSite.md(t.presentation || '', 'lead-p'),
         ['axes:equipe-' + n]: ctx.axesBlock(t, annuaire()),
-        ['membres:equipe-' + n]: ctx.teamMembers(rows),
+        ['membres:equipe-' + n]: ctx.teamMembers(rows, n),
         ['equipe-' + n + ':encart']: ctx.teamAside(t, rows),
         ['equipe-' + n + ':vie']: RenduSite.vieEquipe(t, actusVisibles()),
       };
@@ -1209,7 +1222,7 @@ if (typeof module !== 'undefined') {
           champ('Nom', f, 'nom', {max: 80, cible: '.member-hero', apres: majTitre, aide: 'En majuscules, comme dans l’annuaire (ex. DECLEVES).'}),
           champ('Grade', f, 'grade', {max: 40, liste: 'eq-grades', cible: '.member-hero', placeholder: 'MCF, DR, PU-PH…'}),
           choix('Catégorie', f, 'categorie', [['', 'Non précisée']].concat(Object.entries(R0.categories).filter(([k]) => k !== 'doctorat-annonce' || f.categorie === k)), '.member-hero'),
-          choix('Groupe sur la page de l’équipe', f, 'role_equipe', [['', 'Automatique (d’après le grade)']].concat(Object.entries(R0.roles).map(([k, v]) => [k, v[0]])), '#membres'),
+          choix('Groupe sur la page de l’équipe', f, 'role_equipe', [['', 'Automatique (catégorie et grade)']].concat(Object.entries(R0.roles).map(([k, v]) => [k, v[0]])), '#membres'),
           champ('Fonction', f, 'fonction', {max: 200, cible: '.member-hero', facultatif: true, placeholder: 'Co-direction de l’équipe ' + R0.num + ', Thèse : …', aide: 'Pour un doctorant : « Thèse : sujet ».'})),
         h('datalist', {id: 'eq-grades'}, R0.grades.map((g) => h('option', {value: g}))),
         h('datalist', {id: 'eq-sites'}, sites.map((s) => h('option', {value: s})))),

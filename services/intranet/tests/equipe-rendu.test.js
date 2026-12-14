@@ -37,10 +37,23 @@ for (const [num, py] of Object.entries(attendu.equipes)) {
   egal('équipe ' + num + ' onglets', ctx.teamTabs(t, py.formation), py.onglets);
   egal('équipe ' + num + ' présentation', R.md(t.presentation || '', 'lead-p'), py.presentation);
   egal('équipe ' + num + ' axes', ctx.axesBlock(t, fiches), py.axes);
-  egal('équipe ' + num + ' membres', images(ctx.teamMembers(rows)), images(py.membres));
+  egal('équipe ' + num + ' membres', images(ctx.teamMembers(rows, num)), images(py.membres));
   egal('équipe ' + num + ' encart', images(ctx.teamAside(t, rows)), images(py.encart));
 }
 for (const m of fiches) egal('biographie ' + m.id, R.md(m.presentation), attendu.membres[m.id]);
+// Le groupe reste distinct des étudiants, même avant la première inscription.
+const stagiaire = R.membre('test-stage', {prenom: 'Test', nom: 'STAGE', equipe: '2', categorie: 'stagiaire'});
+const etudiant = R.membre('test-master', {prenom: 'Test', nom: 'MASTER', equipe: '2', categorie: 'etudiant'});
+egal('statut stagiaire', R.teamRole(stagiaire), 'stagiaire');
+egal('statut étudiant', R.teamRole(etudiant), 'etudiant');
+egal('stagiaire par groupe', R.teamRole({...etudiant, role_equipe: 'stagiaire'}), 'stagiaire');
+egal('stagiaire par grade', R.teamRole({...etudiant, categorie: '', grade: 'Stagiaire'}), 'stagiaire');
+const ordre = R.TEAM_ROLES.map(([cle]) => cle);
+egal('place des techniciens', String(ordre.indexOf('ingenieur-technicien') < ordre.indexOf('doctorant')), 'true');
+const essai = R.contexte({});
+const avecStage = essai.teamMembers([stagiaire, etudiant], 2);
+egal('une fiche stagiaire', String(avecStage.includes('Stagiaire <span class="count">(1)</span>')), 'true');
+egal('lien de stage sans fiche', String(essai.teamMembers([], 2).includes('formations.html?stage=2#candidature')), 'true');
 // Page Actualités (liste et filtres), à partir des mêmes fiches.
 const ctxActus = R.contexte({});
 egal('actualités liste', images(ctxActus.newsList(news)), images(attendu.actualites.liste));
