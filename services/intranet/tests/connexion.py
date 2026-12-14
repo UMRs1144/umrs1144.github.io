@@ -4,6 +4,7 @@ from http.cookiejar import CookieJar
 import secrets
 import subprocess
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import build_opener, HTTPCookieProcessor
 
@@ -50,3 +51,17 @@ for memoriser in (False, True):
         assert abs(cookie.expires - debut - 90 * 86400) < 60
     else:
         assert cookie.expires is None
+
+# ReviewHunter est réservé aux membres. Le téléchargement lui-même reste hébergé sur GitHub.
+try:
+    build_opener().open(BASE + '/reviewhunter')
+except HTTPError as erreur:
+    assert erreur.code == 403
+else:
+    raise AssertionError('La page ReviewHunter est ouverte aux visiteurs.')
+with client.open(BASE + '/accueil') as r:
+    assert 'href="/reviewhunter"' in r.read().decode()
+with client.open(BASE + '/reviewhunter') as r:
+    page = r.read().decode()
+    assert r.url == BASE + '/reviewhunter' and 'Windows uniquement' in page
+    assert 'href="https://github.com/Andrianarivelo/ReviewHunter/releases/latest/download/ReviewHunter-Setup.exe"' in page

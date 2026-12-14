@@ -50,3 +50,8 @@ actualites_unite:
   dependencies:
     - core/drupal
     - core/once
+
+reviewhunter:
+  css:
+    theme:
+      interface/reviewhunter.css: { weight: 55 }
