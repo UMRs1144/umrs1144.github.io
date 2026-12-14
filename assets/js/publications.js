@@ -417,7 +417,7 @@
 
   /** One paper: a date column (day and month, year in large figures) and the reference. */
   function item(a, words) {
-    var li = el("li", "pubx-item t" + a.equipes[0]);
+    var li = el("li", "pubx-item" + (a.equipes.length ? " t" + a.equipes[0] : ""));
     var when = el("div", "pubx-when");
     var month = Number((a.date || "").slice(5, 7));
     when.appendChild(el("span", "pubx-when-d", month ? (a.date.length >= 10 ? Number(a.date.slice(8, 10)) + " " : "") + CONFIG.months[month - 1] : ""));
@@ -493,9 +493,9 @@
   }
 
   /** Counts on the ribbon: what each choice would give with the other filters unchanged. */
-  function renderCounts(words) {
+  function renderCounts(words, scope) {
     var perTeam = {}, perYear = {}, perType = { "": 0 }, total = 0;
-    data.articles.forEach(function (a) {
+    scope.forEach(function (a) {
       if (passes(a, { eq: true }, words)) {
         total++;
         a.equipes.forEach(function (n) { perTeam[n] = (perTeam[n] || 0) + 1; });
@@ -567,10 +567,13 @@
 
   function render(push) {
     var words = queryWords();
-    current = sorted(data.articles.filter(function (a) { return passes(a, null, words); }));
+    var scope = data.articles.filter(function (a) {
+      return !a.profil_uniquement || (state.membre && a.membres.indexOf(state.membre) >= 0);
+    });
+    current = sorted(scope.filter(function (a) { return passes(a, null, words); }));
     var pages = Math.max(1, Math.ceil(current.length / state.n));
     state.page = Math.min(state.page, pages);
-    renderCounts(words);
+    renderCounts(words, scope);
     renderActive();
 
     list.textContent = "";
@@ -592,7 +595,7 @@
     status.textContent = "";
     status.appendChild(el("strong", "pubx-status-n", String(current.length)));
     status.appendChild(document.createTextNode(" " + (current.length > 1 ? "publications" : "publication")));
-    if (current.length !== data.articles.length) { status.appendChild(el("span", "pubx-status-of", " sur " + data.articles.length)); }
+    if (current.length !== scope.length) { status.appendChild(el("span", "pubx-status-of", " sur " + scope.length)); }
     if (current.length > state.n) {
       status.appendChild(el("span", "pubx-status-page", (start + 1) + "–" + Math.min(start + state.n, current.length) + " · page " + state.page + " sur " + pages));
     }
