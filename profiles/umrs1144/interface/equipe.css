@@ -192,7 +192,14 @@ small.eq-aide { margin: 0; display: block; }
 .eq-partis { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .eq-partis li { display: flex; justify-content: space-between; align-items: center; text-decoration: line-through; text-decoration-color: rgba(179, 38, 30, .5); }
 .eq-partis li button { text-decoration: none; }
-.eq-fiche-haut { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.eq-consigne { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--secondaire); font-size: .88rem; }
+.eq-consigne .eq-icone { color: var(--accent); }
+.eq-partis li:has(s) { text-decoration: none; flex-wrap: wrap; gap: 4px; }
+.eq-partis s { overflow-wrap: anywhere; text-decoration-color: #b3261e; }
+.eq-fiche-haut { display: grid; gap: 10px; overflow-wrap: anywhere; }
+.eq-fiche-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.eq-fiche-actions .eq-bouton { padding-inline: 9px; }
+.eq-fiche-haut h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .eq-fiche-haut h2 { margin: 0 0 2px 4px; font: 600 1.5rem/1.2 Georgia, serif; letter-spacing: -.02em; }
 .eq-zone-danger { padding-top: 6px; }
 

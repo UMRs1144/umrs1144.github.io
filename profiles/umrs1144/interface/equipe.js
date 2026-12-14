@@ -571,6 +571,8 @@ if (typeof module !== 'undefined') {
       localStorage.removeItem(cleBrouillon());
       return;
     }
+    // Une suppression ne doit pas être reportée sur une version différente de la fiche.
+    d.versionsRetraits = Object.fromEntries(d.retires.map((id) => [id, S.origMembres.get(id).sha]));
     const utilisees = JSON.stringify(d).match(/nouvelle:[a-z0-9]+/g) || [];
     const images = Object.fromEntries(utilisees.map((k) => [k, S.images[k]]).filter(([, v]) => v));
     try {
@@ -585,6 +587,7 @@ if (typeof module !== 'undefined') {
     let b = null;
     try { b = JSON.parse(localStorage.getItem(cleBrouillon()) || 'null'); } catch (e) { b = null; }
     if (!b || !b.d) return;
+    let retraitIgnore = false;
     Object.assign(S.images, b.images || {});
     for (const [k, v] of Object.entries(b.d.equipe || {})) S.equipe[k] = v;
     if ($('[data-onglet="membres"]')) {
@@ -592,11 +595,18 @@ if (typeof module !== 'undefined') {
         if (S.membres.has(id)) Object.assign(S.membres.get(id), champs);
       }
       S.nouveaux = (b.d.nouveaux || []).filter((n) => n && n.fiche);
-      for (const id of b.d.retires || []) if (S.membres.has(id)) S.retires.add(id);
+      for (const id of b.d.retires || []) {
+        if (S.origMembres.has(id) && b.d.versionsRetraits?.[id] === S.origMembres.get(id).sha) S.retires.add(id);
+        else retraitIgnore = true;
+      }
     }
     for (const [id, champs] of Object.entries(b.d.actus || {})) if (S.actus.has(id) && actuModifiable(id)) Object.assign(S.actus.get(id), champs);
     S.actusNouvelles = (b.d.actusNouvelles || []).filter((n) => n && n.fiche);
     for (const id of b.d.actusRetirees || []) if (actuModifiable(id)) S.actusRetirees.add(id);
+    if (retraitIgnore) {
+      notifier('Brouillon repris. Certaines suppressions n’ont pas été reprises. Vérifiez les fiches concernées avant de publier.');
+      return;
+    }
     notifier('Brouillon du ' + new Date(b.quand).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) + ' repris.', 'info');
   }
 
@@ -659,7 +669,11 @@ if (typeof module !== 'undefined') {
       if(d.type==='blocs'){var dernier=null;for(var k in d.blocs){var el=remplacer(k,d.blocs[k]);if(el){eclairer(el);dernier=el;}}
         var c=d.cible?document.querySelector(d.cible):dernier;if(c&&d.defiler!==false)c.scrollIntoView({block:'start'});}
       if(d.type==='aller'){var c2=document.querySelector(d.cible);if(c2)c2.scrollIntoView({block:'start'});}});
-    document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&!a.closest('.carousel-controls')){e.preventDefault();e.stopPropagation();
+    document.addEventListener('click',function(e){
+      var a=e.target.closest('a'),card=e.target.closest('.person-card');
+      if(!a&&card)a=card.querySelector('.person-card-name a');
+      if(a&&!a.closest('.carousel-controls')){e.preventDefault();e.stopPropagation();
+      if(card||a.closest('.aside-members'))parent.postMessage({type:'fiche',href:a.getAttribute('href')},'*');
       var h=a.getAttribute('href')||'';if(h.charAt(0)==='#'){var c3=document.querySelector(h);if(c3)c3.scrollIntoView({block:'start'});}}},true);
     parent.postMessage({type:'pret'},'*');})();`;
 
@@ -808,7 +822,18 @@ if (typeof module !== 'undefined') {
 
   window.addEventListener('message', (e) => {
     const cadre = $('[data-eq-cadre]');
-    if (!cadre || e.source !== cadre.contentWindow || !e.data || e.data.type !== 'pret') return;
+    if (!cadre || e.source !== cadre.contentWindow || !e.data) return;
+    if (e.data.type === 'fiche') {
+      // Le cadre isolé peut seulement demander l’ouverture d’une fiche de cette équipe.
+      const lien = /^(?:\.\.\/)?membres\/([a-z0-9-]+)\.html$/.exec(e.data.href);
+      if (!lien || !$('[data-onglet="membres"]') || !ficheDe(lien[1]) || S.retires.has(lien[1])) return;
+      S.onglet = 'membres';
+      S.actuOuverte = null;
+      activerOnglet();
+      ouvrirFiche(lien[1]);
+      return;
+    }
+    if (e.data.type !== 'pret') return;
     S.cadrePret = true;
     // Référence : ce que la page chargée contient vraiment. Juste après une publication, la page en ligne peut encore
     // être l'ancienne : les blocs qui diffèrent du brouillon sont alors redessinés, l'aperçu reste juste.
@@ -1111,15 +1136,19 @@ if (typeof module !== 'undefined') {
       liste.append(h('section', {}, h('h3.eq-groupe-titre', {}, many, h('span', {}, ' ' + groupe.length)),
         h('div.eq-cartes', {}, groupe.map(carteMembre))));
     }
-    const partis = [...S.retires].map((id) => {
-      const f = S.membres.get(id);
-      return h('li', {}, (f.prenom || '') + ' ' + (f.nom || ''), h('button.eq-lien', {type: 'button', onclick: () => { S.retires.delete(id); dessinerGarde(); change('#membres'); }}, 'Annuler le départ'));
-    });
+    const partis = [...S.retires].map((id) => h('li', {},
+      h('s', {}, nomPublie(id)),
+      h('button.eq-lien', {type: 'button', 'aria-label': 'Annuler le retrait de ' + nomPublie(id), onclick: () => {
+        S.retires.delete(id);
+        dessinerGarde();
+        change('#membres');
+      }}, 'Annuler le retrait')));
     return h('div.eq-pile', {},
       h('div.eq-membres-haut', {}, recherche,
         h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: ajouterMembre}, icone('plus', 16), 'Ajouter un membre')),
-      liste,
-      partis.length ? carte('Départs à publier', 'Ces fiches seront retirées du site.', null, h('ul.eq-partis', {}, partis)) : null);
+      partis.length ? carte('Retraits en attente', 'Ces fiches restent en ligne jusqu’à la publication.', null, h('ul.eq-partis', {}, partis)) : null,
+      rows.length ? h('p.eq-consigne', {}, icone('crayon', 16), 'Cliquez sur une fiche pour la corriger ou la supprimer.') : null,
+      liste);
   }
 
   function carteMembre(m) {
@@ -1145,6 +1174,7 @@ if (typeof module !== 'undefined') {
   function ouvrirFiche(cle) {
     S.ouvert = cle;
     dessiner(true);
+    $('.eq-fiche-haut h2').focus({preventScroll: true});
     ouvrirApercu(cle);
   }
 
@@ -1160,11 +1190,14 @@ if (typeof module !== 'undefined') {
     const nouveau = !S.membres.has(cle);
     const R0 = R();
     const sites = [...new Set([...S.membres.values()].map((x) => x.site).filter(Boolean))];
-    const titre = h('h2', {}, ((f.prenom || '') + ' ' + (f.nom || '')).trim() || 'Nouveau membre');
+    const titre = h('h2', {tabindex: '-1'}, ((f.prenom || '') + ' ' + (f.nom || '')).trim() || 'Nouveau membre');
     const majTitre = () => { titre.textContent = ((f.prenom || '') + ' ' + (f.nom || '')).trim() || 'Nouveau membre'; };
     return h('div.eq-pile', {},
       h('div.eq-fiche-haut', {},
-        h('button.eq-bouton.eq-bouton--discret', {type: 'button', onclick: fermerFiche}, icone('retour', 16), 'Tous les membres'),
+        h('div.eq-fiche-actions', {},
+          h('button.eq-bouton.eq-bouton--discret', {type: 'button', onclick: fermerFiche}, icone('retour', 16), 'Membres'),
+          !nouveau ? h('button.eq-bouton.eq-bouton--danger', {type: 'button', 'aria-haspopup': 'dialog', onclick: () => confirmerDepart(cle)},
+            icone('depart', 16), 'Supprimer la fiche') : null),
         titre),
       carte('Photo', null, '.member-photo',
         h('div.eq-ligne.eq-ligne--photo', {},
@@ -1187,18 +1220,26 @@ if (typeof module !== 'undefined') {
           champ('Lieu de travail', f, 'site', {max: 200, liste: 'eq-sites', cible: '.facts', large: true}))),
       carte('Biographie', 'Quelques phrases à la troisième personne : parcours, thèmes, responsabilités.', '.prose',
         champ('Présentation', f, 'presentation', {lignes: 10, max: 8000, markdown: true, cible: '.prose'})),
-      h('div.eq-zone-danger', {},
-        nouveau
-          ? h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => { S.nouveaux = S.nouveaux.filter((n) => n.tmp !== cle); fermerFiche(); change(); }}, icone('croix', 16), 'Abandonner ce nouveau membre')
-          : h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => confirmerDepart(cle)}, icone('depart', 16), 'Départ de l’équipe : retirer la fiche du site')));
+      nouveau ? h('div.eq-zone-danger', {},
+        h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => { S.nouveaux = S.nouveaux.filter((n) => n.tmp !== cle); fermerFiche(); change(); }}, icone('croix', 16), 'Abandonner ce nouveau membre')) : null);
+  }
+
+  // Toujours confirmer l’identité publiée, même si le nom a été modifié dans le brouillon.
+  function nomPublie(id) {
+    const f = S.origMembres.get(id).fiche;
+    return [f.prenom, f.nom].filter(Boolean).join(' ') || id;
   }
 
   function confirmerDepart(id) {
-    const f = S.membres.get(id);
-    dialogue('Retirer ' + (f.prenom || '') + ' ' + (f.nom || '') + ' ?',
-      [h('p', {}, 'La fiche et la page personnelle disparaîtront du site à la publication. Vous pourrez annuler jusque-là.'),
-        h('p.eq-aide', {}, 'Si la personne change seulement d’équipe, prévenez plutôt l’administrateur.')],
-      [['Annuler', null], ['Retirer à la publication', () => { S.retires.add(id); S.ouvert = null; dessiner(); ouvrirApercu('equipe'); change('#membres'); }, 'danger']]);
+    dialogue('Supprimer la fiche de ' + nomPublie(id) + ' ?',
+      [h('p', {}, 'Lorsque vous publierez, cette personne disparaîtra de la page de l’équipe ' + R().num + ' et de l’annuaire public. Sa page personnelle sera supprimée. Son compte intranet sera conservé.'),
+        h('p.eq-aide', {}, 'Pour un changement d’équipe, annulez et contactez l’administrateur.')],
+      [['Annuler', null], ['Retirer à la publication', () => {
+        S.retires.add(id);
+        fermerFiche();
+        change('#membres');
+        $('.eq-partis li:last-child button').focus({preventScroll: true});
+      }, 'danger']]);
   }
 
   // ------------------------------------------------------------------------------------------------- Onglet Actualités
@@ -1385,7 +1426,7 @@ if (typeof module !== 'undefined') {
       lignes.push((f.prenom || '') + ' ' + (f.nom || '') + ' : ' + Object.keys(c).map((k) => nomsM[k]).join(', '));
     }
     for (const n of d.nouveaux) lignes.push('Nouveau membre : ' + ((n.fiche.prenom || '') + ' ' + (n.fiche.nom || '')).trim());
-    for (const id of d.retires) lignes.push('Départ : ' + (S.membres.get(id).prenom || '') + ' ' + (S.membres.get(id).nom || ''));
+    for (const id of d.retires) lignes.push('Suppression de la fiche de ' + nomPublie(id));
     for (const id of Object.keys(d.actus)) lignes.push('Actualité « ' + S.actus.get(id).titre + ' »');
     for (const a of d.actusNouvelles) lignes.push('Nouvelle actualité : ' + (a.fiche.titre || 'sans titre'));
     for (const id of d.actusRetirees) lignes.push('Actualité retirée : ' + S.actus.get(id).titre);
