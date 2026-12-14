@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 263.31 143.42">
+  <defs>
+    <style>
+      .cls-1, .cls-6 {
+        fill: #2b627c;
+      }
+
+      .cls-2 {
+        fill: #3895af;
+      }
+
+      .cls-3 {
+        fill: #50b5b6;
+      }
+
+      .cls-4 {
+        fill: #7cc9be;
+      }
+
+      .cls-5 {
+        fill: #fff;
+      }
+
+      .cls-6 {
+        font-size: 30px;
+        font-family: GillSans, Gill Sans;
+      }
+
+      .cls-7 {
+        letter-spacing: 0.01em;
+      }
+
+      .cls-8 {
+        letter-spacing: 0.01em;
+      }
+
+      .cls-9 {
+        letter-spacing: -0.01em;
+      }
+
+      .cls-10 {
+        letter-spacing: 0em;
+      }
+    </style>
+  </defs>
+  <title>Risorsa 1</title>
+  <g id="Livello_2" data-name="Livello 2">
+    <g id="Livello_1-2" data-name="Livello 1">
+      <path class="cls-1" d="M79.6,39.8A39.8,39.8,0,1,1,39.8,0,39.8,39.8,0,0,1,79.6,39.8"/>
+      <polygon class="cls-2" points="106.42 1.8 86.05 1.8 68.41 11.98 58.23 29.62 58.23 49.98 68.41 67.62 86.05 77.81 106.42 77.81 124.06 67.62 134.24 49.98 134.24 29.62 124.06 11.98 106.42 1.8"/>
+      <polygon class="cls-3" points="171.88 2.1 147.38 2.1 127.56 16.5 119.99 39.8 127.56 63.1 147.38 77.5 171.88 77.5 191.7 63.1 199.27 39.8 191.7 16.5 171.88 2.1"/>
+      <polygon class="cls-4" points="224.18 0.46 196.29 11.83 184.62 39.59 196 67.47 223.76 79.15 251.64 67.77 263.31 40.01 251.94 12.13 224.18 0.46"/>
+      <polygon class="cls-5" points="40.77 63.58 40.77 24.58 58.72 24.58 58.72 16.33 14.58 16.33 14.58 24.58 32.52 24.58 32.52 63.58 40.77 63.58"/>
+      <path class="cls-5" d="M79.23,16.33H71V63.78h8.26Zm38,47.45V16.33H109V35.89H85.21v7.35H109V63.78Z"/>
+      <path class="cls-5" d="M179.83,63.58V55.33H154.22c-8.51,0-14.69-6.57-14.69-15.47s6.24-15.27,14.69-15.27h25.61V16.33H154.22c-13.19,0-22.95,9.23-22.95,23.14,0,13.72,9.75,24.12,22.95,24.12Z"/>
+      <path class="cls-5" d="M235.63,63.58c9.88,0,14.69-5.91,14.69-13.85,0-9.17-5.14-13.65-14.69-13.65H214c-3.64,0-5.91-2.15-5.91-5.72s2.21-5.79,6-5.79H248V16.33H214.05c-9.43,0-14.56,5.65-14.56,13.26,0,7.8,5.52,13.45,14.43,13.45h21.71c4.42,0,6.89,2.08,6.89,6.11,0,3.71-2.47,6.18-6.89,6.18H200.21v8.25Z"/>
+      <text class="cls-6" transform="translate(14.55 111.5)">trans<tspan class="cls-7" x="61.22" y="0">f</tspan><tspan x="69.11" y="0">o</tspan><tspan class="cls-8" x="85.66" y="0">r</tspan><tspan x="97.96" y="0">ming health</tspan></text>
+      <text class="cls-6" transform="translate(29.01 136.49)">and ca<tspan class="cls-9" x="77.37" y="0">r</tspan><tspan x="88.83" y="0">e </tspan><tspan class="cls-10" x="111.54" y="0">sy</tspan><tspan x="136.04" y="0">stems</tspan></text>
+    </g>
+  </g>
+</svg>

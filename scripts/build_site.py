@@ -7,6 +7,7 @@ Content (editable in the administration interface /admin, or by hand):
                               team lists, work sites)
   content/equipes/*.json      one file per team (title, presentation, axes, co-direction...)
   content/actualites/*.json   one file per news item (also feeds events and job offers)
+  content/financeurs.json     official logos for the funders named in content/appels-offres.json
   content/intranet.json       links of the intranet page
   partials/header.html, partials/footer.html   menu and footer copied into every French page
 
@@ -999,7 +1000,29 @@ def implantations(members):
 
 
 # ------------------------------------------------------------------ news, events, offers
+def funding_logos(label, funders):
+    """Match the named funders, skipping programme subtitles and unknown names."""
+    logos = {}
+    for part in label.split(" · "):
+        names = [part] if part in funders else part.split(" et ")
+        for name in names:
+            if name not in funders:
+                continue
+            item = funders[name]
+            filename = need(item, "logo", "content/financeurs.json")
+            path = "assets/img/financeurs/" + filename
+            if (not re.fullmatch(r"[a-z0-9-]+\.(png|svg|jpe?g|webp)", filename)
+                    or not os.path.isfile(os.path.join(ROOT, path))):
+                raise ContentError(f"content/financeurs.json : logo invalide pour {name}")
+            variant = ' class="fond-sombre"' if item.get("fond_sombre") else ""
+            logos[path] = f'<img{variant} src="{path}" alt="" loading="lazy" decoding="async">'
+    if not logos:
+        return ""
+    return '<div class="appel-logos" aria-hidden="true">' + "".join(logos.values()) + '</div>'
+
+
 def funding_calls():
+    funders = load_json(os.path.join(ROOT, "content/financeurs.json"))
     path = "content/appels-offres.json"
     calls = load_json(os.path.join(ROOT, path))
     months = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
@@ -1024,7 +1047,8 @@ def funding_calls():
         rows.append(
             f'<article class="appel-ligne" id="{esc(entry["id"])}" data-appel>'
             f'<div class="appel-feuillet" aria-hidden="true"><b>{end.day:02d}</b><span>{month}</span></div>'
-            f'<div class="appel-texte"><p class="appel-organisme">{esc(entry["financeur"])}</p>'
+            f'<div class="appel-texte">{funding_logos(entry["financeur"], funders)}'
+            f'<p class="appel-organisme">{esc(entry["financeur"])}</p>'
             f'<h2>{esc(entry["titre"])}</h2><p>{esc(entry["resume"])}</p>'
             f'<a class="appel-source" href="{esc(entry["url"])}" aria-label="Consulter l’appel — {esc(entry["titre"])}">'
             'Consulter l’appel <span aria-hidden="true">↗</span></a></div>'

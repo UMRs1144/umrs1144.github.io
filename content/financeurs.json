@@ -1,0 +1,67 @@
+{
+  "ANR": {
+    "logo": "anr.png",
+    "source": "https://anr.fr/"
+  },
+  "IReSP": {
+    "logo": "iresp.jpg",
+    "source": "https://iresp.net/wp-content/themes/iresp/images/logo.jpg"
+  },
+  "Fondation pour la Recherche Médicale": {
+    "logo": "frm.png",
+    "source": "https://www.frm.org/uploads/2027_PER_Notice_700384b5f3.pdf"
+  },
+  "Université Paris Cité": {
+    "logo": "universite-paris-cite.png",
+    "source": "https://u-paris.fr/"
+  },
+  "ARSLA": {
+    "logo": "arsla.svg",
+    "source": "https://www.arsla.org/wp-content/uploads/2024/12/Logo-ARSLA-White-2-1.svg"
+  },
+  "Breakthrough T1D": {
+    "logo": "breakthrough-t1d.png",
+    "source": "https://www.decodingautoimmunity.org/wp-content/uploads/2024/08/breakthrought1d_logo_horz_clr_tm_rgb-2.png"
+  },
+  "Lupus Research Alliance": {
+    "logo": "lupus-research-alliance.png",
+    "source": "https://www.decodingautoimmunity.org/wp-content/uploads/2021/02/LRALogo.png"
+  },
+  "National MS Society": {
+    "logo": "national-ms-society.png",
+    "source": "https://www.decodingautoimmunity.org/wp-content/uploads/2021/02/NMSS_Logo.png"
+  },
+  "ERC": {
+    "logo": "erc.png",
+    "source": "https://erc.europa.eu/themes/custom/erc_theme/ERC_logo.png"
+  },
+  "ERA4Health": {
+    "logo": "era4health.png",
+    "source": "https://era4health.eu/assets/img/logoweb.png"
+  },
+  "EP PerMed": {
+    "logo": "ep-permed.png",
+    "source": "https://www.eppermed.eu/wp-content/themes/eppermed/assets/img/EPPerMed_Logo_OhnePadding@3x.png"
+  },
+  "THCS": {
+    "logo": "thcs.svg",
+    "source": "https://www.thcspartnership.eu/imgpub/2070281/0/0/risorsa_1.svg"
+  },
+  "DGOS": {
+    "logo": "ministere-sante.png",
+    "source": "https://era4health.eu/assets/img/logos/Fr-MoH.png"
+  },
+  "ERDERA": {
+    "logo": "erdera.svg",
+    "source": "https://erdera.org/wp-content/uploads/2025/06/ERDERA-logo.svg",
+    "fond_sombre": true
+  },
+  "Horizon Europe": {
+    "logo": "commission-europeenne-fr.svg",
+    "source": "https://eic.ec.europa.eu/themes/contrib/oe_theme/dist/ec/images/logo/positive/logo-ec--fr.svg"
+  },
+  "Conseil européen de l’innovation": {
+    "logo": "commission-europeenne-fr.svg",
+    "source": "https://eic.ec.europa.eu/themes/contrib/oe_theme/dist/ec/images/logo/positive/logo-ec--fr.svg"
+  }
+}
