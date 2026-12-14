@@ -17,7 +17,7 @@
       texte: article.querySelector('p')?.textContent || '',
       lieu: details?.dataset.lieu || article.dataset.lieu || '', heureLocale: details?.dataset.heure || article.dataset.heure || '',
       recurrence: article.dataset.frequence ? {frequence: article.dataset.frequence, fin: article.dataset.fin} : null,
-      url: lien?.href, lien: type === 'Publication' ? 'Lire sur PubMed' : (english ? 'Read in French' : 'Lire l’actualité'),
+      url: lien?.href, lien: type === 'Publication' ? (english ? 'View publication' : 'Voir la publication') : (english ? 'Read in French' : 'Lire l’actualité'),
     };
   }
 

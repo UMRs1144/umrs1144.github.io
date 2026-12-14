@@ -160,7 +160,7 @@ function renderFigures(ctx) {
     [t.equipes, "équipes de recherche", ""],
     [t.doctorants, "doctorants", "thèses en cours dans l'unité"],
     [t.sites, "lieux de travail", "faculté, hôpitaux et instituts"],
-    [t.articles_cosignes, "articles cosignés", "par au moins deux membres, sur " + t.articles_membres + " de la liste PubMed"],
+    [t.articles_cosignes, "articles cosignés", "par au moins deux membres, sur " + t.articles_membres + " de la liste des publications"],
   ];
   figures.forEach(([n, what, note]) => {
     const f = el("div", "mbx-figure");
@@ -203,9 +203,9 @@ function PublicationPanel(ctx, figure, changeScope) {
     authors.appendChild(el("summary", "", "Membres signataires (" + ref.membres.length + ")"));
     authors.appendChild(el("p", "", ref.membres.map((id) => ctx.byId.get(id)?.nomComplet).filter(Boolean).join(", ")));
     paper.appendChild(authors);
-    const source = el("a", "mbx-paper-source", "Lire la notice PubMed");
-    source.href = "https://pubmed.ncbi.nlm.nih.gov/" + ref.pmid + "/";
-    source.setAttribute("aria-label", "Lire la notice PubMed " + ref.pmid);
+    const source = el("a", "mbx-paper-source", ref.pmid ? "Lire la notice PubMed" : "Voir la publication");
+    source.href = ref.lien || "https://pubmed.ncbi.nlm.nih.gov/" + ref.pmid + "/";
+    if (ref.pmid) { source.setAttribute("aria-label", "Lire la notice PubMed " + ref.pmid); }
     paper.appendChild(source);
     previous.disabled = index === 0;
     next.disabled = index === articles.length - 1;
@@ -505,7 +505,7 @@ function Constellation(ctx, onPick) {
     tip.textContent = "";
     tip.appendChild(el("strong", "", m.nomComplet));
     tip.appendChild(el("span", "mbx-tip-role", (m.role_label || "Statut non renseigné") + " · " + memberAffiliation(m)));
-    if (m.publications > 0) { tip.appendChild(el("span", "", plural(m.publications, "publication", "publications") + " dans la liste PubMed de l'unité")); }
+    if (m.publications > 0) { tip.appendChild(el("span", "", plural(m.publications, "publication", "publications") + " dans la liste des publications de l'unité")); }
     const sups = ctx.sup.filter(([a, b]) => a === id || b === id).length;
     tip.appendChild(el("span", "mbx-tip-links", m.links
       ? plural(m.links, "lien", "liens") + " dans la constellation" + (sups ? " (dont " + plural(sups, "direction de thèse", "directions de thèse") + ")" : "")
@@ -947,7 +947,7 @@ function Explorer(ctx) {
     if (m.publications > 0) {
       const x = el("a", "mbx-link", plural(m.publications, "publication", "publications"));
       x.href = "publications.html?membre=" + encodeURIComponent(m.id);
-      x.setAttribute("aria-label", plural(m.publications, "publication", "publications") + " de " + m.nomComplet + " dans la liste PubMed de l'unité");
+      x.setAttribute("aria-label", plural(m.publications, "publication", "publications") + " de " + m.nomComplet + " dans la liste des publications de l'unité");
       links.appendChild(x);
     }
     if (m.links) {
@@ -1019,7 +1019,7 @@ function Explorer(ctx) {
   function exportCSV() {
     const cell = (v) => { v = String(v == null ? "" : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     const rows = [["Nom", "Prénom", "Équipe", "Statut", "Grade", "Intitulé du grade", "Responsabilités", "Sujet de thèse", "Direction de thèse",
-      "Lieu de travail", "ORCID", "Publications (liste PubMed de l'unité)", "Thèses dirigées", "Page"]];
+      "Lieu de travail", "ORCID", "Publications (liste des publications de l'unité)", "Thèses dirigées", "Page"]];
     current.forEach((m) => rows.push([m.nom, m.prenom, m.equipe || "", m.role_label, m.grade, m.grade_label, m.fonction, m.these,
       m.direction.map((d) => d[0]).join(", "), m.site, m.orcid ? "https://orcid.org/" + m.orcid : "", m.publications || "", m.supervised || "",
       new URL(m.url, location.href).href]));
@@ -1075,7 +1075,7 @@ function Explorer(ctx) {
       rail.hidden = false;
       root.classList.add("is-ready");
       const up = ctx.data.mis_a_jour || {};
-      const line = el("p", "pubfeed-updated pubx-updated", "Sources : annuaire de l'unité ; PubMed, mis à jour le " + frDate(up.publications) +
+      const line = el("p", "pubfeed-updated pubx-updated", "Sources : annuaire de l'unité ; PubMed et ORCID, mis à jour le " + frDate(up.publications) +
         " ; theses.fr, mis à jour le " + frDate(up.theses) + ".");
       root.querySelector(".pubx-main").insertBefore(line, root.querySelector(".pubx-method"));
       const constellationAnchor = location.hash === "#constellation";

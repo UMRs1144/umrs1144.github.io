@@ -180,7 +180,7 @@
   }
   function frDate(iso) {
     var p = (iso || "").split("T")[0].split("-");
-    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+    return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : p.length === 2 ? p[1] + "/" + p[0] : iso;
   }
   function getJSON(url) {
     return fetch(url, { cache: "no-cache" }).then(function (r) {
@@ -190,7 +190,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Publications récentes (flux PubMed des équipes, fichiers assets/data/pubmed-equipe-N.json)
+  // Publications récentes (extrait du catalogue commun des membres et équipes)
   // <div class="pubfeed" data-equipe="2" data-limit="5"> ou data-equipe="toutes"
   // ---------------------------------------------------------------------------
   document.querySelectorAll(".pubfeed").forEach(function (box) {
@@ -199,23 +199,31 @@
     var which = box.getAttribute("data-equipe");
     var limit = parseInt(box.getAttribute("data-limit"), 10) || 5;
     var teams = which === "toutes" ? [1, 2, 3, 4, 5] : [parseInt(which, 10)];
-    Promise.all(teams.map(function (n) {
-      return getJSON("assets/data/pubmed-equipe-" + n + ".json").catch(function () { return null; });
-    })).then(function (feeds) {
+    getJSON("assets/data/publications-recentes.json").then(function (all) {
+      return teams.map(function (n) { return all[n]; });
+    }).catch(function () {
+      return Promise.all(teams.map(function (n) {
+        return getJSON("assets/data/pubmed-equipe-" + n + ".json").catch(function () { return null; });
+      }));
+    }).then(function (feeds) {
       var byId = {}, list = [], updated = "";
       feeds.forEach(function (f) {
         if (!f) { return; }
         if (f.mis_a_jour > updated) { updated = f.mis_a_jour; }
         f.articles.forEach(function (a) {
-          if (byId[a.pmid]) { byId[a.pmid].equipes.push(f.equipe); return; }
+          if (byId[a.lien]) { byId[a.lien].equipes.push(f.equipe); return; }
           var item = Object.assign({ equipes: [f.equipe] }, a);
-          byId[a.pmid] = item;
+          byId[a.lien] = item;
           list.push(item);
         });
       });
       if (!list.length) { return; }          // on garde le texte de repli
       list.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
       var ul = el("ul", "pubfeed-list");
+      // Ne pas départager arbitrairement des références datées du même mois.
+      if (teams.length === 1 && list.length > limit && list[limit - 1].date) {
+        while (limit < list.length && list[limit].date.slice(0, 7) === list[limit - 1].date.slice(0, 7)) { limit++; }
+      }
       list.slice(0, limit).forEach(function (a) {
         var li = el("li", "t" + a.equipes[0]);
         var link = el("a", "pub-title", a.titre);
@@ -231,7 +239,7 @@
       });
       box.textContent = "";
       box.appendChild(ul);
-      if (updated) { box.appendChild(el("p", "pubfeed-updated", (english ? "Source: PubMed, updated " + updated.split("T")[0] : "Source : PubMed, mis à jour le " + frDate(updated)) + ".")); }
+      if (updated) { box.appendChild(el("p", "pubfeed-updated", (english ? "Sources: PubMed and ORCID, updated " + updated.split("T")[0] : "Sources : PubMed et ORCID, mise à jour le " + frDate(updated)) + ".")); }
     });
   });
 

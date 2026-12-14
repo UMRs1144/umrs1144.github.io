@@ -8,10 +8,28 @@
 .works-filter input { width: 100%; background: var(--bg); color: var(--ink); font: inherit; border: 1px solid var(--muted); border-radius: .35rem; padding: .65rem .85rem; }
 .works-year { border-top: 1px solid var(--line); }
 .works-year:last-child { border-bottom: 1px solid var(--line); }
-.works-year summary { cursor: pointer; color: var(--navy); font: 600 1.35rem var(--serif); padding: .85rem .25rem; }
+.works-year > summary { cursor: pointer; color: var(--navy); font: 600 1.35rem var(--serif); padding: .85rem .25rem; }
 .works-year small { float: right; color: var(--muted); font: .9rem var(--font); padding-top: .2rem; }
 .prose .works-year ul { list-style: none; padding: 0 0 .4rem 1.25rem; margin: 0; }
 .prose .works-year li { margin: 0; padding: .8rem 0; border-top: 1px solid var(--line); }
 .works-year li a { color: var(--ink); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .works-year li a:hover { color: var(--accent); }
-.works-year cite { display: block; margin-top: .2rem; font: italic 1rem var(--serif); color: var(--muted); }
+.work-title, .work-warning, .work-authors, .work-meta { display: block; }
+.work-title { line-height: 1.4; }
+.work-warning, .work-authors strong { color: var(--navy); }
+.work-authors, .work-meta { margin-top: .35rem; font-size: .92rem; line-height: 1.5; }
+.work-meta { color: var(--muted); }
+.work-meta cite { font: italic 1.05rem var(--serif); color: var(--ink); }
+.work-links { display: flex; flex-wrap: wrap; gap: .35rem .7rem; margin-top: .55rem; }
+.works-year li .work-links a {
+  font-size: .82rem; padding: .25rem .55rem; color: var(--accent);
+  border: 1px solid var(--line); border-radius: .45rem; text-decoration: none;
+  min-width: 0; max-width: 100%; line-height: 1.45;
+}
+.works-year li .work-links a:is(:hover, :focus-visible) { text-decoration: underline; border-color: currentColor; }
+@media (max-width: 600px) {
+  .prose .works-year ul { padding-left: 0; }
+  .works-year li .work-links a { padding-block: .45rem; }
+}
+details.work-authors summary { color: var(--accent); cursor: pointer; }
+details.work-authors[open] summary { margin-bottom: .35rem; }
