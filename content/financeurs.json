@@ -63,5 +63,17 @@
   "Conseil européen de l’innovation": {
     "logo": "commission-europeenne-fr.svg",
     "source": "https://eic.ec.europa.eu/themes/contrib/oe_theme/dist/ec/images/logo/positive/logo-ec--fr.svg"
+  },
+  "EMBO": {
+    "logo": "embo.jpg",
+    "source": "https://www.embo.org/documents/PDF/Postdoctoral_Fellowships_guidelines.pdf"
+  },
+  "FENS": {
+    "logo": "fens.png",
+    "source": "https://www.fens.org/wp-content/themes/fens/img/logo@2x.png"
+  },
+  "CNSA": {
+    "logo": "cnsa.png",
+    "source": "https://iresp.net/wp-content/uploads/2018/05/logo-CNSA-300-1.png"
   }
 }
