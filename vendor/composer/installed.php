@@ -38,9 +38,9 @@
             'dev_requirement' => false,
         ),
         'composer/semver' => array(
-            'pretty_version' => '3.6.1',
-            'version' => '3.6.1.0',
-            'reference' => '043e838aba4411bd027634927a363aede5cf6c0e',
+            'pretty_version' => '3.6.2',
+            'version' => '3.6.2.0',
+            'reference' => 'b3f93f75858c53e9f064d1eacc6a8a00949ea643',
             'type' => 'library',
             'install_path' => __DIR__ . '/./semver',
             'aliases' => array(),
