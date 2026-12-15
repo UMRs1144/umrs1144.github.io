@@ -126,6 +126,15 @@
     "url": "https://u-paris.fr/appel-emergence-en-recherche-2027/"
   },
   {
+    "id": "faccts-2027",
+    "titre": "FACCTS · Lancer une collaboration avec Chicago",
+    "financeur": "France Chicago Center",
+    "resume": "Les équipes de l’UMR peuvent être partenaires d’un projet en neurosciences, par exemple sur les biomarqueurs. Le responsable américain dépose le dossier. À l’Université de Chicago, les sciences biologiques, les sciences physiques et l’ingénierie moléculaire peuvent demander jusqu’à 20 000 $ US sur un an ou 40 000 $ US sur deux ans. Le plafond est de 25 000 $ US au Fermilab. Le partenaire français doit respecter les règles de protection du potentiel scientifique et technique (PPST). Clôture à Chicago le 2 février à 23 h 59.",
+    "etape": "Dossier complet sur InfoReady",
+    "echeance": "2027-02-03T06:59:00+01:00",
+    "url": "https://fcc.uchicago.edu/faccts/"
+  },
+  {
     "id": "fens-mobilite-istanbul-2027",
     "titre": "Bourse de déplacement au FENS Regional Meeting d’Istanbul",
     "financeur": "FENS",

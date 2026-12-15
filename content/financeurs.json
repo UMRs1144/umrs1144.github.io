@@ -79,5 +79,9 @@
   "IBRO-PERC": {
     "logo": "ibro.svg",
     "source": "https://ibro.org/wp-content/themes/ibro/img/IBRO_logo_main.svg"
+  },
+  "France Chicago Center": {
+    "logo": "france-chicago-center.jpg",
+    "source": "https://fcc.uchicago.edu/files/2023/10/Logo_FCC111.jpg"
   }
 }
