@@ -135,6 +135,15 @@
     "url": "https://www.fens.org/careers/grants-and-stipends/grant/travel-grants-for-the-fens-regional-meeting-2027-frm"
   },
   {
+    "id": "upcite-pme-2027",
+    "titre": "Petits et moyens équipements des plateformes labellisées",
+    "financeur": "Université Paris Cité",
+    "resume": "Jusqu’à 70 000 € pour acquérir ou moderniser un équipement matériel ou numérique de moins de 140 000 € HT, hors maintenance. Le dossier doit être porté par une plateforme, une cohorte ou un plateau technique labellisé figurant en annexe. Pour l’imagerie TEP, les équipes de l’UMR peuvent se rapprocher de l’Unité Claude Kellershohn. La Faculté de Santé limite les dépôts à deux projets par site.",
+    "etape": "Dossier complet sur AAPI",
+    "echeance": "2027-02-16T12:00:00+01:00",
+    "url": "https://plateformes.u-paris.fr/appel-a-projets-petits-et-moyens-equipements-2027/"
+  },
+  {
     "id": "iresp-reseaux-addictions-2027",
     "titre": "Réseaux de recherche sur les conduites addictives",
     "financeur": "IReSP",
@@ -196,5 +205,32 @@
     "etape": "Dossier complet sur EVA3 · Quatrième année",
     "echeance": "2027-03-05T12:00:00+01:00",
     "url": "https://iresp.net/appel_a_projets/appel-a-candidatures-doctorat-et-4e-annee-2027/"
+  },
+  {
+    "id": "upcite-amorcage-vague-2-2027",
+    "titre": "Amorçage interdisciplinaire · Lancer une collaboration",
+    "financeur": "Université Paris Cité",
+    "resume": "De 5 000 à 15 000 € sur 12 mois pour réunir plusieurs disciplines autour d’un projet inédit, par exemple en addictologie et en sciences sociales. Une relance est possible après cinq ans sans financement. Pour un projet de formation, deux composantes au moins doivent participer. Le responsable doit rester en poste dans une unité sous tutelle ou cotutelle d’Université Paris Cité pendant tout le financement et ne pas siéger au conseil scientifique et pédagogique de l’Hôtel pour l’interdisciplinarité.",
+    "etape": "Dossier complet · Vague 2",
+    "echeance": "2027-03-15T12:00:00+01:00",
+    "url": "https://aapi-drive.u-pariscite.fr/financement-amorcage-interdisciplinaire-1"
+  },
+  {
+    "id": "upcite-ancrage-vague-2-2027",
+    "titre": "Ancrage interdisciplinaire · Consolider un partenariat",
+    "financeur": "Université Paris Cité",
+    "resume": "De 15 000 à 50 000 € sur 12 à 18 mois pour renforcer une collaboration interdisciplinaire active, par exemple entre neurologues et spécialistes de l’imagerie des AVC. Joignez des preuves de travaux communs, comme des publications ou des comptes rendus. Le responsable doit rester en poste dans une unité sous tutelle ou cotutelle d’Université Paris Cité pendant tout le financement et ne pas siéger au conseil scientifique et pédagogique de l’Hôtel pour l’interdisciplinarité.",
+    "etape": "Dossier complet · Vague 2",
+    "echeance": "2027-03-15T12:00:00+01:00",
+    "url": "https://aapi-drive.u-pariscite.fr/financement-ancrage-interdisciplinaire"
+  },
+  {
+    "id": "fens-ibro-perc-avril-2027",
+    "titre": "Séjour de formation en neurosciences dans un laboratoire européen",
+    "financeur": "FENS · IBRO-PERC",
+    "resume": "Jusqu’à 4 000 € de transport et d’hébergement pour apprendre une méthode dans un autre pays européen pendant quatre semaines à quatre mois. Candidature individuelle en master, en doctorat ou dans les cinq premières années de postdoctorat en neurosciences. Il faut être en poste ou en formation en Europe, avoir une adhésion admissible à la FENS ou à une société éligible, une recommandation du laboratoire d’origine et l’accord du laboratoire d’accueil.",
+    "etape": "Dossier complet · Session d’avril",
+    "echeance": "2027-04-15T23:59:00+02:00",
+    "url": "https://www.fens.org/careers/grants-and-stipends/grant/fens-ibro-perc-exchange-fellowships"
   }
 ]

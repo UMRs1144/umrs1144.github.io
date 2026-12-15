@@ -75,5 +75,9 @@
   "CNSA": {
     "logo": "cnsa.png",
     "source": "https://iresp.net/wp-content/uploads/2018/05/logo-CNSA-300-1.png"
+  },
+  "IBRO-PERC": {
+    "logo": "ibro.svg",
+    "source": "https://ibro.org/wp-content/themes/ibro/img/IBRO_logo_main.svg"
   }
 }
