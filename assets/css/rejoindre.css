@@ -179,7 +179,7 @@
 .join-training figcaption { margin-top: .75rem; font-size: .85rem; color: var(--muted); }
 .join-training p { max-width: 58ch; margin-block: 1.25rem; }
 .join-form:has(#dossier[hidden]) .join-privacy { display: none; }
-.join-training a {
+.join-training nav a {
   display: flex;
   align-items: center;
   gap: .4rem;
@@ -188,9 +188,9 @@
   text-decoration: none;
   font-weight: 600;
 }
-.join-training a:hover { text-decoration: underline; }
-.join-training a + a { border-top: 0; }
-.join-training a span { margin-left: auto; font-size: 1.2rem; }
+.join-training nav a:hover { text-decoration: underline; }
+.join-training nav a + a { border-top: 0; }
+.join-training nav a span { margin-left: auto; font-size: 1.2rem; }
 
 @media (max-width: 1399px) {
   .join:has(#dossier.in-view) ~ .to-top:not(:focus) { visibility: hidden; opacity: 0; }
@@ -211,7 +211,7 @@
   }
   .join-columns article + article { border-top: 1px solid var(--line); padding-top: 1.75rem; margin-top: 1.2rem; }
   .join-sketch { grid-row: 1 / 4; width: 4rem; }
-  .join-training a { padding-block: .7rem; }
+  .join-training nav a { padding-block: .7rem; }
 }
 @media (max-width: 760px) {
   .join-training figure { order: 2; }
