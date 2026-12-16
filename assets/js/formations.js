@@ -2,19 +2,21 @@
 
 const english = document.documentElement.lang === "en";
 
-function followTutorialBookmark() {
-  if (location.hash === "#tutoriels") location.replace(english ? "tutorials.html" : "tutoriels.html");
-}
-followTutorialBookmark();
-window.addEventListener("hashchange", followTutorialBookmark);
-
 const form = document.querySelector("#dossier");
 const statusLine = document.querySelector("#dossier-status");
 const result = document.querySelector("#dossier-result");
 const download = document.querySelector("#dossier-download");
 let draftUrl;
 let revision = 0;
-form.hidden = false;
+// Le formulaire est directement visible sur Rejoindre, repliable sur Formations.
+const section = form.closest("details");
+
+function followBookmark() {
+  if (location.hash === "#tutoriels") location.replace(english ? "tutorials.html" : "tutoriels.html");
+  if (section && location.hash === "#candidature") section.open = true;
+}
+followBookmark();
+window.addEventListener("hashchange", followBookmark);
 
 const teamSelect = form.elements.equipe;
 const contactLine = document.querySelector("#dossier-contact");
@@ -28,7 +30,7 @@ const stageOption = Array.from(teamSelect.options).find(option => option.dataset
 if (stageOption && stageTeam !== "unite") {
   teamSelect.selectedIndex = stageOption.index;
   form.elements.motif.value = "Stage";
-  form.closest("details").open = true;
+  if (section) section.open = true;
 }
 
 showContact();
@@ -63,11 +65,10 @@ function setDeliveryMode(available) {
 }
 
 if (relay) {
-  const section = form.closest("details");
   submitButton.disabled = true;
   async function checkRelay() {
-    if (!section.open) return;
-    section.removeEventListener("toggle", checkRelay);
+    if (section && !section.open) return;
+    section?.removeEventListener("toggle", checkRelay);
     buttonLabel.textContent = english ? "Checking availability…" : "Vérification de l’envoi…";
     instructions.textContent = english ? "Select a recipient and attach your CV and cover letter as PDFs."
       : "Choisissez votre destinataire et joignez votre CV et votre lettre en PDF.";
@@ -83,7 +84,7 @@ if (relay) {
       submitButton.disabled = false;
     }
   }
-  section.addEventListener("toggle", checkRelay);
+  section?.addEventListener("toggle", checkRelay);
   checkRelay();
 }
 
@@ -222,3 +223,13 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = completed;
   }
 });
+
+instructions.hidden = false;
+form.hidden = false;
+
+// Sur les écrans étroits, dégager la place du bouton de retour en haut pendant la saisie.
+if (!section && window.IntersectionObserver) {
+  new IntersectionObserver(([entry]) => {
+    form.classList.toggle("in-view", entry.isIntersecting);
+  }).observe(form);
+}

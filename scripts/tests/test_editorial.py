@@ -27,6 +27,26 @@ class EditorialTest(unittest.TestCase):
                 self.assertIn(f'· {count} membre', page)
             self.assertEqual('class="profile-link"' in page, links)
 
+    def test_join_page_exposes_the_shared_application_form(self):
+        template = (ROOT / "partials/candidature.html").read_text().strip()
+        self.assertEqual(re.findall(r'data-route="([^"]+)"', template),
+                         ["unite", "1", "2", "3", "4", "5"])
+        self.assertEqual(template.count('type="file"'), 2)
+        self.assertIn("<noscript>", template)
+        for page in ("rejoindre.html", "formations.html"):
+            with self.subTest(page=page):
+                html = (ROOT / page).read_text()
+                self.assertIn(template, html)
+                self.assertEqual(html.count('id="dossier"'), 1)
+                self.assertEqual(html.count('id="titre-candidature"'), 1)
+                self.assertIn('src="assets/js/formations.js', html)
+                if page == "rejoindre.html":
+                    main = html.split("<main", 1)[1].split("</main>", 1)[0]
+                    self.assertIn('href="#candidature"', main)
+                    self.assertIn('id="candidature"', main)
+                    self.assertNotIn("<details", main.split(template, 1)[0])
+                    self.assertIn("<!-- rejoindre:offres:debut", main)
+
     def test_home_gallery_keeps_photos_and_credits_together(self):
         page = (ROOT / "index.html").read_text()
         gallery = page.split('<div class="campus"', 1)[1].split('</section>', 1)[0]
