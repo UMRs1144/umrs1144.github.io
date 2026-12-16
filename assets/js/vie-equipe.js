@@ -18,7 +18,7 @@
       texte: article.querySelector('p')?.textContent || '',
       lieu: details?.dataset.lieu || article.dataset.lieu || '', heureLocale: details?.dataset.heure || article.dataset.heure || '',
       recurrence: article.dataset.frequence ? {frequence: article.dataset.frequence, fin: article.dataset.fin} : null,
-      url: lien?.href, lien: type === 'Publication' ? (english ? 'View publication' : 'Voir la publication') : (english ? 'Read in French' : 'Lire l’actualité'),
+      url: lien?.href, lien: type === 'Publication' ? (english ? 'View publication' : 'Voir la publication') : (english ? 'Read more' : 'Lire l’actualité'),
     };
   }
 
@@ -29,8 +29,9 @@
       titre: english && traduction ? traduction[0] : titre, texte: english && traduction ? traduction[1] : texte,
       lieu: english && traduction?.[2] ? traduction[2] : lieu,
       candidat: these ? titre.slice('Soutenance de '.length) : '',
-      type: these ? 'Soutenance' : 'Agenda', url: new URL(these ? 'theses.html' : 'actualites.html', document.baseURI).href,
-      lien: english ? (these ? 'View doctoral research (FR)' : 'News and events (FR)') : (these ? 'Voir les thèses' : 'Voir les actualités')};
+      type: these ? 'Soutenance' : 'Agenda', url: new URL(english ? 'seminars.html#session-' + date.slice(0, 16).replace(':', '') :
+        (these ? 'theses.html' : 'actualites.html'), document.baseURI).href,
+      lien: english ? 'View programme' : (these ? 'Voir les thèses' : 'Voir les actualités')};
   }
 
   function felicitationsRecentes(theses, evenements, jour, maintenant, english) {
@@ -49,12 +50,12 @@
       resultat.push({id: seance?.id || 'these|' + these.id, jour: date, type: 'Félicitations',
         titre: english ? 'Congratulations to ' + nom + ' on their PhD defence!' : 'Félicitations à ' + nom + ' pour sa soutenance !',
         texte: english ? (seance?.texte || '') : these.titre,
-        url: 'https://umrs1144.fr/theses.html', lien: english ? 'View doctoral research (FR)' : 'Voir les thèses'});
+        url: english ? 'https://umrs1144.fr/seminars.html#programme' : 'https://umrs1144.fr/theses.html', lien: english ? 'View programme' : 'Voir les thèses'});
     }
     return resultat.sort((a, b) => b.jour.localeCompare(a.jour));
   }
 
-  function preparer(actualites, evenements, publications, maintenant, mois, theses = [], english = false) {
+  function preparer(actualites, evenements, publications, maintenant, mois, theses = [], english = false, limit) {
     const jour = formatJour.format(maintenant);
     const heure = formatHeure.format(maintenant);
     const unique = items => [...new Map(items.map(a => [a.id, a])).values()];
@@ -84,7 +85,7 @@
     const calendrier = unique([...actualites.filter(a => a.une), ...ponctuels, ...seances, ...nouvelles, ...recentes, ...complement]).sort(parDate);
     // Rafraîchit les dates locales même si le visiteur laisse la page ouverte.
     const revision = Math.min(maintenant - maintenant % 60000 + 60000, ...prochains.filter(a => a.horaire).map(a => a.horaire));
-    return {jour, revision, fil: unique([...sujets, ...complement.filter(duMois)]), calendrier, prochain: prochains[0]};
+    return {jour, revision, fil: unique([...sujets, ...complement.filter(duMois)]).slice(0, limit), calendrier, prochain: prochains[0]};
   }
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -124,12 +125,12 @@
       const supplement = document.querySelector('#fil-publications');
       const publications = !unite && supplement ? articles(supplement.content, 'article', 'Publication') : [];
       const panneau = modele.content.firstElementChild.cloneNode(true);
-      if (!unite) {
+      if (!unite || this.dataset.limit) {
         const prochain = document.createElement('button');
         prochain.type = 'button';
         prochain.dataset.actu = 'prochain';
         prochain.className = 'actu-toutes';
-        prochain.textContent = 'Prochain événement';
+        prochain.textContent = english ? 'Next event' : 'Prochain événement';
         prochain.hidden = true;
         panneau.querySelector('.actu-calendrier').append(prochain);
       }
@@ -139,15 +140,17 @@
       panneau.dataset.vide = english ? 'No recent updates' : 'Aucune actualité publiée pour le moment';
       if (agenda) {
         panneau.dataset.suivreMois = '';
-        panneau.dataset.vide = 'Aucun événement à venir pour le moment';
-        panneau.querySelector('.actu-entete h2').lastChild.textContent = 'Agenda scientifique';
-        panneau.querySelector('[data-actu="toutes"]').textContent = 'Événements à venir';
-        panneau.querySelector('.actu-commandes').setAttribute('aria-label', 'Défilement des événements');
-        panneau.querySelector('[data-actu="precedent"]').setAttribute('aria-label', 'Événement précédent');
-        panneau.querySelector('[data-actu="suivant"]').setAttribute('aria-label', 'Événement suivant');
+        panneau.dataset.vide = english ? 'No upcoming events' : 'Aucun événement à venir pour le moment';
+        panneau.querySelector('.actu-entete h2').lastChild.textContent = english ? 'Scientific calendar' : 'Agenda scientifique';
+        panneau.querySelector('[data-actu="toutes"]').textContent = english ? 'Upcoming events' : 'Événements à venir';
+        panneau.querySelector('.actu-commandes').setAttribute('aria-label', english ? 'Event carousel' : 'Défilement des événements');
+        panneau.querySelector('[data-actu="precedent"]').setAttribute('aria-label', english ? 'Previous event' : 'Événement précédent');
+        panneau.querySelector('[data-actu="suivant"]').setAttribute('aria-label', english ? 'Next event' : 'Événement suivant');
       }
       this.prepend(panneau);
-      this.arreter = window.UMRSFilActualites.installer(panneau, (instant, mois) => preparer(actualites, evenements, publications, instant, mois, theses, english), english);
+      const limite = Number(this.dataset.limit) || undefined;
+      this.arreter = window.UMRSFilActualites.installer(panneau, (instant, mois) =>
+        preparer(actualites, evenements, publications, instant, mois, theses, english, limite), english);
       this.classList.add('fil-pret');
     }
     disconnectedCallback() {

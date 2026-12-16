@@ -1,8 +1,25 @@
 {
  "equipe": 4,
  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&utm_campaign=pubmed-2&fc=20261104053230",
- "mis_a_jour": "2026-12-16T16:12Z",
+ "mis_a_jour": "2026-12-16T21:44Z",
  "articles": [
+  {
+   "pmid": "43196271",
+   "titre": "Carotid endothelial dysfunction in early Alzheimer's disease: Evidence and implications",
+   "revue": "Journal of Alzheimer's disease : JAD",
+   "date": "2026-12-16",
+   "auteurs": [
+    "Philippe Bonnin",
+    "Matthieu Piccoli",
+    "Jean-Sebastien Vidal",
+    "Tatiana Merkoulova Rainon",
+    "Samira Touahri",
+    "Nathalie Kubis"
+   ],
+   "et_al": true,
+   "doi": "10.1177/13872877261515382",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43196271/"
+  },
   {
    "pmid": "42974594",
    "titre": "Predictors of Hemorrhagic Transformation After IV Continuous Cangrelor Infusion Initiated During Mechanical Thrombectomy",
@@ -239,23 +256,6 @@
    "et_al": true,
    "doi": "10.1161/JAHA.125.046478",
    "lien": "https://pubmed.ncbi.nlm.nih.gov/41804921/"
-  },
-  {
-   "pmid": "41669883",
-   "titre": "Biomarkers of Cardioembolic Stroke in Thrombus Composition: Diagnostic Value of DNA and Fibrin Content",
-   "revue": "European journal of neurology",
-   "date": "2026-02-11",
-   "auteurs": [
-    "Jéromine Fasille",
-    "Mialitiana Solo Nomenjanahary",
-    "Dorothée Faille",
-    "Capucine Habay",
-    "Laurine Bedoucha",
-    "Maeva Kyheng"
-   ],
-   "et_al": true,
-   "doi": "10.1111/ene.70484",
-   "lien": "https://pubmed.ncbi.nlm.nih.gov/41669883/"
   }
  ]
 }

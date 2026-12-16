@@ -1,6 +1,7 @@
 // Le formulaire reste une recherche classique si le téléchargement de l’index échoue.
 (() => {
   const english = document.documentElement.lang === 'en';
+  const papers = english ? 'publications-en.html' : 'publications.html';
   const box = document.querySelector('.lookup');
   const input = box.querySelector('input');
   const results = box.querySelector('.lookup-matches');
@@ -16,7 +17,6 @@
     const a = document.createElement('a');
     a.textContent = label;
     a.href = url;
-    if (english) a.hreflang = 'fr';
     results.append(a);
   }
   function suggest() {
@@ -34,15 +34,15 @@
     const matches = (people || []).filter(x => words.every(w => fold(x.t).includes(w))).slice(0, 3);
     const query = encodeURIComponent(q);
     results.replaceChildren();
-    for (const person of matches) link(person.t, person.u);
-    link(english ? 'Search publications (FR)' : 'Chercher dans les publications', 'publications.html?q=' + query);
-    link(english ? 'Search the directory (FR)' : 'Filtrer l’annuaire', 'membres.html?q=' + query + '#explorateur');
+    for (const person of matches) link(person.t, english ? person.en : person.u);
+    link(english ? 'Search publications' : 'Chercher dans les publications', papers + '?q=' + query);
+    link(english ? 'Search the directory' : 'Filtrer l’annuaire', (english ? 'people.html?q=' : 'membres.html?q=') + query + '#explorateur');
     results.hidden = false;
     const rect = box.getBoundingClientRect();
     const viewport = window.visualViewport;
     const below = (viewport ? viewport.height + viewport.offsetTop : innerHeight) - rect.bottom;
     results.classList.toggle('above', below < results.offsetHeight && rect.top - 80 > below);
-    const suggested = english ? 'Suggested profiles in French. ' : 'Fiches proposées : ';
+    const suggested = english ? 'Suggested people. ' : 'Fiches proposées : ';
     status.textContent = matches.length ? suggested + matches.map(x => x.t).join(', ') : '';
   }
   // Le lien (ou l’identifiant) collé peut être envoyé directement au catalogue.
@@ -50,7 +50,7 @@
     const value = input.value.trim();
     if (/^(?:(?:https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/|pmid\s*:\s*)?\d{6,9}(?:\/|$)|(?:https?:\/\/(?:dx\.)?doi\.org\/|doi\s*:\s*)?10\.\d{4,9}\/)/i.test(value)) {
       event.preventDefault();
-      location.assign('publications.html?q=' + encodeURIComponent(value));
+      location.assign(papers + '?q=' + encodeURIComponent(value));
     }
   });
   input.addEventListener('input', suggest);

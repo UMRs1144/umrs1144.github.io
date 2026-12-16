@@ -254,11 +254,17 @@ collections:
       - { name: titre, label: Titre, widget: string }
       - { name: titre_en, label: Titre anglais, widget: string, required: false }
       - { name: resume_en, label: Résumé pour l’accueil anglais, widget: text, required: false }
+      - { name: corps_en, label: Article en anglais, widget: markdown, required: false, hint: "Sans ce texte, le résumé anglais est affiché." }
+      - { name: lieu_en, label: Lieu en anglais, widget: string, required: false }
+      - { name: alt_en, label: Description anglaise de l’image, widget: string, required: false }
+      - { name: image_accueil, label: Illustration spécifique pour l’accueil, widget: image, required: false }
+      - { name: credit_image, label: Crédit de la photo en accueil, widget: string, required: false }
       - { name: date, label: Date, widget: datetime, format: "YYYY-MM-DD", time_format: false }
       - name: categorie
         label: Catégorie
         widget: select
         options:
+          - "Vie de l’unité"
           - "Vie du laboratoire"
           - "Publications et médias"
           - "Appels d’offres"

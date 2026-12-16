@@ -47,6 +47,7 @@
     module.exports = { calendar };
     return;
   }
+  const english = document.documentElement.lang === 'en';
   const rows = document.querySelectorAll('[data-appel]');
   const empty = document.querySelector('[data-appels-vide]');
   const dialog = document.querySelector('.appel-agenda');
@@ -60,9 +61,9 @@
     const funding = row.querySelector('.appel-organisme').textContent;
     const source = row.querySelector('.appel-source').href;
     const stage = row.querySelector('.appel-echeance strong').textContent;
-    const date = time.textContent + ' (heure de Paris)';
+    const date = time.textContent + (english ? ' (Paris time)' : ' (heure de Paris)');
     const event = calendar({
-      id: row.id, deadline: time.dateTime, title: 'Échéance · ' + name, source,
+      id: row.id, deadline: time.dateTime, title: (english ? 'Deadline · ' : 'Échéance · ') + name, source,
       details: [funding, stage, date, '', row.querySelector('.appel-texte p:last-of-type').textContent, '', source].join('\n')
     });
     dialog.querySelector('#agenda-appel').textContent = funding + ' · ' + name;
@@ -83,32 +84,51 @@
     });
     for (const row of rows) {
       const button = template.content.firstElementChild.cloneNode(true);
-      button.setAttribute('aria-label', 'Ajouter à mon agenda — ' + row.querySelector('h2').textContent);
+      button.setAttribute('aria-label', (english ? 'Add to my calendar — ' : 'Ajouter à mon agenda — ') + row.querySelector('h2').textContent);
       button.addEventListener('click', () => openAgenda(row));
       row.querySelector('.appel-echeance').append(button);
     }
   }
 
+  const search = document.getElementById('call-search');
+  const month = document.getElementById('call-month');
+  const count = document.getElementById('call-count');
+  const fold = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const months = new Map();
+  const index = [...rows].map(row => {
+    const time = row.querySelector('time').dateTime;
+    const key = time.slice(0, 7);
+    months.set(key, row.querySelector('.appel-feuillet span').textContent + ' ' + time.slice(0, 4));
+    const text = [...row.querySelectorAll('.appel-texte h2, .appel-texte p')].map(e => e.textContent).join(' ');
+    return {row, key, deadline: Date.parse(time), text: fold(text)};
+  });
+  for (const [key, label] of months) month.add(new Option(label, key));
+  let timer;
   function refresh() {
+    clearTimeout(timer);
+    const words = fold(search.value).split(/\s+/).filter(Boolean);
     const now = Date.now();
-    let open = 0;
-    for (const row of rows) {
-      const deadline = Date.parse(row.querySelector('time').dateTime);
+    let open = 0, shown = 0;
+    for (const {row, key, deadline, text} of index) {
       const minutes = Math.ceil((deadline - now) / 60000);
-      row.hidden = minutes <= 0;
+      if (minutes > 0) open++;
+      row.hidden = minutes <= 0 || (month.value && month.value !== key) || !words.every(word => text.includes(word));
       if (row.hidden && activeRow === row) dialog.close();
       if (row.hidden) continue;
-      open++;
+      shown++;
       const days = Math.floor(minutes / 1440);
       const hours = Math.floor(minutes % 1440 / 60);
-      const remaining = days ? days + (days === 1 ? ' jour' : ' jours') + ' ' + hours + ' h'
+      const remaining = days ? days + (english ? (days === 1 ? ' day' : ' days') : (days === 1 ? ' jour' : ' jours')) + ' ' + hours + ' h'
         : hours ? hours + ' h ' + minutes % 60 + ' min' : minutes + ' min';
       const label = row.querySelector('[data-decompte]');
-      label.textContent = 'Encore ' + remaining;
+      label.textContent = english ? remaining + ' left' : 'Encore ' + remaining;
       label.hidden = false;
     }
-    empty.hidden = open > 0;
-    if (open) window.setTimeout(refresh, 60000 - Date.now() % 60000);
+    count.textContent = english ? shown + ' of ' + open + ' calls' : shown + ' sur ' + open + ' appels';
+    empty.hidden = shown > 0;
+    if (open) timer = window.setTimeout(refresh, 60000 - Date.now() % 60000);
   }
+  search.addEventListener('input', refresh);
+  month.addEventListener('change', refresh);
   refresh();
 })();

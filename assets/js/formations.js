@@ -25,11 +25,13 @@ function showContact() {
   contactLine.textContent = (english ? "Email recipient · " : "Destinataire du courriel · ") + teamSelect.selectedOptions[0].dataset.contact;
 }
 
-const stageTeam = new URLSearchParams(location.search).get("stage");
+const applicationParams = new URLSearchParams(location.search);
+const postdocTeam = applicationParams.get("postdoc");
+const stageTeam = postdocTeam || applicationParams.get("stage");
 const stageOption = Array.from(teamSelect.options).find(option => option.dataset.route === stageTeam);
 if (stageOption && stageTeam !== "unite") {
   teamSelect.selectedIndex = stageOption.index;
-  form.elements.motif.value = "Stage";
+  form.elements.motif.value = postdocTeam ? "Post-doctorat" : "Stage";
   if (section) section.open = true;
 }
 

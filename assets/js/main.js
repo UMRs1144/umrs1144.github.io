@@ -2,6 +2,12 @@
 (function () {
   // Signale que JavaScript est actif (les filtres et la recherche ne s'affichent qu'alors)
   document.documentElement.classList.add("js");
+  var english = document.documentElement.lang === "en";
+  // Les deux langues partagent les mêmes paramètres de recherche et de filtrage.
+  var language = document.querySelector(".utility-links .lang");
+  if (language && /\/(?:publications(?:-en)?|people|membres|search|recherche|join|rejoindre)(?:\.html)?$/.test(location.pathname)) {
+    language.addEventListener("click", function () { language.search = location.search; });
+  }
   // Light is the default. Keep the visible theme and the toggle state in sync.
   var themeButton = document.querySelector(".theme-toggle");
   if (themeButton) {
@@ -195,7 +201,6 @@
   // ---------------------------------------------------------------------------
   document.querySelectorAll(".pubfeed").forEach(function (box) {
     if (!window.fetch) { return; }
-    var english = document.documentElement.lang === "en";
     var which = box.getAttribute("data-equipe");
     var limit = parseInt(box.getAttribute("data-limit"), 10) || 5;
     var teams = which === "toutes" ? [1, 2, 3, 4, 5] : [parseInt(which, 10)];
@@ -266,7 +271,16 @@
       dir.querySelectorAll("section").forEach(function (group) {
         group.hidden = !group.querySelector(".member:not(.is-hidden)");
       });
-      if (count) { count.textContent = shown + " membre" + (shown > 1 ? "s" : "") + " affiché" + (shown > 1 ? "s" : "") + " sur " + members.length + "."; }
+      if (count && english) {
+        var params = new URLSearchParams();
+        if (state.q) { params.set("q", state.q); }
+        if (state.eq) { params.set("equipe", state.eq); }
+        if (state.tag) { params.set("statut", state.tag); }
+        var anchor = document.getElementById(location.hash.slice(1));
+        var keepAnchor = anchor && !anchor.classList.contains("is-hidden");
+        history.replaceState(null, "", location.pathname + (params.size ? "?" + params : "") + (keepAnchor ? location.hash : ""));
+        count.textContent = shown + " of " + members.length + " people" + (shown ? "" : ". Try another name or clear the filters.");
+      } else if (count) { count.textContent = shown + " membre" + (shown > 1 ? "s" : "") + " affiché" + (shown > 1 ? "s" : "") + " sur " + members.length + "."; }
     };
     chips.forEach(function (c) {
       c.addEventListener("click", function () {
@@ -275,9 +289,19 @@
         applyMembers();
       });
     });
+    var directoryParams = new URLSearchParams(location.search);
+    if (english) {
+      state.q = txt.value = directoryParams.get("q") || "";
+      if (Array.from(chips).some(function (c) { return c.dataset.filtre === directoryParams.get("statut"); })) {
+        state.tag = directoryParams.get("statut");
+        chips.forEach(function (chip) { chip.setAttribute("aria-pressed", String(chip.dataset.filtre === state.tag)); });
+      }
+    }
     if (sel) {
-      var pre = new URLSearchParams(location.search).get("equipe");
-      if (pre) { sel.value = pre; state.eq = pre; }
+      var pre = directoryParams.get("equipe") || directoryParams.get("eq");
+      if (pre && Array.from(sel.options).some(function (option) { return option.value === pre; })) {
+        state.eq = sel.value = pre;
+      }
       sel.addEventListener("change", function () { state.eq = sel.value; applyMembers(); });
     }
     if (txt) { txt.addEventListener("input", function () { state.q = txt.value; applyMembers(); }); }
@@ -289,20 +313,21 @@
   // ---------------------------------------------------------------------------
   var newsChips = document.querySelectorAll(".news-filters .chip");
   if (newsChips.length) {
-    var articles = document.querySelectorAll("article.news");
+    var articles = document.querySelectorAll("article.news:not(.funding-notes article)");
     var agenda = document.getElementById("agenda-actualites");
     var newsCount = document.getElementById("news-count");
     var unitChip = document.querySelector('.news-filters [data-cat="Vie de l’unité"]');
     var allChip = document.querySelector('.news-filters [data-cat=""]');
     var fundingLink = document.querySelector(".appel-entree");
-    if (unitChip) { unitChip.parentElement.prepend(unitChip); }
+    var fundingNotes = document.getElementById("dossiers-financements");
 
     function showNews(c) {
       newsChips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
       var cat = c.getAttribute("data-cat"), eq = c.getAttribute("data-eq"), shown = 0;
       var eventsOnly = c.hasAttribute("data-events");
       if (agenda) { agenda.hidden = c !== unitChip && Boolean(cat || eq); }
-      if (fundingLink) { fundingLink.hidden = c !== allChip && cat !== "Appels d’offres"; }
+      if (fundingLink) { fundingLink.hidden = c !== allChip; }
+      if (fundingNotes) { fundingNotes.hidden = c !== allChip; }
       articles.forEach(function (a) {
         var ok = eventsOnly ? a.hasAttribute("data-event") : eq ? a.getAttribute("data-equipe") === eq : (!cat || a.getAttribute("data-categorie") === cat);
         a.classList.toggle("is-hidden", !ok);
@@ -318,8 +343,11 @@
       var chip = story && Array.from(newsChips).find(function (c) {
         return c.dataset.cat === story.dataset.categorie;
       });
-      showNews(chip || unitChip || allChip);
-      if (story) { story.scrollIntoView({block: "start", behavior: "instant"}); }
+      showNews(chip || allChip);
+      if (fundingNotes && fundingNotes.contains(target)) {
+        fundingNotes.open = true;
+        target.scrollIntoView({block: "start", behavior: "instant"});
+      } else if (story) { story.scrollIntoView({block: "start", behavior: "instant"}); }
     }
     newsChips.forEach(function (c) {
       c.addEventListener("click", function () { showNews(c); });
@@ -336,6 +364,8 @@
     var searchParams = new URLSearchParams(location.search);
     var q = searchParams.get("q") || "";
     var scope = document.getElementById("search-scope");
+    var paperSearch = document.getElementById("paper-search");
+    if (paperSearch) { paperSearch.href += "?q=" + encodeURIComponent(q); }
     if (scope && ["membres", "pages"].indexOf(searchParams.get("dans")) !== -1) {
       scope.value = searchParams.get("dans");
     }
@@ -348,6 +378,8 @@
         var found = [];
         index.forEach(function (e) {
           var member = e.u.indexOf("membres/") === 0;
+          if (!member && e.lang && e.lang !== document.documentElement.lang) { return; }
+          if (member && english) { e = {u: e.en, t: e.t, h: ["People"], x: e.role}; }
           if (scope && ((scope.value === "membres" && !member) || (scope.value === "pages" && member))) { return; }
           var t = plain(e.t), h = plain(e.h.join(" ")), x = plain(e.x), score = 0;
           var all = terms.every(function (term) {
@@ -362,7 +394,9 @@
           if (all) { found.push({ e: e, score: score }); }
         });
         found.sort(function (a, b) { return b.score - a.score; });
-        if (info) { info.textContent = found.length + " résultat" + (found.length > 1 ? "s" : "") + " pour « " + q + " »."; }
+        if (info && english) {
+          info.textContent = found.length + (found.length === 1 ? " result" : " results") + " for “" + q + "”.";
+        } else if (info) { info.textContent = found.length + " résultat" + (found.length > 1 ? "s" : "") + " pour « " + q + " »."; }
         found.slice(0, 40).forEach(function (r) {
           var li = el("li"), a = el("a", "", r.e.t);
           a.href = r.e.u;
@@ -392,7 +426,7 @@
           results.appendChild(li);
         });
       }).catch(function () {
-        if (info) { info.textContent = "La recherche est momentanément indisponible."; }
+        if (info) { info.textContent = english ? "Search is temporarily unavailable." : "La recherche est momentanément indisponible."; }
       });
     }
   }

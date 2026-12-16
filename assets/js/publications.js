@@ -17,6 +17,9 @@
   // ---------------------------------------------------------------------------
   // PARAMETERS
   // ---------------------------------------------------------------------------
+  var english = document.documentElement.lang === "en";
+  function tr(fr, en) { return english ? en : fr; }
+  var teamLabel = tr("Équipe", "Team") + " ";
   var CONFIG = {
     perPageDefault: 20,
     perPageChoices: [10, 20, 50, 100],
@@ -24,10 +27,11 @@
     authorsShown: 10,          // authors written before the last one (members are always written)
     searchDelay: 180,          // ms of quiet typing before the list is filtered
     teams: [1, 2, 3, 4, 5],
-    types: [["", "Tous les types"], ["article", "Articles originaux"], ["synthese", "Revues et méta-analyses"],
-            ["autre", "Éditoriaux, lettres, autres"]],
-    typeTags: { synthese: "Revue ou méta-analyse", autre: "Éditorial, lettre ou autre" },
-    months: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+    types: [["", tr("Tous les types", "All types")], ["article", tr("Articles originaux", "Original articles")], ["synthese", tr("Revues et méta-analyses", "Reviews and meta-analyses")],
+            ["autre", tr("Éditoriaux, lettres, autres", "Editorials, letters and other works")]],
+    typeTags: { synthese: tr("Revue ou méta-analyse", "Review or meta-analysis"), autre: tr("Éditorial, lettre ou autre", "Editorial, letter or other work") },
+    months: english ? ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] :
+            ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
   };
 
   var root = document.getElementById("explorateur");
@@ -78,7 +82,7 @@
     return iso && iso.length >= 10 ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : iso || "";
   }
 
-  function plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
 
   function memberName(id, catalogue = data) {
     var m = catalogue.membres && catalogue.membres[id];
@@ -217,16 +221,16 @@
   function buildTeams() {
     var all = button("pubx-team pubx-team--all");
     all.dataset.team = "0";
-    all.innerHTML = '<span class="pubx-team-name">Toutes les équipes</span><span class="pubx-team-n"></span>';
+    all.innerHTML = '<span class="pubx-team-name">' + tr("Toutes les équipes", "All teams") + '</span><span class="pubx-team-n"></span>';
     teamBox.appendChild(all);
     CONFIG.teams.forEach(function (n) {
       var b = button("pubx-team t" + n);
       b.dataset.team = String(n);
       b.innerHTML = '<span class="pubx-team-swatch" aria-hidden="true">' + n + '</span>' +
-        '<span class="pubx-team-text"><span class="pubx-team-name">Équipe ' + n + '</span><span class="pubx-team-sub"></span></span>' +
+        '<span class="pubx-team-text"><span class="pubx-team-name">' + teamLabel + n + '</span><span class="pubx-team-sub"></span></span>' +
         '<span class="pubx-team-n"></span><span class="pubx-team-share" aria-hidden="true"><span></span></span>';
       b.querySelector(".pubx-team-sub").textContent = teamNames[n] || "";
-      if (teamNames[n]) { b.title = "Équipe " + n + " : " + teamNames[n]; }
+      if (teamNames[n]) { b.title = teamLabel + n + " · " + teamNames[n]; }
       teamBox.appendChild(b);
     });
     teamBox.addEventListener("click", function (e) {
@@ -294,7 +298,7 @@
       });
       return b;
     }
-    controls.append(browse(-1, "Consulter l’année précédente"), readout, browse(1, "Consulter l’année suivante"));
+    controls.append(browse(-1, tr("Consulter l’année précédente", "Previous year")), readout, browse(1, tr("Consulter l’année suivante", "Next year")));
     ticks.setAttribute("aria-hidden", "true");
     hist.append(controls, plot, ticks);
     // Keep an empty column for years absent from the source, so time is linear.
@@ -306,7 +310,7 @@
       plot.appendChild(line);
       scale.push(line);
     });
-    var first = el("option", "", "début"), last = el("option", "", "aujourd'hui");
+    var first = el("option", "", tr("début", "earliest")), last = el("option", "", tr("aujourd'hui", "latest"));
     first.value = last.value = "";
     fromSel.appendChild(first);
     toSel.appendChild(last);
@@ -383,7 +387,7 @@
       return fold(x.m.nom).localeCompare(fold(y.m.nom), "fr") || fold(x.m.prenom).localeCompare(fold(y.m.prenom), "fr");
     });
     members.forEach(function (x) {
-      var o = el("option", "", x.m.nom + " " + x.m.prenom + " (équipe " + x.m.equipe + ")");
+      var o = el("option", "", x.m.nom + " " + x.m.prenom + tr(" (équipe ", " (Team ") + x.m.equipe + ")");
       o.value = x.id;
       memberSel.appendChild(o);
     });
@@ -493,7 +497,7 @@
       if (k > 0) { line.appendChild(document.createTextNode(x[2] > prev + 1 ? ", …, " : ", ")); }
       if (x[1]) {
         var link = el("a", "pubx-member");
-        link.href = "membres/" + x[1] + ".html";
+        link.href = english ? "people.html#m-" + x[1] : "membres/" + x[1] + ".html";
         highlighted(link, x[0], words);
         line.appendChild(link);
       } else {
@@ -529,12 +533,12 @@
     var journal = el("cite", "pubx-journal");
     highlighted(journal, a.revue || a.revue_abr, words);
     meta.appendChild(journal);
-    var details = [a.volume && "vol. " + a.volume, a.numero && "n° " + a.numero,
+    var details = [a.volume && "vol. " + a.volume, a.numero && tr("n° ", "no. ") + a.numero,
       a.numero_article ? "art. " + a.numero_article : a.pages && "p. " + a.pages].filter(Boolean);
     if (details.length) { meta.appendChild(el("span", "", details.join(", "))); }
-    a.equipes.forEach(function (n) { meta.appendChild(el("span", "pubx-tag t" + n, "Équipe " + n)); });
+    a.equipes.forEach(function (n) { meta.appendChild(el("span", "pubx-tag t" + n, teamLabel + n)); });
     if (CONFIG.typeTags[a.type]) { meta.appendChild(el("span", "pubx-tag pubx-tag--type", CONFIG.typeTags[a.type])); }
-    if (a.retire) { meta.appendChild(el("span", "pubx-tag pubx-tag--warn", "Article rétracté")); }
+    if (a.retire) { meta.appendChild(el("span", "pubx-tag pubx-tag--warn", tr("Article rétracté", "Retracted article"))); }
     var links = el("span", "pubx-links");
     if (a.pmid) {
       var pm = el("a", "", "PubMed");
@@ -549,16 +553,16 @@
       links.appendChild(doi);
     }
     if (navigator.clipboard && navigator.clipboard.writeText && /^https?:/.test(title.href)) {
-      var copy = button("pubx-copy", "Copier le lien");
+      var copy = button("pubx-copy", tr("Copier le lien", "Copy link"));
       copy.setAttribute("aria-live", "polite");
       copy.addEventListener("click", async function () {
         try {
           await navigator.clipboard.writeText(title.href);
-          copy.textContent = "Lien copié";
+          copy.textContent = tr("Lien copié", "Link copied");
         } catch (_) {
-          copy.textContent = "Copie impossible";
+          copy.textContent = tr("Copie impossible", "Could not copy link");
         }
-        setTimeout(function () { copy.textContent = "Copier le lien"; }, 2500);
+        setTimeout(function () { copy.textContent = tr("Copier le lien", "Copy link"); }, 2500);
       });
       links.appendChild(copy);
     }
@@ -582,7 +586,7 @@
     pager.hidden = pages <= 1;
     if (pages <= 1) { return; }
     var p = state.page, around = CONFIG.pagesAround;
-    pager.appendChild(pageButton("‹ Précédente", p - 1, { disabled: p === 1, cls: "pubx-page--step", aria: "Page précédente" }));
+    pager.appendChild(pageButton(tr("‹ Précédente", "‹ Previous"), p - 1, { disabled: p === 1, cls: "pubx-page--step", aria: tr("Page précédente", "Previous page") }));
     var nums = el("span", "pubx-page-nums");
     var shown = [1, pages];
     for (var i = p - around; i <= p + around; i++) { if (i > 1 && i < pages) { shown.push(i); } }
@@ -591,11 +595,11 @@
     shown = shown.filter(function (v, k) { return shown.indexOf(v) === k; }).sort(function (x, y) { return x - y; });
     shown.forEach(function (n, k) {
       if (k > 0 && n > shown[k - 1] + 1) { nums.appendChild(el("span", "pubx-gap", "…")); }
-      nums.appendChild(pageButton(String(n), n, { current: n === p, aria: "Page " + n + (n === p ? ", page actuelle" : "") }));
+      nums.appendChild(pageButton(String(n), n, { current: n === p, aria: "Page " + n + (n === p ? tr(", page actuelle", ", current page") : "") }));
     });
     pager.appendChild(nums);
     pager.appendChild(el("span", "pubx-page-of", p + " / " + pages));
-    pager.appendChild(pageButton("Suivante ›", p + 1, { disabled: p === pages, cls: "pubx-page--step", aria: "Page suivante" }));
+    pager.appendChild(pageButton(tr("Suivante ›", "Next ›"), p + 1, { disabled: p === pages, cls: "pubx-page--step", aria: tr("Page suivante", "Next page") }));
   }
 
   /** Counts on the ribbon: what each choice would give with the other filters unchanged. */
@@ -616,7 +620,7 @@
       b.querySelector(".pubx-team-n").textContent = count;
       if (n) { b.style.setProperty("--share", (count / maxTeam).toFixed(3)); }
       b.setAttribute("aria-pressed", String(n === 0 ? state.eq.length === 0 : state.eq.indexOf(n) >= 0));
-      b.setAttribute("aria-label", (n ? "Équipe " + n : "Toutes les équipes") + " : " + plural(count, "publication", "publications"));
+      b.setAttribute("aria-label", (n ? teamLabel + n : tr("Toutes les équipes", "All teams")) + " · " + plural(count, "publication", "publications"));
     });
     var maxYear = 0, peak = null;
     years.forEach(function (y) { maxYear = Math.max(maxYear, perYear[y] || 0); });
@@ -644,14 +648,14 @@
   /** The pills above the list: one per active filter, each removes its filter. */
   function renderActive() {
     var pills = [];
-    if (state.q) { pills.push(["q", "« " + state.q + " »"]); }
-    state.eq.slice().sort().forEach(function (n) { pills.push(["eq" + n, "Équipe " + n]); });
+    if (state.q) { pills.push(["q", tr("« ", "“") + state.q + tr(" »", "”")]); }
+    state.eq.slice().sort().forEach(function (n) { pills.push(["eq" + n, teamLabel + n]); });
     if (state.de || state.a) {
-      pills.push(["annees", state.de === state.a ? state.de : (state.de || years[0]) + " à " + (state.a || years[years.length - 1])]);
+      pills.push(["annees", state.de === state.a ? state.de : (state.de || years[0]) + tr(" à ", " to ") + (state.a || years[years.length - 1])]);
     }
     if (state.type) { pills.push(["type", CONFIG.types.filter(function (t) { return t[0] === state.type; })[0][1]]); }
     if (state.membre) { pills.push(["membre", memberName(state.membre)]); }
-    if (state.unite) { pills.push(["unite", "Affiliation UMR-S 1144"]); }
+    if (state.unite) { pills.push(["unite", tr("Affiliation UMR-S 1144", "UMR-S 1144 affiliation")]); }
     active.textContent = "";
     active.hidden = !pills.length;
     pills.forEach(function (p) {
@@ -659,13 +663,13 @@
       b.dataset.clear = p[0];
       b.appendChild(el("span", "", p[1]));
       b.appendChild(el("span", "pubx-pill-x", "×"));
-      b.setAttribute("aria-label", "Retirer le filtre " + p[1]);
+      b.setAttribute("aria-label", tr("Retirer le filtre ", "Remove filter ") + p[1]);
       if (/^eq\d$/.test(p[0])) { b.classList.add("t" + p[0].slice(2)); }
       li.appendChild(b);
       active.appendChild(li);
     });
     if (pills.length > 1) {
-      var li = el("li"), all = button("pubx-pill pubx-pill--all", "Tout effacer");
+      var li = el("li"), all = button("pubx-pill pubx-pill--all", tr("Tout effacer", "Clear all"));
       all.addEventListener("click", function () { state = defaults(); changed(); });
       li.appendChild(all);
       active.appendChild(li);
@@ -694,8 +698,8 @@
     list.setAttribute("start", String(start + 1));
     if (!current.length) {
       var none = el("li", "pubx-empty");
-      none.appendChild(el("strong", "", "Aucune publication ne correspond à ces critères."));
-      var reset = button("pubx-linkbtn", "Réinitialiser les filtres");
+      none.appendChild(el("strong", "", tr("Aucune publication ne correspond à ces critères.", "No publications match these filters.")));
+      var reset = button("pubx-linkbtn", tr("Réinitialiser les filtres", "Reset filters"));
       reset.addEventListener("click", function () { state = defaults(); changed(); });
       none.appendChild(reset);
       list.appendChild(none);
@@ -704,10 +708,10 @@
 
     status.textContent = "";
     status.appendChild(el("strong", "pubx-status-n", String(current.length)));
-    status.appendChild(document.createTextNode(" " + (current.length > 1 ? "publications" : "publication")));
-    if (current.length !== scope.length) { status.appendChild(el("span", "pubx-status-of", " sur " + scope.length)); }
+    status.appendChild(document.createTextNode(" " + (current.length !== 1 ? "publications" : "publication")));
+    if (current.length !== scope.length) { status.appendChild(el("span", "pubx-status-of", tr(" sur ", " of ") + scope.length)); }
     if (current.length > state.n) {
-      status.appendChild(el("span", "pubx-status-page", (start + 1) + "–" + Math.min(start + state.n, current.length) + " · page " + state.page + " sur " + pages));
+      status.appendChild(el("span", "pubx-status-page", (start + 1) + "–" + Math.min(start + state.n, current.length) + " · page " + state.page + tr(" sur ", " of ") + pages));
     }
     writeAddress(push);
   }
@@ -717,10 +721,12 @@
   // ---------------------------------------------------------------------------
   function exportCSV() {
     var cell = function (v) { v = String(v == null ? "" : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    var rows = [["PMID", "DOI", "Date", "Titre", "Revue", "Auteurs (extrait)", "Nombre d'auteurs", "Équipes", "Type", "Affiliation UMR-S 1144"]];
+    var rows = english ? [["PMID", "DOI", "Date", "Title", "Journal", "Authors (excerpt)", "Author count", "Teams", "Type", "UMR-S 1144 affiliation"]] :
+      [["PMID", "DOI", "Date", "Titre", "Revue", "Auteurs (extrait)", "Nombre d'auteurs", "Équipes", "Type", "Affiliation UMR-S 1144"]];
     current.forEach(function (a) {
       rows.push([a.pmid, a.doi, a.date, a.titre, a.revue, a.auteurs.map(function (x) { return x[0]; }).join(", "), a.n_auteurs,
-                 a.equipes.join(", "), a.type, a.unite === null ? "" : a.unite ? "oui" : "non"]);
+                 a.equipes.join(", "), english ? (CONFIG.typeTags[a.type] || a.type) : a.type,
+                 a.unite === null ? "" : a.unite ? tr("oui", "yes") : tr("non", "no")]);
     });
     var blob = new Blob(["﻿" + rows.map(function (r) { return r.map(cell).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
     var link = el("a");
@@ -774,17 +780,20 @@
     top.hidden = false;
     rail.hidden = false;
     perPage.hidden = false;
-    root.classList.add("is-ready");
+
     var updated = el("p", "pubfeed-updated pubx-updated",
-      (data.partiel ? "Source : flux PubMed récents des équipes" : "Sources : PubMed, ORCID, Europe PMC, Crossref et HAL") + ", mis à jour le " + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
+      (data.partiel ? tr("Source : flux PubMed récents des équipes", "Recent PubMed feeds") :
+        tr("Sources : PubMed, ORCID, Europe PMC, Crossref et HAL", "PubMed, ORCID, Europe PMC, Crossref and HAL")) +
+        tr(", mis à jour le ", ", updated ") + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
     root.querySelector(".pubx-main").insertBefore(updated, root.querySelector(".pubx-method"));
     render(false);
+    root.classList.add("is-ready");
     followRail();
     if (/^#equipe-[1-5]$/.test(startHash)) {     // a team page link: show its list, not the archives below
       root.scrollIntoView({ block: "start" });
     }
     window.addEventListener("popstate", function () { state = readAddress(); syncControls(); render(false); });
   }).catch(function () {
-    status.textContent = "Les publications n'ont pas pu être chargées. Les flux et archives de chaque équipe restent disponibles ci-dessous.";
+    status.textContent = tr("Les publications n'ont pas pu être chargées. Les flux et archives de chaque équipe restent disponibles ci-dessous.", "The catalogue is unavailable. Recent publications are listed below.");
   });
 })();
