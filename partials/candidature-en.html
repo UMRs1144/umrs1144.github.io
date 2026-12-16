@@ -1,7 +1,7 @@
 <p id="dossier-instructions">Attach your CV and cover letter as PDFs. You can then open the draft in your email app, review it and send it.</p>
       <form id="dossier" data-relay="https://umrs1144-candidatures.nnjiva.workers.dev/" hidden>
         <div class="dossier-fields">
-          <label>Full name<input name="identite" required autocomplete="name" maxlength="100"></label>
+          <label>Full name<input type="text" name="identite" required autocomplete="name" maxlength="100"></label>
           <label>Reply email address<input name="courriel" type="email" required autocomplete="email" maxlength="180"></label>
           <label>What are you applying for?<select name="motif" required>
             <option value="">Select a reason</option><option value="Stage">Internship</option><option value="Doctorat">PhD</option><option value="Post-doctorat">Postdoctoral position</option><option value="Emploi">Employment</option><option value="Autre projet">Other project</option>
@@ -22,7 +22,7 @@
         <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Send my application"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg><span>Prepare email draft</span></button>
         <p id="dossier-status" role="status"></p>
         <div id="dossier-result" hidden>
-          <p>Open the <a id="dossier-download" download="candidature-umrs1144.eml">email draft with both attachments (.eml)</a> in your email application, review it and send it.</p>
+          <p>Open the <a id="dossier-download" href="#" download="candidature-umrs1144.eml">email draft with both attachments (.eml)</a> in your email application, review it and send it.</p>
           <p>Using webmail? <a id="dossier-mail">Open the prefilled message</a> and attach both PDFs before sending.</p>
         </div>
       </form>

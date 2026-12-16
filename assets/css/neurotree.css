@@ -45,7 +45,7 @@
   padding-bottom: .7rem; border-bottom: 1px solid var(--nt-rule); }
 .nt-panel h3 { margin: 0; font: 600 1.14rem/1.3 var(--serif); color: var(--ink-soft); }
 .nt-caption span { margin-left: auto; font-size: .68rem; }
-.nt-panel ul[role="list"] { list-style: none; padding: 0; margin: 0; }
+.nt-panel ul { list-style: none; padding: 0; margin: 0; }
 .nt-panel .nt-lineage li { position: relative; margin: 0; padding: 0; }
 .nt-index > .nt-lineage { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
   gap: 1.3rem 2rem; padding-top: 1rem; }

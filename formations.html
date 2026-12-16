@@ -18,9 +18,12 @@
 <meta name="twitter:image:alt" content="UMR-S 1144">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://umrs1144.github.io/formations.html">
+<link rel="preload" href="assets/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=a82a12f7bc">
+<link rel="stylesheet" href="assets/css/style.css?v=561b137c88">
 <link rel="stylesheet" href="assets/css/formations.css?v=37852bf826">
 <script src="assets/js/formations.js?v=9d38694304" defer></script>
 </head>
@@ -338,7 +341,7 @@
 <p id="dossier-instructions" hidden>Joignez votre CV et votre lettre en PDF. Vous pourrez vérifier le brouillon dans votre messagerie avant de l’envoyer.</p>
 <form id="dossier" aria-labelledby="titre-candidature" aria-describedby="dossier-instructions" data-relay="https://umrs1144-candidatures.nnjiva.workers.dev/" hidden>
   <div class="dossier-fields">
-    <label>Prénom et nom<input name="identite" required autocomplete="name" maxlength="100"></label>
+    <label>Prénom et nom<input type="text" name="identite" required autocomplete="name" maxlength="100"></label>
     <label>Adresse électronique<input name="courriel" type="email" required autocomplete="email" maxlength="180"></label>
     <label>Votre démarche<select name="motif" required>
       <option value="">Choisir un motif</option><option>Stage</option><option>Doctorat</option><option>Post-doctorat</option><option>Emploi</option><option>Autre projet</option>
@@ -359,7 +362,7 @@
   <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Envoyer ma candidature"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span>Préparer le brouillon</span></button>
   <p id="dossier-status" role="status"></p>
   <div id="dossier-result" hidden>
-    <p>Ouvrez le <a id="dossier-download" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>
+    <p>Ouvrez le <a id="dossier-download" href="#" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>
     <p>Vous utilisez une messagerie en ligne ? <a id="dossier-mail">Ouvrez le message prérempli</a> et ajoutez les deux PDF avant l’envoi.</p>
   </div>
 </form>

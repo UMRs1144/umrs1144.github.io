@@ -899,16 +899,21 @@ function Explorer(ctx) {
     name.appendChild(a);
     identity.append(name, role);
     header.appendChild(identity);
+    const monogramme = () => {
+      const badge = el("span", "mbx-portrait initials t" + (m.equipe || "0"), m.initiales);
+      badge.setAttribute("aria-hidden", "true");
+      return badge;
+    };
     if (m.vignette) {
       const portrait = el("img", "mbx-portrait");
       portrait.alt = "";
       portrait.width = portrait.height = 56;
       portrait.loading = "lazy";
       portrait.decoding = "async";
-      portrait.addEventListener("error", () => portrait.remove(), { once: true });
+      portrait.addEventListener("error", () => portrait.replaceWith(monogramme()), { once: true });
       portrait.src = m.vignette;
       header.appendChild(portrait);
-    }
+    } else { header.appendChild(monogramme()); }
     body.appendChild(header);
 
     const where = el("p", "mbx-where");

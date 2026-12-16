@@ -76,6 +76,8 @@ La commande `python3 scripts/build_site.py` produit le HTML de l’annuaire, des
 
 **Import de l’annuaire.** Pour fusionner une liste Excel avec les fiches existantes, utilisez `python3 scripts/import_membres.py "liste.xlsx"` avec le module `openpyxl`. Le script conserve les fonctions déjà saisies dans l’administration.
 
+Consultez la [charte graphique](https://umrs1144.fr/charte.html) en clair et en sombre. Les en-têtes de page utilisent trois variantes. La variante claire couvre les pages générales, la sombre les dons et la variante équipe associe la couleur du groupe à sa photographie. Le grand visuel de l’accueil est réservé aux deux pages d’accueil.
+
 **Images et identité visuelle.** Les [sources graphiques](assets/brand/sources/) regroupent les dessins et les signatures institutionnelles. Les couleurs et les polices sont définies dans la [feuille de style](assets/css/style.css). À chaque publication, [le traitement des portraits](scripts/portraits/preparer.js) produit une photo carrée et une miniature WebP de 640 et 160 pixels au maximum. Le cadrage choisi dans « Mon équipe » est respecté. Pour les photos ajoutées depuis l’administration, un visage unique détecté sert de repère. En cas de doute, la photo reste entière.
 
 Pour reproduire ce traitement localement, exécutez `npm ci --prefix scripts/portraits --ignore-scripts` puis `node scripts/portraits/preparer.js` avant la génération Python. Les fichiers sources restent inchangés. Sans ces deux étapes, le site utilise les images disponibles.

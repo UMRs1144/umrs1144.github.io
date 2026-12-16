@@ -1,3 +1,15 @@
+/* Display type across the public site. Local Latin subsets, SIL OFL. */
+@font-face {
+  font-family: Newsreader;
+  src: url("../fonts/newsreader-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  src: url("../fonts/newsreader-italic.woff2") format("woff2");
+  font-display: swap;
+}
 /* UMR-S 1144 : feuille de style principale */
 :root {
   /* Couleurs : bordeaux de l'Université Paris Cité (#8a1538, relevé sur u-paris.fr) et tons dérivés */
@@ -28,7 +40,11 @@
   --wide: 112rem;
   --gutter: clamp(1.25rem, 14vw - 9rem, 8rem);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --display: var(--serif);
+  --heading-track: -.043em;
+  --cover-space: clamp(1.75rem, 3.8vw, 3.65rem);
+  --cover-size: clamp(2.15rem, 4vw, 4.1rem);
+  --serif: Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 }
 
 * { box-sizing: border-box; }
@@ -50,7 +66,7 @@ h1, h2, h3, h4 { line-height: 1.25; color: var(--navy); margin: 0 0 .6em; }
 h1 { font-size: clamp(2rem, 4vw, 2.9rem); letter-spacing: -.02em; }
 h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); letter-spacing: -.01em; margin-top: 1.8em; }
 h3 { font-size: 1.2rem; margin-top: 1.4em; }
-h1, h2 { font-family: var(--serif); font-weight: 600; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: var(--heading-track); }
 ::selection { background: var(--brand-rose); color: var(--brand-night); }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* anneau de focus clair sur les fonds sombres, bordeaux de nouveau sur le bandeau crème des tutelles */
@@ -83,7 +99,7 @@ p { margin: 0 0 1em; }
 .brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; color: var(--navy); }
 .brand-mark { width: 50px; height: auto; flex: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-text strong { font-family: var(--serif); font-size: 1.15rem; letter-spacing: .01em; }
+.brand-text strong { font-family: var(--serif); font-size: 1.15rem; font-weight: 400; letter-spacing: var(--heading-track); }
 /* point orange final, comme dans le logotype de l'unité */
 .brand-text strong::after { content: ""; display: inline-block; width: .3em; height: .3em; margin-left: .14em; border-radius: 50%; background: var(--dot); }
 .brand-text span { font-size: .78rem; color: var(--muted); }
@@ -814,7 +830,7 @@ html:not(.js) .js-only { display: none; }
 .section-tabs li { flex: none; }
 .section-tabs a { display: block; padding: .85rem .9rem .75rem; font-size: .9rem; font-weight: 600; color: var(--ink-soft); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
 .section-tabs a:hover { color: var(--brand); }
-.section-tabs a[aria-current="true"] { color: var(--team, var(--brand)); border-bottom-color: var(--team, var(--brand)); }
+.section-tabs a[aria-current="true"] { color: var(--team, var(--accent)); border-bottom-color: currentColor; }
 .section-tabs a:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
 html:has(.section-tabs) { scroll-padding-top: calc(var(--header-h, 73px) + 64px); }
 .block-team-people { padding-top: 1rem; }
@@ -1659,3 +1675,51 @@ html[lang="en"] .axe { scroll-margin-block-start: calc(var(--header-h, 73px) + 1
   .team-funding li { flex-direction: column; align-items: start; gap: .75rem; }
   .team-funding picture { flex-basis: auto; }
 }
+
+/* Titres communs et trois couvertures. Les pages d’accueil gardent leur grand dessin.
+   Claire : page-hero, join-opening et unit-opening. Sombre : don-cover.
+   Équipe : team-hero-text (FR) et team-intro (EN), sous la bannière ou avec la photo. */
+:root body :is(h1, h2), :root .brand-text strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: var(--heading-track);
+}
+:root body :is(.page-hero, .join-opening, .unit-opening, .don-cover > .container, .team-hero-text, .team-intro) {
+  padding-block: var(--cover-space);
+}
+:root body :is(.page-hero, .join-opening, .unit-opening, .don-cover, .team-hero, .team-intro) h1 {
+  margin-block: 0 .6rem;
+  font-size: var(--cover-size);
+  line-height: 1.07;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+:root body :is(.page-hero, .join-opening, .unit-opening, .don-cover, .team-hero, .team-intro) .breadcrumb {
+  position: static;
+  max-width: none;
+  margin: 0 0 1.2rem;
+  font: 400 .875rem/1.5 var(--font);
+}
+:root body .join-intro { padding-top: 0; }
+:root body .unit-opening { min-height: auto; }
+:root .team-hero:has(.team-eyebrow.t1) { --team: var(--t1); }
+:root .team-hero:has(.team-eyebrow.t2) { --team: var(--t2); }
+:root .team-hero:has(.team-eyebrow.t3) { --team: var(--t3); }
+:root .team-hero:has(.team-eyebrow.t4) { --team: var(--t4); }
+:root .team-hero:has(.team-eyebrow.t5) { --team: var(--t5); }
+:root body :is(.team-hero, .team-intro) {
+  background: color-mix(in srgb, var(--team, var(--brand)) 6%, var(--bg));
+  border-bottom: 1px solid var(--line);
+}
+:root .avatar:not(.has-photo), :root .person-initials, :root .mbx-portrait.initials {
+  display: grid;
+  place-items: center;
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.025em;
+  color: var(--team, var(--navy));
+  background: color-mix(in srgb, currentColor 10%, var(--bg));
+}
+.mbx-portrait.initials { font-size: 1.35rem; border-radius: 50%; }
+.person-initials { font-size: clamp(2.35rem, 3.6vw, 3.5rem); }

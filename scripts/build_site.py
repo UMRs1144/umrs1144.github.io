@@ -154,7 +154,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|voyage|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|voyage|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -165,6 +165,13 @@ def write(rel, text):
         if 'assets/css/style.css' in text and 'data-theme-init' not in text:
             init = '<script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>'
             text = text.replace('<link rel="stylesheet"', init + '\n<link rel="stylesheet"', 1)
+        if "assets/css/style.css" in text:
+            prefix = "../" * rel.count("/")
+            resources = (f'<link rel="preload" href="{prefix}assets/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+                         f'<link rel="apple-touch-icon" sizes="180x180" href="{prefix}assets/img/apple-touch-icon.png">\n'
+                         f'<link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/img/favicon-32.png">\n')
+            if 'assets/img/apple-touch-icon.png' not in text:
+                text = text.replace('<link rel="icon"', resources + '<link rel="icon"', 1)
         text = stamp_assets(text)
     old = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else None
     if old != text:
@@ -847,34 +854,15 @@ def member_url(m):
     return "membres/%s.html" % m["id"]
 
 
-def theme_portraits():
-    """Portrait-format crops of each team's illustrations (assets/img/portraits/equipe-N-k.jpg)."""
-    found = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, "assets", "img", "portraits", "equipe-*-*.jpg"))):
-        team = os.path.basename(path).split("-")[1]
-        found.setdefault(team, []).append("assets/img/portraits/" + os.path.basename(path))
-    return found
-
-
-THEME_PORTRAITS = theme_portraits()
-
-
-def portrait_src(m):
-    """The member's photo, otherwise a theme image of their team (always the same one for a given person)."""
-    if m["photo"]:
-        return m["photo"], False
-    pool = THEME_PORTRAITS.get(m["equipe"])
-    if pool:
-        return pool[sum(ord(c) * (i + 1) for i, c in enumerate(m["id"])) % len(pool)], True
-    return "", False
+# Retained for the editor preview. Generic theme illustrations are never portraits.
+THEME_PORTRAITS = {}
 
 
 def avatar(m, size=""):
-    """Small picture: photo, team theme image, or initials on a neutral colour (members without team)."""
+    """Only use a member’s own photo. Otherwise show their initials."""
     cls = "avatar%s t%s" % (" avatar-" + size if size else "", m["equipe"] or "0")
-    src, theme = portrait_src(m)
-    if src:
-        return '<span class="%s has-photo%s" aria-hidden="true">%s</span>' % (cls, " is-theme" if theme else "", picture(src, mini=True))
+    if m["photo"]:
+        return '<span class="%s has-photo" aria-hidden="true">%s</span>' % (cls, picture(m["photo"], mini=True))
     return '<span class="%s" aria-hidden="true">%s</span>' % (cls, esc(initials(m)))
 
 
@@ -899,7 +887,8 @@ def directory(members, teams):
         if m["fonction"]:
             meta.append(esc(m["fonction"]))
         src = directory_thumbnail(m)
-        portrait = ('<img class="mbx-portrait" src="%s" width="56" height="56" alt="" loading="lazy" decoding="async">' % esc(src)) if src else ""
+        portrait = ('<img class="mbx-portrait" src="%s" width="56" height="56" alt="" loading="lazy" decoding="async">' % esc(src)) if src else (
+            '<span class="mbx-portrait initials t%s" aria-hidden="true">%s</span>' % (m["equipe"] or "0", esc(initials(m))))
         return (
             '<li class="member" id="m-%s" data-equipe="%s" data-tags="%s" data-search="%s">\n'
             '  <div class="mbx-identity"><div class="member-body">\n'
@@ -943,19 +932,19 @@ def role_line(m):
 
 
 def team_members(members, num):
-    """'Meet the team': portrait cards grouped by role (photo, or a theme image of the team)."""
+    """'Meet the team': portrait cards grouped by role (photo or monogram)."""
     rows = [m for m in members if m["equipe"] == str(num)]
 
     def card(m):
-        src, theme = portrait_src(m)
+        src = m["photo"]
         pic = picture(src) if src else '<span class="person-initials">%s</span>' % esc(initials(m))
         extra = ""
         if m["categorie"] == "doctorant" and m["fonction"].startswith("Thèse : "):
             extra = '<p class="person-card-topic">%s</p>' % esc(m["fonction"][8:])
-        return ('<li class="person-card">\n  <a class="person-photo%s" href="%s" tabindex="-1" aria-hidden="true">%s</a>\n'
+        return ('<li class="person-card">\n  <a class="person-photo" href="%s" tabindex="-1" aria-hidden="true">%s</a>\n'
                 '  <h4 class="person-card-name"><a href="%s">%s <span class="nom">%s</span></a></h4>\n'
                 '  %s%s<p class="person-card-links">%s%s</p>\n</li>'
-                % (" is-theme" if theme else "", member_url(m), pic, member_url(m), esc(m["prenom"]), esc(m["nom"]),
+                % (member_url(m), pic, member_url(m), esc(m["prenom"]), esc(m["nom"]),
                    ('<p class="person-card-role">%s</p>\n  ' % esc(role_line(m))) if role_line(m) else "",
                    extra, mail_link(m), orcid_link(m)))
     n_doc = sum(team_role(m) == "doctorant" for m in rows)
@@ -1888,11 +1877,8 @@ def member_main(m, teams, members, works):
     eyebrow = ("Équipe %s" % m["equipe"]) if team else "UMR-S 1144"
     if m["grade"] and m["categorie"] in CATEGORIES:
         eyebrow += " · " + CATEGORIES[m["categorie"]]
-    src, theme = portrait_src(m)
     if m["photo"]:
         photo = picture(m["photo"], "Photo de %s" % m["nom_complet"], lazy=False)
-    elif src:
-        photo = picture(src, lazy=False)          # theme image of the team (decorative)
     else:
         photo = '<span class="member-initials" aria-hidden="true">%s</span>' % esc(initials(m))
     buttons = [contact_button(m)]
@@ -2255,9 +2241,9 @@ def build():
     # Keep inbound links from the former spelling working without indexing a second profile.
     if "karim-fard" in by_member and "karim-farid" not in by_member:
         wanted.add("karim-farid.html")
-        redirect = ('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Karim Fard</title>'
+        redirect = ('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Karim Fard</title>'
                     '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=karim-fard.html">'
-                    '<link rel="canonical" href="karim-fard.html"><a href="karim-fard.html">Karim Fard</a></html>\n')
+                    '<link rel="canonical" href="karim-fard.html"></head><body><a href="karim-fard.html">Karim Fard</a></body></html>\n')
         if write("membres/karim-farid.html", redirect):
             changed.append("membres/karim-farid.html")
     for stale in sorted(set(os.listdir(os.path.join(ROOT, "membres"))) - wanted):

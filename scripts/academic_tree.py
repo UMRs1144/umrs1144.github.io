@@ -66,11 +66,11 @@ def lineage_list(people, area, host, level=1):
         notes = (person.get("training") or TRAINING.get(person.get("type")), person.get("institution"), person.get("year"))
         note = " · ".join(html.escape(v) for v in notes if v)
         number = ("I", "II", "III", "IV", "V", "VI")[level - 1] if level <= 6 else str(level)
-        items.append(f'<li><div class="nt-node"><span class="nt-generation" aria-label="Génération {level}">{number}</span>'
+        items.append(f'<li><div class="nt-node"><span class="nt-generation"><span class="visually-hidden">Génération {level}</span><span aria-hidden="true">{number}</span></span>'
                      f'<div><a href="{html.escape(url, quote=True)}">{html.escape(person["name"])}</a>'
                      + (f'<small>{note}</small>' if note else "") + "</div></div>"
                      + lineage_list(person.get("mentors", []), area, host, level + 1) + "</li>")
-    return '<ul class="nt-lineage" role="list">' + "".join(items) + "</ul>"
+    return '<ul class="nt-lineage">' + "".join(items) + "</ul>"
 
 
 def extend_at_limit(nodes, previous, levels):
@@ -113,7 +113,7 @@ def doctoral_students(entries, trainees, area, host):
                      f'<a href="{notice}">Notice de thèse {html.escape(entry["year"])}</a> · '
                      f'<a href="{href}" aria-label="{action} · {name}">{action}</a></span></li>')
     return (f'<details class="nt-index nt-students"><summary>Thèses encadrées ({len(items)})</summary>'
-            f'<ul role="list">{"".join(items)}</ul></details>')
+            f'<ul>{"".join(items)}</ul></details>')
 
 
 def member_tree(member, profile, host, groups, attribution, doctoral=False, doctoral_mentors=()):
@@ -124,7 +124,7 @@ def member_tree(member, profile, host, groups, attribution, doctoral=False, doct
     name = html.escape(member["nom_complet"])
     parts = ['<dialog class="nt-modal" id="neurotree" aria-labelledby="nt-heading"><div class="nt-panel">',
              '<div class="nt-bar"><span>Généalogie académique</span>'
-             '<form method="dialog"><button class="nt-close" aria-label="Fermer l’arbre" autofocus>'
+             '<form method="dialog"><button type="submit" class="nt-close" aria-label="Fermer l’arbre" autofocus>'
              '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" '
              'stroke="currentColor" stroke-width="1.6"><path d="m5 5 10 10M15 5 5 15"/></svg>'
              '</button></form></div>',
@@ -143,7 +143,7 @@ def member_tree(member, profile, host, groups, attribution, doctoral=False, doct
         items = [f'<li><a href="{tree_url(area, p["pid"], host)}">{html.escape(p["name"])}</a></li>'
                  for p in groups.get(kind, [])]
         if items:
-            parts.append(f'<section class="nt-related"><h3>{title}</h3><ul role="list">{"".join(items)}</ul></section>')
+            parts.append(f'<section class="nt-related"><h3>{title}</h3><ul>{"".join(items)}</ul></section>')
     if member.get("doctoral_students"):
         parts.append(doctoral_students(member["doctoral_students"], groups.get("trainees", []), area, host))
     if not mentors and not doctoral:

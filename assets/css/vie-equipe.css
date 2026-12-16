@@ -63,11 +63,6 @@ umrs-fil-public[data-agenda] { margin-bottom: clamp(1.5rem, 3vw, 3rem); }
 
 /* Calendrier commun aux accueils, actualités, séminaires et équipes du site public.
    Le rendu Drupal reste dans fil-actualites.css. */
-@font-face {
-  font-family: Newsreader;
-  src: url("../fonts/newsreader-normal.woff2") format("woff2");
-  font-display: swap;
-}
 .actu-unite {
   grid-template-columns: clamp(16rem, 27%, 22rem) minmax(0, 1fr);
   border-radius: 1.25rem;
@@ -79,7 +74,7 @@ umrs-fil-public[data-agenda] { margin-bottom: clamp(1.5rem, 3vw, 3rem); }
   justify-content: center;
   padding: clamp(1rem, 2vw, 2rem);
 }
-.actu-mois strong { font: 400 clamp(1.25rem, 1.65vw, 1.65rem)/1.2 Newsreader, var(--serif); letter-spacing: -.025em; }
+.actu-mois strong { font: 400 clamp(1.25rem, 1.65vw, 1.65rem)/1.2 var(--serif); letter-spacing: -.025em; }
 .actu-mois button { width: 2rem; height: 2.25rem; }
 .actu-mois .accueil-chevron, .actu-commandes .accueil-chevron { width: 1.125rem; height: 1.125rem; }
 .actu-semaine { margin: .75rem 0 .4rem; font: 650 .77rem/1.6 var(--font); }
@@ -91,8 +86,8 @@ umrs-fil-public[data-agenda] { margin-bottom: clamp(1.5rem, 3vw, 3rem); }
   padding: clamp(1.5rem, 2.25vw, 2.5rem) clamp(1.5rem, 3vw, 3.5rem);
 }
 .fil-pret .actu-unite .actu-journal .actu-entete h2 {
-  font: 650 .87rem/1.4 var(--font);
-  letter-spacing: .07em;
+  font: 400 1.15rem/1.25 var(--serif);
+  letter-spacing: var(--heading-track);
   text-transform: uppercase;
 }
 .actu-entete svg { width: 1.55rem; height: 1.55rem; }
@@ -100,7 +95,7 @@ umrs-fil-public[data-agenda] { margin-bottom: clamp(1.5rem, 3vw, 3rem); }
 .actu-reperes { margin-bottom: .85rem; gap: .45rem .9rem; font: 550 .9rem/1.45 var(--font); }
 .actu-reperes:has(time[hidden]) { display: none; }
 .actu-unite .actu-edition h3 {
-  font: 400 clamp(2rem, 2.65vw, 2.95rem)/1.1 Newsreader, var(--serif);
+  font: 400 clamp(2rem, 2.65vw, 2.95rem)/1.1 var(--serif);
   letter-spacing: -.03em;
   text-wrap: balance;
 }
@@ -187,7 +182,7 @@ html:not([data-theme="dark"]) .actu-unite {
   .actu-jours > :is(span, button) { min-height: 1.8rem; font-size: .85rem; }
   .actu-jours .marked::after { width: 4px; height: 4px; }
   .actu-journal { gap: .85rem; padding: 1.05rem; }
-  .fil-pret .actu-unite .actu-journal .actu-entete h2 { font-size: .76rem; }
+  .fil-pret .actu-unite .actu-journal .actu-entete h2 { font-size: 1.05rem; }
   .actu-reperes { gap: .35rem .55rem; margin-bottom: .6rem; font-size: .8rem; }
   .actu-edition { padding-inline-start: .8rem; }
   .actu-unite .actu-edition h3 { font-size: clamp(1.45rem, 5.2vw, 1.75rem); line-height: 1.15; }

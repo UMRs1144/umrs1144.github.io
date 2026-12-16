@@ -1,7 +1,7 @@
 <p id="dossier-instructions" hidden>Joignez votre CV et votre lettre en PDF. Vous pourrez vérifier le brouillon dans votre messagerie avant de l’envoyer.</p>
 <form id="dossier" aria-labelledby="titre-candidature" aria-describedby="dossier-instructions" data-relay="https://umrs1144-candidatures.nnjiva.workers.dev/" hidden>
   <div class="dossier-fields">
-    <label>Prénom et nom<input name="identite" required autocomplete="name" maxlength="100"></label>
+    <label>Prénom et nom<input type="text" name="identite" required autocomplete="name" maxlength="100"></label>
     <label>Adresse électronique<input name="courriel" type="email" required autocomplete="email" maxlength="180"></label>
     <label>Votre démarche<select name="motif" required>
       <option value="">Choisir un motif</option><option>Stage</option><option>Doctorat</option><option>Post-doctorat</option><option>Emploi</option><option>Autre projet</option>
@@ -22,7 +22,7 @@
   <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Envoyer ma candidature"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span>Préparer le brouillon</span></button>
   <p id="dossier-status" role="status"></p>
   <div id="dossier-result" hidden>
-    <p>Ouvrez le <a id="dossier-download" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>
+    <p>Ouvrez le <a id="dossier-download" href="#" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>
     <p>Vous utilisez une messagerie en ligne ? <a id="dossier-mail">Ouvrez le message prérempli</a> et ajoutez les deux PDF avant l’envoi.</p>
   </div>
 </form>

@@ -1,0 +1,12 @@
+.guide { padding-bottom: 5rem; }
+.guide h2 { font-size: clamp(2rem, 3.2vw, 3.4rem); margin-block: 1.25em .6em; }
+.guide .type-specimen { font: 400 var(--cover-size)/1.07 var(--serif); letter-spacing: var(--heading-track); margin: 1rem 0; }
+.guide .swatches, .guide .examples { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: 1rem; padding: 0; list-style: none; }
+.guide .swatches li::before { content: ""; display: block; height: 6rem; background: var(--swatch,var(--team)); border: 1px solid var(--line); border-radius: .75rem; margin-bottom: .65rem; }
+.guide code { display: block; margin-top: .35rem; font-size: .9rem; }
+.guide .examples { grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
+.guide .example { display: grid; align-content: start; gap: .75rem; padding: 1.6rem; border-radius: 1rem; background: color-mix(in srgb,var(--team,var(--brand)) 7%,var(--bg)); text-decoration: none; }
+.guide .example:hover strong { text-decoration: underline; }
+.guide .example strong { font: 400 2rem/1.08 var(--serif); letter-spacing: var(--heading-track); }
+.guide .dark { background: var(--brand-night); color: var(--cream); }
+.guide .dark .eyebrow { color: var(--brand-rose); }

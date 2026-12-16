@@ -18,9 +18,12 @@
 <meta name="twitter:image:alt" content="UMR-S 1144">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://umrs1144.github.io/participer-a-une-etude.html">
+<link rel="preload" href="assets/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=a82a12f7bc">
+<link rel="stylesheet" href="assets/css/style.css?v=561b137c88">
 <link rel="stylesheet" href="assets/css/participation.css?v=6f2e6327b1">
 </head>
 <body>
@@ -125,7 +128,7 @@
 <form class="etude-formulaire" action="https://umrs1144.fr/api/participation.php" method="post">
   <input type="hidden" name="etude" value="unite">
   <div class="etude-champs">
-    <label>Prénom et nom<input name="nom" autocomplete="name" maxlength="100" required></label>
+    <label>Prénom et nom<input type="text" name="nom" autocomplete="name" maxlength="100" required></label>
     <label>Adresse électronique<input type="email" name="courriel" autocomplete="email" maxlength="180" required></label>
     <label>Téléphone (facultatif)<input type="tel" name="telephone" autocomplete="tel" maxlength="32"></label>
   </div>

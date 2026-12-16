@@ -1,17 +1,4 @@
-/* Display type for the public home, unit and search pages. Local Latin subsets, SIL OFL. */
-@font-face {
-  font-family: Newsreader;
-  src: url("../fonts/newsreader-normal.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: Newsreader;
-  font-style: italic;
-  src: url("../fonts/newsreader-italic.woff2") format("woff2");
-  font-display: swap;
-}
 .editorial {
-  --display: Newsreader, var(--serif);
   --space: clamp(3.5rem, 6.5vw, 6rem);
 }
 .editorial h1, .editorial .section-head h2, .editorial .inside h2, .unit :where(h2,h3) {
@@ -370,7 +357,7 @@
 .team-intro .container, .team-topics { display: grid; align-items: center; grid-template-columns: 1.32fr 1fr; gap: clamp(2rem,5vw,6rem); }
 .team-intro .eyebrow { color: var(--team); }
 .team-intro h1 { font-size: clamp(2.2rem,4vw,4rem); }
-.team-intro h2 { font: 650 .95rem var(--font); margin: 1.6rem 0 .85rem; }
+.team-intro h2 { font: 400 1.3rem var(--serif); margin: 1.6rem 0 .85rem; }
 .team-intro p { max-width: 64ch; }
 .team-intro .container > picture img { width: 100%; border-radius: .8rem; }
 .team-leads { display: flex; gap: .9rem 1.6rem; flex-wrap: wrap; }
@@ -387,7 +374,7 @@
 .team-apply a { font-size: .95rem; font-weight: 600; }
 .people-page .member { grid-template-rows: 1fr auto; align-items: start; overflow-wrap: anywhere; }
 .people-page .avatar { grid-row: 1; }
-.people-page .member-name { font: 650 1.05rem/1.35 var(--font); margin: 0; }
+.people-page .member-name { font: 400 1.25rem/1.2 var(--serif); margin: 0; }
 .people-page .member-links { grid-row: 2; grid-column: 1/-1; gap: .45rem .8rem; font-size: .84rem; }
 .people-page .member-links a { padding-block: .35rem; }
 .people-page .tool-fields label:first-child { flex: 1; }

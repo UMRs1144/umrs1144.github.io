@@ -18,10 +18,13 @@
 <meta name="twitter:image:alt" content="UMR-S 1144">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://umrs1144.github.io/funding.html">
+<link rel="preload" href="assets/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=a82a12f7bc">
-<link rel="stylesheet" href="assets/css/editorial.css?v=6729daf852">
+<link rel="stylesheet" href="assets/css/style.css?v=561b137c88">
+<link rel="stylesheet" href="assets/css/editorial.css?v=f8686b7eb0">
 <link rel="stylesheet" href="assets/css/appels-offres.css?v=da02aba1d2">
 <script defer src="assets/js/appels-offres.js?v=daf60a376b"></script>
 </head>
@@ -166,12 +169,12 @@
   </button>
 </template>
 <dialog class="appel-agenda" aria-labelledby="agenda-titre" aria-describedby="agenda-appel agenda-date">
-  <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
+  <form method="dialog"><button type="submit" aria-label="Close" autofocus>×</button></form>
   <h2 id="agenda-titre">Add to my calendar</h2>
   <p id="agenda-appel"></p>
   <p id="agenda-date"></p>
-  <a data-google target="_blank" rel="noopener noreferrer">Google Calendar <span aria-hidden="true"></span></a>
-  <a data-outlook target="_blank" rel="noopener noreferrer">Outlook 365 <span aria-hidden="true"></span></a>
+  <a data-google href="#" target="_blank" rel="noopener noreferrer">Google Calendar <span aria-hidden="true"></span></a>
+  <a data-outlook href="#" target="_blank" rel="noopener noreferrer">Outlook 365 <span aria-hidden="true"></span></a>
   <a data-ics>Apple Calendar and others <span>.ics ↓</span></a>
   <small>If the deadline changes, update the date in your calendar.</small>
 </dialog>
