@@ -121,6 +121,8 @@ jobs:
         run: find . -name '*.html' -exec sed -i '/rel="canonical"/s|//umrs1144.github.io/|//umrs1144.fr/|' {} +
       - name: Identifier les versions incluses dans cette publication
         run: git log -10 --format=%H > version-site.txt
+      - name: Exclure les sources éditoriales de la copie publique
+        run: rm -rf content/actualites
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

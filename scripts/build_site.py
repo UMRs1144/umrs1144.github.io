@@ -452,11 +452,26 @@ def load_news():
         n = load_json(path)
         where = os.path.relpath(path, ROOT)
         n["id"] = os.path.splitext(os.path.basename(path))[0]
+        if n.get("statut", "publié") == "brouillon":
+            continue
+        if n.get("statut", "publié") != "publié":
+            raise ContentError("Statut inconnu : " + where)
         need(n, "titre", where)
         need(n, "categorie", where)
         d = str(need(n, "date", where))[:10]
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
             raise ContentError("%s : date attendue au format AAAA-MM-JJ (%s)" % (where, d))
+        # Legacy events carry only a calendar date, with no known publication day.
+        if n.get("evenement"):
+            n["date_evenement"] = n.get("date_evenement") or d
+            n.setdefault("date_publication", "")
+            d = n["date_evenement"]
+        else:
+            n["date_publication"] = n.get("date_publication") or d
+            d = n["date_publication"]
+        for day in (d, n.get("date_publication")):
+            if day:
+                date.fromisoformat(day)
         rule = n.get("recurrence") or {}
         if not isinstance(rule, dict):
             raise ContentError("%s : règle de récurrence invalide" % where)
@@ -472,6 +487,8 @@ def load_news():
                 raise ContentError("%s : dates de récurrence invalides" % where) from erreur
         if n.get("evenement") and n.get("heure") and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", n["heure"]):
             raise ContentError("%s : heure de l’événement attendue au format HH:MM" % where)
+        if n.get("lien_article") and not n["lien_article"].startswith("https://"):
+            raise ContentError("Lien de référence HTTPS attendu : " + where)
         if n.get("annee_article"):
             year = str(n["annee_article"]).strip()
             if not re.fullmatch(r"[12][0-9]{3}", year):
@@ -1182,9 +1199,149 @@ def news_figure(n, lazy=True):
             'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">%s</div></figure>' % esc(n["categorie"]))
 
 
+def document(path, other, title, description, main, header, footer, english, image="", extra="", kind="article"):
+    """Build a standalone page one level below the site root."""
+    lang, switch, default = ("en", "fr", "index.html") if english else ("fr", "en", "en.html")
+    header = header.replace(f'href="{default}" lang="{switch}"', f'href="{other}" lang="{switch}"')
+    skip = "Skip to content" if english else "Aller au contenu"
+    short = title
+    while len(esc(short)) > 70:
+        short = short[:-2].rsplit(" ", 1)[0] + "…"
+    preview = seo.url((image or "assets/img/brand/og-image.jpg").lstrip("/"))
+    source = f'''<!DOCTYPE html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(short)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{seo.url(path)}">
+<meta property="og:type" content="{kind}">
+<meta property="og:url" content="{seo.url(path)}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:image" content="{esc(preview)}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+{extra}</head>
+<body>
+<a class="skip-link" href="#contenu">{skip}</a>
+{header}
+<main id="contenu">
+{main}
+</main>
+{footer}
+<script defer src="assets/js/main.js"></script>
+</body>
+</html>
+'''
+    return prefix_paths(source)
+
+
+def feed(path, label, page, entries, english):
+    from email.utils import format_datetime
+    root = ET.Element("rss", version="2.0")
+    channel = ET.SubElement(root, "channel")
+    for tag, value in (("title", label + " · UMR-S 1144"), ("description", label),
+                       ("language", "en" if english else "fr"), ("link", seo.url(page))):
+        ET.SubElement(channel, tag).text = value
+    for target, title, desc, day in entries:
+        item = ET.SubElement(channel, "item")
+        for tag, value in (("title", title), ("link", seo.url(target)), ("guid", seo.url(target)), ("description", desc)):
+            ET.SubElement(item, tag).text = value
+        if day:
+            stamp = datetime.fromisoformat(day).replace(tzinfo=ZoneInfo("Europe/Paris"))
+            ET.SubElement(item, "pubDate").text = format_datetime(stamp)
+    ET.indent(root)
+    write(path, '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n")
+
+
+def news_path(n, english):
+    return ("news/" if english else "actualites/") + n["id"] + ".html"
+
+
+def story_dates(n, english):
+    dates = []
+    for day, label in ((n.get("date_publication", n["date"]), "Published" if english else "Publié le"),
+                       (n.get("date_evenement"), "Event" if english else "Événement le")):
+        if day:
+            text = day if english else date.fromisoformat(day).strftime("%d/%m/%Y")
+            dates.append(f'{label} <time datetime="{day}">{text}</time>')
+    if n.get("evenement"):
+        dates.append(schedule_label(n, english))
+    return " · ".join(filter(None, dates))
+
+
+def focus_reference(n, english):
+    if not n["titre"].lower().startswith("focus"):
+        return ""
+    label = "Article reference" if english else "Référence de l’article"
+    cite = ", ".join(filter(None, (n.get("revue_article"), n.get("annee_article"))))
+    value = esc(cite) or ("Reference pending" if english else "Référence à compléter")
+    if n.get("lien_article"):
+        value = f'<a href="{esc(n["lien_article"])}">{value}</a>'
+    return f'<aside class="article-reference"><h2>{label}</h2><p>{value}</p></aside>'
+
+
+def build_stories(items, header, footer, english, sitemap, index):
+    folder, label, home = ("news", "News", "en.html") if english else ("actualites", "Actualités", "index.html")
+    page = folder + ".html"
+    os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
+    records, graph = [], []
+    for n in items:
+        path, other = news_path(n, english), news_path(n, not english)
+        if n.get("titre_en") and n.get("resume_en"):
+            METADATA.pair(news_path(n, False), news_path(n, True))
+        desc = (n.get("texte") or summary(n)) or n["titre"]
+        desc = ("News · " if english else "Actualités · ") + desc
+        node = seo.story(n, path, desc)
+        graph.append(node)
+        METADATA.graph[path] = [node]
+        title = esc(n["titre"])
+        credit = f'<p class="meta">{esc(n["auteurs"])}</p>' if n.get("auteurs") else ""
+        photo = news_figure(n, lazy=False) if n.get("image") else ""
+        if n.get("credit_image") and photo and not n.get("image_accueil"):
+            photo = photo.replace('</figure>', f'<figcaption>{esc(n["credit_image"])}</figcaption></figure>')
+        main = f'''<section class="page-hero"><div class="container">
+<nav class="breadcrumb" aria-label="{"Breadcrumb" if english else "Fil d’Ariane"}"><a href="{home}">{"Home" if english else "Accueil"}</a> / <a href="{page}">{label}</a> / {title}</nav>
+<p class="eyebrow">{esc(n["categorie"])}</p><h1>{title}</h1>
+<p>{story_dates(n, english)}</p>{credit}</div></section>
+<article class="container block story-body">
+{photo}
+{n["corps_html"]}
+{focus_reference(n, english)}
+<p><a href="{page}#{esc(n["id"])}">← {label}</a></p>
+</article>'''
+        rss = f'<link rel="alternate" type="application/rss+xml" href="{folder}.xml" title="{label} · RSS">\n'
+        write(path, document(path, other, ("News · " if english else "Actualités · ") + n["titre"], desc, main, header, footer, english, n.get("image"), rss))
+        sitemap.append(path)
+        index.append({"u": path, "lang": "en" if english else "fr", "t": n["titre"],
+                      "h": [label, n["categorie"]], "x": text_of(n["corps_html"])})
+        records.append((path, n["titre"], desc, n.get("date_publication", n["date"])))
+    METADATA.graph[page] = graph
+    feed(folder + ".xml", label, page, sorted(records, key=lambda row: row[3] or "", reverse=True), english)
+    for old in glob.glob(os.path.join(ROOT, folder, "*.html")):
+        if os.path.relpath(old, ROOT) not in sitemap:
+            os.remove(old)
+
+
 def news_list(news, english=False):
     out = []
+    archive = False
     for i, n in enumerate(news):
+        if not is_funding(n):
+            if not archive and n["date"] < "2023":
+                out.append('<h2 id="archives">Archives</h2>')
+                archive = True
+            event = " data-event" if n.get("evenement") else ""
+            desc = n.get("texte") or summary(n)
+            excerpt = n["corps_html"] if desc == n["titre"] else f'<p>{esc(desc)}</p>'
+            out.append(f'<article class="news" id="{esc(n["id"])}" data-categorie="{esc(n["categorie"])}" '
+                       f'data-equipe="{esc(n["equipe"])}"{event}>{news_figure(n)}<div>'
+                       f'<div class="meta"><span class="badge">{esc(n["categorie"])}</span>{story_dates(n, english)}</div>'
+                       f'<h2><a href="{news_path(n, english)}">{esc(n["titre"])}</a></h2>{excerpt}</div></article>')
+            continue
         schedule = schedule_label(n, english)
         out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s"%s>\n  %s\n  <div>\n'
                    '    <div class="meta"><span class="badge">%s</span>%s%s</div>\n'
@@ -2282,8 +2439,6 @@ def build():
     years = publication_html.by_year(articles)
     for page in ("publications.html", "publications-en.html"):
         METADATA.graph[page] = [seo.article(a) for a in articles[:20]]
-    for page, items in (("actualites.html", news), ("news.html", translated)):
-        METADATA.graph[page] = [seo.story(n, page + "#" + n["id"], n.get("texte") or summary(n)) for n in items]
     blocks = {
         **participation(),
         "catalogue:count": f'<strong class="pubx-status-n">{len(articles)}</strong> publications',
@@ -2354,6 +2509,8 @@ def build():
         blocks["equipe-%d:onglets" % n] = team_tabs(t, read("equipe-%d.html" % n))
         blocks["equipe-%d:phares" % n] = featured(t)
     changed, index, sitemap, used = [], [], [], set()
+    build_stories(news, header, footer, False, sitemap, index)
+    build_stories(translated, english_header, english_footer, True, sitemap, index)
     build_archives(years, header, footer, False, sitemap, changed)
     build_archives(years, english_header, english_footer, True, sitemap, changed)
     for old in glob.glob(os.path.join(ROOT, "publications", "*.html")):
