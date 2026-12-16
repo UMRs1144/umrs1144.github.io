@@ -51,7 +51,7 @@ const buttonLabel = submitButton.querySelector("span");
 const instructions = document.querySelector("#dossier-instructions");
 const draftInstructions = instructions.textContent;
 const draftLabel = buttonLabel.textContent;
-const relay = form.dataset.relay;
+const relay = form.dataset.relay?.startsWith("/") ? form.dataset.relay : "";
 let direct = false;
 let submissionId;
 let busy = false;

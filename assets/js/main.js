@@ -26,9 +26,6 @@
       if (event.key === "umrs1144-theme" || event.key === null) applyTheme(event.newValue === "dark");
     });
   }
-  var ARCHIVE = "https://web.archive.org/web/2026";
-  var ORIGIN = "https://www.umrs1144.com/uploaded/";
-
   // Ferme toutes les rubriques dépliées
   function closeSubmenus() {
     document.querySelectorAll(".has-sub.open").forEach(function (li) {
@@ -143,31 +140,6 @@
         setOpen(li, false);
         if (hadFocus) { li.querySelector(".sub-toggle").focus(); }
       }
-    });
-  });
-
-  // Images : si le fichier local n'a pas encore été récupéré, on affiche la copie archivée.
-  // Dans un <picture>, on retire d'abord les <source> (WebP), sinon le navigateur les garderait.
-  document.querySelectorAll("img[data-archive]").forEach(function (img) {
-    var fallback = function () {
-      img.removeEventListener("error", fallback);
-      if (img.parentNode && img.parentNode.tagName === "PICTURE") {
-        img.parentNode.querySelectorAll("source").forEach(function (s) { s.remove(); });
-      }
-      img.addEventListener("error", function () { img.classList.add("missing"); });
-      img.src = ARCHIVE + "im_/" + ORIGIN + img.getAttribute("data-archive");
-    };
-    img.addEventListener("error", fallback);
-    if (img.complete && img.naturalWidth === 0) { fallback(); }
-  });
-
-  // Documents PDF : même principe
-  document.querySelectorAll("a[data-archive]").forEach(function (a) {
-    if (!window.fetch || location.protocol === "file:") { return; }
-    fetch(a.getAttribute("href"), { method: "HEAD" }).then(function (r) {
-      if (!r.ok) { throw new Error("absent"); }
-    }).catch(function () {
-      a.href = ARCHIVE + "id_/" + ORIGIN + a.getAttribute("data-archive");
     });
   });
 
