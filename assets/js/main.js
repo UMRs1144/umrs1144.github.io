@@ -23,6 +23,17 @@
   var ARCHIVE = "https://web.archive.org/web/2026";
   var ORIGIN = "https://www.umrs1144.com/uploaded/";
 
+  // Le bateau ne traverse la Seine qu’une fois, à l’arrivée au bas de la page.
+  const quay = document.querySelector(".site-footer .footer-bottom");
+  if (quay && window.IntersectionObserver && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const arrival = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      quay.closest(".site-footer").classList.add("arrival");
+      arrival.disconnect();
+    });
+    arrival.observe(quay);
+  }
+
   // Ferme toutes les rubriques dépliées
   function closeSubmenus() {
     document.querySelectorAll(".has-sub.open").forEach(function (li) {

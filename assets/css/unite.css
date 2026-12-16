@@ -2,7 +2,7 @@
   --chapter-height: 3.35rem;
   --offset: calc(var(--header-h, 73px) + var(--chapter-height));
 }
-.unit :is(section[id],article[id],#lithium) { scroll-margin-top: var(--offset); }
+.unit :is(section[id],article[id],#direction,#lithium) { scroll-margin-top: var(--offset); }
 .chapters {
   position: sticky;
   top: var(--header-h, 73px);
@@ -164,11 +164,18 @@ body:has(.micrograph[open]) { overflow: hidden; }
 .question-leads .profile-detail:empty { display: none; }
 .unit .question-leads .tf-leads { color: var(--ink-soft); }
 #direction { background: var(--bg-soft); }
-.unit-contacts { display: grid; grid-template-columns: 40% minmax(0,1fr); gap: 8%; }
-.unit-contacts p { margin-top: 1.2rem; max-width: 40ch; }
+.unit-contacts, .unit-address {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6%;
+}
+.unit-contacts h2 { font-size: clamp(2.15rem, 3.65vw, 3.8rem); margin: 0 0 2rem; }
 .unit-contacts .read-on { margin-top: 1.25rem; }
 .unit-contacts .profile-link { padding: 1.2rem 0; border-top: 1px solid var(--line); }
 .unit-contacts .profile-link::after { content: "→"; margin-left: auto; }
+.unit-address { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--line); color: var(--ink-soft); }
+.unit-address p { max-width: 62ch; margin: 0 0 .5rem; }
+.unit-address a { font-weight: 600; }
 .profile-link { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: var(--navy); }
 .portrait-frame { flex: none; width: 3.4rem; }
 .portrait-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
@@ -176,13 +183,9 @@ body:has(.micrograph[open]) { overflow: hidden; }
 .profile-name { font: 400 1.65rem/1.15 var(--display); letter-spacing: -.02em; }
 .profile-detail { font-size: .88rem; line-height: 1.45; color: var(--muted); }
 .profile-link:hover .profile-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
-.unit-contacts summary { padding: 1rem 0; font-weight: 600; color: var(--navy); cursor: pointer; }
-.unit-contacts details { border-block: 1px solid var(--line); }
-.unit-contacts .fig { margin: 1rem 0; }
-.unit-contacts .fig img { width: 100%; height: auto; }
 
 @media (max-width: 850px) {
-  .story-intro, .story-steps article, .unit-contacts { display: block; }
+  .story-intro, .story-steps article, .unit-contacts, .unit-address { display: block; }
   .story-intro { padding-bottom: 1.5rem; }
   .story-intro h2 { margin-bottom: 1.25rem; }
   .story-index a { font-size: .95rem; }
@@ -191,8 +194,9 @@ body:has(.micrograph[open]) { overflow: hidden; }
   .story-steps figure { padding: 0 0 1.5rem; }
   .story-steps article { padding: 2.4rem 0 2rem; }
   .story-steps h3 + p { max-width: 58ch; }
-  .unit-contacts > div + div { margin-top: 2rem; }
-  .unit-contacts p { max-width: 65ch; }
+  .unit-contacts h2 { margin-bottom: 1.25rem; }
+  #missions { padding-top: 2.5rem; }
+  .unit-address > div { margin-top: 1.5rem; }
   .unit .unit-opening h1 { font-size: 6.55vw; }
 }
 @media (max-width: 700px) {
@@ -215,6 +219,7 @@ body:has(.micrograph[open]) { overflow: hidden; }
   .question-leads { gap: 0 1rem; }
   .question-leads .profile-link { min-height: 44px; }
   .unit-contacts .profile-name { font-size: 1.45rem; }
+  .unit-contacts .profile-link { padding-block: 1rem; }
 }
 @media (max-height: 510px), print {
   .chapters { position: static; }
@@ -223,11 +228,11 @@ body:has(.micrograph[open]) { overflow: hidden; }
 }
 @media print {
   .chapters, .magnify { display: none; }
-  .story-steps article, .unit-contacts { display: block; }
+  .story-steps article, .unit-contacts, .unit-address { display: block; }
   .story, .story * { background: white; color: black !important; }
   .story-steps img { max-height: 16rem; }
   .story-steps article { padding: 1rem 0; }
-  .question-row, .story-steps figure, .story-steps article { break-inside: avoid; }
+  .unit-contacts section, .question-row, .story-steps figure, .story-steps article { break-inside: avoid; }
 }
 /* Le mouvement suit le geste, sans capturer le défilement ni masquer les images. */
 @supports (animation-timeline: view()) {

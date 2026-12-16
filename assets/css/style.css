@@ -551,14 +551,6 @@ html:not(.js) .js-only { display: none; }
   }
   .address-map:hover { text-decoration-thickness: 2px; }
   .address-map:focus-visible { outline-color: #fff; }
-  .site-footer .footer-grid::after {
-    content: ""; grid-column: 1 / -1;
-    width: min(100%, 36rem); aspect-ratio: 1528 / 290; justify-self: center;
-    background: url(../img/brand/courtyard-source.svg) center / contain no-repeat;
-    opacity: .44;
-    mask-image: linear-gradient(90deg, transparent, black 16% 84%, transparent);
-  }
-  .site-footer .footer-bottom { margin-top: 0; }
 }
 @media screen and (max-width: 620px) {
   .address-block {
@@ -1380,4 +1372,110 @@ details.fold { background: var(--surface); }
   .team-title { margin-top: .6rem; gap: .55rem; }
   .team-title .team-logo { width: 4rem; height: 4rem; }
   .team-title:has(.team-eyebrow.t5) .team-logo { width: 4.25rem; height: auto; }
+}
+
+/* De l’Observatoire à la Seine. Les dessins restent derrière le contenu. */
+@media screen and (forced-colors: none) {
+  /* Les dendrites restent dans les marges, avec un léger décalage à la lecture. */
+  body::before, body::after {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    z-index: -1;
+    width: clamp(9rem, 17vw, 21rem);
+    aspect-ratio: 1 / 2;
+    background: linear-gradient(110deg, var(--accent), transparent 89%);
+    mask: url(../img/brand/arborisation.svg) center / contain no-repeat;
+    opacity: .14;
+  }
+  body::before { left: -1.6vw; top: 43%; }
+  body::after { right: -2vw; top: 18%; rotate: 180deg; }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      body::before, body::after {
+        animation: drift linear both;
+        animation-timeline: scroll(root);
+      }
+      body::after { animation-direction: reverse; }
+      @keyframes drift { from { translate: 0 7vh; } to { translate: 0 -7vh; } }
+    }
+  }
+
+  /* Cinq points sur un arc de carte céleste, au-dessus du dessin de la cour. */
+  :where(.page-hero, .team-hero-text, .don-cover, .unit-opening) {
+    position: relative;
+    isolation: isolate;
+  }
+  :is(.hero, .page-hero, .team-hero-text, .don-cover, .unit-opening)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    top: 0;
+    right: 2%;
+    width: min(32%, 31rem);
+    aspect-ratio: 600 / 260;
+    max-height: 100%;
+    background: url(../img/brand/ciel.svg) center / contain no-repeat;
+    opacity: .57;
+    filter: brightness(.67) sepia(.35) hue-rotate(-32deg);
+  }
+  /* L’animation est activée par le fragment, même si le navigateur ne
+     transmet pas la préférence de mouvement à une image de fond SVG. */
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.hero, .page-hero, .team-hero-text, .don-cover, .unit-opening)::after {
+      background-image: url(../img/brand/ciel.svg#signal);
+    }
+  }
+  [data-theme="dark"] :is(.page-hero, .team-hero-text, .unit-opening)::after,
+  .hero::after, .don-cover::after { filter: none; }
+  .hero::after { right: 29%; width: min(27%, 23rem); opacity: .82; }
+  @media (min-width: 1380px) and (min-height: 801px) {
+    .hero:lang(fr)::after { top: 3%; right: 30%; width: min(34%, 37rem); }
+  }
+  @media (min-width: 1001px) and (max-height: 800px) {
+    .hero::after { width: 21%; right: 24%; }
+  }
+  .team-hero-text::after, .page-hero.has-figure::after { opacity: .26; width: min(26%, 23rem); }
+  .unit-opening::after { right: 38%; top: 4%; width: 26%; opacity: .44; }
+  .don-cover::after { right: 44%; width: min(22%, 23rem); opacity: .46; }
+  @media (max-width: 1000px) {
+    .page-hero::after { width: 28%; opacity: .35; }
+    .hero::after { width: 29%; right: 27%; }
+    body::before, body::after { opacity: .09; }
+  }
+  @media (max-width: 760px) {
+    .hero::after { width: min(47%, 14rem); right: 1%; top: auto; bottom: clamp(7rem, 31vw, 9.5rem); }
+    .unit-opening::after, .don-cover::after { top: 0; width: 35%; right: 0; }
+    .unit-opening::after { width: 29%; }
+    .page-hero::after, .team-hero-text::after { right: 0; width: 35%; max-height: 5rem; opacity: .29; }
+    body::after { display: none; }
+    body::before { left: -1rem; opacity: .075; }
+  }
+
+  /* Les silhouettes des deux rives se rapprochent par recadrage sur petit écran. */
+  .site-footer { position: relative; padding-bottom: 0; }
+  .site-footer::after, .site-footer::before { content: ""; pointer-events: none; }
+  .site-footer::after {
+    display: block;
+    margin-top: 1rem;
+    height: max(8rem, 16.25vw);
+    background: url(../img/brand/paris.svg) center bottom / cover no-repeat;
+  }
+  .site-footer::before {
+    position: absolute;
+    left: 50%;
+    bottom: max(.24rem, .5vw);
+    width: max(5.66rem, 11.5vw);
+    aspect-ratio: 184 / 60;
+    background: url(../img/brand/vedette.svg) center / contain no-repeat;
+    transform: translateX(-35%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-footer.arrival::before { animation: crossing 4.9s cubic-bezier(.24,.43,.57,.97) both; }
+    @keyframes crossing {
+      from { transform: translateX(-140%); }
+      to { transform: translateX(-35%); }
+    }
+  }
 }

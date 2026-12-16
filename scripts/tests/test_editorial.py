@@ -57,6 +57,16 @@ class EditorialTest(unittest.TestCase):
                 self.assertIn('<figure>', study)
                 self.assertRegex(study, r'href="https://pubmed\.ncbi\.nlm\.nih\.gov/\d+/"')
 
+    def test_unit_shows_all_missions_without_expanding(self):
+        page = (ROOT / "unite.html").read_text()
+        contacts = page.split('id="direction"', 1)[1].split('</main>', 1)[0]
+        self.assertNotIn('<details', contacts)
+        self.assertNotIn('taches-collectives', page)
+        missions = contacts.split('<section id="missions"', 1)[1].split('</section>', 1)[0]
+        people = json.loads((ROOT / "content/organisation.json").read_text())["missions"]
+        self.assertEqual(re.findall(r'href="membres/([^"]+)\.html"', missions),
+                         [person["membre"] for person in people])
+
     def test_missing_portrait_keeps_only_the_name(self):
         person = {"id": "test", "photo": ""}
         html = profile_link(person, "Pr Nom")

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 260" width="1600" height="260">
+  <title>Paris au crépuscule, des toits de la rive gauche aux quais de la Seine</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#2a0c18" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#57233d"/>
+      <stop offset=".73" stop-color="#b66469"/>
+      <stop offset="1" stop-color="#eda57e"/>
+    </linearGradient>
+    <radialGradient id="haze">
+      <stop stop-color="#ffda91"/><stop offset=".33" stop-color="#ffa974" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#fe8661" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#d58271"/><stop offset=".39" stop-color="#85445e"/>
+      <stop offset="1" stop-color="#281326"/>
+    </linearGradient>
+    <mask id="veil" mask-type="alpha"><path fill="url(#sky)" d="M0 0H1600V260H0Z"/></mask>
+    <linearGradient id="shade">
+      <stop stop-color="#241124"/><stop offset=".5" stop-color="#42192a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#241124"/>
+    </linearGradient>
+    <linearGradient id="moon" x2="0" y2="1">
+      <stop stop-color="#fff5c3"/><stop offset="1" stop-color="#ffb57a"/>
+    </linearGradient>
+    <path id="star" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5" fill="#ffe2aa"/>
+    <g id="dots" fill="#ffe4bc">
+      <circle cx="7" cy="21" r="1"/><circle cx="42" cy="5" r=".8"/><circle cx="78" cy="47" r="1.25"/>
+      <circle cx="151" cy="15" r=".7"/><circle cx="160" cy="34" r=".95"/><circle cx="98" cy="14" r=".65"/>
+      <circle cx="195" cy="9" r="1"/><circle cx="12" cy="57" r=".6"/><circle cx="123" cy="68" r=".75"/>
+    </g>
+    <g id="row">
+      <path d="M0 64V22L4 13H8V8H12V13H34L38 19V11H42V4H46V11H54L60 2L66 11H82V15H92V9H96V15H108L114 25V64"/>
+      <path d="M0 25H113M38 19H113M38 14V62M78 14V62" fill="none" stroke="#f6af81" opacity=".23"/>
+      <path d="M9 29H32M9 39H28M41 23H77M44 34H76M84 30H110M74 47H110" stroke="currentColor" stroke-width="4" stroke-dasharray="2 6" opacity=".48"/>
+      <path d="M9 29H14M51 34H55M66 23H69M92 30H94M83 47H95" stroke="currentColor" stroke-width="4" stroke-dasharray="2 6"/>
+    </g>
+    <g id="quartier">
+      <use href="#row" x="-4" y="12"/><use href="#row" x="106" y="3"/><use href="#row" x="215" y="19"/>
+      <use href="#row" x="319" y="8"/><use href="#row" x="419" y="16"/>
+    </g>
+    <g id="tree" fill="currentColor">
+      <path d="M-2 0L-1-18L-12-34L0-21L10-39L1-16L2 0M-16-26Q-26-26-23-36Q-33-41-20-52Q-23-63-11-63Q-6-75 7-68Q19-68 17-57Q31-56 24-45Q35-36 22-33Q22-23 13-27Q-7-22-16-26Z"/>
+    </g>
+    <g id="garden">
+      <use href="#tree" transform="translate(0 1) scale(.8)"/>
+      <use href="#tree" x="31" y="4"/>
+      <use href="#tree" transform="translate(57 -1) scale(.76)"/>
+      <use href="#tree" transform="translate(84 0) scale(1.13)"/>
+      <use href="#tree" transform="translate(122 3) scale(.94)"/>
+    </g>
+    <!-- Le treillis de la tour est dessiné en deux moitiés. -->
+    <g id="leg" fill="#3b1b31" stroke="#3b1b31">
+      <path d="M0 10C-2 74-11 110-44 157H-32C-13 121-4 107 0 50Z"/>
+      <path d="M0 35C-2 109-8 119-25 150M-17 108L-9 102L-14 97L-6 89L-10 84L-3 78M-25 125L-13 113L-22 111M-32 145L-17 131L-26 128" stroke-width="1.5" fill="none"/>
+      <path d="M-33 150Q-22 127 0 126V120Q-26 122-33 150Z"/>
+    </g>
+    <g id="tour" fill="#37172d">
+      <use href="#leg"/><use href="#leg" transform="scale(-1 1)"/>
+      <path d="M-3 15V8H-1V0H1V8H3V15ZM-5 15H5V20H-5ZM-16 90H16V95H-16ZM-25 116H25V121H-25Z"/>
+      <path d="M-4 16H4M-15 91H15M-24 117H24" stroke="#ffb878" stroke-width="1.5" stroke-dasharray="2 2"/>
+      <circle cy="1" r="1.7" fill="#ffd7a1"/>
+    </g>
+    <g id="dome" fill="#401f32">
+      <path d="M-19 49V33H-16Q-15 18-3 16V10H-1V1H1V10H3V16Q15 18 16 33H19V49L25 52V69H-25V52Z"/>
+      <path d="M-23 56H24M-17 39H18" stroke="#ca7970" stroke-width="9" stroke-dasharray="1 3"/>
+      <path d="M-21 50H21M-18 33H18M-2 15Q-14 23-14 32" stroke="#ec9a78" fill="none"/>
+      <path d="M-38 68L0 56L38 68V72H32V96H-32V72H-38ZM-5 9H5V12H-5Z"/>
+      <path d="M-35 68L0 58L35 68ZM-38 72H38" stroke="#a35d5b" fill="none"/>
+      <path d="M-30 82H31" stroke="#ac6764" stroke-width="16" stroke-dasharray="2 5"/>
+    </g>
+    <g id="light">
+      <path d="M0 0V-18M-4-19H4L2-13H-2ZM-3-19L0-23L3-19" stroke="#33162a" stroke-width="2" fill="#ffd786"/>
+      <circle cy="-16" r="12" fill="url(#haze)" opacity=".8"/><circle cy="-16" r="2" fill="#fff5c6"/>
+    </g>
+    <g id="span">
+      <path d="M0 159H180V204H164C164 167 16 167 16 204H0Z" fill="#30162a"/>
+      <path d="M8 202C15 161 164 161 172 202M0 169H180" fill="none" stroke="#9e5952" stroke-width="2"/>
+      <path d="M14 201C20 166 160 166 166 201" fill="none" stroke="#ffba7d" stroke-width="1.8" stroke-dasharray="2 9"/>
+      <path d="M0 161H180M0 154H180" stroke="#36172c" stroke-width="2"/>
+      <path d="M0 157H180" stroke="#36172c" stroke-dasharray="1 3" stroke-width="5"/>
+      <path d="M0 162H180" stroke="#ea9b72" stroke-width="1.5"/>
+      <path d="M-7 169H7L5 199L8 204H-8L-5 199Z" fill="#703445"/>
+      <use href="#light" y="155"/><use href="#light" x="90" y="155"/>
+      <path d="M-7 207H12M-11 210H6M-5 215H9M75 205H108M80 208H98M89 213H102M82 220H93M74 230H104" stroke="#f7ad7c" opacity=".56"/>
+      <path d="M-12 219H12M-5 222H18M31 215H61M120 226H172M58 242H92M13 236H43M134 236H169M98 251H127" stroke="#d27579" opacity=".39"/>
+    </g>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0H1600V206H0Z"/>
+  <ellipse cx="813" cy="139" rx="415" ry="138" fill="url(#haze)"/>
+  <g opacity=".72">
+    <use href="#dots" x="57" y="43"/><use href="#dots" x="245" y="8"/><use href="#dots" x="420" y="55"/>
+    <use href="#dots" x="578" y="14"/><use href="#dots" x="790" y="28"/><use href="#dots" x="995" y="3"/>
+    <use href="#dots" x="1160" y="47"/><use href="#dots" x="1310" y="15"/><use href="#dots" x="1470" y="37"/>
+    <use href="#star" x="319" y="42"/><use href="#star" x="677" y="57"/>
+    <use href="#star" x="949" y="28"/><use href="#star" x="1233" y="52"/>
+  </g>
+  <circle cx="813" cy="119" r="47" fill="#ffb377" opacity=".14"/>
+  <circle cx="813" cy="119" r="37" fill="url(#moon)"/>
+  <g fill="#e5947b" opacity=".52">
+    <path d="M304 78L490 75L532 78L424 79ZM702 102L775 97L828 101L770 102ZM777 115L871 110L941 114ZM964 77L1050 72L1178 75ZM1098 92L1238 88L1325 91Z"/>
+    <path d="M611 69L641 68L659 63L725 69ZM180 94L329 89L385 96Z"/>
+  </g>
+  <g fill="#884055" color="#ffca8f">
+    <use href="#quartier" x="-100" y="93"/><use href="#quartier" x="424" y="112"/><use href="#quartier" x="953" y="104"/><use href="#quartier" x="1470" y="97"/>
+  </g>
+  <use href="#tour" transform="translate(548 17) scale(.92)"/>
+  <use href="#dome" transform="translate(1043 55) scale(1.12)"/>
+  <g fill="#52253b" color="#ffcf90">
+    <use href="#quartier" x="-37" y="101"/><use href="#row" x="464" y="129"/><use href="#row" x="585" y="104"/>
+    <use href="#row" x="789" y="132"/><use href="#row" x="902" y="117"/>
+    <use href="#quartier" x="1083" y="98"/>
+  </g>
+  <g color="#391d31">
+    <use href="#garden" transform="translate(31 170) scale(1.5)"/><use href="#garden" transform="translate(202 169) scale(1.15)"/>
+    <use href="#garden" transform="translate(356 173) scale(.7)"/><use href="#garden" transform="translate(684 165) scale(.47)"/>
+    <use href="#garden" transform="translate(1128 162) scale(.68)"/><use href="#garden" transform="translate(1222 178) scale(1.15)"/>
+    <use href="#garden" transform="translate(1399 176) scale(1.5)"/>
+  </g>
+
+  <path fill="url(#water)" d="M0 182H1600V260H0Z"/>
+  <g stroke="#ffcc89" opacity=".8">
+    <path d="M761 197H857M773 201H860M792 205H836M804 210H845M782 213H838M769 216H813M817 216H852M795 221H821M802 226H833M781 235H814M825 238H856M805 245H831M779 248H821" stroke-width="2"/>
+    <path d="M747 210H873M759 222H790M832 225H852M812 231H860M777 242H793M829 254H846"/>
+  </g>
+  <use href="#span" x="-100"/><use href="#span" x="80"/><use href="#span" x="260"/><use href="#span" x="440"/><use href="#span" x="620"/>
+  <use href="#span" x="800"/><use href="#span" x="980"/><use href="#span" x="1160"/><use href="#span" x="1340"/><use href="#span" x="1520"/>
+  <path fill="url(#shade)" mask="url(#veil)" d="M0 0H1600V260H0Z" opacity=".54"/>
+  <path fill="#210f21" d="M0 161L228 174L355 194L325 197L326 218L136 232L0 252ZM1600 141L1310 177L1210 201L1242 203V213L1510 253L1600 257Z"/>
+  <path stroke="#b15957" opacity=".72" fill="none" d="M0 162L229 175L351 194L325 197M1250 202L1215 201L1310 178L1600 143"/>
+  <g color="#211122">
+    <use href="#garden" transform="translate(126 182) scale(1.12)"/><use href="#garden" transform="translate(1 168) scale(1.87)"/>
+    <use href="#garden" transform="translate(1306 181) scale(1.19)"/><use href="#garden" transform="translate(1432 166) scale(1.87)"/>
+  </g>
+  <use href="#light" transform="translate(275 186) scale(1.7)"/><use href="#light" transform="translate(114 173) scale(2.4)"/>
+  <use href="#light" transform="translate(1273 191) scale(1.65)"/><use href="#light" transform="translate(1422 165) scale(2.5)"/>
+</svg>
