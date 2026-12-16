@@ -1,6 +1,6 @@
-// UMR-S 1144 : petits comportements du site (menu mobile, repli sur l'archive)
+// UMR-S 1144 • navigation, filtres et recherche
 (function () {
-  // Signale que JavaScript est actif (les filtres et la recherche ne s'affichent qu'alors)
+  // Activer les commandes interactives.
   document.documentElement.classList.add("js");
   var english = document.documentElement.lang === "en";
   // Les deux langues partagent les mêmes paramètres de recherche et de filtrage.
@@ -26,122 +26,119 @@
       if (event.key === "umrs1144-theme" || event.key === null) applyTheme(event.newValue === "dark");
     });
   }
-  // Ferme toutes les rubriques dépliées
-  function closeSubmenus() {
-    document.querySelectorAll(".has-sub.open").forEach(function (li) {
-      li.classList.remove("open");
-      var b = li.querySelector(".sub-toggle");
-      if (b) { b.setAttribute("aria-expanded", "false"); }
-    });
-  }
+  // Les volets HTML assurent l'ouverture sans script. Ajouter le survol,
+  // les flèches et la restitution du focus, sans changer l'ordre de lecture.
+  var shell = document.querySelector(".nav-shell");
+  var membersMenu = document.querySelector(".members-menu");
+  if (shell && membersMenu) {
+    var toggle = shell.querySelector(".nav-toggle");
+    var nav = shell.querySelector(".main-nav");
+    var join = document.querySelector(".btn-join");
+    var desktop = window.matchMedia("(min-width: 1241px)");
+    var panels = Array.from(nav.querySelectorAll(".has-sub > details"));
 
-  // Menu mobile
-  var toggle = document.querySelector(".nav-toggle");
-  var nav = document.getElementById("main-nav");
-  if (toggle && nav) {
-    nav.addEventListener("click", function (event) {
-      if (event.target.closest('a[href^="#"]') && nav.classList.contains("open")) {
-        nav.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      }
-    });
-    toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) {
-        // le menu précède le bouton dans la page : on y place le focus pour le parcourir au clavier
-        var first = nav.querySelector("button, a");
-        if (first) { first.focus(); }
-      } else {
-        closeSubmenus();
-      }
-    });
-  }
-  // ---------------------------------------------------------------------------
-  // Menus déroulants
-  // Bureau : ouverture au survol (fermeture avec un court délai pour traverser l'espace vers le panneau),
-  // au clic et au clavier (Entrée / Espace / flèche bas) ; une seule rubrique ouverte ; un clic sur une
-  // rubrique déjà ouverte par le survol ne la referme pas. Mobile : simple accordéon au toucher.
-  // ---------------------------------------------------------------------------
-  var desktop = window.matchMedia("(min-width: 1241px)");
-  var menus = Array.prototype.slice.call(document.querySelectorAll(".main-nav .has-sub"));
-  var closeTimer = null;
-  function setOpen(li, open) {
-    li.classList.toggle("open", open);
-    var b = li.querySelector(".sub-toggle");
-    if (b) { b.setAttribute("aria-expanded", open ? "true" : "false"); }
-    if (!open) { li.removeAttribute("data-via"); }
-  }
-  function openOnly(li, via) {
-    menus.forEach(function (o) { if (o !== li) { setOpen(o, false); } });
-    setOpen(li, true);
-    li.setAttribute("data-via", via);
-  }
-  menus.forEach(function (li) {
-    var b = li.querySelector(".sub-toggle");
-    var links = function () { return Array.prototype.slice.call(li.querySelectorAll(".submenu a")); };
-    li.addEventListener("mouseenter", function () {
-      if (!desktop.matches) { return; }
-      clearTimeout(closeTimer);
-      if (!li.classList.contains("open")) { openOnly(li, "hover"); }
-    });
-    li.addEventListener("mouseleave", function () {
-      if (!desktop.matches) { return; }
-      clearTimeout(closeTimer);
-      closeTimer = setTimeout(function () { setOpen(li, false); }, 220);
-    });
-    b.addEventListener("click", function () {
-      var isOpen = li.classList.contains("open");
-      if (isOpen && desktop.matches && li.getAttribute("data-via") === "hover") {
-        li.setAttribute("data-via", "click");          // déjà ouvert par le survol : on le garde ouvert
-        return;
-      }
-      if (isOpen) { setOpen(li, false); } else { openOnly(li, "click"); }
-    });
-    b.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        e.stopPropagation();
-        openOnly(li, "key");
-        var l = links();
-        if (l[0]) { l[0].focus(); }
-      }
-    });
-    li.addEventListener("keydown", function (e) {          // flèches haut / bas dans le panneau
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") { return; }
-      var l = links();
-      var k = l.indexOf(document.activeElement);
-      if (k < 0) { return; }
-      e.preventDefault();
-      l[(k + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus();
-    });
-    li.addEventListener("focusout", function (e) {        // le focus quitte la rubrique : on la ferme
-      if (desktop.matches && (!e.relatedTarget || !li.contains(e.relatedTarget)) && li.getAttribute("data-via") !== "hover") {
-        setOpen(li, false);
-      }
-    });
-  });
-  document.addEventListener("click", function (e) {
-    menus.forEach(function (li) { if (!li.contains(e.target)) { setOpen(li, false); } });
-  });
-  // Clavier : Échap ferme le menu mobile, ou la rubrique ouverte, et rend le focus au bouton
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") { return; }
-    if (nav && nav.classList.contains("open")) {
-      nav.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-      closeSubmenus();
-      toggle.focus();
-      return;
+    function expanded(panel, open) {
+      panel.open = open;
+      panel.querySelector("summary").setAttribute("aria-expanded", String(open));
+      if (!open) delete panel.dataset.hover;
+      if (panel === shell) nav.classList.toggle("open", open && !desktop.matches);
+      else if (panel !== membersMenu) panel.parentElement.classList.toggle("open", open);
     }
-    menus.forEach(function (li) {
-      if (li.classList.contains("open")) {
-        var hadFocus = li.contains(document.activeElement);
-        setOpen(li, false);
-        if (hadFocus) { li.querySelector(".sub-toggle").focus(); }
+    function closeSections(except) {
+      panels.forEach(function (panel) {
+        if (panel !== except) expanded(panel, false);
+      });
+    }
+    function closeMobile() {
+      closeSections();
+      if (!desktop.matches) expanded(shell, false);
+    }
+    function layoutMenu() {
+      // Sur téléphone, la touche Tab passe du bouton Menu à la première rubrique.
+      if (desktop.matches) join.before(shell);
+      else join.after(shell);
+      closeSections();
+      expanded(shell, desktop.matches);
+      shell.classList.add("ready");
+    }
+    layoutMenu();
+    desktop.addEventListener("change", layoutMenu);
+    expanded(membersMenu, membersMenu.open);
+    [membersMenu, shell].forEach(function (panel) {
+      panel.addEventListener("toggle", function () {
+        expanded(panel, panel.open);
+        if (panel === membersMenu && panel.open) closeMobile();
+        if (panel === shell && !panel.open) closeSections();
+      });
+      function leave(event) {
+        var target = event.type === "focusout" ? event.relatedTarget : event.target;
+        if (!target || panel.contains(target)) return;
+        if (panel === membersMenu) expanded(panel, false);
+        else closeMobile();
+      }
+      panel.addEventListener("focusout", leave);
+      document.addEventListener("click", leave);
+    });
+    panels.forEach(function (panel) {
+      var button = panel.querySelector(".sub-toggle");
+      var links = Array.from(panel.querySelectorAll(".submenu a"));
+      var timer;
+      function open() {
+        clearTimeout(timer);
+        closeSections(panel);
+        expanded(membersMenu, false);
+        expanded(panel, true);
+      }
+      panel.addEventListener("pointerenter", function (event) {
+        clearTimeout(timer);
+        if (!desktop.matches || event.pointerType !== "mouse" || panel.open ||
+            nav.querySelector(".submenu a:focus")) return;
+        open();
+        panel.dataset.hover = "true";
+      });
+      panel.addEventListener("pointerleave", function () {
+        timer = setTimeout(function () {
+          if (panel.dataset.hover && !panel.contains(document.activeElement)) expanded(panel, false);
+        }, 200);
+      });
+      button.addEventListener("click", function (event) {
+        event.preventDefault();
+        if (!panel.open || panel.dataset.hover) open();
+        else expanded(panel, false);
+        delete panel.dataset.hover;
+      });
+      panel.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        open();
+        delete panel.dataset.hover;
+        var index = links.indexOf(document.activeElement);
+        var step = event.key === "ArrowDown" ? 1 : -1;
+        if (index < 0 && step < 0) index = 0;
+        links[(index + step + links.length) % links.length].focus();
+      });
+      panel.addEventListener("focusout", function (event) {
+        if (event.relatedTarget && !panel.contains(event.relatedTarget)) expanded(panel, false);
+      });
+    });
+    nav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) closeMobile();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      var current = panels.find(function (panel) { return panel.open; });
+      if (membersMenu.open) {
+        expanded(membersMenu, false);
+        membersMenu.querySelector("summary").focus();
+      } else if (current) {
+        if (current.contains(document.activeElement)) current.querySelector("summary").focus();
+        expanded(current, false);
+      } else if (!desktop.matches && shell.open) {
+        closeMobile();
+        toggle.focus();
       }
     });
-  });
+  }
 
   // ---------------------------------------------------------------------------
   // Outils communs
