@@ -1108,9 +1108,10 @@ details.fold { background: var(--surface); }
 .team-feature { background: var(--surface); }
 
   :focus-visible, .partners :focus-visible { outline-color: var(--accent); }
-  .inst-logos, .partners img, .brand-mark { background: var(--cream); border-radius: 6px; }
-  .inst-logos { padding-inline: min(1vw, .55rem); }
-  .partners img, .brand-mark { padding: 3px; }
+  /* Signatures en blanc sur fond sombre, emblème de l’unité en rose et ivoire. */
+  .inst-logo img, .partners img:is(.upc, .inserm) { filter: brightness(0) invert(1); }
+  .inst-sep { background: color-mix(in srgb, var(--ink) 30%, transparent); }
+  .brand-mark { content: url("../img/brand/emblem-light.svg"); }
   .btn-primary, .btn-light, .featured-figure > a, .featured-figure picture { background: var(--cream); }
   .btn-primary, .btn-primary:hover, .btn-light, .btn-accent, .btn-accent:hover,
   .skip-link, .mi-num, .avatar, .person-initials, .tf-badge, .team-chip:hover,
