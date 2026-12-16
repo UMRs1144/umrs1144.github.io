@@ -31,6 +31,15 @@ Vous avez un portrait à ajouter, une actualité à partager ou un axe de recher
 
 L’enregistrement nécessite un accès en écriture au dépôt. Les contenus sont publics. Pour les portraits, demandez l’accord des personnes photographiées.
 
+## Accueil et version anglaise
+
+Les deux accueils présentent trois cartes fixes, actualisées à chaque génération du site. L’ordre suit les dates, avec priorité aux événements marqués « À la une » jusqu’au jour prévu inclus, à l’heure de Paris. Une illustration spécifique peut remplacer la photo de l’article sur l’accueil. Le calendrier conserve toutes les dates et fait défiler six sujets au maximum sur l’accueil.
+
+- Pour publier aussi en anglais, renseignez le **titre** et le **résumé anglais** dans Actualités. Le corps anglais est facultatif. Les présentations scientifiques se trouvent dans [teams-en.json](content/teams-en.json) et les questions dans [questions-equipes-en.json](content/questions-equipes-en.json).
+- La catégorie **Appels d’offres** classe l’article dans les archives des financements et le retire du fil général. Pour afficher une échéance, ajoutez-la dans [appels-offres.json](content/appels-offres.json) avec son fuseau horaire. Les champs `titre_en`, `resume_en` et `etape_en` alimentent la version anglaise. Les deux pages utilisent la même date limite et le même lien officiel.
+- Les séminaires utilisent [le calendrier commun](assets/js/agenda-data.js). Le dernier tableau de chaque événement contient le titre, le sujet et éventuellement le lieu en anglais.
+- Les quatre chiffres reprennent les équipes, les fiches de l’annuaire, les doctorats en cours et les notices du catalogue qui mentionnent explicitement l’affiliation à l’unité. Chaque chiffre ouvre sa source.
+
 ## Prévisualiser une modification
 
 Depuis la racine du dépôt, lancez ces deux commandes avec Python 3, puis ouvrez [la version locale](http://localhost:8000/).

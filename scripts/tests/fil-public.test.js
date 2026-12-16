@@ -47,3 +47,12 @@ test('Une fête en tête du fil jusqu’à minuit à Paris, sans masquer la sout
   assert.equal(fil('2026-12-17T23:00Z').fil.length, 0);
   assert.equal(fil('2026-12-17T23:00Z').calendrier.length, 2);
 });
+
+test('Limiter le défilement de l’accueil conserve toutes les dates du calendrier', () => {
+  const events = Array.from({length: 12}, (_, i) => nouvelle('séance ' + i, '2027-01-' + (10 + i)));
+  const now = Date.parse('2027-01-02T10:00Z');
+  const home = preparer([], events, [], now, undefined, [], false, 6);
+  assert.deepEqual(home.fil, events.slice(0, 6));
+  assert.deepEqual(home.calendrier, events);
+  assert.deepEqual(preparer([], events, [], now).fil, events);
+});

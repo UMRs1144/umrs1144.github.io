@@ -42,10 +42,15 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BASE_URL = "https://umrs1144.github.io/"
 ENGLISH_PAGES = {"en.html": "index.html", "training.html": "formations.html",
                  "tutorials.html": "tutoriels.html", "support.html": "soutenir.html",
-                 "facilities.html": "plateaux.html"}
-NOT_IN_SITEMAP = {"404.html", "recherche.html", "intranet.html"}
+                 "facilities.html": "plateaux.html", "people.html": "membres.html",
+                 "teams.html": "equipes.html", "seminars.html": "seminaires.html",
+                 "publications-en.html": "publications.html", "funding.html": "appels-offres.html",
+                 "join.html": "rejoindre.html", "news.html": "actualites.html", "search.html": "recherche.html",
+                 **{f"team-{i}.html": f"equipe-{i}.html" for i in range(1, 6)}}
+MONTHS_EN = "January February March April May June July August September October November December".split()
+NOT_IN_SITEMAP = {"404.html", "recherche.html", "search.html", "intranet.html"}
 NOT_IN_SEARCH = {"intranet.html"}
-SECTION_OF = {"appels-offres.html": "laboratoire", "publications-equipe-2.html": "recherche"}
+SECTION_OF = {"publications-equipe-2.html": "recherche"}
 EVENT_HINT = "evenement"
 
 CATEGORIES = {   # member category -> label (directory filters use the keys)
@@ -502,12 +507,11 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
                 names = [re.sub(r"^Pr ", "Prof. ", name) for name in names]
             text = '<p class="question-subject">%s</p>' % esc((" and " if english else " et ").join(names))
             media = picture(illu(t), "", "question-illustration")
-        language = ' hreflang="fr"' if english else ''
-        destination = ' (in French)' if english else ''
+        destination = "team" if english else "equipe"
         rows.append(
             f'<article class="question-row t{num}">{media}<div>'
             f'<p class="eyebrow">{label}</p>'
-            f'<h3><a href="equipe-{num}.html"{language} aria-label="{team} — {question}{destination}">{question}</a></h3>'
+            f'<h3><a href="{destination}-{num}.html" aria-label="{team} — {question}">{question}</a></h3>'
             f'{text}</div><span class="question-arrow" aria-hidden="true">→</span></article>')
     return '<div class="questions">' + "\n".join(rows) + '</div>'
 
@@ -569,7 +573,7 @@ def feed_article(item, english=False):
             % (recurrence_attrs(item) + featured, esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
                '<span class="meta">%s</span>' % cadence if cadence else "",
                "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
-               '<a href="actualites.html#%s">%s</a>' % (esc(item["id"]), "Read in French" if english else "Lire l’actualité") if item.get("id") else ""))
+               '<a href="%s.html#%s">%s</a>' % ("news" if english else "actualites", esc(item["id"]), "Read more" if english else "Lire l’actualité") if item.get("id") else ""))
 
 
 def team_life(t, news):
@@ -1025,11 +1029,13 @@ def funding_logos(label, funders):
     return '<div class="appel-logos" aria-hidden="true">' + "".join(logos.values()) + '</div>'
 
 
-def funding_calls():
+def funding_calls(english=False):
     funders = load_json(os.path.join(ROOT, "content/financeurs.json"))
     path = "content/appels-offres.json"
     calls = load_json(os.path.join(ROOT, path))
     months = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+    if english:
+        months = MONTHS_EN
     deadlines, ids = [], set()
     for entry in calls:
         for key in ("id", "titre", "financeur", "resume", "etape", "echeance", "url"):
@@ -1048,20 +1054,27 @@ def funding_calls():
         if end <= now:
             continue
         month = months[end.month - 1]
+        action = "View call" if english else "Consulter l’appel"
+        date_label = (f"{end.day} {month} {end.year} · {end:%H:%M}" if english else
+                      f"{end.day} {month} {end.year} à {end:%H} h {end:%M}")
+        if english:
+            entry = dict(entry, titre=entry.get("titre_en") or entry["titre"],
+                         resume=entry.get("resume_en") or "See the funder’s website for details and eligibility.",
+                         etape=entry.get("etape_en") or "Deadline")
         rows.append(
             f'<article class="appel-ligne" id="{esc(entry["id"])}" data-appel>'
             f'<div class="appel-feuillet" aria-hidden="true"><b>{end.day:02d}</b><span>{month}</span></div>'
             f'<div class="appel-texte">{funding_logos(entry["financeur"], funders)}'
             f'<p class="appel-organisme">{esc(entry["financeur"])}</p>'
             f'<h2>{esc(entry["titre"])}</h2><p>{esc(entry["resume"])}</p>'
-            f'<a class="appel-source" href="{esc(entry["url"])}" aria-label="Consulter l’appel — {esc(entry["titre"])}">'
-            'Consulter l’appel <span aria-hidden="true">↗</span></a></div>'
+            f'<a class="appel-source" href="{esc(entry["url"])}" aria-label="{action} — {esc(entry["titre"])}">'
+            f'{action} <span aria-hidden="true">↗</span></a></div>'
             f'<div class="appel-echeance"><strong>{esc(entry["etape"])}</strong>'
-            f'<time datetime="{end.isoformat()}">{end.day} {month} {end.year} à {end:%H} h {end:%M}</time>'
+            f'<time datetime="{end.isoformat()}">{date_label}</time>'
             '<span data-decompte hidden></span></div></article>'
         )
-    return "\n".join(rows + ['<p data-appels-vide%s>Aucun appel en cours dans cette sélection.</p>'
-                              % (' hidden' if rows else '')])
+    empty = "No open calls match your selection." if english else "Aucun appel en cours dans cette sélection."
+    return "\n".join(rows + ['<p data-appels-vide%s>%s</p>' % (' hidden' if rows else '', empty)])
 
 
 def news_figure(n, lazy=True):
@@ -1071,14 +1084,14 @@ def news_figure(n, lazy=True):
             'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">%s</div></figure>' % esc(n["categorie"]))
 
 
-def news_list(news):
+def news_list(news, english=False):
     out = []
     for i, n in enumerate(news):
-        schedule = schedule_label(n)
+        schedule = schedule_label(n, english)
         out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s"%s>\n  %s\n  <div>\n'
                    '    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time>%s</div>\n'
                    '    <h2>%s</h2>\n%s\n  </div>\n</article>'
-                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n, lazy=i > 0), esc(n["categorie"]), n["date"], n["date_fr"],
+                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n, lazy=i > 0), esc(n["categorie"]), n["date"], n["date"] if english else n["date_fr"],
                       " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), ('<p class="meta">%s</p>\n' % schedule if schedule else "") + n["corps_html"]))
     return "".join(out)
 
@@ -1101,24 +1114,203 @@ def summary(n, length=170):
     return t if len(t) <= length else t[:length].rsplit(" ", 1)[0] + "…"
 
 
-def news_cards(news, count=3, english=False):
-    out = ['<div class="grid grid-3">']
-    if english:
-        news = [n for n in news if n.get("titre_en") and n.get("resume_en")]
-    for n in news[:count]:
-        category = "Unit news" if english else n["categorie"]
-        title = n["titre_en"] if english else n["titre"]
-        excerpt = n["resume_en"] if english else summary(n)
-        thumb = ('<div class="thumb">%s</div>' % picture(n["image"], "" if english else n.get("alt", "")) if n.get("image")
-                 else '<div class="thumb placeholder">%s</div>' % esc(category))
-        schedule = schedule_label(n, english)
-        out.append('<a class="card news-card" href="actualites.html#%s"%s style="text-decoration:none;color:inherit">\n  %s\n'
-                   '  <div class="body">\n    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time></div>%s\n'
-                   '    <h3>%s</h3>\n    <p>%s</p>\n    <span class="more">%s</span>\n  </div>\n</a>'
-                   % (esc(n["id"]), recurrence_attrs(n), thumb, esc(category), n["date"], n["date"] if english else n["date_fr"],
-                      ('<small class="meta">%s</small>' % schedule if schedule else ""), esc(title), esc(excerpt), "Read in French" if english else "Lire"))
-    out.append("</div>")
-    return "".join(out)
+NEWS_LABELS = {
+    "Vie de l’unité": "Unit life", "Vie du laboratoire": "Unit life",
+    "Congrès scientifiques": "Scientific meetings", "Séminaire": "Seminar",
+    "Publications et médias": "Research and media", "Annonce": "Opportunities",
+    "Hommage": "In memoriam", "Prix et distinctions": "Awards",
+}
+
+
+def is_funding(item):
+    return re.sub("[^a-z]", "", norm(item["categorie"])) in ("appelsdoffres", "appeldoffres", "appelsaprojets", "appelaprojets")
+
+
+def english_news(news):
+    for n in news:
+        if n.get("titre_en") and n.get("resume_en"):
+            yield dict(n, titre=n["titre_en"], texte=n["resume_en"],
+                       categorie=NEWS_LABELS.get(n["categorie"], "News"),
+                       corps_html=md(n.get("corps_en") or n["resume_en"]),
+                       auteurs="", alt=n.get("alt_en", ""), lieu=n.get("lieu_en", n.get("lieu", "")))
+
+
+def news_cards(news, count=3, english=False, today=None):
+    """Use Paris dates, including explicitly featured upcoming events, at every build."""
+    today = today or datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
+    def eligible(n):
+        if is_funding(n):
+            return False
+        if n.get("a_la_une") and n.get("evenement"):
+            return n["date"] >= today
+        return n["date"] <= today
+
+    selection = [n for n in news if eligible(n)]
+    selection.sort(key=lambda n: (bool(n.get("a_la_une")), n["date"], n["id"]), reverse=True)
+    page = "news" if english else "actualites"
+    fallback = ["faculte-pharmacie-paris-500.jpg", "laboratoire-l2.jpg", "astrocytes-gfap.jpg"]
+    out = ['<div class="news-grid">']
+    for i, n in enumerate(selection[:count]):
+        src = n.get("image_accueil") or n.get("image") or "assets/img/" + fallback[i % len(fallback)]
+        credit = f'<small>{esc(n["credit_image"])}</small>' if n.get("credit_image") else ""
+        day = date.fromisoformat(n["date"])
+        label = f"{day.day} {MONTHS_EN[day.month - 1]} {day.year}" if english else n["date_fr"]
+        out.append(
+            f'<a class="news-card" href="{page}.html#{esc(n["id"])}">'
+            f'<div class="thumb">{picture(src)}{credit}</div>'
+            f'<div class="meta"><span>{esc(n["categorie"])}</span><time datetime="{n["date"]}">{label}</time></div>'
+            f'<h3>{esc(n["titre"])}</h3><span class="story-arrow" aria-hidden="true">→</span></a>')
+    return "\n".join(out + ["</div>"])
+
+
+def recent_papers(catalogue, english=False, team=None, count=4):
+    """A complete, readable first view even before (or without) client-side search."""
+    rows = []
+    for a in catalogue["articles"]:
+        if a["retire"] or a.get("profil_uniquement") or not a["equipes"] or (team and team not in a["equipes"]):
+            continue
+        byline = ", ".join(author[0] for author in a["auteurs"][:6])
+        if byline and a["n_auteurs"] > 6:
+            byline += " et al."
+        teams = ("Team" if english else "Équipe") + ("s" if len(a["equipes"]) > 1 else "")
+        teams += " " + ", ".join(map(str, a["equipes"]))
+        meta = " · ".join(filter(None, [a["revue"], a["date"], "" if team else teams]))
+        rows.append(f'<li class="t{team or a["equipes"][0]}"><span class="pub-meta">{esc(meta)}</span>'
+                    f'<a class="pub-title" href="{esc(publication_link(a))}">{esc(a["titre"])}</a>'
+                    f'<span class="pub-authors">{esc(byline)}</span></li>')
+        if len(rows) == count:
+            break
+    if not rows:
+        return "<p>No publications listed yet.</p>" if english else "<p>Aucune publication pour le moment.</p>"
+    updated = "Catalogue updated" if english else "Catalogue mis à jour le"
+    last_update = catalogue["mis_a_jour"][:10]
+    if not english:
+        last_update = "/".join(last_update.split("-")[::-1])
+    return ('<div class="pubfeed-cards"><ul class="pubfeed-list">' + "\n".join(rows) + '</ul>'
+            f'<p class="pubfeed-updated">{updated} {esc(last_update)}</p></div>')
+
+
+def key_figures(teams, members, catalogue, english=False):
+    people = "people.html" if english else "membres.html"
+    papers = sum(bool(a["unite"]) and not a.get("profil_uniquement") for a in catalogue["articles"])
+    rows = [
+        ("teams", len(teams), "Research teams" if english else "Équipes de recherche", "teams.html" if english else "equipes.html"),
+        ("people", len(members), "People in the directory" if english else "Membres de l’annuaire", people),
+        ("degree", sum(m["categorie"] == "doctorant" for m in members),
+         "Current PhD students" if english else "Doctorants en cours de thèse", people + "?statut=doctorant#explorateur"),
+        ("book", papers, "Publications citing the unit as an affiliation" if english else "Publications mentionnant l’unité en affiliation",
+         "publications-en.html?unite=1" if english else "publications.html?unite=1")
+    ]
+    title = "The unit in <em>numbers</em>" if english else "Chiffres <em>clés</em>"
+    links = "".join(f'<li><a href="{href}">{section_icon(icon)}<strong>{value}</strong><span>{label}</span></a></li>'
+                    for icon, value, label, href in rows)
+    return (f'<section class="unit-figures" aria-labelledby="figures"><div class="container">'
+            f'<h2 id="figures">{title}</h2><ul>{links}</ul></div></section>')
+
+
+def english_team(team, copy, members, catalogue):
+    n = team["num"]
+    group = [m for m in members if m["equipe"] == str(n)]
+    leads = "".join(f'<a href="people.html#m-{esc(m["id"])}">{avatar(m)}{esc(m["nom_complet"])}</a>'
+                    for m in group if team_role(m) == "chef")
+    topics = "".join(f'<div class="axis"><h3>{esc(title)}</h3><p>{esc(text)}</p></div>'
+                     for title, text in copy["topics"])
+    return f'''<section class="team-intro t{n}"><div class="container">
+  <div>
+    <nav class="breadcrumb" aria-label="Breadcrumb"><a href="en.html">Home</a> / <a href="teams.html">Research teams</a> / Team {n}</nav>
+    <p class="eyebrow">Team {n} · {len(group)} members</p>
+    <h1>{esc(copy["title"])}</h1>
+    <p>{esc(copy["intro"])}</p>
+    <h2>Team leaders</h2><div class="team-leads">{leads}</div>
+  </div>
+  {picture(illu(team), lazy=False)}
+</div></section>
+<section class="block"><div class="container team-topics">
+  <div><h2>Research themes</h2>{topics}</div>
+  <aside class="team-apply t{n}"><h2>Work with us</h2>
+    <p>Interested in a postdoc? Tell us which question you would like to explore with Team {n} and how your experience could help answer it.</p>
+    <a class="btn btn-accent" href="join.html?postdoc={n}#candidature">Apply to Team {n} →</a>
+    <a href="people.html?equipe={n}">Meet the team →</a>
+    <a href="facilities.html">Explore our facilities →</a>
+    <a href="funding.html">Find a fellowship →</a>
+  </aside>
+</div></section>
+<section class="block soft"><div class="container">
+  <div class="section-head"><h2>Recent publications</h2><a href="publications-en.html?eq={n}">All Team {n} publications →</a></div>
+  {recent_papers(catalogue, english=True, team=n)}
+</div></section>'''
+
+
+ROLE_EN = {
+    "chef": "Team leader", "hospitalo-universitaire": "Clinical academic",
+    "chercheur": "Researcher", "enseignant-chercheur": "Faculty member",
+    "praticien": "Hospital clinician", "ingenieur-technicien": "Engineer or technician",
+    "these-soutenue": "PhD completed", "doctorat-annonce": "Incoming PhD student",
+    "doctorant": "PhD student", "etudiant": "Student", "stagiaire": "Intern",
+    "gestionnaire": "Administrative staff", "autre": "Unit member", "postdoc": "Postdoctoral researcher"
+}
+
+
+def english_role(m):
+    return "postdoc" if m["categorie"] == "postdoc" or m["grade"] == "Postdoc" else team_role(m)
+
+
+def english_people(members, teams, profiles):
+    options = "".join(f'<option value="{t["num"]}">Team {t["num"]}</option>' for t in teams)
+    filters = [("", "Everyone"), ("chef", "Team leaders"), ("doctorant", "PhD students"), ("postdoc", "Postdocs")]
+    buttons = "".join(f'<button class="chip" type="button" aria-pressed="{str(not key).lower()}" data-filtre="{key}">{label}</button>'
+                      for key, label in filters)
+    rows = []
+    for m in members:
+        mid, num = m["id"], m["equipe"]
+        role = english_role(m)
+        job = ROLE_EN[role]
+        if m["direction"]:
+            job = ("Deputy director" if "adjoint" in m["fonction"].lower() else "Unit director") + " · " + job
+        search = " ".join([m["nom_complet"], job, m["grade"], m["site"], "Team " + num if num else ""])
+        team = f'<a class="team-chip t{num}" href="team-{num}.html">Team {num}</a>' if num else ""
+        links = []
+        if m["email"]:
+            links.append(f'<a href="en.html#contact" data-courriel="{esc(m["email"][::-1])}">Email</a>')
+        if m["orcid"]:
+            links.append(f'<a href="https://orcid.org/{esc(m["orcid"])}">ORCID</a>')
+        if profiles.get(mid):
+            links.append(f'<a href="publications-en.html?membre={esc(mid)}">Publications</a>')
+        links.append(f'<a href="{member_url(m)}" hreflang="fr">Profile (FR)</a>')
+        rows.append(f'<li class="member" id="m-{esc(mid)}" data-tags="{role}" data-equipe="{num}" data-search="{esc(norm(search))}">'
+                    f'{avatar(m)}<div class="member-body"><h2 class="member-name">{esc(m["nom_complet"])}</h2>'
+                    f'<p class="member-meta">{esc(job)}</p><p class="member-site">{esc(m["site"])}</p></div>'
+                    f'<div class="member-links">{team}{"".join(links)}</div></li>')
+    return f'''<div class="member-tools js-only">
+  <div class="tool-fields"><label>Search by name, role or site<input type="search" id="f-texte" placeholder="e.g. Bellivier" autocomplete="off"></label>
+  <label>Research team<select id="f-equipe"><option value="">All teams</option>{options}</select></label></div>
+  <div class="filter-group" role="group" aria-label="Filter by role">{buttons}</div>
+  <p class="tool-count" id="f-compte" role="status"></p>
+</div>
+<div id="annuaire-liste"><ul class="members">''' + "\n".join(rows) + '</ul></div>'
+
+
+def seminar_programme():
+    """Read the same dated, translated sessions as the animated calendar."""
+    source = re.search(r"^export const events\s*=\s*(\[.*\])\s*;?\s*\Z", read("assets/js/agenda-data.js"), re.M | re.S)
+    if not source:
+        raise ContentError("Tableau events introuvable dans assets/js/agenda-data.js")
+    sessions = json.loads(re.sub(r",\s*\]\Z", "]", source[1]))
+    now = datetime.now(ZoneInfo("Europe/Paris"))
+    upcoming, archive = [], []
+    for stamp, title, subject, place, *translation in sorted(sessions):
+        start = datetime.fromisoformat(stamp)
+        if translation:
+            title, subject, *venue = translation[0]
+            place = venue[0] if venue else place
+        row = (f'<li id="session-{stamp[:16].replace(":", "")}"><time datetime="{stamp}">'
+               f'{start.day} {MONTHS_EN[start.month - 1]} {start.year}<br>{start:%H:%M}</time>'
+               f'<div><strong>{esc(title)}</strong><p>{esc(subject)}</p><p>{esc(place)}</p></div></li>')
+        (upcoming if start >= now else archive).append(row)
+    return ('<h2>Upcoming events</h2><ul class="archive-list">' + "\n".join(upcoming) +
+            '</ul>' + ('' if upcoming else '<p>New dates will appear here once confirmed.</p>') +
+            '<details class="past-events"><summary>Past events</summary><ul class="archive-list">' +
+            "\n".join(reversed(archive)) + '</ul></details>')
 
 
 def events(news):
@@ -1681,6 +1873,7 @@ def member_page(m, teams, members, works, header, footer):
             '<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="../assets/css/style.css">\n</head>\n'
             % (esc(m["nom_complet"]), esc(desc), esc(m["nom_complet"]), esc(desc), BASE_URL, member_url(m)))
     h = header.replace('<li class="has-sub" data-section="laboratoire">', '<li class="has-sub is-current" data-section="laboratoire">')
+    h = h.replace('href="en.html" lang="en"', f'href="people.html#m-{esc(m["id"])}" lang="en"')
     body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
             '<script src="assets/js/main.js"></script>\n</body>\n</html>\n'
             % (h.rstrip("\n"), member_main(m, teams, members, works), footer.rstrip("\n")))
@@ -1723,7 +1916,7 @@ def reading_footers(header, footer, english=False):
     if not english:
         # Side trips return to the main itinerary without visiting every profile.
         following.update({"membres/": "membres.html", "contact.html": "acces.html",
-                          "appels-offres.html": "rejoindre.html", "publications-equipe-2.html": "publications.html"})
+                          "publications-equipe-2.html": "publications.html"})
     eyebrow = "Next stop" if english else "Prochaine escale"
     hint = "Scroll down to continue" if english else "Faites défiler pour continuer"
     result = {}
@@ -1826,8 +2019,22 @@ def build():
         elif t["statut"] == "en cours" and m["categorie"] == "doctorat-annonce":
             m.update(categorie="doctorant", doc=True, these_url=t["url"], fonction="Thèse : " + t["titre"],
                      direction_these=", ".join(d[0] for d in t["directeurs"]))
+    funding_news = [item for item in news if is_funding(item)]
+    news = [item for item in news if not is_funding(item)]
+    translated = list(english_news(news))
+    team_copy = load_json(os.path.join(ROOT, "content/teams-en.json"))
+    catalogue, profiles = load_catalogue(members)
     blocks = {
         **participation(),
+        "appels:archives": news_list(funding_news),
+        "appels:en": funding_calls(english=True),
+        "candidature:en": read("partials/candidature-en.html").strip(),
+        "people:en": english_people(members, teams, profiles),
+        "seminars:programme": seminar_programme(),
+        "papers:fr": recent_papers(catalogue),
+        "papers:en": recent_papers(catalogue, english=True),
+        "figures:fr": key_figures(teams, members, catalogue),
+        "figures:en": key_figures(teams, members, catalogue, english=True),
         "appels:liste": funding_calls(),
         "fil:modele:en": read("partials/fil-actualites-en.html").strip(),
         "fil:modele": read("partials/fil-actualites.html").strip(),
@@ -1845,18 +2052,19 @@ def build():
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
-        "news:en": news_cards(news, english=True),
-        "news:feed:en": "".join(feed_article(dict(n, titre=n["titre_en"], texte=n["resume_en"]), english=True)
-                                for n in news if n.get("titre_en") and n.get("resume_en")),
+        "news:fr": news_cards(news),
+        "news:en": news_cards(translated, english=True),
+        "news:archive:en": news_list(translated, english=True),
+        "news:feed:en": "".join(feed_article(n, english=True) for n in translated),
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil":
             "".join(feed_article(dict(n, texte=summary(n))) for n in news),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
         "theses:registre": theses_registry(theses), "theses:hdr": hdr_tree(members, teams, theses, member_notices),
     }
-    catalogue, profiles = load_catalogue(members)
     feeds = {t["num"]: recent(catalogue, t["num"]) for t in teams}
     for t in teams:
         n = t["num"]
+        blocks[f"team-{n}:en"] = english_team(t, team_copy[str(n)], members, catalogue)
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
@@ -1908,9 +2116,9 @@ def build():
             continue
         title = re.search(r"<title>(.*?)</title>", s).group(1)
         heads, text = page_text(s)
-        index.append({"u": page, "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
+        index.append({"u": page, "lang": "en" if page in ENGLISH_PAGES else "fr", "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
     for m in members:
-        index.append({"u": member_url(m), "t": m["nom_complet"], "h": ["Membres"],
+        index.append({"u": member_url(m), "en": "people.html#m-" + m["id"], "role": ROLE_EN[english_role(m)], "t": m["nom_complet"], "h": ["Membres"],
                       "x": " ".join(filter(None, [m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
@@ -1930,8 +2138,8 @@ def build():
     missing = [b for b in blocks if b not in used and not b.startswith(("equipes:", "annuaire:doctorants"))]
     if missing:
         raise ContentError("blocs sans page : %s" % ", ".join(missing))
-    print("pages: %d | member pages: %d | teams: %d | news: %d | sitemap: %d | search entries: %d"
-          % (len(real), len(members), len(teams), len(news), len(sitemap) + len(members), len(index)))
+    print("pages: %d | member pages: %d | teams: %d | news: %d | funding notices: %d | sitemap: %d | search entries: %d"
+          % (len(real), len(members), len(teams), len(news), len(funding_news), len(sitemap) + len(members), len(index)))
     print("changed:", ", ".join(changed) if changed else "nothing")
 
 

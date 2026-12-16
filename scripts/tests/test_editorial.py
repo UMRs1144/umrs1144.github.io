@@ -9,7 +9,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_site import (load_teams, load_members, prefix_paths, profile_link, reading_footers,
-                        reading_route, stamp_assets, team_features)
+                        reading_route, stamp_assets, team_features, load_news, news_cards, is_funding, ENGLISH_PAGES)
 
 
 class EditorialTest(unittest.TestCase):
@@ -55,7 +55,7 @@ class EditorialTest(unittest.TestCase):
         for team in teams:
             num = str(team["num"])
             count = sum(m["equipe"] == num for m in members)
-            self.assertIn(f'href="equipe-{num}.html" hreflang="fr"', rows)
+            self.assertIn(f'href="team-{num}.html"', rows)
             self.assertIn(questions[num], rows)
             self.assertIn(f'· {count} member', rows)
             for lead in team["codirection"]:
@@ -80,6 +80,47 @@ class EditorialTest(unittest.TestCase):
         for asset in ("fil-actualites", "vie-equipe"):
             self.assertIn(f"assets/css/{asset}.css", page)
             self.assertIn(f"assets/js/{asset}.js", page)
+
+    def test_home_news_and_funding_are_separate(self):
+        funding = [n for n in load_news() if is_funding(n)]
+        archive = (ROOT / "actualites.html").read_text().split('id="dossiers-financements"', 1)[1]
+        for n in funding:
+            self.assertIn(f'id="{n["id"]}"', archive)
+        for page, calls in (("index.html", "appels-offres.html"), ("en.html", "funding.html")):
+            html = (ROOT / page).read_text()
+            menu = html.split('id="menu-activites"', 1)[1].split('</ul>', 1)[0]
+            self.assertIn(f'href="{calls}"', menu)
+            self.assertIn('<umrs-fil-public data-unite data-limit="6">', html)
+            self.assertEqual(html.count('class="news-card"'), 3)
+            self.assertEqual(html.count('class="pub-title"'), 4)
+            self.assertEqual(html.split('class="unit-figures"', 1)[1].split('</section>', 1)[0].count('<strong>'), 4)
+            for item in funding:
+                self.assertNotIn("#" + item["id"] + '"', html)
+
+    def test_cards_skip_future_and_expired_featured_events(self):
+        def story(day, **extra):
+            return dict(id=str(day), date=f"2026-12-{day}", date_fr=f"{day}/12/2026",
+                        titre="Item", categorie="Vie de l’unité", **extra)
+        items = [story(11), story(13), story(12), story(16), story(14, evenement=True, a_la_une=True)]
+        items.append(dict(story(15), categorie="Appels d’offres"))
+        for today, expected in (("2026-12-13", ["14", "13", "12"]), ("2026-12-15", ["13", "12", "11"])):
+            cards = news_cards(items, today=today)
+            self.assertEqual(re.findall(r'actualites.html#(\d+)', cards), expected)
+            self.assertEqual(cards.count("<picture>"), 3)
+
+    def test_english_destinations(self):
+        for page, french in ENGLISH_PAGES.items():
+            html = (ROOT / page).read_text()
+            self.assertIn('<html lang="en">', html)
+            self.assertIn(f'href="{french}" lang="fr"', html)
+            self.assertIn(f'href="{page}" lang="en"', (ROOT / french).read_text())
+        people = (ROOT / "people.html").read_text()
+        self.assertEqual(people.count('class="member"'), len(load_members()))
+        for i in range(1, 6):
+            page = (ROOT / f"team-{i}.html").read_text()
+            for href in (f"people.html?equipe={i}", f"join.html?postdoc={i}#candidature", f"publications-en.html?eq={i}"):
+                self.assertIn(f'href="{href}"', page)
+            self.assertIn('class="pub-title"', page)
 
     def test_home_gallery_keeps_photos_and_credits_together(self):
         page = (ROOT / "index.html").read_text()
@@ -126,7 +167,8 @@ class EditorialTest(unittest.TestCase):
             self.assertEqual(visited + [page], list(pages))
             self.assertEqual(page, end)
             if suffix:
-                self.assertEqual(visited, ["en.html", "facilities.html", "training.html", "tutorials.html"])
+                self.assertEqual(set(visited), set(ENGLISH_PAGES) - {"search.html", end})
+                self.assertEqual(visited[visited.index("team-5.html") + 1], "seminars.html")
             else:
                 self.assertEqual(visited[:3], ["index.html", "unite.html", "membres.html"])
                 self.assertEqual(visited[-2:], ["formations.html", "tutoriels.html"])

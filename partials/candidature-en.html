@@ -1,0 +1,39 @@
+<p id="dossier-instructions">Attach your CV and cover letter as PDFs. You can then open the draft in your email app, review it and send it.</p>
+      <form id="dossier" data-relay="https://umrs1144-candidatures.nnjiva.workers.dev/" hidden>
+        <div class="dossier-fields">
+          <label>Full name<input name="identite" required autocomplete="name" maxlength="100"></label>
+          <label>Reply email address<input name="courriel" type="email" required autocomplete="email" maxlength="180"></label>
+          <label>What are you applying for?<select name="motif" required>
+            <option value="">Select a reason</option><option value="Stage">Internship</option><option value="Doctorat">PhD</option><option value="Post-doctorat">Postdoctoral position</option><option value="Emploi">Employment</option><option value="Autre projet">Other project</option>
+          </select></label>
+          <label>Send my application to<select name="equipe" aria-describedby="dossier-contact" required>
+            <option data-route="unite" data-to="secretariat.u1144@inserm.fr" data-contact="Unit administrative office">Whole unit</option>
+            <option data-route="1" data-contact="Frank Bellivier and Cynthia Marie-Claire" data-to="frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Team 1 · Neuropsychiatric biomarkers</option>
+            <option data-route="2" data-contact="Bruno Mégarbane and Nadia Benturquia" data-to="bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Team 2 · Toxicity and substance use disorders</option>
+            <option data-route="3" data-contact="Xavier Declèves and Salvatore Cisternino" data-to="xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Team 3 · Blood–brain barriers</option>
+            <option data-route="4" data-contact="Benoît Ho-Tin-Noé and Mikaël Mazighi" data-to="benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Team 4 · Cerebrovascular and thrombotic diseases</option>
+            <option data-route="5" data-to="francois.mouton-liger@inserm.fr" data-contact="François Mouton-Liger">Team 5 · Transand · Neurodegenerative diseases</option>
+          </select></label>
+          <p class="dossier-wide dossier-contact" id="dossier-contact" aria-live="polite"></p>
+          <label class="dossier-wide">Your project<textarea name="projet" required rows="4" maxlength="3000" placeholder="Describe your research interests, your background and when you are available."></textarea></label>
+          <label>CV (PDF, up to 5 MB)<input type="file" name="cv" accept=".pdf,application/pdf" required></label>
+          <label>Cover letter (PDF, up to 5 MB)<input type="file" name="lettre" accept=".pdf,application/pdf" required></label>
+        </div>
+        <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Send my application"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg><span>Prepare email draft</span></button>
+        <p id="dossier-status" role="status"></p>
+        <div id="dossier-result" hidden>
+          <p>Open the <a id="dossier-download" download="candidature-umrs1144.eml">email draft with both attachments (.eml)</a> in your email application, review it and send it.</p>
+          <p>Using webmail? <a id="dossier-mail">Open the prefilled message</a> and attach both PDFs before sending.</p>
+        </div>
+      </form>
+      <noscript>
+        <p>Email your chosen team with your CV, cover letter and a short description of your project.</p>
+        <ul>
+          <li>Whole unit · <a href="mailto:secretariat.u1144@inserm.fr">Administrative office</a></li>
+          <li>Team 1 · <a href="mailto:frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Frank Bellivier and Cynthia Marie-Claire</a></li>
+          <li>Team 2 · <a href="mailto:bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Bruno Mégarbane and Nadia Benturquia</a></li>
+          <li>Team 3 · <a href="mailto:xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Xavier Declèves and Salvatore Cisternino</a></li>
+          <li>Team 4 · <a href="mailto:benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Benoît Ho-Tin-Noé and Mikaël Mazighi</a></li>
+          <li>Team 5 · Transand · <a href="mailto:francois.mouton-liger@inserm.fr">François Mouton-Liger</a></li>
+        </ul>
+      </noscript>

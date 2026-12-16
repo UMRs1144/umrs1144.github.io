@@ -229,8 +229,11 @@ window.UMRSFilActualites = (() => {
         moisCalcule = filtre ? mois : etat.jour.slice(0, 7);
         afficher();
       }
-      if (!gele() && maintenant >= prochainTitre) avancer(1);
-      prochainTitre = maintenant + ROTATION;
+      // Une mise à jour de l’heure ne doit pas repousser la rotation en cours.
+      if (maintenant >= prochainTitre) {
+        if (!gele()) avancer(1);
+        prochainTitre = maintenant + ROTATION;
+      }
       programmer();
     }
 

@@ -1,0 +1,45 @@
+{
+  "1": {
+    "title": "Treatment response and relapse in neuropsychiatric disorders",
+    "intro": "Two people with the same diagnosis can follow very different paths after treatment. We look for early signs of relapse in addiction and for clues to who will benefit from lithium in bipolar disorder.",
+    "topics": [
+      ["Addiction and recovery", "We combine blood markers, genomic data and recordings of daily activity to study complications of substance use and the risk of relapse after detoxification."],
+      ["Mood disorders", "Through projects including the European R-LiNK initiative, we study how biological rhythms, sleep and the melatonin pathway relate to the effects of lithium."]
+    ]
+  },
+  "2": {
+    "title": "Drug toxicity and substance use disorders",
+    "intro": "The MDOT team studies why the same dose of a psychoactive drug can help one person and harm another. We work across clinical toxicology, pharmacology and addiction research.",
+    "topics": [
+      ["Drug safety", "We study the effects of psychotropic drugs and centrally acting pain medicines in routine care and acute poisoning. We examine how genetic variation and interactions between medicines affect drug exposure and response."],
+      ["Vulnerability to stimulants", "We bring behavioural data together with cellular and molecular findings to understand individual differences in vulnerability to substance use disorders."],
+      ["Detecting harm", "We develop toxicology assays, investigate markers of abnormal blood clotting and use monitoring registries to track patterns of poisoning and drug use."]
+    ]
+  },
+  "3": {
+    "title": "The blood–brain barrier in health and disease",
+    "intro": "The blood–brain barrier helps maintain a stable environment for neurons. It also controls how much of a medicine reaches the brain. We study both functions, from gene expression to transport across the barrier.",
+    "topics": [
+      ["What crosses the barrier?", "We investigate the transporters and enzymes that regulate the passage and metabolism of natural signalling molecules, psychoactive medicines and other substances."],
+      ["How the barrier adapts", "We use complementary studies in human cells, isolated tissues and animal models to understand how disease and long-term drug exposure change the barrier and the surrounding neurovascular unit."]
+    ]
+  },
+  "4": {
+    "title": "Stroke, thrombosis and vascular inflammation",
+    "intro": "We work with neurologists at Lariboisière Hospital and Hôpital Fondation Adolphe de Rothschild to connect discoveries about blood vessels and clotting with the care of patients after a stroke.",
+    "topics": [
+      ["Ischaemic stroke", "We study how platelets, neutrophils and endothelial cells interact during a stroke, and how these interactions affect small vessels and the blood–brain barrier."],
+      ["Treatment response", "We investigate why some clots resist intravenous thrombolysis and how the concentration and effects of antithrombotic medicines vary between patients."],
+      ["Brain injury and repair", "Other projects examine traumatic brain injury, the development of oligodendrocytes and the formation of the myelin sheath around nerve fibres."]
+    ]
+  },
+  "5": {
+    "title": "Translational research in neurodegenerative diseases",
+    "intro": "The Transand team investigates how changes in neurons and synapses relate to cognitive symptoms. We connect clinical observations with laboratory research to identify biomarkers and potential treatments.",
+    "topics": [
+      ["Lewy body disease", "We study the mechanisms behind the wide range of symptoms in Lewy body disease and look for biomarkers that reflect these differences."],
+      ["Hearing and Alzheimer’s disease", "As part of IHU reConnect, we explore links between changes in hearing and Alzheimer’s disease."],
+      ["Nutrition and cognition", "We examine how nutrition affects cognition in neurodegenerative diseases and how experimental findings could guide treatment."]
+    ]
+  }
+}
