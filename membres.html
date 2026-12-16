@@ -23,7 +23,8 @@
 <link rel="stylesheet" href="assets/css/style.css?v=c813c38b18">
 <link rel="stylesheet" href="assets/css/publications.css?v=997acf964d">
 <link rel="stylesheet" href="assets/css/membres.css?v=ef8d51a27e">
-<script type="module" src="assets/js/membres.js?v=ba75bdc81b"></script>
+<script type="module" src="assets/js/membres.js?v=f75c302883"></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=b1191108f2">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -107,12 +108,16 @@
   </div>
 </header>
 <!-- en-tete:fin -->
-<main id="contenu">
-<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Laboratoire / Membres</nav><h1>Membres</h1><p>L'annuaire réunit les <!-- annuaire:total:debut -->
+<main id="contenu" class="editorial catalogue">
+<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Laboratoire / Membres</nav><h1>Les membres de l’unité</h1><p><!-- annuaire:total:debut -->
 134
-<!-- annuaire:total:fin --> personnes de la liste des membres de l'unité, avec leur équipe, leur lieu de travail et leur identifiant ORCID. Les <!-- annuaire:doctorants:debut -->
+<!-- annuaire:total:fin --> personnes, dont <!-- annuaire:doctorants:debut -->
 36
-<!-- annuaire:doctorants:fin --> doctorants sont ceux dont la thèse est en cours dans l'unité d'après theses.fr, le registre national des thèses.</p></div></section>
+<!-- annuaire:doctorants:fin --> doctorants en cours de thèse d’après le registre national theses.fr.</p>
+<nav class="directory-shortcuts" aria-label="Sur cette page">
+  <a class="btn btn-accent" href="#explorateur">Trouver un membre <span aria-hidden="true">↓</span></a>
+  <a href="#constellation" hidden>Explorer les collaborations</a>
+</nav></div></section>
 <section class="block mbx-block"><div class="container container-wide">
 
 <section class="mbx-overview" aria-labelledby="mbx-const-titre" hidden>
@@ -171,7 +176,7 @@
 <form class="pubx-top" role="search" aria-label="Rechercher dans l'annuaire" hidden>
   <div class="pubx-search">
     <label for="pubx-q" class="visually-hidden">Rechercher</label>
-    <input type="search" id="pubx-q" name="q" autocomplete="off" placeholder="Nom, grade, sujet de thèse, lieu, responsabilité">
+    <input type="search" id="pubx-q" name="q" autocomplete="off" placeholder="Nom, équipe, lieu ou thèse">
     <button type="submit" class="visually-hidden">Rechercher</button>
   </div>
   <div class="pubx-sort">

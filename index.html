@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#8a1538">
 <title>UMR-S 1144 · Optimisation Thérapeutique en Neuropharmacologie</title>
-<meta name="description" content="Unité Inserm UMR-S 1144, Université Paris Cité : recherche translationnelle pour personnaliser le traitement des pathologies du système nerveux central.">
+<meta name="description" content="À Paris, les cinq équipes de l’UMR-S 1144 étudient les effets des médicaments sur le système nerveux pour mieux adapter les traitements à chaque patient.">
 <meta property="og:title" content="UMR-S 1144 · Optimisation Thérapeutique en Neuropharmacologie">
-<meta property="og:description" content="Unité Inserm UMR-S 1144, Université Paris Cité : recherche translationnelle pour personnaliser le traitement des pathologies du système nerveux central.">
+<meta property="og:description" content="À Paris, les cinq équipes de l’UMR-S 1144 étudient les effets des médicaments sur le système nerveux pour mieux adapter les traitements à chaque patient.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://umrs1144.fr/assets/img/brand/og-image.jpg?v=a8c40a2243">
 <meta property="og:image:type" content="image/jpeg">
@@ -26,6 +26,8 @@
 <script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
 <script defer src="assets/js/fil-actualites.js?v=75da6b98d1"></script>
 <script defer src="assets/js/vie-equipe.js?v=8eb47a87df"></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=b1191108f2">
+<script defer src="assets/js/accueil.js?v=029148e5bf"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -109,19 +111,18 @@
   </div>
 </header>
 <!-- en-tete:fin -->
-<main id="contenu" class="home">
+<main id="contenu" class="home editorial">
 
 <section class="hero">
   <div class="container hero-grid">
     <div>
       <p class="eyebrow">Inserm · Université Paris Cité</p>
-      <h1>Optimisation Thérapeutique en Neuropharmacologie</h1>
-      <p class="lead">L'UMR-S 1144 met son potentiel préclinique et clinique au service d'une recherche translationnelle visant à personnaliser le traitement des pathologies du système nerveux central.</p>
+      <h1>Optimisation thérapeutique en <em>neuropharmacologie</em></h1>
+      <p class="lead">Pourquoi un même médicament agit-il différemment selon les patients ? Nos cinq équipes étudient le système nerveux pour mieux adapter les traitements à chacun.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="#equipes"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Découvrir les équipes</a>
         <a class="btn btn-ghost" href="contact.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Nous contacter</a>
       </div>
-      <div class="tutelles"><span>Contrat quinquennal 2025-2029</span><span>5 équipes</span><span>Membre de la Fondation FondaMental</span></div>
     </div>
     <div class="hero-figure"><img src="assets/img/brand/hero-planet.svg" width="440" height="400" fetchpriority="high" alt="Emblème de l'unité en orbite au-dessus de la cour de la Faculté de Pharmacie de Paris"></div>
   </div>
@@ -129,45 +130,43 @@
 
 <div class="home-tools">
   <div class="container">
-    <form class="home-search" action="recherche.html" role="search">
-      <input type="search" name="q" aria-label="Rechercher sur le site" placeholder="Nom, équipe, sujet de recherche…" required>
-      <button type="submit">Rechercher</button>
-    </form>
-    <nav aria-label="Accès rapides"><a href="membres.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Annuaire</a><a href="#equipes"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Équipes</a><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a>
+    <div class="lookup">
+      <form class="home-search" action="recherche.html" role="search">
+        <input type="search" name="q" aria-label="Rechercher sur le site" placeholder="Nom, sujet, publication…" autocomplete="off" required>
+        <button type="submit">Rechercher</button>
+      </form>
+      <div class="lookup-matches" hidden></div>
+      <span class="visually-hidden" role="status"></span>
+    </div>
+    <nav aria-label="Accès rapides"><a href="membres.html#explorateur"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Annuaire</a><a href="#equipes"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Équipes</a><a href="publications.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a>
       <a href="https://intranet.umrs1144.fr/"><svg class="section-icon" width="20" height="20" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Intranet</a></nav>
   </div>
 </div>
 
-<section class="block">
-  <div class="container">
-    <div class="info-strip">
-      <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M2.5 20h19"/><path d="M7 20v-4.2a1.7 1.7 0 0 1 3.4 0V20M13.6 20v-4.2a1.7 1.7 0 0 1 3.4 0V20" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10.6" r="1.4"/></svg></span><div><h2>Faculté de Pharmacie de Paris</h2><p>4, avenue de l'Observatoire, 75006 Paris. <a href="acces.html">Plan d'accès</a></p></div></div>
-      <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.3" fill="currentColor" fill-opacity=".18"/><circle cx="18" cy="6.5" r="2.3" fill="currentColor" fill-opacity=".18"/><circle cx="12.5" cy="17" r="2.8" fill="currentColor" fill-opacity=".18"/><path d="M7.4 9 11 14.6M16.9 8.6l-3.3 6M8.3 6.9l7.4-.3"/><path d="M3.2 12.2 4.9 11M20.8 11.8l-1.7-1.1M12.5 19.8V22"/></svg></span><div><h2>Une unité pluridisciplinaire</h2><p>Chercheurs Inserm et CNRS, enseignants-chercheurs et hospitalo-universitaires des facultés de Pharmacie et de Médecine.</p></div></div>
-    </div>
+<section class="inside container" aria-labelledby="unite-titre">
+  <figure>
+    <picture>
+      <source srcset="assets/img/equipes/equipe-2/photo-laboratoire-960.webp 960w, assets/img/equipes/equipe-2/photo-laboratoire.webp 1600w" sizes="(max-width: 760px) 100vw, 55vw" type="image/webp">
+      <img src="assets/img/equipes/equipe-2/photo-laboratoire.jpg" width="1600" height="747" loading="lazy" alt="Des membres de l’équipe 2 réunis entre les paillasses du laboratoire.">
+    </picture>
+    <figcaption>Au laboratoire avec <a href="equipe-2.html">l’équipe 2 · MDOT</a></figcaption>
+  </figure>
+  <div>
+    <p class="eyebrow">L’unité · UMR-S 1144</p>
+    <h2 id="unite-titre">Du laboratoire <em>à l’hôpital</em></h2>
+    <p>Comment savoir si le lithium aidera une personne atteinte de trouble bipolaire ? Trois de nos équipes croisent leurs observations, du suivi des patients à l’étude des vaisseaux du cerveau.</p>
+    <a class="read-on" href="unite.html">Découvrir l’unité <span aria-hidden="true">→</span></a>
   </div>
 </section>
-
-<section class="block unit-statement" aria-labelledby="unite-titre">
-  <div class="container">
-    <div class="statement">
-      <p class="eyebrow" id="unite-titre">L’unité</p>
-      <p class="statement-text">Associant des chercheurs du CNRS et de l’Inserm, des enseignants-chercheurs, hospitalo-universitaires des Facultés de Pharmacie et de Médecine de l’Université Paris Cité, et des personnels d’appui à la recherche de l’Inserm et des Universités, l’UMR-S 1144 <em>Optimisation Thérapeutique en Neuropharmacologie</em> met son potentiel pré-clinique et clinique au service d’une recherche translationnelle visant à la personnalisation du traitement des pathologies du système nerveux central.</p>
-      <a class="statement-link" href="unite.html">Découvrir l’unité <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
-</section>
-
 <section class="block soft" id="equipes">
-  <div class="container container-wide">
-    <div class="section-head"><div><p class="eyebrow">Recherche</p><h2>Cinq équipes</h2></div><a href="equipes.html">Nos équipes →</a></div>
+  <div class="container">
+    <div class="section-head"><div><p class="eyebrow">Recherche</p><h2>Cinq équipes, <em>cinq questions</em></h2></div><a href="equipes.html">Tous les axes de recherche →</a></div>
 <!-- equipes:accueil:debut -->
-<div class="team-features">
-<a class="team-feature t1" href="equipe-1.html"><span class="tf-media"><picture><source srcset="assets/img/illu-equipe-1-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-1-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">1</span></span><span class="tf-body"><span class="team-num">Équipe 1</span><span class="tf-title">Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques</span><span class="tf-leads">Pr Frank Bellivier (PU-PH) et Dr Cynthia Marie-Claire (DR CNRS)</span><span class="tf-foot"><span>20 membres</span><span class="tf-cta">Découvrir l'équipe <span aria-hidden="true">→</span></span></span></span></a>
-<a class="team-feature t2" href="equipe-2.html"><span class="tf-media"><picture><source srcset="assets/img/illu-equipe-2-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-2-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">2</span></span><span class="tf-body"><span class="team-num">Équipe 2</span><span class="tf-title">Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »</span><span class="tf-leads">Pr Bruno Mégarbane (PU-PH) et Pr Nadia Benturquia (Université Paris Cité)</span><span class="tf-foot"><span>26 membres</span><span class="tf-cta">Découvrir l'équipe <span aria-hidden="true">→</span></span></span></span></a>
-<a class="team-feature t3" href="equipe-3.html"><span class="tf-media"><picture><source srcset="assets/img/illu-equipe-3-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-3-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">3</span></span><span class="tf-body"><span class="team-num">Équipe 3</span><span class="tf-title">Barrières hémato-encéphaliques : physiopathologie et thérapie</span><span class="tf-leads">Pr Xavier Declèves (PU-PH) et Pr Salvatore Cisternino (PU-PH)</span><span class="tf-foot"><span>16 membres</span><span class="tf-cta">Découvrir l'équipe <span aria-hidden="true">→</span></span></span></span></a>
-<a class="team-feature t4" href="equipe-4.html"><span class="tf-media"><picture><source srcset="assets/img/illu-equipe-4-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-4-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">4</span></span><span class="tf-body"><span class="team-num">Équipe 4</span><span class="tf-title">Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques</span><span class="tf-leads">Dr Benoît Ho-Tin-Noé (DR Inserm) et Pr Mikaël Mazighi (PU-PH)</span><span class="tf-foot"><span>30 membres</span><span class="tf-cta">Découvrir l'équipe <span aria-hidden="true">→</span></span></span></span></a>
-<a class="team-feature t5" href="equipe-5.html"><span class="tf-media"><picture><source srcset="assets/img/illu-equipe-5-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-5-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">5</span></span><span class="tf-body"><span class="team-num">Équipe 5</span><span class="tf-title">Approche translationnelle des maladies neurodégénératives « Transand »</span><span class="tf-leads">François Mouton-Liger et Claire Paquet</span><span class="tf-foot"><span>41 membres</span><span class="tf-cta">Découvrir l'équipe <span aria-hidden="true">→</span></span></span></span></a>
-</div>
+<div class="questions"><article class="question-row t1"><picture><source srcset="assets/img/illu-equipe-1-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-1-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Équipe 1 · 20 membres</p><h3><a href="equipe-1.html" aria-label="Équipe 1 — Quels signes peuvent annoncer une rechute après un sevrage ?">Quels signes peuvent annoncer une rechute après un sevrage ?</a></h3><p class="question-subject">Pr Frank Bellivier et Dr Cynthia Marie-Claire</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t2"><picture><source srcset="assets/img/illu-equipe-2-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-2-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Équipe 2 · MDOT · 26 membres</p><h3><a href="equipe-2.html" aria-label="Équipe 2 — Pourquoi certaines personnes sont-elles plus vulnérables aux addictions ?">Pourquoi certaines personnes sont-elles plus vulnérables aux addictions ?</a></h3><p class="question-subject">Pr Bruno Mégarbane et Pr Nadia Benturquia</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t3"><picture><source srcset="assets/img/illu-equipe-3-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-3-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Équipe 3 · 16 membres</p><h3><a href="equipe-3.html" aria-label="Équipe 3 — Comment les médicaments atteignent-ils le cerveau ?">Comment les médicaments atteignent-ils le cerveau ?</a></h3><p class="question-subject">Pr Xavier Declèves et Pr Salvatore Cisternino</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t4"><picture><source srcset="assets/img/illu-equipe-4-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-4-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Équipe 4 · 30 membres</p><h3><a href="equipe-4.html" aria-label="Équipe 4 — Quel rôle jouent les plaquettes et l’inflammation lors d’un AVC ?">Quel rôle jouent les plaquettes et l’inflammation lors d’un AVC ?</a></h3><p class="question-subject">Dr Benoît Ho-Tin-Noé et Pr Mikaël Mazighi</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t5"><picture><source srcset="assets/img/illu-equipe-5-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-5-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Équipe 5 · Transand · 41 membres</p><h3><a href="equipe-5.html" aria-label="Équipe 5 — Quel lien existe-t-il entre l’audition et la maladie d’Alzheimer ?">Quel lien existe-t-il entre l’audition et la maladie d’Alzheimer ?</a></h3><p class="question-subject">François Mouton-Liger et Claire Paquet</p></div><span class="question-arrow" aria-hidden="true">→</span></article></div>
 <!-- equipes:accueil:fin -->
   </div>
 </section>
@@ -237,6 +236,10 @@
   </div>
 </section>
 
+<div class="home-location container">
+  <a href="acces.html">Faculté de pharmacie de Paris · 4, avenue de l’Observatoire, Paris 6<sup>e</sup> →</a>
+  <span>Contrat 2025–2029 · Membre de la Fondation FondaMental</span>
+</div>
 </main>
 <!-- pied:debut -->
 <footer class="site-footer">

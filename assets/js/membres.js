@@ -96,8 +96,15 @@ async function start() {
   explorer.onChange((match, picked) => sky.update(match, picked));
   renderFigures(ctx);
   document.querySelector(".mbx-overview").hidden = false;
+  document.querySelector('.directory-shortcuts a[href="#constellation"]').hidden = false;
   sky.draw();
   explorer.start();
+  document.querySelector('.directory-shortcuts a[href="#explorateur"]').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    root.querySelector('#pubx-q').focus({ preventScroll: true });
+    scrollToEl(root, 'start');
+  });
 }
 
 function memberAffiliation(m) {
@@ -126,7 +133,7 @@ function prepare(data) {
     m._sort = fold(m.nom + " " + m.prenom);
     m._letter = (fold(m.nom).replace(/[^a-z]/g, "")[0] || "#").toUpperCase();
     m._text = fold([m.prenom, m.nom, m.grade, (m.grade || "").replace(/-/g, ""), m.grade_label, m.role_label, m.fonction, m.these, m.site,
-      m.direction.map((d) => d[0]).join(" "), m.equipe ? "equipe " + m.equipe : "UMR-S 1144"].join(" \u0001 "));
+      m.direction.map((d) => d[0]).join(" "), (data.equipes || {})[m.equipe], m.equipe ? "equipe " + m.equipe : "UMR-S 1144"].join(" \u0001 "));
   });
   const nb = new Map(members.map((m) => [m.id, new Set()]));
   const co = [], sup = [], seen = new Set();
@@ -156,9 +163,7 @@ function renderFigures(ctx) {
   const box = document.querySelector(".mbx-figures");
   const t = ctx.data.totaux;
   const figures = [
-    [t.membres, "membres", "dans l'annuaire de l'unité"],
     [t.equipes, "équipes de recherche", ""],
-    [t.doctorants, "doctorants", "thèses en cours dans l'unité"],
     [t.sites, "lieux de travail", "faculté, hôpitaux et instituts"],
     [t.articles_cosignes, "articles cosignés", "par au moins deux membres, sur " + t.articles_membres + " de la liste des publications"],
   ];
@@ -621,7 +626,7 @@ function Explorer(ctx) {
   }
 
   // ---- filtering ----
-  const words = () => fold(state.q).split(/\s+/).filter(Boolean);
+  const words = () => fold(state.q).split(/[\s’'-]+/).filter(Boolean);
   function passes(m, skip, w) {
     skip = skip || {};
     if (!skip.statut && state.statut && (state.statut === "nr" ? !(m.statut_non_renseigne || !m.role) : m.role !== state.statut)) { return false; }
@@ -1079,7 +1084,8 @@ function Explorer(ctx) {
         " ; theses.fr, mis à jour le " + frDate(up.theses) + ".");
       root.querySelector(".pubx-main").insertBefore(line, root.querySelector(".pubx-method"));
       const constellationAnchor = location.hash === "#constellation";
-      keepHash = !!hash || constellationAnchor;
+      const directoryAnchor = location.hash === "#explorateur";
+      keepHash = !!hash || constellationAnchor || directoryAnchor;
       render(false);
       keepHash = false;
       followRail();
@@ -1093,7 +1099,7 @@ function Explorer(ctx) {
         });
       } else if (constellationAnchor) {
         scrollToEl(document.getElementById("constellation"), "start", true);
-      } else if (new URLSearchParams(location.search).has("equipe") || new URLSearchParams(location.search).has("eq")) {
+      } else if (directoryAnchor || state.q || state.eq.length) {
         scrollToEl(root, "start", true);
       }
       addEventListener("popstate", () => { state = readAddress(); sync(); render(false); });

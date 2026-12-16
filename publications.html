@@ -22,7 +22,8 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=c813c38b18">
 <link rel="stylesheet" href="assets/css/publications.css?v=997acf964d">
-<script defer src="assets/js/publications.js?v=125e4281a8"></script>
+<script defer src="assets/js/publications.js?v=635cda6ae2"></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=b1191108f2">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -106,15 +107,15 @@
   </div>
 </header>
 <!-- en-tete:fin -->
-<main id="contenu">
-<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Activités scientifiques / Publications</nav><h1>Publications</h1><p>Les publications des cinq équipes, issues de PubMed et des bibliographies publiques ORCID. Recherchez, filtrez par équipe, année, type ou membre, et triez.</p></div></section>
+<main id="contenu" class="editorial catalogue">
+<section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Activités scientifiques / Publications</nav><h1>Publications</h1><p>Retrouvez un article par titre, auteur ou revue. Vous pouvez aussi coller un lien PubMed ou un DOI.</p></div></section>
 <section class="block pubx-block"><div class="container container-wide">
 <section class="pubx" id="explorateur" data-src="assets/data/publications.json" aria-labelledby="pubx-titre">
 <h2 id="pubx-titre" class="visually-hidden">Toutes les publications</h2>
 <form class="pubx-top" role="search" aria-label="Rechercher dans les publications" hidden>
   <div class="pubx-search">
     <label for="pubx-q" class="visually-hidden">Rechercher</label>
-    <input type="search" id="pubx-q" name="q" autocomplete="off" placeholder="Titre, auteur, revue, PMID ou DOI">
+    <input type="search" id="pubx-q" name="q" autocomplete="off" placeholder="Titre, auteur, DOI ou PMID">
     <button type="submit" class="visually-hidden">Rechercher</button>
   </div>
   <div class="pubx-sort">
