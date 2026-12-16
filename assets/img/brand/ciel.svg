@@ -60,7 +60,8 @@
     .s1 { animation-delay:.1s }
     .s2 { animation-delay:1.04s }
     .s3 { animation-delay:1.6s }
-    .s4 { animation-delay:2.6s }
+    /* Le quatrième astre est animé dans la page et sort du cadre du ciel. */
+    :target .s4 { display:none }
     .s5 { animation-delay:3.47s }
     @keyframes glint {
       20% { opacity:.55; transform:scale(.82) }

@@ -54,7 +54,7 @@ class EditorialTest(unittest.TestCase):
                     self.assertEqual(scripts, [prefix + "assets/js/voyage.js"])
 
     def test_voyage_illustrations_have_resolvable_paint_and_shape_references(self):
-        for name in ("herbier", "estampes", "escale", "vedette"):
+        for name in ("ciel", "courtyard-source", "herbier", "estampes", "escale", "vedette"):
             with self.subTest(svg=name):
                 source = (ROOT / f"assets/img/brand/{name}.svg").read_text()
                 tree = ElementTree.fromstring(source)

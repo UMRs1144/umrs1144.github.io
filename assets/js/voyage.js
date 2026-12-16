@@ -96,41 +96,93 @@
     add(parent, "use", { href: images + file + ".svg" + revision + "#" + id });
   function margin(name) {
     const el = svg(document.body, name);
-    attr(el, "viewBox", "0 0 120 560");
+    attr(el, "viewBox", "-16 0 120 560");
     attr(el, "data-scene", scene);
     return el;
   }
   const left = margin("herbier");
   const right = margin("herbier herbier-rive");
-  const dust = use(left, "dust");
-  const star = use(left, "spark");
+  // Repère (334,59) des cinq étoiles de ciel.svg. Une fois détachée, l’étoile
+  // a son propre cadre pour que le halo traverse les sections d’un seul tenant.
+  const banner =
+    document.querySelector(".hero,.page-hero,.team-hero-text,.don-cover,.unit-opening") ||
+    document.querySelector("main > section");
+  const sky = document.createElement("span");
+  sky.className = "ciel-voyage";
+  attr(sky, "aria-hidden", true);
+  banner?.classList.add("depart-voyage");
+  banner?.appendChild(sky);
+  const trail = svg(document.body, "etoile-filante");
+  const sparks = [1, 2, 3, 4, 5].map(i => add(trail, "circle", { r: 1.65 - i * 0.2, fill: "#ce8633" }));
+  const star = use(trail, "polaris");
   const garden = scene === "index";
-  const fall = add(left, "path", {
-    d: garden ? "M43 32C-42 156 120 179 36 311S90 448 38 511" : "M43 32C-32 142 122 163 38 268S100 357 44 435",
-  });
+  const header = document.querySelector(".site-header");
+  const tabs = document.querySelector(".chapters, .section-tabs");
+
+  function departure(p, end) {
+    const fade = 1 - step(p, 0.22, 0.29);
+    attr(trail, "visibility", fade ? "visible" : "hidden");
+    if (!fade) return;
+    const origin = sky.getBoundingClientRect();
+    const frame = left.getBoundingClientRect();
+    const unit = frame.width / 120;
+    const startX = origin.left + (origin.width * 334) / 600;
+    const startY = origin.top + scrollY + (origin.height * 59) / 260;
+    const finishX = frame.left + (garden ? 54 : 60) * unit;
+    const finishY = frame.top + (garden ? 511 : 425) * unit;
+    const tabHeight = tabs?.offsetHeight || 0;
+    const ceiling = (header?.getBoundingClientRect().bottom || 0) + tabHeight;
+    const size = Math.max(0.56, origin.width / 450);
+    // Sur un écran bas, attendre que le bandeau sous la photographie entre dans le cadre.
+    const bottom = innerHeight - 23 * size - 2;
+    const visible = step(bottom - (startY - scrollY), -1, 0);
+    const y = Math.min(startY, bottom);
+    const wait = Math.min(0.075, (2 * (startY - y)) / end);
+    const start = Math.max(0, (0.145 * (p - wait)) / (0.145 - wait));
+    const crest = Math.min(y, 30 + 0.16 * y + 0.84 * ((header?.offsetHeight || 0) + tabHeight));
+    // Sur les longues fiches, éviter de faire traverser plusieurs écrans de texte à l’étoile.
+    const pace = pharmacy ? 1 : Math.max(1, end / (8 * innerHeight));
+    function at(delay) {
+      const across = step(start * pace - delay, 0, 0.145);
+      const down = step(p - delay, 0.078 + 0.5 * wait, 0.23);
+      const x = startX + (finishX - startX) * across + 8 * unit * Math.sin(down * 2 * Math.PI);
+      const h = y + (crest - y) * step(across, 0, 0.75) + (finishY - crest) * down;
+      // Le halo fait 23 unités de rayon, y compris pendant une remontée rapide.
+      const k = Math.min(
+        (x - 0.15) / 23,
+        Math.max(0.32, size + (0.61 - size) * across + (unit * 1.35 - 0.61) * down)
+      );
+      return pos(x, Math.max(ceiling + 23 * k, h), 270 * across + 90 * down, k);
+    }
+    const lit = step(start * pace, 0, 0.035) * (1 - step(p, 0.23, 0.27));
+    sparks.forEach((s, i) => paint(s, visible * lit * (0.88 - i * 0.13), at((i + 1) * 0.0019)));
+    paint(star, visible * fade, at(0));
+  }
   const art = add(left, "g", {
     transform: "translate(44 330)",
     "stroke-linecap": "round",
     "stroke-linejoin": "round",
   });
+  // À mi-vol, le motif s’éloigne puis revient sur l’autre rive. Le centre
+  // reste à l’intérieur des deux cadres, y compris au sommet des courbes.
   function routes() {
     if (skyLantern)
-      return ["M44 165C27 122 67 86 41 59Q32 47 13 40", "M13 523C41 508 23 489 40 463S56 413 40 380"];
+      return ["M44 165C27 122 67 86 41 59Q37 53 29 49", "M30 523C48 508 23 489 40 463S56 413 44 380"];
     if (graduation)
-      return ["M44 330C25 218 75 153 43 90Q34 73 13 69", "M13 72C62 48 51 130 36 182S69 288 40 380"];
+      return ["M44 330C25 218 75 153 43 90Q34 73 28 69", "M31 72C62 48 51 130 36 182S69 288 44 380"];
     const flight =
       scene === "theses"
-        ? "M48 244C44 185 85 168 67 131S12 100-31 137"
+        ? "M48 244C44 185 72 168 60 131S35 102 26 96"
         : paper
-          ? "M44 255C98 176 77 161 31 143L-38 67"
+          ? "M44 255C83 175 51 154 26 71"
           : scientific
-            ? "M44 245C17 181 98 131 48 109Q14 91-25 128"
-            : "M43 246C105 196 0 154 31 97S72 146-24 103";
+            ? "M44 245C17 181 94 131 48 109Q32 95 25 80"
+            : "M43 246C97 196 6 160 49 108Q65 87 30 61";
     const river = botanical
-      ? "M-33 86C93 175 73 163 34 216S-7 316 40 380"
+      ? "M37 85C57 128 56 163 41 216S33 316 44 380"
       : paper
-        ? "M-32 54Q97 167 57 206C-4 270 34 287 40 380"
-        : "M-24 63C75 104 81 140 41 167S3 85 52 172S-10 333 40 380";
+        ? "M30 63Q81 157 57 206C15 270 34 287 44 380"
+        : "M32 63C75 104 62 137 41 168S17 230 52 266S22 333 44 380";
     return [flight, river];
   }
   const [outward, homeward] = routes();
@@ -224,7 +276,7 @@
       paint(stem, grow, pos(38, 512, 0, grow) + " translate(-38 -512)");
       const x = 38 + grow * 5,
         y = 512 - grow * 266;
-      paint(halo, bloom * 0.76, pos(x, y, step(p, 0.39, 0.75) * 38 - 20));
+      paint(halo, bloom * 0.76, pos(x, y, step(p, 0.39, 0.75) * 38 - 20, 0.79));
       paint(upper, grow, pos(x, y, 0, 0.15 + 0.7 * bloom, grow));
       paint(lower, bloom, pos(x, y, 0, bloom * 0.75, bloom));
       paint(pollen, step(p, 0.34, 0.46) * (1 - step(p, 0.51, 0.57)), pos(x, y));
@@ -479,7 +531,7 @@
         0,
         66
       );
-    stamp("lens", 0.32, 0.51, t => pos(2 - 14 * (1 - t), -70 + (1 - t) * 72, -38 * (1 - t), 1.2 * t));
+    stamp("lens", 0.32, 0.51, t => pos(-3 - 10 * (1 - t), -70 + (1 - t) * 72, -38 * (1 - t), 1.15 * t));
   }
   function support() {
     for (const side of [-1, 1]) {
@@ -577,7 +629,7 @@
       [24, -34],
       [-11, -70],
     ]);
-    stamp("lens", 0.16, 0.47, t => pos(17 * Math.sin(3 * t * Math.PI) - 11 * t, 75 - 145 * t, 0, 1.03));
+    stamp("lens", 0.16, 0.47, t => pos(12 * Math.sin(3 * t * Math.PI) - 11 * t, 75 - 145 * t, 0, 0.96));
     twinkle(-11, -70, 0.4, 1.4);
   }
   function tutorials() {
@@ -672,7 +724,7 @@
   function carry(parent, alpha, x, y, angle, scale, beat) {
     if (passenger.parentNode !== parent) parent.appendChild(passenger);
     // Compenser le miroir de la rive droite pour garder le dessin dans le même sens.
-    const flip = (graduation || skyLantern) && parent === right ? -1 : 1;
+    const flip = parent === right ? -1 : 1;
     paint(passenger, alpha, pos(x, y, flip * angle, flip * scale, scale));
     if (flame) paint(flame, 1, pos(0, 35, -angle + beat * 7, 1, 1 + 0.17 * beat));
     if (tassel) paint(tassel, 1, pos(31, -1, -angle * 0.76 + beat));
@@ -712,7 +764,7 @@
   function drawPort(time, visible, width, scale, rect, progress, frozen) {
     const lamp = Math.min(454, width / 2 - 184);
     const startX = width / 2 - 44,
-      startY = 44;
+      startY = 54;
     const endX = Math.min(118, lamp - 130);
     const startMast = -Math.min(325, width * 0.28);
     // Un changement de largeur peut déplacer le quai de plusieurs écrans.
@@ -722,27 +774,26 @@
     if (frozen || (visible <= 0.07 && (scrollY <= 0 || returning))) arrival = null;
     previousOffset = scrollY;
     previousHeight = height;
-    if (!frozen && arrival === null && visible >= 0.93) arrival = time;
+    if (!frozen && arrival === null && visible >= 0.93 && progress >= 0.995) arrival = time;
     const elapsed = arrival === null ? 0 : clamp((time - arrival) / duration);
     const t = frozen ? 1 : Math.min(elapsed, step(visible, 0.31, 0.93));
     if (arrival !== null && elapsed < 1 && visible > 0.31 && !document.hidden) schedule();
 
     // Pendant que le panorama entre dans le cadre, raccorder les deux espaces SVG.
     const join = step(visible, 0.02, 0.81) * step(progress, 0.91, 1);
-    // Le SVG est fixe et retourné. Son point (40, 380) se situe donc
-    // à 40 unités du bord droit et à 180 unités du bas, avant translation.
+    // Le SVG est fixe et retourné. Son point (44, 380) se situe donc
+    // à 60 unités du bord droit et à 180 unités du bas, avant translation.
     const style = join ? getComputedStyle(right) : null;
     const size = join ? parseFloat(style.width) / 120 : 0;
     if (join) {
-      const x = document.documentElement.clientWidth - parseFloat(style.right) - 40 * size;
+      const x = document.documentElement.clientWidth - parseFloat(style.right) - 60 * size;
       const y = innerHeight - parseFloat(style.bottom) - 180 * size;
       const dx = rect.right - 44 * scale - x;
       const dy = rect.top + startY * scale - y;
       right.style.transform = `translate(${dx * join}px,${dy * join}px) scaleX(-1)`;
-      right.style.opacity = 0.55 + 0.45 * join;
-      right.style.maskImage = join > 0.9 ? "none" : "";
+      right.style.opacity = 0.8 + 0.2 * join;
     } else if (right.style.transform) {
-      right.style.transform = right.style.opacity = right.style.maskImage = "";
+      right.style.transform = right.style.opacity = "";
     }
     attr(port, "viewBox", `${-width / 2} 0 ${width} 260`);
     attr(quay, "transform", pos(lamp, 119));
@@ -814,7 +865,7 @@
         : paper
           ? -116 + 87 * cross
           : -130 + 122 * cross + lift * 28;
-    const initial = Math.min(1.35, size / scale);
+    const initial = Math.min(1.12, size / scale);
     const finalSize = clamp(1.1 / scale) * 0.47 + 0.44;
     // L’astre devient la lumière du mât, la feuille se pose contre le mât.
     const k =
@@ -825,7 +876,7 @@
     return true;
   }
 
-  const distances = new Map([fall, flight, river].map(el => [el, el.getTotalLength()]));
+  const distances = new Map([flight, river].map(el => [el, el.getTotalLength()]));
   const point = (el, t) => el.getPointAtLength(t * distances.get(el));
   // Le lien direct ouvre le cursus au moment où la toque repose sur les livres.
   // Le lancer suit la hauteur de la rubrique, y compris si un volet est déplié.
@@ -846,21 +897,56 @@
     const curve = rising ? flight : river;
     const u = rising ? step(p, 0.52, 0.69) : 1 - (1 - clamp((p - 0.69) / 0.28)) ** 1.65;
     const here = point(curve, u);
-    // Fondre le dessin avant qu’il ne soit rogné par le bord de la marge.
-    const fade = step(here.x, 13, 36);
+    const fade = step(Math.abs(p - 0.69), 0, 0.033);
     if (skyLantern) {
       const appear = step(p, 0.39, 0.49);
       const tilt = (rising ? -9 : 9) * Math.sin(2 * Math.PI * u);
       const size = rising ? appear * (1 - 0.24 * u) : 0.76;
       paint(halo, 0.85 * appear, pos(0, 12, 0, 1.56));
-      carry(curve.parentNode, appear * fade, here.x, here.y + 62 * (1 - appear), tilt, size, Math.sin(72 * p));
+      carry(
+        curve.parentNode,
+        appear * fade,
+        here.x,
+        here.y + 62 * (1 - appear),
+        tilt,
+        size * (0.42 + 0.58 * fade),
+        Math.sin(72 * p)
+      );
       return;
     }
     const appear = step(p, 0.34, 0.47);
     const tilt = rising ? -12 * (1 - appear) + 32 * Math.sin(2 * Math.PI * u) : -22 * Math.sin(4 * Math.PI * u);
     const swing = 24 * Math.sin(5 * Math.PI * u);
     const size = rising ? appear * (1 - 0.34 * step(u, 0, 0.62)) : 0.66;
-    carry(curve.parentNode, appear * fade, here.x, here.y - 64 * (1 - appear), tilt, size, swing);
+    carry(
+      curve.parentNode,
+      appear * fade,
+      here.x,
+      here.y - 64 * (1 - appear),
+      tilt,
+      size * (0.42 + 0.58 * fade),
+      swing
+    );
+  }
+
+  // Deux fois moins de défilement pour passer de l’étoile à l’illustration.
+  // Rejoindre graduellement le rythme initial avant le départ vers la Seine.
+  function earlyScene(p) {
+    return p < 0.145 ? p * 2 : p + 0.145 * (1 - step(p, 0.145, 0.5));
+  }
+
+  let progress, lastTime;
+  function followScroll(target, time, still) {
+    // Un lien profond doit déjà présenter le dessin de sa rubrique à l’ouverture.
+    const anchored = pharmacy && location.hash === "#pharmacie" && Math.abs(target - 0.52) < 0.001;
+    if (still || anchored || progress === undefined || Math.abs(target - progress) > 0.52) return target;
+    const dt = Math.min(28, Math.max(1, time - lastTime));
+    const delta = target - progress;
+    if (Math.abs(delta) < 0.00015) return target;
+    schedule();
+    // Lissage indépendant de la fréquence de l’écran, même avec une molette crantée.
+    const speed = 0.00045 + 0.00175 * step(progress, 0.06, 0.23);
+    return progress + Math.sign(delta) * Math.min(dt * speed, Math.abs(delta) * (1 - Math.exp(-dt / 45)));
   }
 
   let lastProgress, lastStill;
@@ -872,21 +958,19 @@
     const end = Math.max(max * 0.65, max - rect.height);
     const stopped = max < 60;
     const still = reduced.matches || stopped;
-    const p = still ? 0.5 : readingProgress(end);
+    if (still !== lastStill) sky.classList.toggle("ciel-fixe", still);
+    const target = still ? 0.5 : readingProgress(end);
+    progress = followScroll(target, time, still || still !== lastStill);
+    lastTime = time;
+    const p = earlyScene(progress);
     const visible = clamp((innerHeight - rect.top) / rect.height);
     const scale = rect.height / 260;
     const onBoard = drawPort(time, visible, rect.width / scale, scale, rect, p, still);
 
-    if (p !== lastProgress || p < 0.23 || still !== lastStill) {
+    if (p !== lastProgress || p < 0.29 || still !== lastStill) {
       lastStill = still;
       lastProgress = p;
-      const drop = step(p, 0, 0.23);
-      const seed = point(fall, drop);
-      const lift = Math.max(0, innerHeight * 0.67 - left.clientHeight);
-      left.style.transform = `translateY(${-lift * (1 - drop)}px)`;
-      paint(dust, 0.65 * (1 - step(p, 0.15, 0.26)), pos(0, 52 * drop));
-      paint(fall, 0.52 * (1 - step(p, 0.18, 0.29)));
-      paint(star, 1 - step(p, 0.22, 0.29), pos(seed.x, seed.y, 360 * drop, 1.55));
+      departure(p, end);
       paint(art, 1 - step(p, 0.67, 0.85));
       steps.forEach(render => render(p, still));
       paint(flight, 0.42 * step(p, 0.52, 0.69) * (1 - step(p, 0.68, 0.77)));
@@ -899,24 +983,26 @@
       const here = point(curve, u),
         ahead = point(curve, Math.min(1, u + 0.015)),
         before = point(curve, Math.max(0, u - 0.015));
-      const angle = (Math.atan2(ahead.y - before.y, ahead.x - before.x) * 180) / Math.PI + 90;
+      const tangent = (Math.atan2(ahead.y - before.y, ahead.x - before.x) * 180) / Math.PI + 90;
+      const angle = curve === river ? -tangent : tangent;
       const beat = Math.sin(u * Math.PI * 7);
       const turn = curve === river ? step(u, 0.94, 1) : 0;
       const heading = botanical
-        ? 4 + 39 * u + 61 * Math.sin(u * Math.PI * 4)
+        ? (curve === river ? -1 : 1) * (4 + 39 * u + 61 * Math.sin(u * Math.PI * 4))
         : scientific
           ? 180 * u
-          : angle + ((paper ? 116 : 130) - angle) * turn;
+          : angle + ((paper ? -116 : -130) - angle) * turn;
       const leaf = scene === "theses";
       const grow = step(p, 0.405, 0.49);
+      const fade = step(Math.abs(p - 0.69), 0, 0.033);
       const size = leaf ? grow * (0.69 + 0.31 * step(p, 0.52, 0.57)) : 1;
       carry(
         curve.parentNode,
-        leaf ? grow : step(p, 0.5, 0.55),
+        fade * (leaf ? grow : step(p, 0.5, 0.55)),
         here.x,
         here.y,
         heading + beat * 10,
-        size,
+        size * (0.42 + 0.58 * fade),
         0.78 + 0.38 * beat
       );
     }
