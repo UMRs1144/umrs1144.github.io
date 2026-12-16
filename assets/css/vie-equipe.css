@@ -1,5 +1,6 @@
 .ve-section { margin-block:clamp(1.4rem,4vw,3.2rem); scroll-margin-top:6rem; }
 umrs-vie-equipe, umrs-fil-public { display:block; }
+umrs-fil-public[data-agenda] { margin-bottom: clamp(1.5rem, 3vw, 3rem); }
 .fil-pret > :is(.ve-agenda, .ve-actus, [data-repli]) { display:none; }
 
 /* L’annuaire accompagne le texte de présentation. Le fil et les publications
@@ -60,8 +61,8 @@ umrs-vie-equipe, umrs-fil-public { display:block; }
   .team-layout .person-card-links a { display: inline-flex; align-items: center; min-height: 28px; }
 }
 
-/* Le site public utilise le même calendrier sur les deux accueils, la page
-   Actualités et les pages d’équipe. Le rendu Drupal reste dans fil-actualites.css. */
+/* Calendrier commun aux accueils, actualités, séminaires et équipes du site public.
+   Le rendu Drupal reste dans fil-actualites.css. */
 @font-face {
   font-family: Newsreader;
   src: url("../fonts/newsreader-normal.woff2") format("woff2");

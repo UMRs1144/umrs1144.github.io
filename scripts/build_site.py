@@ -148,7 +148,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|voyage|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|voyage|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -479,7 +479,7 @@ def lead_profiles(labels, members):
     return "".join(links)
 
 
-def team_features(teams, members, questions, *, link_profiles=False):
+def team_features(teams, members, questions, *, link_profiles=False, english=False):
     """Public research questions on the home page and full affiliations on the unit page."""
     rows = []
     for t in teams:
@@ -487,22 +487,27 @@ def team_features(teams, members, questions, *, link_profiles=False):
         count = sum(m["equipe"] == str(num) for m in members)
         question = esc(questions.get(str(num), t["titre"])).replace(" ?", " ?")
         nickname = re.search("« (.+?) »", t["titre"])
-        label = f"Équipe {num}"
+        team = f"Team {num}" if english else f"Équipe {num}"
+        label = team
         if nickname:
             label += " · " + esc(nickname.group(1))
-        label += f" · {count} membre" + ("s" if count != 1 else "")
+        label += f" · {count} " + ("member" if english else "membre") + ("s" if count != 1 else "")
         if link_profiles:
             text = (f'<p class="question-subject">{esc(t["titre"])}</p>'
                     f'<div class="question-leads">{lead_profiles(t["codirection"], members)}</div>')
             media = ""
         else:
-            text = '<p class="question-subject">%s</p>' % esc(" et ".join(
-                name.partition(" (")[0] for name in t["codirection"]))
+            names = [name.partition(" (")[0] for name in t["codirection"]]
+            if english:
+                names = [re.sub(r"^Pr ", "Prof. ", name) for name in names]
+            text = '<p class="question-subject">%s</p>' % esc((" and " if english else " et ").join(names))
             media = picture(illu(t), "", "question-illustration")
+        language = ' hreflang="fr"' if english else ''
+        destination = ' (in French)' if english else ''
         rows.append(
             f'<article class="question-row t{num}">{media}<div>'
             f'<p class="eyebrow">{label}</p>'
-            f'<h3><a href="equipe-{num}.html" aria-label="Équipe {num} — {question}">{question}</a></h3>'
+            f'<h3><a href="equipe-{num}.html"{language} aria-label="{team} — {question}{destination}">{question}</a></h3>'
             f'{text}</div><span class="question-arrow" aria-hidden="true">→</span></article>')
     return '<div class="questions">' + "\n".join(rows) + '</div>'
 
@@ -1805,6 +1810,7 @@ def build():
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
     questions = load_json(os.path.join(ROOT, "content", "questions-equipes.json"))
+    questions_en = load_json(os.path.join(ROOT, "content", "questions-equipes-en.json"))
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
     theses = theses_data(members, registry)
     # Render doctoral status from the same notices as the two figures; keep the editorial profile.
@@ -1833,6 +1839,7 @@ def build():
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
         "equipes:accueil": team_features(teams, members, questions),
+        "equipes:accueil:en": team_features(teams, members, questions_en, english=True),
         "equipes:unite": team_features(teams, members, questions, link_profiles=True),
         "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
@@ -1850,7 +1857,6 @@ def build():
     feeds = {t["num"]: recent(catalogue, t["num"]) for t in teams}
     for t in teams:
         n = t["num"]
-        blocks["effectif:equipe-%d" % n] = str(sum(m["equipe"] == str(n) for m in members))
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)

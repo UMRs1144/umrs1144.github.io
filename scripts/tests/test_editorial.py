@@ -47,6 +47,40 @@ class EditorialTest(unittest.TestCase):
                     self.assertNotIn("<details", main.split(template, 1)[0])
                     self.assertIn("<!-- rejoindre:offres:debut", main)
 
+    def test_english_home_follows_the_same_directory_and_gallery(self):
+        teams, members = load_teams(), load_members()
+        questions = json.loads((ROOT / "content/questions-equipes-en.json").read_text())
+        self.assertEqual(set(questions), {str(t["num"]) for t in teams})
+        rows = team_features(teams, members, questions, english=True)
+        for team in teams:
+            num = str(team["num"])
+            count = sum(m["equipe"] == num for m in members)
+            self.assertIn(f'href="equipe-{num}.html" hreflang="fr"', rows)
+            self.assertIn(questions[num], rows)
+            self.assertIn(f'· {count} member', rows)
+            for lead in team["codirection"]:
+                self.assertIn(lead.partition(" (")[0].removeprefix("Pr "), rows)
+        fr, en = [(ROOT / name).read_text() for name in ("index.html", "en.html")]
+        self.assertIn("<!-- equipes:accueil:en:debut -->", en)
+        for page in (fr, en):
+            self.assertIn('src="assets/js/accueil.js', page)
+            self.assertIn('class="lookup-matches"', page)
+        def photos(page):
+            gallery = page.split('<div class="campus"', 1)[1].split('</figure>\n  </div>', 1)[0]
+            return re.findall(r'(?:src|srcset|href)="([^"]+)"', gallery)
+        self.assertEqual(photos(fr), photos(en))
+
+    def test_seminars_share_the_news_widget_and_keep_the_archives(self):
+        page = (ROOT / "seminaires.html").read_text()
+        self.assertIn((ROOT / "partials/fil-actualites.html").read_text().strip(), page)
+        self.assertIn('<umrs-fil-public data-agenda>', page)
+        self.assertIn("<!-- seminaires:liste:debut -->", page)
+        self.assertIn("<h2>Archives</h2>", page)
+        self.assertNotIn("defense-agenda", page)
+        for asset in ("fil-actualites", "vie-equipe"):
+            self.assertIn(f"assets/css/{asset}.css", page)
+            self.assertIn(f"assets/js/{asset}.js", page)
+
     def test_home_gallery_keeps_photos_and_credits_together(self):
         page = (ROOT / "index.html").read_text()
         gallery = page.split('<div class="campus"', 1)[1].split('</section>', 1)[0]

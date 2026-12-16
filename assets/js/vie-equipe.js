@@ -26,7 +26,8 @@
     const horaire = Date.parse(date);
     const these = titre.startsWith('Soutenance de ');
     return {id: date + '|' + titre, jour: date.slice(0, 10), horaire,
-      titre: english && traduction ? traduction[0] : titre, texte: english && traduction ? traduction[1] : texte, lieu,
+      titre: english && traduction ? traduction[0] : titre, texte: english && traduction ? traduction[1] : texte,
+      lieu: english && traduction?.[2] ? traduction[2] : lieu,
       candidat: these ? titre.slice('Soutenance de '.length) : '',
       type: these ? 'Soutenance' : 'Agenda', url: new URL(these ? 'theses.html' : 'actualites.html', document.baseURI).href,
       lien: english ? (these ? 'View doctoral research (FR)' : 'News and events (FR)') : (these ? 'Voir les thèses' : 'Voir les actualités')};
@@ -98,22 +99,23 @@
       this.afficher(this.chargement.signal);
     }
     async afficher(signal) {
-      const unite = this.hasAttribute('data-unite');
+      const agenda = this.hasAttribute('data-agenda');
+      const unite = agenda || this.hasAttribute('data-unite');
       const english = this.ownerDocument.documentElement.lang === 'en';
       const modele = document.querySelector('#modele-fil-actualites');
       if (!modele || !window.UMRSFilActualites) return;
       const articles = (racine, selecteur, type) =>
         [...racine.querySelectorAll(selecteur)].map(article => lireArticle(article, type, english));
       const source = this.querySelector('[data-actualites]');
-      const actualites = articles(source?.content || source || this, 'article', 'Actualité');
+      const actualites = agenda ? [] : articles(source?.content || source || this, 'article', 'Actualité');
       let evenements = articles(this, '[data-evenements] article', 'Agenda');
-      const confirmations = fetch(new URL('assets/data/theses.json', document.baseURI), {signal})
+      const confirmations = agenda ? [] : fetch(new URL('assets/data/theses.json', document.baseURI), {signal})
         .then(reponse => reponse.ok ? reponse.json() : {theses: []})
         .then(registre => registre.theses.filter(t => unite || String(t.equipe) === this.dataset.equipe))
         .catch(() => []);
       if (unite) {
         try {
-          const {events} = await import('./agenda-data.js?v=2');
+          const {events} = await import('./agenda-data.js?v=3');
           evenements = events.map(event => evenementPublic(event, english)).sort((a, b) => a.horaire - b.horaire);
         } catch { /* Le fil des nouvelles reste accessible si l’agenda est indisponible. */ }
       }
@@ -135,6 +137,15 @@
       panneau.querySelector('.actu-entete h2').lastChild.textContent = english ? 'Unit news' : 'Actualités ' + nom;
       panneau.querySelector('.actu-calendrier').setAttribute('aria-label', english ? 'Unit calendar' : 'Calendrier ' + nom);
       panneau.dataset.vide = english ? 'No recent updates' : 'Aucune actualité publiée pour le moment';
+      if (agenda) {
+        panneau.dataset.suivreMois = '';
+        panneau.dataset.vide = 'Aucun événement à venir pour le moment';
+        panneau.querySelector('.actu-entete h2').lastChild.textContent = 'Agenda scientifique';
+        panneau.querySelector('[data-actu="toutes"]').textContent = 'Événements à venir';
+        panneau.querySelector('.actu-commandes').setAttribute('aria-label', 'Défilement des événements');
+        panneau.querySelector('[data-actu="precedent"]').setAttribute('aria-label', 'Événement précédent');
+        panneau.querySelector('[data-actu="suivant"]').setAttribute('aria-label', 'Événement suivant');
+      }
       this.prepend(panneau);
       this.arreter = window.UMRSFilActualites.installer(panneau, (instant, mois) => preparer(actualites, evenements, publications, instant, mois, theses, english), english);
       this.classList.add('fil-pret');

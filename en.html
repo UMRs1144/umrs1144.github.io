@@ -22,11 +22,12 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=562af148a2">
 <link rel="stylesheet" href="assets/css/fil-actualites.css?v=7384011a89">
-<link rel="stylesheet" href="assets/css/vie-equipe.css?v=4ae13e0b9d">
+<link rel="stylesheet" href="assets/css/vie-equipe.css?v=2a544e416e">
 <script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
-<script defer src="assets/js/fil-actualites.js?v=75da6b98d1"></script>
-<script defer src="assets/js/vie-equipe.js?v=8eb47a87df"></script>
-<link rel="stylesheet" href="assets/css/editorial.css?v=74afe53a05">
+<script defer src="assets/js/fil-actualites.js?v=f60d821cf3"></script>
+<script defer src="assets/js/vie-equipe.js?v=60e5ecbf68"></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=60fd224123">
+<script defer src="assets/js/accueil.js?v=dc13199251"></script>
 <script src="assets/js/visit-atlas.js" defer></script>
 </head>
 <body>
@@ -116,7 +117,7 @@
   <div class="container hero-grid">
     <div>
       <h1>Therapeutic Optimization in <em>Neuropharmacology</em></h1>
-      <p class="lead">Our <a href="#teams">five teams</a> bring preclinical and clinical research together to personalize treatment for people with disorders of the central nervous system.</p>
+      <p class="lead">Why does the same medicine affect people differently? Our <a href="#teams">five teams</a> study the nervous system to help tailor treatment to each patient.</p>
     </div>
     <div class="hero-figure"><img src="assets/img/brand/hero-planet.svg" width="440" height="400" fetchpriority="high" alt="Unit emblem above the courtyard of the Paris Faculty of Pharmacy"></div>
   </div>
@@ -126,79 +127,145 @@
   <div class="container">
     <div class="lookup">
       <form class="home-search" action="recherche.html" role="search">
-        <input type="search" name="q" aria-label="Search the French site" placeholder="Name, team, topic…" required>
+        <input type="search" name="q" aria-label="Search the French site" placeholder="Name, topic, publication…" autocomplete="off" required>
         <button type="submit">Search (FR)</button>
       </form>
+      <div class="lookup-matches" hidden></div>
+      <span class="visually-hidden" role="status"></span>
     </div>
-    <nav aria-label="Quick links"><a href="membres.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><span>Directory<span class="ul-label"> (FR)</span></span></a><a href="#teams"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Teams</a><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a>
+    <nav aria-label="Quick links"><a href="membres.html#explorateur" hreflang="fr"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><span>Directory<span class="ul-label"> (FR)</span></span></a><a href="#teams"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Teams</a><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a>
       <a href="https://intranet.umrs1144.fr/" hreflang="fr"><svg class="section-icon" width="20" height="20" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Intranet</a></nav>
   </div>
 </div>
 
-<section class="block">
-  <div class="container">
-    <div class="info-strip">
-      <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 9.5V20h15V9.5"/><path d="M2.5 20h19"/><path d="M7 20v-4.2a1.7 1.7 0 0 1 3.4 0V20M13.6 20v-4.2a1.7 1.7 0 0 1 3.4 0V20" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10.6" r="1.4"/></svg></span><div><h2>Paris Faculty of Pharmacy</h2><p>4 avenue de l’Observatoire, 75006 Paris. <a href="#plan-paris">Directions</a></p></div></div>
-      <div class="info"><span class="ico"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.3" fill="currentColor" fill-opacity=".18"/><circle cx="18" cy="6.5" r="2.3" fill="currentColor" fill-opacity=".18"/><circle cx="12.5" cy="17" r="2.8" fill="currentColor" fill-opacity=".18"/><path d="M7.4 9 11 14.6M16.9 8.6l-3.3 6M8.3 6.9l7.4-.3"/><path d="M3.2 12.2 4.9 11M20.8 11.8l-1.7-1.1M12.5 19.8V22"/></svg></span><div><h2>A multidisciplinary team</h2><p>Inserm and CNRS researchers work alongside university and hospital staff from the faculties of pharmacy and medicine.</p></div></div>
+<section class="inside container" id="about" aria-labelledby="unite-titre">
+  <div class="campus" role="region" aria-roledescription="slideshow" aria-label="The botanical garden and the Paris Faculty of Pharmacy">
+    <div class="campus-nav" hidden>
+      <button type="button" class="campus-play" aria-label="Pause slideshow">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor">
+          <circle cx="18" cy="18" r="16" stroke-opacity=".23"/>
+          <circle class="campus-time" cx="18" cy="18" r="16" transform="rotate(-90 18 18)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" stroke-width="1.6"/>
+          <path class="pause" d="M15.5 13v10m5-10v10" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="play" d="M15 12.5 24 18l-9 5.5Z" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <button type="button" class="campus-prev" aria-label="Previous photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+      </button>
+      <span class="campus-count" aria-hidden="true"></span>
+      <button type="button" class="campus-next" aria-label="Next photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+      </button>
+      <span class="visually-hidden" role="status"></span>
     </div>
+    <figure>
+      <img class="campus-iris" src="assets/img/faculte/jardin-iris.webp" srcset="assets/img/faculte/jardin-iris-512.webp 512w, assets/img/faculte/jardin-iris-900.webp 900w, assets/img/faculte/jardin-iris.webp 1440w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1440" height="1800" loading="lazy" decoding="async"
+           alt="Purple irises and poppies line the sunlit path beside the greenhouses.">
+      <figcaption>
+        <span>Irises by the greenhouses</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Paris Faculty of Pharmacy on Instagram, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte/allee-rosiers.webp" srcset="assets/img/faculte/allee-rosiers-512.webp 512w, assets/img/faculte/allee-rosiers-900.webp 900w, assets/img/faculte/allee-rosiers.webp 1440w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1440" height="1079" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Two rows of roses in bloom frame the garden’s central path.">
+      <figcaption>
+        <span>The rose walk</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Paris Faculty of Pharmacy on Instagram, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img class="campus-cat" src="assets/img/faculte/chat-serre.webp" srcset="assets/img/faculte/chat-serre-512.webp 512w, assets/img/faculte/chat-serre.webp 1080w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1080" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+           alt="A black and white cat looks back from a path between the greenhouse plants.">
+      <figcaption>
+        <span>A cat in the greenhouse</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Paris Faculty of Pharmacy on Instagram, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte/heron-serres.webp" srcset="assets/img/faculte/heron-serres-512.webp 512w, assets/img/faculte/heron-serres.webp 1080w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1080" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+           alt="A grey heron stands on the glass roof against yellow autumn leaves.">
+      <figcaption>
+        <span>A heron on the glass roof</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Paris Faculty of Pharmacy on Instagram, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte/jardin-neige.webp" srcset="assets/img/faculte/jardin-neige-512.webp 512w, assets/img/faculte/jardin-neige.webp 1080w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1080" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Snow covers the flower beds around the pond at the foot of the greenhouse steps.">
+      <figcaption>
+        <span>The pond in winter</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Paris Faculty of Pharmacy on Instagram, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte-pharmacie-paris.jpg" srcset="assets/img/faculte-pharmacie-paris-500.jpg 500w, assets/img/faculte-pharmacie-paris-960.jpg 960w, assets/img/faculte-pharmacie-paris.jpg 1280w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1280" height="854" loading="lazy" decoding="async" fetchpriority="low"
+           alt="The clock and arches of the Paris Faculty of Pharmacy seen from the courtyard.">
+      <figcaption>
+        <span>Paris Faculty of Pharmacy</span>
+        <small><a href="https://commons.wikimedia.org/wiki/File:Fa%C3%A7ade_de_la_facult%C3%A9_de_pharmacie_de_Paris.jpg"><span>Photo by </span>Tiraden</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte/collections.webp" srcset="assets/img/faculte/collections-512.webp 512w, assets/img/faculte/collections-900.webp 900w, assets/img/faculte/collections.webp 1440w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1440" height="958" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Display cases of glass bottles and botanical illustrations beneath the vaulted ceiling.">
+      <figcaption>
+        <span>The Faculty collections</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Paris Faculty of Pharmacy on Instagram, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+  </div>
+  <div>
+    <p class="eyebrow">The unit · UMR-S 1144</p>
+    <h2 id="unite-titre">From the lab <em>to the clinic</em></h2>
+    <p>At the Paris Faculty of Pharmacy and our partner hospitals, researchers, doctors and pharmacists study disorders of the nervous system. Together, they work to make treatments more effective and reduce side effects.</p>
+    <details class="unit-overview">
+      <summary class="read-on">Research and leadership</summary>
+      <div id="research">
+        <p>Prof. Xavier Declèves directs UMR-S 1144 with Dr Cynthia Marie-Claire, Research Director at CNRS, as deputy director. Inserm and CNRS researchers work alongside university and hospital staff.</p>
+        <p>Our 2025–2029 research programme has five objectives.</p>
+        <ul>
+          <li>Identify molecular signs of treatment failure or relapse in people with addiction, bipolar disorder or cognitive impairment, with a particular focus on response to lithium.</li>
+          <li>Study how psychotropic drugs cause harm, alone or in combination, and why some people are more vulnerable.</li>
+          <li>Find out how disease and long-term exposure to psychotropic drugs change the blood–brain barrier and affect treatment response.</li>
+          <li>Combine laboratory and clinical research to develop treatments for stroke and other cerebrovascular diseases.</li>
+          <li>Study how changes in neurons and synapses relate to cognitive decline and the symptoms of Lewy body disease.</li>
+        </ul>
+        <p>Explore our <a href="facilities.html">research facilities</a> and the <a href="membres.html#constellation" hreflang="fr">collaborations between our <!-- annuaire:total:debut -->
+139
+<!-- annuaire:total:fin --> members (FR)</a>.</p>
+        <p>For doctoral research, see <a href="theses.html" hreflang="fr">projects and defences (FR)</a> and <a href="training.html#ecoles-doctorales">doctoral schools</a>.</p>
+      </div>
+    </details>
+    <aside class="garden-note" aria-labelledby="jardin-titre">
+      <div>
+        <h3 id="jardin-titre"><a href="https://pharmacie.u-paris.fr/le-jardin-botanique/">The botanical garden <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h3>
+        <p>Léon Guignard created the garden in 1884 to teach pharmacy students how to identify medicinal plants.</p>
+      </div>
+    </aside>
   </div>
 </section>
-
-<section class="block unit-statement" id="about" aria-labelledby="unite-titre">
+<section class="block soft" id="teams">
   <div class="container">
-    <div class="statement">
-      <p class="eyebrow" id="unite-titre">About the unit</p>
-      <p class="statement-text">At UMR-S 1144, researchers and clinicians study why people with nervous system disorders respond differently to treatment. Our five teams bring together laboratory research and clinical studies to improve diagnosis and tailor treatment to each patient.</p>
-      <details><summary class="statement-link">Research objectives and leadership</summary>
-<p>UMR-S 1144 is a member of Fondation FondaMental. Our 2025–2029 research programme has five objectives.</p><ul>
-<li>Identify molecular signatures predicting treatment failure or relapse in patients with addiction, bipolar disorder and cognitive dysfunction, with a focus on severe mood, opiate and cocaine use disorders and persistent cognitive dysfunction. Lithium, a major mood regulator for which 60% of patients are considered poor responders, is a particular focus.</li>
-<li>Characterize the mechanisms of toxicity of psychotropic drugs, including new psychoactive substances, alone or in combination, and identify factors of individual vulnerability.</li>
-<li>Characterize the structural and molecular changes induced in the blood-brain barrier (BBB) by chronic exposure to psychotropic drugs or by pathological conditions, to uncover new regulatory mechanisms that explain response variability and lead to therapeutic or diagnostic applications.</li>
-<li>Develop new therapeutic strategies for stroke and other cerebrovascular diseases by combining basic science discoveries with clinical investigations.</li>
-<li>Investigate cognitive decline and neurodegeneration, including how changes in neurons and synapses relate to symptoms in Lewy body disease.</li>
-</ul>
-<p>The unit is directed by Prof. Xavier Declèves (PharmD, PhD) with Dr Cynthia Marie-Claire (Research Director, CNRS) as deputy director, and is organized into five teams that encourage multidisciplinary work and interactions within and between them.</p></details>
-    </div>
+    <div class="section-head"><div><p class="eyebrow">Research</p><h2>Five teams, <em>five questions</em></h2></div><a href="equipes.html" hreflang="fr">All research areas (FR) →</a></div>
+<!-- equipes:accueil:en:debut -->
+<div class="questions"><article class="question-row t1"><picture><source srcset="assets/img/illu-equipe-1-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-1-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Team 1 · 24 members</p><h3><a href="equipe-1.html" hreflang="fr" aria-label="Team 1 — Which warning signs predict relapse after detoxification? (in French)">Which warning signs predict relapse after detoxification?</a></h3><p class="question-subject">Prof. Frank Bellivier and Dr Cynthia Marie-Claire</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t2"><picture><source srcset="assets/img/illu-equipe-2-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-2-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Team 2 · MDOT · 26 members</p><h3><a href="equipe-2.html" hreflang="fr" aria-label="Team 2 — Why are some people more vulnerable to addiction? (in French)">Why are some people more vulnerable to addiction?</a></h3><p class="question-subject">Prof. Bruno Mégarbane and Prof. Nadia Benturquia</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t3"><picture><source srcset="assets/img/illu-equipe-3-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-3-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Team 3 · 16 members</p><h3><a href="equipe-3.html" hreflang="fr" aria-label="Team 3 — How do medicines reach the brain? (in French)">How do medicines reach the brain?</a></h3><p class="question-subject">Prof. Xavier Declèves and Prof. Salvatore Cisternino</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t4"><picture><source srcset="assets/img/illu-equipe-4-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-4-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Team 4 · 30 members</p><h3><a href="equipe-4.html" hreflang="fr" aria-label="Team 4 — What role do platelets and inflammation play in stroke? (in French)">What role do platelets and inflammation play in stroke?</a></h3><p class="question-subject">Dr Benoît Ho-Tin-Noé and Prof. Mikaël Mazighi</p></div><span class="question-arrow" aria-hidden="true">→</span></article>
+<article class="question-row t5"><picture><source srcset="assets/img/illu-equipe-5-720.webp" type="image/webp"><img class="question-illustration" src="assets/img/illu-equipe-5-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><div><p class="eyebrow">Team 5 · Transand · 41 members</p><h3><a href="equipe-5.html" hreflang="fr" aria-label="Team 5 — How is hearing linked to Alzheimer’s disease? (in French)">How is hearing linked to Alzheimer’s disease?</a></h3><p class="question-subject">François Mouton-Liger and Claire Paquet</p></div><span class="question-arrow" aria-hidden="true">→</span></article></div>
+<!-- equipes:accueil:en:fin -->
   </div>
 </section>
-
-<section class="block soft" id="teams"><div class="container container-wide">
-  <div class="section-head"><div><p class="eyebrow">Research</p><h2>Five research teams</h2></div><a href="equipes.html" hreflang="fr">All teams (FR) →</a></div>
-  <div class="team-features">
-<a class="team-feature t1" href="equipe-1.html" hreflang="fr">
-  <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-1-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-1-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">1</span></span>
-  <span class="tf-body"><span class="team-num">Team 1</span><span class="tf-title">Biomarkers of therapeutic response and relapse in neuropsychiatric diseases</span><span class="tf-leads">Prof. Frank Bellivier (MD, PhD) and Dr Cynthia Marie-Claire (PhD, CNRS)</span><span class="tf-foot"><span><!-- effectif:equipe-1:debut -->
-20
-<!-- effectif:equipe-1:fin --> members</span><span class="tf-cta">Team profile (FR) →</span></span></span>
-</a>
-<a class="team-feature t2" href="equipe-2.html" hreflang="fr">
-  <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-2-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-2-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">2</span></span>
-  <span class="tf-body"><span class="team-num">Team 2</span><span class="tf-title">Mechanisms of toxicity, use disorders and therapeutic optimization (MDOT)</span><span class="tf-leads">Prof. Bruno Mégarbane (MD, PhD, clinical toxicologist) and Prof. Nadia Benturquia (Université Paris Cité, neuropharmacologist)</span><span class="tf-foot"><span><!-- effectif:equipe-2:debut -->
-26
-<!-- effectif:equipe-2:fin --> members</span><span class="tf-cta">Team profile (FR) →</span></span></span>
-</a>
-<a class="team-feature t3" href="equipe-3.html" hreflang="fr">
-  <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-3-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-3-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">3</span></span>
-  <span class="tf-body"><span class="team-num">Team 3</span><span class="tf-title">Blood–brain barriers in disease and therapy</span><span class="tf-leads">Prof. Xavier Declèves and Prof. Salvatore Cisternino (PharmD, PhD, pharmacokineticians)</span><span class="tf-foot"><span><!-- effectif:equipe-3:debut -->
-16
-<!-- effectif:equipe-3:fin --> members</span><span class="tf-cta">Team profile (FR) →</span></span></span>
-</a>
-<a class="team-feature t4" href="equipe-4.html" hreflang="fr">
-  <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-4-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-4-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">4</span></span>
-  <span class="tf-body"><span class="team-num">Team 4</span><span class="tf-title">Diagnostic and therapeutic innovation in cerebrovascular and thrombotic diseases</span><span class="tf-leads">Dr Benoît Ho-Tin-Noé (PhD, Research Director, Inserm) and Prof. Mikaël Mazighi (MD, PhD)</span><span class="tf-foot"><span><!-- effectif:equipe-4:debut -->
-30
-<!-- effectif:equipe-4:fin --> members</span><span class="tf-cta">Team profile (FR) →</span></span></span>
-</a>
-<a class="team-feature t5" href="equipe-5.html" hreflang="fr">
-  <span class="tf-media"><picture><source srcset="assets/img/illu-equipe-5-720.webp" type="image/webp"><img class="tf-img" src="assets/img/illu-equipe-5-720.jpg" width="720" height="405" loading="lazy" alt=""></picture><span class="tf-badge" aria-hidden="true">5</span></span>
-  <span class="tf-body"><span class="team-num">Team 5</span><span class="tf-title">Translational approaches on neurodegenerative disorders (Transand)</span><span class="tf-leads">Co-led by François Mouton-Liger and Claire Paquet</span><span class="tf-foot"><span><!-- effectif:equipe-5:debut -->
-41
-<!-- effectif:equipe-5:fin --> members</span><span class="tf-cta">Team profile (FR) →</span></span></span>
-</a>
-  </div>
-</div></section>
 <section class="block" id="news"><div class="container">
-  <div class="section-head"><div><p class="eyebrow">From the unit</p><h2>News</h2></div><a href="actualites.html" hreflang="fr">News archive (FR)</a></div>
+  <div class="section-head"><div><p class="eyebrow">From the unit</p><h2>News</h2></div><a href="actualites.html" hreflang="fr">All news (FR) →</a></div>
   <!-- fil:modele:en:debut -->
 <template id="modele-fil-actualites">
     <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
@@ -245,7 +312,7 @@
   <umrs-fil-public data-unite>
   <template data-actualites>
   <!-- news:feed:en:debut -->
-<article data-une><time datetime="2026-12-17">2026-12-17</time><h3>UMR-S 1144 Christmas gathering</h3><p>The five UMR-S 1144 teams will come together on Thursday 17 December to celebrate Christmas. Members can find practical details on the intranet.</p><a href="actualites.html#noel-unite-2026">Read in French</a></article><article><time datetime="2026-12-16">2026-12-16</time><h3>European cardiovascular trials require two parallel submissions in France</h3><p>ERA4Health supports investigator-initiated phase III trials, including cardiovascular studies. The consortium must file a pre-proposal and the French healthcare institution must submit its signed certificate and budget to the French Ministry of Health by 12:00 CET on 14 January 2027.</p><a href="actualites.html#era4health-iics4all-2027">Read in French</a></article><article><time datetime="2026-12-16">2026-12-16</time><h3>Three European funding opportunities for research on diabetes and vascular complications</h3><p>The European Foundation for the Study of Diabetes welcomes applications from France. The EFSD–Novo project grant closes on 1 February 2027, the Lilly Young Investigator Award on 15 February and the Future Leaders Award on 1 March. All deadlines are at 12:00 CET.</p><a href="actualites.html#diabete-complications-vasculaires-2027">Read in French</a></article><article><time datetime="2026-12-16">2026-12-16</time><h3>Sleep, fatigue and stress research in the 2027 ASTRID call</h3><p>The ASTRID call supports exploratory projects with both civilian and military applications. French public research institutions may apply alone or in a consortium for up to €400,000 over 18 to 36 months. Full proposals are due by 15:00 CET on 3 March 2027.</p><a href="actualites.html#anr-astrid-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Learn a neuroscience technique in another European laboratory</h3><p>FENS and IBRO-PERC offer up to €4,000 for travel and accommodation during a four-week to four-month research visit in another European country. Eligible neuroscience master’s and PhD students and early postdocs can apply by 23:59 Brussels time on 15 April 2027.</p><a href="actualites.html#sejour-fens-ibro-avril-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Up to €70,000 for research platform equipment</h3><p>Université Paris Cité offers up to €70,000 to buy or upgrade equipment costing less than €140,000 before tax. An eligible facility such as the Claude Kellershohn PET imaging unit must submit the proposal by noon Paris time on 16 February 2027.</p><a href="actualites.html#plateformes-equipements-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>FENS travel grants for early-career neuroscientists presenting in Istanbul</h3><p>FENS members who are PhD students or within five years of their PhD can apply for €500–800 to present a poster in Istanbul on 26–29 May 2027. Submit a first-author abstract before applying for the grant by 23:59 CET on 7 February.</p><a href="actualites.html#mobilite-fens-istanbul-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Hosting a postdoctoral fellow with EMBO support</h3><p>EMBO funds 12 to 24 months of research abroad. Applicants moving to France must have trained for their PhD outside France. Each host laboratory may support one applicant per round. Complete applications for the spring round are due by 14:00 CET on 22 January 2027.</p><a href="actualites.html#mobilite-embo-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Three European webinars on drug development and access</h3><p>The Innovative Health Initiative will introduce calls 14 and 15 online. Sessions cover non-animal methods on 18 January 2027, compassionate use on 21 January and surrogate endpoints on 25 January. Registration is free and required.</p><a href="actualites.html#journees-ihi-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Starting or expanding an interdisciplinary collaboration at Université Paris Cité</h3><p>Université Paris Cité offers €5,000–15,000 to start an interdisciplinary collaboration and €15,000–50,000 to strengthen an active research partnership. Eligible staff, PhD students and postdocs can lead proposals. The second review round closes at noon Paris time on 15 March 2027.</p><a href="actualites.html#interdisciplinarite-vague-2-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>FACCTS seed funding for research collaborations with Chicago</h3><p>French teams can partner with eligible University of Chicago or Fermilab researchers. The US lead submits the proposal by 23:59 Chicago time on 2 February 2027, or 06:59 Paris time on 3 February. Awards can reach US$40,000 for two years at UChicago and US$25,000 at Fermilab.</p><a href="actualites.html#faccts-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>A fourth year of PhD funding for research on autonomy</h3><p>The IReSP and CNSA offer a year of funding to third-year PhD students in France studying disability or age-related loss of autonomy in public health or the social sciences and humanities. Apply on EVA3 by noon CET on 5 March 2027.</p><a href="actualites.html#autonomie-quatrieme-annee-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>Two ANR grants to prepare international proposals</h3><p>Both schemes close on 31 December at 11:59 pm Paris time. SRSEI applications are also due within 15 calendar days of notification.</p><a href="actualites.html#reseaux-anr-2026">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>From nuclear medicine to rare diseases, three winter events</h3><p>The National Academy of Pharmacy holds its closing session on 16 December. January brings the ComTech symposium on animal welfare on the 21st and a patient–researcher meeting on rare cardiovascular conditions on the 29th.</p><a href="actualites.html#rencontres-pharmacie-hiver-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>IReSP calls for public health projects and addiction research networks</h3><p>Public health proposals are due on 8 January at noon. Addiction research networks can apply for support until 16 February at 4 pm. Both deadlines are in Paris time.</p><a href="actualites.html#iresp-sante-addictions-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>FRM funding for a fourth doctoral year outside oncology</h3><p>PhD students at French universities can apply for six or twelve months of funding in 2027–28. Applications close on 21 January at 4 pm Paris time.</p><a href="actualites.html#frm-fin-these-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>Émergence 2027 grants of up to €40,000 for new research directions</h3><p>Université Paris Cité offers €10,000 to €40,000 for two-year projects led by early-career researchers in any discipline. Apply via AAPI by 11:00 Paris time on 2 February 2027.</p><a href="actualites.html#emergence-2027">Read in French</a></article><article><time datetime="2026-12-12">2026-12-12</time><h3>Four Horizon Europe Health topics open to research consortia</h3><p>First-stage proposals are due on 17 February 2027 at 17:00 Paris time. The four topics cover clinical interventions for neurodegenerative or other chronic diseases, predictive biomarkers and point-of-care diagnostics.</p><a href="actualites.html#horizon-europe-sante-2027">Read in French</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Four PhD defences scheduled for 15–17 December</h3><p>Vincent Hennion, Margot Chouchana, Clément Aveneau and Perla Sader are scheduled to defend their theses at the Paris Faculty of Pharmacy.</p><a href="actualites.html#soutenances-decembre-2026">Read in French</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Three dates for research and training</h3><p>The winter programme includes an interdisciplinary research day, the Faculty open day and a symposium on alternative preclinical models.</p><a href="actualites.html#rendez-vous-faculte-hiver-2027">Read in French</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Research funding calls closing in January and February</h3><p>Winter funding includes the Insight Awards and ARSLA grants. EIC Pathfinder Open supports interdisciplinary teams developing a technological proof of concept. Short proposals are due on 25 February 2027 at 17:00 Paris time.</p><a href="actualites.html#financements-hiver-2027">Read in French</a></article><article><time datetime="2026-11-05">2026-11-05</time><h3>Teams 2 and 4 present their joint project</h3><p>At the November unit meeting, the teams presented a project selected for funding in the unit’s 2026 internal call.</p><a href="actualites.html#reunion-unite-novembre-2026">Read in French</a></article><article><time datetime="2026-06-19">2026-06-19</time><h3>Team 1 reviews its research priorities</h3><p>At their second strategy seminar, team members reviewed progress on biomarkers of treatment response and relapse in addiction and mood disorders.</p><a href="actualites.html#seminaire-equipe-1-2026">Read in French</a></article><article><time datetime="2026-04-19">2026-04-19</time><h3>Screening for ADHD in addiction care</h3><p>A Team 1 study compared five ADHD screening instruments for patients seeking care for substance use disorders.</p><a href="actualites.html#tdah-addiction-2026">Read in French</a></article>
+<article data-une><time datetime="2026-12-17">2026-12-17</time><h3>UMR-S 1144 Christmas gathering</h3><p>The five UMR-S 1144 teams will come together on Thursday 17 December to celebrate Christmas. Members can find practical details on the intranet.</p><a href="actualites.html#noel-unite-2026">Read in French</a></article><article><time datetime="2026-12-16">2026-12-16</time><h3>European cardiovascular trials require two parallel submissions in France</h3><p>ERA4Health supports investigator-initiated phase III trials, including cardiovascular studies. The consortium must file a pre-proposal and the French healthcare institution must submit its signed certificate and budget to the French Ministry of Health by 12:00 CET on 14 January 2027.</p><a href="actualites.html#era4health-iics4all-2027">Read in French</a></article><article><time datetime="2026-12-16">2026-12-16</time><h3>Three European funding opportunities for research on diabetes and vascular complications</h3><p>The European Foundation for the Study of Diabetes welcomes applications from France. The EFSD–Novo project grant closes on 1 February 2027, the Lilly Young Investigator Award on 15 February and the Future Leaders Award on 1 March. All deadlines are at 12:00 CET.</p><a href="actualites.html#diabete-complications-vasculaires-2027">Read in French</a></article><article><time datetime="2026-12-16">2026-12-16</time><h3>Sleep, fatigue and stress research in the 2027 ASTRID call</h3><p>The ASTRID call supports exploratory projects with both civilian and military applications. French public research institutions may apply alone or in a consortium for up to €400,000 over 18 to 36 months. Full proposals are due by 15:00 CET on 3 March 2027.</p><a href="actualites.html#anr-astrid-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Learn a neuroscience technique in another European laboratory</h3><p>FENS and IBRO-PERC offer up to €4,000 for travel and accommodation during a four-week to four-month research visit in another European country. Eligible neuroscience master’s and PhD students and early postdocs can apply by 23:59 Brussels time on 15 April 2027.</p><a href="actualites.html#sejour-fens-ibro-avril-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Up to €70,000 for research platform equipment</h3><p>Université Paris Cité offers up to €70,000 to buy or upgrade equipment costing less than €140,000 before tax. An eligible facility such as the Claude Kellershohn PET imaging unit must submit the proposal by noon Paris time on 16 February 2027.</p><a href="actualites.html#plateformes-equipements-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>FENS travel grants for early-career neuroscientists presenting in Istanbul</h3><p>FENS members who are PhD students or within five years of their PhD can apply for €500–800 to present a poster in Istanbul on 26–29 May 2027. Submit a first-author abstract before applying for the grant by 23:59 CET on 7 February.</p><a href="actualites.html#mobilite-fens-istanbul-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Hosting a postdoctoral fellow with EMBO support</h3><p>EMBO funds 12 to 24 months of research abroad. Applicants moving to France must have trained for their PhD outside France. Each host laboratory may support one applicant per round. Complete applications for the spring round are due by 14:00 CET on 22 January 2027.</p><a href="actualites.html#mobilite-embo-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Three European webinars on drug development and access</h3><p>The Innovative Health Initiative will introduce calls 14 and 15 online. Sessions cover non-animal methods on 18 January 2027, compassionate use on 21 January and surrogate endpoints on 25 January. Registration is free and required.</p><a href="actualites.html#journees-ihi-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Starting or expanding an interdisciplinary collaboration at Université Paris Cité</h3><p>Université Paris Cité offers €5,000–15,000 to start an interdisciplinary collaboration and €15,000–50,000 to strengthen an active research partnership. Eligible staff, PhD students and postdocs can lead proposals. The second review round closes at noon Paris time on 15 March 2027.</p><a href="actualites.html#interdisciplinarite-vague-2-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>FACCTS seed funding for research collaborations with Chicago</h3><p>French teams can partner with eligible University of Chicago or Fermilab researchers. The US lead submits the proposal by 23:59 Chicago time on 2 February 2027, or 06:59 Paris time on 3 February. Awards can reach US$40,000 for two years at UChicago and US$25,000 at Fermilab.</p><a href="actualites.html#faccts-2027">Read in French</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>A fourth year of PhD funding for research on autonomy</h3><p>The IReSP and CNSA offer a year of funding to third-year PhD students in France studying disability or age-related loss of autonomy in public health or the social sciences and humanities. Apply on EVA3 by noon CET on 5 March 2027.</p><a href="actualites.html#autonomie-quatrieme-annee-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>Two ANR grants to prepare international proposals</h3><p>Both schemes close on 31 December at 11:59 pm Paris time. SRSEI applications are also due within 15 calendar days of notification.</p><a href="actualites.html#reseaux-anr-2026">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>From nuclear medicine to rare diseases, three winter events</h3><p>The National Academy of Pharmacy holds its closing session on 16 December. January brings the ComTech symposium on animal welfare on the 21st and a patient–researcher meeting on rare cardiovascular conditions on the 29th.</p><a href="actualites.html#rencontres-pharmacie-hiver-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>IReSP calls for public health projects and addiction research networks</h3><p>Public health proposals are due on 8 January at noon. Addiction research networks can apply for support until 16 February at 4 pm. Both deadlines are in Paris time.</p><a href="actualites.html#iresp-sante-addictions-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>FRM funding for a fourth doctoral year outside oncology</h3><p>PhD students at French universities can apply for six or twelve months of funding in 2027–28. Applications close on 21 January at 4 pm Paris time.</p><a href="actualites.html#frm-fin-these-2027">Read in French</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>Émergence 2027 grants of up to €40,000 for new research directions</h3><p>Université Paris Cité offers €10,000 to €40,000 for two-year projects led by early-career researchers in any discipline. Apply via AAPI by 11:00 Paris time on 2 February 2027.</p><a href="actualites.html#emergence-2027">Read in French</a></article><article><time datetime="2026-12-12">2026-12-12</time><h3>Four Horizon Europe Health topics open to research consortia</h3><p>First-stage proposals are due on 17 February 2027 at 17:00 Paris time. The four topics cover clinical interventions for neurodegenerative or other chronic diseases, predictive biomarkers and point-of-care diagnostics.</p><a href="actualites.html#horizon-europe-sante-2027">Read in French</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Four PhD defences scheduled for 15–17 December</h3><p>Vincent Hennion, Margot Chouchana, Clément Aveneau and Perla Sader are scheduled to defend their theses at the Paris Faculty of Pharmacy.</p><a href="actualites.html#soutenances-decembre-2026">Read in French</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Three dates for research and training</h3><p>The winter programme includes an interdisciplinary research day, the Faculty open day and a symposium on alternative preclinical models.</p><a href="actualites.html#rendez-vous-faculte-hiver-2027">Read in French</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Research funding calls closing in January and February</h3><p>Winter funding includes the Insight Awards and ARSLA grants. EIC Pathfinder Open supports interdisciplinary teams developing a technological proof of concept. Short proposals are due on 25 February 2027 at 17:00 Paris time.</p><a href="actualites.html#financements-hiver-2027">Read in French</a></article><article><time datetime="2026-11-05">2026-11-05</time><h3>Teams 2 and 4 present their joint project</h3><p>At the November unit meeting, the teams presented a project selected for funding in the unit’s 2026 internal call.</p><a href="actualites.html#reunion-unite-novembre-2026">Read in French</a></article><article><time datetime="2026-06-19">2026-06-19</time><h3>Team 1 reviews its research priorities</h3><p>At their second strategy seminar, team members reviewed progress on biomarkers of treatment response and relapse in addiction and mood disorders.</p><a href="actualites.html#seminaire-equipe-1-2026">Read in French</a></article><article><time datetime="2026-04-19">2026-04-19</time><h3>Screening for ADHD in addiction care</h3><p>A Team 1 study compared five ADHD screening instruments for patients seeking care for substance use disorders.</p><a href="actualites.html#tdah-addiction-2026">Read in French</a></article><article><time datetime="2026-01-04">2026-01-04</time><h3>Postdoctoral position in the neuropharmacology of psychotropic drugs</h3><p>Team 2 advertised a 12-month position on the PEPR SAMS project to study the gut microbiome in alcohol use disorders.</p><a href="actualites.html#postdoc-equipe-2-2026">Read in French</a></article><article><time datetime="2024-12-13">2024-12-13</time><h3>New findings on circadian rhythms and sleep in bipolar disorder</h3><p>Two studies used activity monitors to investigate how treatment relates to circadian rhythms in people with bipolar disorder.</p><a href="actualites.html#rythmes-circadiens-bipolaire-2024">Read in French</a></article><article><time datetime="2023-10-03">2023-10-03</time><h3>Epigenetic age reveals accelerated ageing in bipolar disorder</h3><p>Dr Céline Bourdon and colleagues studied DNA markers of cellular ageing in people with bipolar disorder.</p><a href="actualites.html#age-epigenetique-bipolaire-2023">Read in French</a></article><article><time datetime="2023-07-01">2023-07-01</time><h3>Remembering Jean-Michel Scherrmann (1948–2023)</h3><p>Jean-Michel Scherrmann, professor of pharmacokinetics and honorary dean of the Paris Faculty of Pharmacy, led Inserm U705, the predecessor of UMR-S 1144, from 2004 to 2013.</p><a href="actualites.html#hommage-jean-michel-scherrmann">Read in French</a></article>
 <!-- news:feed:en:fin -->
   </template>
   <div data-repli>
@@ -280,20 +347,16 @@
   </umrs-fil-public>
 </div></section>
 <section class="block soft" id="publications"><div class="container">
-  <div class="section-head"><div><p class="eyebrow">Scientific activity</p><h2>Recent publications</h2></div><a href="publications.html" hreflang="fr">All publications (FR)</a></div>
+  <div class="section-head"><div><p class="eyebrow">Scientific activity</p><h2>Recent publications</h2></div><a href="publications.html" hreflang="fr">All publications (FR) →</a></div>
   <div class="pubfeed pubfeed-cards" data-equipe="toutes" data-limit="4"><p class="pubfeed-fallback"><a href="publications.html" hreflang="fr">Browse the publication list (FR)</a></p></div>
 </div></section>
-<section class="block" id="research"><div class="container">
-  <div class="section-head"><div><p class="eyebrow">Scientific activity</p><h2>Research across the unit</h2></div></div>
-  <div class="grid grid-3">
-    <article class="card"><h3>People and collaborations</h3><p>Find the <!-- annuaire:total:debut -->
-134
-<!-- annuaire:total:fin --> people in our directory. On the collaboration map, select a researcher to explore shared publications and doctoral supervision across the five teams.</p><a href="membres.html#constellation" hreflang="fr">Explore the collaboration map and directory (FR)</a></article>
-    <article class="card"><h3>Facilities and platforms</h3><p>Find expertise in preclinical imaging, genomics, proteomics and prototyping, including the Saint-Pères microscopy and NMR facilities and the university FabLab.</p><a href="facilities.html">Browse facilities and partner sites</a></article>
-    <article class="card"><h3>Doctoral research</h3><p>Browse current projects, past theses and upcoming defences. If a topic interests you, explore our doctoral schools and contact the team about supervision.</p><a href="theses.html" hreflang="fr">Theses and defences (FR)</a> · <a href="training.html#ecoles-doctorales">Doctoral schools</a></article>
-  </div>
-</div></section>
-<section class="block"><div class="container layout-aside">
+
+<details class="home-visit container">
+  <summary class="home-location">
+    <span>Paris Faculty of Pharmacy · 4 avenue de l’Observatoire, 75006 Paris · Map and contact</span>
+    <span>2025–2029 research programme · Member of Fondation FondaMental</span>
+  </summary>
+  <div class="layout-aside">
 <div><section class="visit-atlas" id="plan-paris" aria-labelledby="plan-titre">
   <h2 id="plan-titre">Find the Faculty in Paris</h2>
   <fieldset>
@@ -319,7 +382,8 @@
 <h3 id="deliveries">Delivery address for orders</h3>
 <p>UMR-S 1144 · Faculté de Pharmacie de Paris<br><a href="https://www.openstreetmap.org/search?query=61%20rue%20d%27Assas%2075006%20Paris">61 rue d’Assas, 75006 Paris</a></p>
 <h3>Visiting the unit</h3><p>Our main site is at 4 avenue de l’Observatoire, 75006 Paris, just south of the Luxembourg Gardens. Port-Royal and Luxembourg are the nearest RER B stations.</p><p><a href="https://www.openstreetmap.org/search?query=4%20avenue%20de%20l%27Observatoire%2075006%20Paris">Open in OpenStreetMap</a></p><p><a href="acces.html#autres-implantations" hreflang="fr">Other locations, staff and teams (FR)</a></p></aside>
-</div></section>
+  </div>
+</details>
 </main>
 <!-- pied:debut -->
 <footer class="site-footer">
@@ -327,6 +391,11 @@
     <div class="container partners-inner">
       <a href="https://u-paris.fr/"><img class="upc" src="assets/img/brand/upc.svg" width="245" height="74" alt="Université Paris Cité"></a>
       <a href="https://www.inserm.fr/"><img class="inserm" src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
+      <ul class="partners-text">
+        <li><a href="https://pharmacie.u-paris.fr/">Paris Faculty of Pharmacy</a></li>
+        <li><a href="https://www.aphp.fr/">AP-HP</a></li>
+        <li><a href="https://www.fondation-fondamental.org/">Fondation FondaMental</a></li>
+      </ul>
     </div>
   </div>
   <div class="container">
@@ -340,6 +409,7 @@
         <h2>Links</h2>
         <ul>
           <li><a href="en.html#contact">Contact</a></li>
+          <li><a href="en.html#plan-paris">Visit the unit</a></li>
           <li><a href="support.html">Support our research</a></li>
           <li><a href="facilities.html">Research facilities</a></li>
           <li><a href="training.html#candidature">Apply to a team</a></li>
