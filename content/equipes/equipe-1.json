@@ -6,29 +6,28 @@
     "Dr Cynthia Marie-Claire (DR CNRS)"
   ],
   "resume": "L’équipe étudie les biomarqueurs de la réponse aux traitements et de la rechute, notamment dans les addictions à la cocaïne et à l’alcool et dans le trouble bipolaire traité par lithium.",
-  "presentation": "L’équipe 1 développe des programmes de recherche visant à identifier des biomarqueurs de la réponse aux traitements et à définir de nouvelles stratégies thérapeutiques pour modifier les trajectoires des patients atteints de troubles de l’humeur, d’addictions et de pathologies impliquant la mort neuronale et la souffrance synaptique.\n\nLes troubles liés à la consommation de substances, les troubles de l’humeur et les troubles neurocognitifs représentent des groupes hétérogènes avec un fort impact socio-économique et de nombreux besoins non couverts. Ces pathologies posent des défis communs : réponse thérapeutique imprévisible, rechutes fréquentes, et manque de nouvelles cibles pharmacologiques.\n\nLes recherches s’appuient sur des cohortes de patients recrutés à l’Hôpital Fernand-Widal (Centre Murger, Hospitalisation Psychiatrique, Centres Experts pour les Troubles Bipolaires et les Dépressions Résistantes, affiliés à la Fondation FondaMental).",
+  "presentation": "L’équipe 1 développe des programmes de recherche visant à identifier des biomarqueurs de la réponse aux traitements et à définir de nouvelles stratégies thérapeutiques pour modifier les trajectoires des patients atteints de troubles de l’humeur, d’addictions et de pathologies impliquant la mort neuronale et la souffrance synaptique.\n\nLes troubles liés à la consommation de substances et les troubles de l’humeur représentent des groupes hétérogènes avec un fort impact socio-économique et de nombreux besoins non couverts. Ces pathologies posent des défis communs : réponse thérapeutique imprévisible, rechutes fréquentes, et manque de nouvelles cibles pharmacologiques.\n\nLes recherches s’appuient sur des cohortes de patients recrutés à l’Hôpital Fernand-Widal (Centre Murger, Hospitalisation Psychiatrique, Centres Experts pour les Troubles Bipolaires et les Dépressions Résistantes, affiliés à la Fondation FondaMental).",
   "axes": [
     {
+      "titre": "Addictions",
+      "texte": "### Axe 1 · Biomarqueurs plasmatiques, génomiques et actimétriques pour prédire les complications liées aux substances\n\n- Biomarqueurs plasmatiques de lésions cérébrales pendant le sevrage alcoolique (V. Clergue-Duval)\n- Génétique des symptômes psychotiques et moteurs induits par la cocaïne\n- Biomarqueurs méthylomiques des comportements suicidaires\n- Étude de la sensibilisation comportementale par actimétrie (F. Vorspan)\n\n### Axe 2 · Facteurs modulant la rechute – profil clinique, imagerie cérébrale, multi-omiques\n\n- Biomarqueurs de rechute dans le trouble lié à l’usage de cocaïne (F. Vorspan, R. Icick)\n- Rôle des pathologies duelles : trouble bipolaire, TDAH (R. Icick)\n\n### Axe 3 · Innovations thérapeutiques et essais cliniques\n\n- Alcool (V. Clergue-Duval)\n- Cocaïne (F. Vorspan)\n- Pathologies duelles (R. Icick)",
       "libelle": "Thème 1",
-      "titre": "Troubles liés à l’usage de substances",
       "responsables": [
         "F. Vorspan"
-      ],
-      "texte": "### Axe 1 · Biomarqueurs plasmatiques, génomiques et actimétriques pour prédire les complications liées aux substances\n\n- Biomarqueurs plasmatiques de lésions cérébrales pendant le sevrage alcoolique (V. Clergue-Duval)\n- Génétique des symptômes psychotiques et moteurs induits par la cocaïne\n- Biomarqueurs méthylomiques des comportements suicidaires\n- Étude de la sensibilisation comportementale par actimétrie (F. Vorspan)\n\n### Axe 2 · Facteurs modulant la rechute – profil clinique, imagerie cérébrale, multi-omiques\n\n- Biomarqueurs de rechute dans le trouble lié à l’usage de cocaïne (F. Vorspan, R. Icick)\n- Rôle des pathologies duales : trouble bipolaire, TDAH (R. Icick)\n\n### Axe 3 · Innovations thérapeutiques et essais cliniques\n\n- Alcool (V. Clergue-Duval)\n- Cocaïne (F. Vorspan)\n- Pathologies duales (F. Vorspan)"
+      ]
     },
     {
-      "libelle": "Thème 2",
       "titre": "Troubles de l’humeur",
+      "texte": "### Axe 1 · Identification de marqueurs associés à la réponse au lithium\n\n- Initiative R-LiNK (H2020) (F. Bellivier)\n- Voie de la mélatonine (V. Hennion)\n- Distribution différentielle des sels de lithium (F. Bellivier)\n- Corrélats cliniques et neuropsychologiques des lithémies (B. Etain)\n- Modifications épigénétiques dans les troubles de l’humeur (C. Marie-Claire)\n\n### Axe 2 · Sommeil et rythmes circadiens\n\n- Étude de la réponse au lithium par actimétrie (B. Etain)\n- Prédiction des rechutes par actimétrie (B. Etain)\n\n### Axe 3 · Maltraitances dans l’enfance\n\n- Signatures moléculaires du traumatisme infantile et repositionnement thérapeutique (B. Etain)\n- Traumatisme infantile et réponse aux traitements (B. Etain)\n- Conséquences moléculaires de la maltraitance infantile (B. Etain, C. Marie-Claire)\n- Signatures moléculaires du PTSD chez les proches de patients en soins intensifs (B. Etain, C. Marie-Claire)\n\n### Axe 4 · Vieillissement cellulaire\n\n- Caractérisation des biomarqueurs du vieillissement cellulaire dans le trouble bipolaire (B. Etain, C. Marie-Claire)\n- Effets moléculaires des thymorégulateurs sur le vieillissement cellulaire (C. Marie-Claire)\n- Étude des trajectoires cliniques et du vieillissement cellulaire (C. Marie-Claire)\n\n### Axe 5 · Altérations de la voie kynurénine/tryptophane dans le trouble bipolaire\n\n- Expression génique et protéique (S. Gil)\n- Identification des métabolites (S. Gil)",
+      "libelle": "Thème 2",
       "responsables": [
         "B. Etain"
-      ],
-      "texte": "### Axe 1 · Identification de marqueurs associés à la réponse au lithium\n\n- Initiative R-LiNK (H2020) (F. Bellivier)\n- Voie de la mélatonine (V. Hennion)\n- Distribution différentielle des sels de lithium (F. Bellivier)\n- Corrélats cliniques et neuropsychologiques des lithémies (B. Etain)\n- Modifications épigénétiques dans les troubles de l’humeur (C. Marie-Claire)\n\n### Axe 2 · Sommeil et rythmes circadiens\n\n- Étude de la réponse au lithium par actimétrie (B. Etain)\n- Prédiction des rechutes par actimétrie (B. Etain)\n\n### Axe 3 · Maltraitances dans l’enfance\n\n- Signatures moléculaires du traumatisme infantile et repositionnement thérapeutique (B. Etain)\n- Traumatisme infantile et réponse aux traitements (B. Etain)\n- Conséquences moléculaires de la maltraitance infantile (B. Etain, C. Marie-Claire)\n- Signatures moléculaires du PTSD chez les proches de patients en soins intensifs (B. Etain, C. Marie-Claire)\n\n### Axe 4 · Vieillissement cellulaire\n\n- Caractérisation des biomarqueurs du vieillissement cellulaire dans le trouble bipolaire (B. Etain, C. Marie-Claire)\n- Effets moléculaires des thymorégulateurs sur le vieillissement cellulaire (C. Marie-Claire)\n- Étude des trajectoires cliniques et du vieillissement cellulaire (C. Marie-Claire)\n\n### Axe 5 · Altérations de la voie kynurénine/tryptophane dans le trouble bipolaire\n\n- Expression génique et protéique (S. Gil)\n- Identification des métabolites (S. Gil)"
+      ]
     }
   ],
   "services": [
     "Département de Psychiatrie et de Médecine Addictologique",
     "Centres Experts Bipolaire et Dépression Résistante de la Fondation FondaMental",
-    "Centre de Neurologie Cognitive",
     "Hôpitaux Lariboisière-Fernand Widal"
   ],
   "mots_cles": [
@@ -53,8 +52,8 @@
     {
       "image": "assets/img/equipes/equipe-1-theme-1.jpg",
       "legende": "Illustration conceptuelle",
-      "conceptuelle": true,
-      "ajustement": "couvrir"
+      "ajustement": "couvrir",
+      "conceptuelle": true
     },
     {
       "image": "assets/img/news-221.jpg",
@@ -71,8 +70,8 @@
     {
       "image": "assets/img/equipes/equipe-1-theme-2.jpg",
       "legende": "Illustration conceptuelle",
-      "conceptuelle": true,
-      "ajustement": "couvrir"
+      "ajustement": "couvrir",
+      "conceptuelle": true
     }
   ],
   "publications_phares": [
@@ -130,5 +129,6 @@
       "figure_label": "Fig. 1",
       "figure_alt": "Fig. 1 de l'article : Associations of each dimensional assessment in association with the four PRSs in multivariable analyses adjusted for age, se, bipolar disorder type, depressive symptoms and the six first components of the population’s ge"
     }
-  ]
+  ],
+  "calendrier": []
 }
