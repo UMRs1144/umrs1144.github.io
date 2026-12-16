@@ -265,3 +265,11 @@ html[data-theme=dark] .pubx-team[aria-pressed="true"] .pubx-team-sub { color: #6
 @media (prefers-reduced-motion: reduce) {
   .pubx-item, .pubx-bar-fill, .pubx-team-share span, .pubx-switch input, .pubx-switch input::after, .pubx-team { transition: none; }
 }
+
+.pub-archive { margin: 0 0 1.2rem; }
+.pub-archive summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: .6rem; }
+.pub-archive nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(7rem,1fr)); gap: .35rem; padding: .5rem 0; }
+.pub-archive a { background: var(--bg-soft); padding: .6rem; text-decoration: none; border-radius: .35rem; text-align: center; }
+.pub-archive a:is(:hover,:focus-visible,[aria-current]) { background: var(--accent); color: var(--bg); }
+.pubx-title { overflow-wrap: anywhere; }
+.pubx:not(.is-ready) .pubx-layout { grid-template-columns: minmax(0, 1fr); }

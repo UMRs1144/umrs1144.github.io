@@ -15,7 +15,8 @@
         "L. Chevillard",
         "B. Mégarbane"
       ],
-      "texte": "Toxicité des médicaments psychotropes et des drogues d'abus, en particulier les nouveaux produits de synthèse : approche épidémiologique des consommations, description des tableaux cliniques avec évaluation des facteurs prédictifs du risque, de la variabilité et du pronostic, et approche comportementale et mécanistique expérimentale, notamment des effets neurorespiratoires.\n\n**Neurotoxicité du lithium.** En complément des biomarqueurs de réponse étudiés par l'équipe 1 et des interactions du lithium avec la barrière hémato-encéphalique étudiées par l'équipe 3, ce projet expérimental et clinique caractérise les conséquences neurotoxiques du lithium et leurs marqueurs prédictifs, afin d'optimiser sa prescription et de mieux prédire le pronostic en cas de surdosage."
+      "texte": "Toxicité des médicaments psychotropes et des drogues d'abus, en particulier les nouveaux produits de synthèse : approche épidémiologique des consommations, description des tableaux cliniques avec évaluation des facteurs prédictifs du risque, de la variabilité et du pronostic, et approche comportementale et mécanistique expérimentale, notamment des effets neurorespiratoires.\n\n**Neurotoxicité du lithium.** En complément des biomarqueurs de réponse étudiés par l'équipe 1 et des interactions du lithium avec la barrière hémato-encéphalique étudiées par l'équipe 3, ce projet expérimental et clinique caractérise les conséquences neurotoxiques du lithium et leurs marqueurs prédictifs, afin d'optimiser sa prescription et de mieux prédire le pronostic en cas de surdosage.",
+      "question": "Pourquoi les effets d’un psychotrope peuvent-ils devenir toxiques ?"
     },
     {
       "libelle": "Axe 2",
@@ -23,7 +24,8 @@
       "responsables": [
         "N. Benturquia"
       ],
-      "texte": "Des projets translationnels et multidisciplinaires (comportement, biologie moléculaire et cellulaire, statistiques) organisés selon deux volets :\n\n- comprendre les mécanismes d'action des drogues d'abus, comme la tolérance comportementale (cocaïne, morphine, cathinones de synthèse, alcool), et identifier des biomarqueurs transférables à la clinique ;\n- comprendre la variabilité de réponse aux drogues d'abus dans des modèles d'addiction chez le rongeur, en identifiant des marqueurs de résilience et de vulnérabilité à la consommation et à la rechute."
+      "texte": "Des projets translationnels et multidisciplinaires (comportement, biologie moléculaire et cellulaire, statistiques) organisés selon deux volets :\n\n- comprendre les mécanismes d'action des drogues d'abus, comme la tolérance comportementale (cocaïne, morphine, cathinones de synthèse, alcool), et identifier des biomarqueurs transférables à la clinique ;\n- comprendre la variabilité de réponse aux drogues d'abus dans des modèles d'addiction chez le rongeur, en identifiant des marqueurs de résilience et de vulnérabilité à la consommation et à la rechute.",
+      "question": "Pourquoi l’exposition à un même stimulant entraîne-t-elle des comportements différents ?"
     },
     {
       "libelle": "Axe 3",
@@ -32,7 +34,8 @@
         "V. Siguret",
         "S. Larréché"
       ],
-      "texte": ""
+      "texte": "Nous étudions les signes biologiques d’un déséquilibre de l’hémostase, l’ensemble des mécanismes qui permettent d’arrêter un saignement et de réguler la formation de caillots.",
+      "question": "Quels marqueurs indiquent que la coagulation est perturbée ?"
     },
     {
       "libelle": "Support 1",
@@ -42,7 +45,8 @@
         "P. Houzé",
         "Nouzha"
       ],
-      "texte": ""
+      "texte": "Le plateau développe des méthodes d’analyse pour identifier les substances auxquelles une personne a été exposée et en mesurer les concentrations.",
+      "question": "Comment détecter et mesurer les substances en cause lors d’une intoxication ?"
     },
     {
       "libelle": "Support 2",
@@ -53,7 +57,8 @@
         "A. Batisse",
         "Mouly"
       ],
-      "texte": ""
+      "texte": "Les registres rassemblent les signalements d’intoxications et de troubles liés à l’usage de substances. Leur analyse permet de suivre l’évolution des pratiques et de repérer des risques émergents.",
+      "question": "Que révèlent les cas signalés sur l’évolution des usages et des risques ?"
     }
   ],
   "services": [

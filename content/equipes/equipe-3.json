@@ -10,11 +10,13 @@
   "axes": [
     {
       "titre": "Bases moléculaires de la perméabilité cérébrale",
-      "texte": "Approfondir les connaissances sur les acteurs moléculaires impliqués dans le transport et le métabolisme des drogues d'abus, des psychotropes et des composés endogènes à la BHE.\n\n- Caractérisation de transporteurs de psychotropes\n- Caractérisation de transporteurs ABC"
+      "texte": "Approfondir les connaissances sur les acteurs moléculaires impliqués dans le transport et le métabolisme des drogues d'abus, des psychotropes et des composés endogènes à la BHE.\n\n- Caractérisation de transporteurs de psychotropes\n- Caractérisation de transporteurs ABC",
+      "question": "Comment les molécules passent-elles du sang au cerveau ?"
     },
     {
       "titre": "Modulation physiologique, pathologique et pharmacologique de la BHE et de l’UNV",
-      "texte": "Étudier l'adaptation de la BHE lors de l'exposition à des neuromodulateurs d'intérêt (endogènes ou médicamenteux) en pathologie psychiatrique, ou dans des contextes neuroinflammatoires et neurodégénératifs.\n\n- BHE : addiction, inflammation et contexte neurodégénératif\n- Hétérogénéité moléculaire et fonctionnelle de l'endothélium cérébral"
+      "texte": "Étudier l'adaptation de la BHE lors de l'exposition à des neuromodulateurs d'intérêt (endogènes ou médicamenteux) en pathologie psychiatrique, ou dans des contextes neuroinflammatoires et neurodégénératifs.\n\n- BHE : addiction, inflammation et contexte neurodégénératif\n- Hétérogénéité moléculaire et fonctionnelle de l'endothélium cérébral",
+      "question": "Comment les barrières cérébrales s’adaptent-elles à la maladie ou à un traitement prolongé ?"
     }
   ],
   "services": [

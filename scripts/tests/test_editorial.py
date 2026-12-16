@@ -108,6 +108,45 @@ class EditorialTest(unittest.TestCase):
             self.assertEqual(re.findall(r'actualites.html#(\d+)', cards), expected)
             self.assertEqual(cards.count("<picture>"), 3)
 
+    def test_illustrated_results_are_updated_by_date(self):
+        def result(day):
+            return dict(id=str(day), date=f"2026-12-{day}", date_fr=f"{day}/12/2026",
+                        titre="Focus · Article", categorie="Résultats", image="assets/img/met-vaisseau.jpg")
+        news = [result(day) for day in (12, 14, 11, 13, 15)]
+        cards = news_cards(news, today="2026-12-14")
+        self.assertEqual(re.findall(r'actualites.html#(\d+)', cards), ["14", "13", "12"])
+        self.assertEqual(cards.count('class="focus-label"'), 3)
+        for page, category in (("actualites", "Résultats"), ("news", "Results")):
+            archive = (ROOT / (page + ".html")).read_text()
+            self.assertIn(f'data-cat="{category}"', archive)
+            for team in range(1, 6):
+                self.assertIn(f'data-eq="{team}"', archive)
+
+    def test_profile_contacts_and_directory_are_static(self):
+        directory = (ROOT / "membres.html").read_text()
+        for m in load_members():
+            with self.subTest(member=m["id"]):
+                url = "membres/" + m["id"] + ".html"
+                source = (ROOT / url).read_text()
+                address = m["email"] or "secretariat.u1144@inserm.fr?subject="
+                self.assertIn('class="btn btn-accent btn-contact" href="mailto:' + address, source)
+                self.assertIn('href="' + url + '"', directory)
+        self.assertNotIn("karim-farid.html", directory)
+        self.assertNotIn("secretariat.u1114@", (ROOT / "contact.html").read_text())
+
+    def test_recruitment_and_giving(self):
+        for name in ("join", "rejoindre"):
+            page = (ROOT / (name + ".html")).read_text()
+            self.assertIn('id="stages"', page)
+            self.assertNotIn("postdoc-equipe-2-2026", page)
+        for name in ("soutenir", "support"):
+            page = (ROOT / (name + ".html")).read_text()
+            self.assertLess(page.index('id="don-fiscal"'), page.index('id="entreprise"'))
+            self.assertLess(page.index('id="entreprise"'), page.index('id="don-contact-upc"'))
+            self.assertIn('href="mailto:contact@umrs1144.fr"', page)
+            self.assertIn('href="#entreprise"', page)
+            self.assertEqual(page.count('class="don-rate"'), 2)
+
     def test_english_destinations(self):
         for page, french in ENGLISH_PAGES.items():
             html = (ROOT / page).read_text()

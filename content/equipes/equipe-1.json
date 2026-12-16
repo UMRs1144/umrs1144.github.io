@@ -14,7 +14,8 @@
       "libelle": "Thème 1",
       "responsables": [
         "F. Vorspan"
-      ]
+      ],
+      "question": "Quels signes annoncent une complication ou une rechute après une période d’abstinence ?"
     },
     {
       "titre": "Troubles de l’humeur",
@@ -22,7 +23,8 @@
       "libelle": "Thème 2",
       "responsables": [
         "B. Etain"
-      ]
+      ],
+      "question": "Pourquoi le lithium stabilise-t-il l’humeur de certains patients mieux que d’autres ?"
     }
   ],
   "services": [

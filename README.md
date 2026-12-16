@@ -26,14 +26,14 @@ Vous avez un portrait à ajouter, une actualité à partager ou un axe de recher
 | --- | --- |
 | Ajouter un portrait ou corriger une fonction | **Membres**. La fiche alimente aussi l’annuaire et la page de l’équipe. |
 | Présenter un projet ou ajouter une photo au diaporama | **Équipes**. Ouvrez la fiche de l’équipe concernée. |
-| Annoncer un séminaire ou une offre | **Actualités**. La case *Événement* alimente l’agenda et la catégorie *Annonce* alimente la page *Rejoindre l’unité*. |
+| Annoncer un séminaire ou une offre | **Actualités**. La case *Événement* alimente l’agenda et les catégories *Annonce* et *Offre de stage* alimentent les deux listes de la page *Rejoindre l’unité*. Retirez l’annonce une fois le recrutement terminé. |
 | Changer un lien de la page Intranet du site | **Intranet**. Cette page est publique. Les documents internes se déposent sur l’[intranet](https://intranet.umrs1144.fr/). |
 
 L’enregistrement nécessite un accès en écriture au dépôt. Les contenus sont publics. Pour les portraits, demandez l’accord des personnes photographiées.
 
 ## Accueil et version anglaise
 
-Les deux accueils présentent trois cartes fixes, actualisées à chaque génération du site. L’ordre suit les dates, avec priorité aux événements marqués « À la une » jusqu’au jour prévu inclus, à l’heure de Paris. Une illustration spécifique peut remplacer la photo de l’article sur l’accueil. Le calendrier conserve toutes les dates et fait défiler six sujets au maximum sur l’accueil.
+Les accueils français et anglais affichent les trois derniers **Focus** illustrés. Créez une actualité dans la rubrique **Résultats**. Indiquez la date du Focus, l’équipe, une photo et son texte alternatif. Dans le corps, résumez la question et le résultat, puis citez la revue, l’année de l’article et le lien PubMed ou DOI. Une photo différente peut être choisie pour l’accueil. Les cartes sont actualisées à chaque publication GitHub, selon la date de Paris. Les autres actualités complètent les cartes si nécessaire. Le calendrier conserve toutes les dates et fait défiler six sujets au maximum sur l’accueil.
 
 - Pour publier aussi en anglais, renseignez le **titre** et le **résumé anglais** dans Actualités. Le corps anglais est facultatif. Les présentations scientifiques se trouvent dans [teams-en.json](content/teams-en.json) et les questions dans [questions-equipes-en.json](content/questions-equipes-en.json).
 - La catégorie **Appels d’offres** classe l’article dans les archives des financements et le retire du fil général. Pour afficher une échéance, ajoutez-la dans [appels-offres.json](content/appels-offres.json) avec son fuseau horaire. Les champs `titre_en`, `resume_en` et `etape_en` alimentent la version anglaise. Les deux pages utilisent la même date limite et le même lien officiel.
@@ -63,6 +63,10 @@ Modifiez les fiches dans [content/](content/). Le menu et le pied de page se tro
 
 <details>
 <summary><strong>Repères pour la maintenance</strong></summary>
+
+**Listes sans JavaScript**
+
+La commande `python3 scripts/build_site.py` produit le HTML de l’annuaire, des cartes d’accueil, des vingt premières références et des archives annuelles bilingues. Les archives dans `publications/` sont générées à chaque déploiement et incluses dans le plan du site. Exécutez la commande avant de consulter le site en local.
 
 **Publications et thèses.** PubMed et ORCID sont interrogés à chaque publication. Les scripts `fetch_publications.py` et `fetch_orcid.py` alimentent `assets/data/pubmed.json` et `assets/data/orcid.json`. Le script `fetch_citations.py` complète les références avec Europe PMC et Crossref. La construction hors ligne (`python3 scripts/build_site.py`) rapproche les DOI et PMID et génère le catalogue `publications.json`, les extraits des équipes et les fiches des membres à partir des mêmes références. Le rattachement actuel d’un auteur détermine ses équipes dans le catalogue. Le filtre d’affiliation exige une mention explicite de l’unité dans la notice.
 

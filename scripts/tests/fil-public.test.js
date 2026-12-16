@@ -56,3 +56,11 @@ test('Limiter le défilement de l’accueil conserve toutes les dates du calendr
   assert.deepEqual(home.calendrier, events);
   assert.deepEqual(preparer([], events, [], now).fil, events);
 });
+
+test('Une carte fixe reste dans le calendrier sans doublon dans le fil', () => {
+  const focus = {...nouvelle('Focus', '2026-12-01'), carteAccueil: true};
+  const rencontre = nouvelle('Rencontre', '2026-12-03');
+  const home = preparer([focus, rencontre], [], [], Date.parse('2026-12-10T10:00Z'), undefined, [], false, 6);
+  assert.deepEqual(home.fil, [rencontre]);
+  assert.deepEqual(home.calendrier, [focus, rencontre]);
+});

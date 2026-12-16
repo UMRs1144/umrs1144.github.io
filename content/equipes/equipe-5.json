@@ -10,19 +10,23 @@
   "axes": [
     {
       "titre": "Maladie à corps de Lewy : de la physiopathologie aux biomarqueurs",
-      "texte": ""
+      "texte": "Nous étudions les mécanismes à l’origine des différentes manifestations de la maladie et recherchons des marqueurs biologiques qui rendent compte de cette diversité.",
+      "question": "Comment expliquer la diversité des symptômes de la maladie à corps de Lewy ?"
     },
     {
       "titre": "Maladie d’Alzheimer et audition (IHU reConnect)",
-      "texte": ""
+      "texte": "Dans le cadre de l’IHU reConnect, nous explorons les relations entre les capacités auditives et les troubles cognitifs associés à la maladie d’Alzheimer.",
+      "question": "Quel lien existe-t-il entre les changements de l’audition et la maladie d’Alzheimer ?"
     },
     {
       "titre": "Nutricognition dans les maladies neurodégénératives : des modèles in vivo aux approches thérapeutiques",
-      "texte": ""
+      "texte": "Nous étudions les liens entre nutrition et cognition dans les maladies neurodégénératives. Les observations faites sur des modèles expérimentaux orientent la recherche de nouvelles approches thérapeutiques.",
+      "question": "Comment la nutrition influence-t-elle les fonctions cognitives ?"
     },
     {
       "titre": "Biomarqueurs innovants dans les troubles neurocognitifs",
-      "texte": "Identification de marqueurs de la souffrance neuronale et synaptique dans les troubles neurocognitifs, et recherche de thérapies visant à ralentir la mort neuronale.\n\n- Biomarqueurs de la mort neuronale et synaptique *(C. Paquet)*\n- Nouvelles cibles thérapeutiques dans les troubles neurocognitifs *(C. Paquet)*"
+      "texte": "Identification de marqueurs de la souffrance neuronale et synaptique dans les troubles neurocognitifs, et recherche de thérapies visant à ralentir la mort neuronale.\n\n- Biomarqueurs de la mort neuronale et synaptique *(C. Paquet)*\n- Nouvelles cibles thérapeutiques dans les troubles neurocognitifs *(C. Paquet)*",
+      "question": "Quels signaux biologiques permettent de repérer les premiers signes d’atteinte neuronale ?"
     }
   ],
   "services": [],

@@ -10,27 +10,33 @@
   "axes": [
     {
       "titre": "Physiopathologie de l’AVC ischémique",
-      "texte": "- Rôle des plaquettes et des neutrophiles dans la thrombose et les lésions de la microcirculation lors d'un AVC ischémique (rupture de la barrière hémato-encéphalique, microthromboses).\n- Participation des plaquettes au remodelage cérébral après un AVC."
+      "texte": "- Rôle des plaquettes et des neutrophiles dans la thrombose et les lésions de la microcirculation lors d'un AVC ischémique (rupture de la barrière hémato-encéphalique, microthromboses).\n- Participation des plaquettes au remodelage cérébral après un AVC.",
+      "question": "Que se passe-t-il dans les petits vaisseaux lorsqu’une artère cérébrale se bouche ?"
     },
     {
       "titre": "Nouvelles thérapies pour améliorer la prise en charge de l’AVC ischémique aigu",
-      "texte": "- Mécanismes de la résistance à la thrombolyse intraveineuse chez les patients victimes d'AVC."
+      "texte": "- Mécanismes de la résistance à la thrombolyse intraveineuse chez les patients victimes d'AVC.",
+      "question": "Pourquoi certains caillots résistent-ils aux traitements qui visent à les dissoudre ?"
     },
     {
       "titre": "Physiopathologie du traumatisme crânien",
-      "texte": ""
+      "texte": "L’équipe étudie les réactions du cerveau au traumatisme et les mécanismes qui peuvent aggraver les lésions dans les heures et les jours qui suivent.",
+      "question": "Comment évoluent les lésions cérébrales après un choc ?"
     },
     {
       "titre": "Mécanismes régulant la différenciation des oligodendrocytes et la myélinisation cérébrale",
-      "texte": ""
+      "texte": "Les oligodendrocytes sont les cellules qui produisent la myéline dans le cerveau. Nous étudions leur maturation et la formation de la gaine qui entoure les fibres nerveuses.",
+      "question": "Comment se forme la gaine qui protège les fibres nerveuses ?"
     },
     {
       "titre": "Études pharmacocinétiques et pharmacodynamiques des traitements antithrombotiques",
-      "texte": ""
+      "texte": "L’équipe relie l’évolution des concentrations d’un médicament dans l’organisme à ses effets sur la formation de caillots.",
+      "question": "Pourquoi un même traitement contre les caillots agit-il différemment selon les patients ?"
     },
     {
       "titre": "Nouvelles voies d’activation plaquettaire",
-      "texte": "- Participation des plaquettes au développement et à la régulation des environnements microvasculaires et immunitaires des tumeurs solides."
+      "texte": "- Participation des plaquettes au développement et à la régulation des environnements microvasculaires et immunitaires des tumeurs solides.",
+      "question": "Quel rôle jouent les plaquettes dans le fonctionnement des petits vaisseaux ?"
     }
   ],
   "services": [

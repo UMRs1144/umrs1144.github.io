@@ -2,44 +2,145 @@
   "1": {
     "title": "Treatment response and relapse in neuropsychiatric disorders",
     "intro": "Two people with the same diagnosis can follow very different paths after treatment. We look for early signs of relapse in addiction and for clues to who will benefit from lithium in bipolar disorder.",
-    "topics": [
-      ["Addiction and recovery", "We combine blood markers, genomic data and recordings of daily activity to study complications of substance use and the risk of relapse after detoxification."],
-      ["Mood disorders", "Through projects including the European R-LiNK initiative, we study how biological rhythms, sleep and the melatonin pathway relate to the effects of lithium."]
+    "axes": [
+      {
+        "titre": "Addiction and recovery",
+        "question": "What could signal complications or a return to substance use?",
+        "texte": "We combine blood markers, genomic data and recordings of daily activity to study complications of substance use and the risk of relapse after detoxification.",
+        "libelle": "Theme 1"
+      },
+      {
+        "titre": "Mood disorders",
+        "question": "Why do some patients respond better to lithium than others?",
+        "texte": "Through projects including the European R-LiNK initiative, we study how biological rhythms, sleep and the melatonin pathway relate to the effects of lithium.",
+        "libelle": "Theme 2"
+      }
     ]
   },
   "2": {
     "title": "Drug toxicity and substance use disorders",
     "intro": "The MDOT team studies why the same dose of a psychoactive drug can help one person and harm another. We work across clinical toxicology, pharmacology and addiction research.",
-    "topics": [
-      ["Drug safety", "We study the effects of psychotropic drugs and centrally acting pain medicines in routine care and acute poisoning. We examine how genetic variation and interactions between medicines affect drug exposure and response."],
-      ["Vulnerability to stimulants", "We bring behavioural data together with cellular and molecular findings to understand individual differences in vulnerability to substance use disorders."],
-      ["Detecting harm", "We develop toxicology assays, investigate markers of abnormal blood clotting and use monitoring registries to track patterns of poisoning and drug use."]
+    "axes": [
+      {
+        "titre": "Drug toxicity",
+        "question": "When can the effects of psychiatric medicines become harmful?",
+        "texte": "We study the effects of psychotropic drugs and centrally acting pain medicines in routine care and acute poisoning. We examine how genetic variation and interactions between medicines affect drug exposure and response.",
+        "libelle": "Theme 1"
+      },
+      {
+        "titre": "Vulnerability to stimulants",
+        "question": "Why do people respond differently to the same stimulant?",
+        "texte": "We bring behavioural data together with cellular and molecular findings to understand individual differences in vulnerability to substance use disorders.",
+        "libelle": "Theme 2"
+      },
+      {
+        "titre": "Blood clotting",
+        "question": "Which markers signal a change in blood clotting?",
+        "texte": "We study biological markers of changes in the mechanisms that control bleeding and clot formation.",
+        "libelle": "Theme 3"
+      },
+      {
+        "titre": "Analytical toxicology",
+        "question": "How can we identify and measure substances involved in poisoning?",
+        "texte": "We develop analytical methods to help clinicians interpret drug exposure and investigate suspected poisonings.",
+        "libelle": "Core 1"
+      },
+      {
+        "titre": "Monitoring drug-related harm",
+        "question": "What do reported cases tell us about changing patterns of drug use?",
+        "texte": "Registries bring together reports of poisonings and substance use. The team examines these records for emerging patterns of harm.",
+        "libelle": "Core 2"
+      }
     ]
   },
   "3": {
     "title": "The blood–brain barrier in health and disease",
     "intro": "The blood–brain barrier helps maintain a stable environment for neurons. It also controls how much of a medicine reaches the brain. We study both functions, from gene expression to transport across the barrier.",
-    "topics": [
-      ["What crosses the barrier?", "We investigate the transporters and enzymes that regulate the passage and metabolism of natural signalling molecules, psychoactive medicines and other substances."],
-      ["How the barrier adapts", "We use complementary studies in human cells, isolated tissues and animal models to understand how disease and long-term drug exposure change the barrier and the surrounding neurovascular unit."]
+    "axes": [
+      {
+        "titre": "Molecular transport",
+        "question": "How do molecules travel from blood to brain?",
+        "texte": "We investigate the transporters and enzymes that regulate the passage and metabolism of natural signalling molecules, psychoactive medicines and other substances.",
+        "libelle": ""
+      },
+      {
+        "titre": "Changes in the neurovascular unit",
+        "question": "How do brain barriers adapt to disease or prolonged treatment?",
+        "texte": "We use complementary studies in human cells, isolated tissues and animal models to understand how disease and long-term drug exposure change the barrier and the surrounding neurovascular unit.",
+        "libelle": ""
+      }
     ]
   },
   "4": {
     "title": "Stroke, thrombosis and vascular inflammation",
     "intro": "We work with neurologists at Lariboisière Hospital and Hôpital Fondation Adolphe de Rothschild to connect discoveries about blood vessels and clotting with the care of patients after a stroke.",
-    "topics": [
-      ["Ischaemic stroke", "We study how platelets, neutrophils and endothelial cells interact during a stroke, and how these interactions affect small vessels and the blood–brain barrier."],
-      ["Treatment response", "We investigate why some clots resist intravenous thrombolysis and how the concentration and effects of antithrombotic medicines vary between patients."],
-      ["Brain injury and repair", "Other projects examine traumatic brain injury, the development of oligodendrocytes and the formation of the myelin sheath around nerve fibres."]
+    "axes": [
+      {
+        "titre": "Ischaemic stroke",
+        "question": "What happens in small blood vessels when an artery is blocked?",
+        "texte": "We study how platelets, neutrophils and endothelial cells interact during a stroke, and how these interactions affect small vessels and the blood–brain barrier.",
+        "libelle": ""
+      },
+      {
+        "titre": "Acute stroke treatment",
+        "question": "Why do some clots resist drugs designed to dissolve them?",
+        "texte": "We investigate the mechanisms behind resistance to intravenous thrombolysis in patients with acute ischaemic stroke.",
+        "libelle": ""
+      },
+      {
+        "titre": "Traumatic brain injury",
+        "question": "How does brain damage evolve after an impact?",
+        "texte": "We study how the brain responds to trauma and how injury can progress in the hours and days that follow.",
+        "libelle": ""
+      },
+      {
+        "titre": "Myelin formation",
+        "question": "How does the protective sheath around nerve fibres form?",
+        "texte": "We study how specialised cells called oligodendrocytes mature and form the myelin sheath around nerve fibres.",
+        "libelle": ""
+      },
+      {
+        "titre": "Antithrombotic medicines",
+        "question": "Why does the same medicine to prevent clots affect patients differently?",
+        "texte": "We study how drug concentrations change over time and how these changes relate to the effects of treatment.",
+        "libelle": ""
+      },
+      {
+        "titre": "Platelet activation",
+        "question": "How do platelets influence small blood vessels?",
+        "texte": "Our work explores how platelets are activated and how they help regulate the local environment in small blood vessels.",
+        "libelle": ""
+      }
     ]
   },
   "5": {
     "title": "Translational research in neurodegenerative diseases",
     "intro": "The Transand team investigates how changes in neurons and synapses relate to cognitive symptoms. We connect clinical observations with laboratory research to identify biomarkers and potential treatments.",
-    "topics": [
-      ["Lewy body disease", "We study the mechanisms behind the wide range of symptoms in Lewy body disease and look for biomarkers that reflect these differences."],
-      ["Hearing and Alzheimer’s disease", "As part of IHU reConnect, we explore links between changes in hearing and Alzheimer’s disease."],
-      ["Nutrition and cognition", "We examine how nutrition affects cognition in neurodegenerative diseases and how experimental findings could guide treatment."]
+    "axes": [
+      {
+        "titre": "Lewy body disease",
+        "question": "Why can Lewy body disease cause such a wide range of symptoms?",
+        "texte": "We study the mechanisms behind the wide range of symptoms in Lewy body disease and look for biomarkers that reflect these differences.",
+        "libelle": ""
+      },
+      {
+        "titre": "Hearing and Alzheimer’s disease",
+        "question": "How are changes in hearing related to Alzheimer’s disease?",
+        "texte": "As part of IHU reConnect, we explore links between changes in hearing and Alzheimer’s disease.",
+        "libelle": ""
+      },
+      {
+        "titre": "Nutrition and cognition",
+        "question": "How does nutrition affect cognition?",
+        "texte": "We examine how nutrition affects cognition in neurodegenerative diseases and how experimental findings could guide treatment.",
+        "libelle": ""
+      },
+      {
+        "titre": "Biomarkers of cognitive impairment",
+        "question": "Which biological signals reveal early damage to nerve cells?",
+        "texte": "We look for markers of damage to nerve cells and their connections to better characterise cognitive disorders.",
+        "libelle": ""
+      }
     ]
   }
 }
