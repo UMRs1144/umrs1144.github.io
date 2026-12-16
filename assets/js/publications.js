@@ -128,7 +128,7 @@
       a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi, a.doi_aliases, a.numero_article, a.pages, a.date].concat(names, a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
       a._titre = fold(a.titre);
       a._revue = fold(a.revue);
-      if (a.annee) { seen[a.annee] = true; }
+      if (/^\d{4}$/.test(a.annee)) { seen[a.annee] = true; }
     });
     years = Object.keys(seen).sort();
     return d;
@@ -241,7 +241,71 @@
     });
   }
 
+  var plot = el("div", "pubx-plot"), ticks = el("div", "pubx-ticks");
+  var readout = el("output", "pubx-readout"), bars = [], scale = [];
+
+  // Reserve space for both endpoints, then label only the decades (or half-decades) that fit.
+  function labelYears() {
+    var width = ticks.clientWidth;
+    if (!width || !years.length) { return; }
+    var first = Number(years[0]), last = Number(years[years.length - 1]);
+    var unit = width / (last - first + 1);
+    var gap = parseFloat(getComputedStyle(ticks).fontSize) * 3.25;
+    ticks.textContent = "";
+    function tick(year, x) {
+      var label = el("span", "", year);
+      label.style.left = x + "px";
+      ticks.appendChild(label);
+    }
+    var edge = Math.min(width / 2, Math.max(unit / 2, gap * .4));
+    tick(first, edge);
+    if (width - 2 * edge < gap) { return; }
+    var step = unit >= gap ? 1 : unit * 5 >= gap ? 5 : 10;
+    var previous = edge;
+    for (var y = first + 1; y < last; y++) {
+      var x = (y - first + .5) * unit;
+      if (y % step === 0 && x - previous >= gap && width - edge - x >= gap) {
+        tick(y, x);
+        previous = x;
+      }
+    }
+    tick(last, width - edge);
+  }
+
+  function inspectYear(bar) {
+    if (!bar) { return; }
+    var old = plot.querySelector(".is-inspected");
+    if (old) { old.classList.remove("is-inspected"); old.tabIndex = -1; }
+    bar.classList.add("is-inspected");
+    bar.tabIndex = 0;
+    readout.textContent = bar.getAttribute("aria-label");
+  }
+
   function buildYears() {
+    if (!years.length) { hist.hidden = true; return; }
+    hist.classList.add("pubx-timeline");
+    var controls = el("div", "pubx-inspect");
+    function browse(direction, label) {
+      var b = button("pubx-browse", direction < 0 ? "‹" : "›");
+      b.setAttribute("aria-label", label);
+      b.addEventListener("click", function () {
+        var i = bars.indexOf(plot.querySelector(".is-inspected"));
+        inspectYear(bars[(i + direction + bars.length) % bars.length]);
+      });
+      return b;
+    }
+    controls.append(browse(-1, "Consulter l’année précédente"), readout, browse(1, "Consulter l’année suivante"));
+    ticks.setAttribute("aria-hidden", "true");
+    hist.append(controls, plot, ticks);
+    // Keep an empty column for years absent from the source, so time is linear.
+    plot.style.gridTemplateColumns = "repeat(" + (years[years.length - 1] - years[0] + 1) + ", minmax(0, 1fr))";
+    [0, 50, 100].forEach(function (percent) {
+      var line = el("span", "pubx-gridline");
+      line.style.bottom = percent + "%";
+      line.setAttribute("aria-hidden", "true");
+      plot.appendChild(line);
+      scale.push(line);
+    });
     var first = el("option", "", "début"), last = el("option", "", "aujourd'hui");
     first.value = last.value = "";
     fromSel.appendChild(first);
@@ -253,9 +317,25 @@
       toSel.appendChild(o2);
       var bar = button("pubx-bar");
       bar.dataset.year = y;
-      bar.innerHTML = '<span class="pubx-bar-n"></span><span class="pubx-bar-fill"></span><span class="pubx-bar-y">' + y.slice(2) + "</span>";
-      hist.appendChild(bar);
+      bar.style.gridColumn = y - years[0] + 1;
+      bar.appendChild(el("span", "pubx-bar-fill"));
+      bar.addEventListener("pointerenter", function () { inspectYear(bar); });
+      bar.addEventListener("focus", function () { inspectYear(bar); });
+      bar.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") { return; }
+        e.preventDefault();
+        var next = bars[bars.indexOf(bar) + (e.key === "ArrowLeft" ? -1 : 1)];
+        if (next) { next.focus(); }
+      });
+      bars.push(bar);
+      plot.appendChild(bar);
     });
+    labelYears();
+    if (window.ResizeObserver) { new ResizeObserver(labelYears).observe(ticks); }
+    else {
+      window.addEventListener("resize", labelYears);
+      moreBtn.addEventListener("click", function () { requestAnimationFrame(labelYears); });
+    }
     hist.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-year]");
       if (!b) { return; }
@@ -538,18 +618,22 @@
       b.setAttribute("aria-pressed", String(n === 0 ? state.eq.length === 0 : state.eq.indexOf(n) >= 0));
       b.setAttribute("aria-label", (n ? "Équipe " + n : "Toutes les équipes") + " : " + plural(count, "publication", "publications"));
     });
-    var maxYear = 1;
+    var maxYear = 0, peak = null;
     years.forEach(function (y) { maxYear = Math.max(maxYear, perYear[y] || 0); });
-    hist.querySelectorAll("button[data-year]").forEach(function (b) {
+    var step = maxYear > 100 ? 25 : maxYear > 20 ? 5 : 1;
+    var ceiling = Math.max(1, Math.ceil(maxYear / (2 * step))) * 2 * step;
+    scale.forEach(function (line, i) { line.textContent = i * ceiling / 2; });
+    bars.forEach(function (b) {
       var y = b.dataset.year, n = perYear[y] || 0;
       var inside = (!state.de || y >= state.de) && (!state.a || y <= state.a);
-      b.style.setProperty("--h", (n / maxYear).toFixed(3));
-      b.querySelector(".pubx-bar-n").textContent = n || "";
+      if (inside && (!peak || n > (perYear[peak.dataset.year] || 0))) { peak = b; }
+      b.style.setProperty("--h", n / ceiling);
       b.classList.toggle("is-out", !inside);
       b.classList.toggle("is-empty", n === 0);
       b.setAttribute("aria-pressed", String(!!(state.de || state.a) && inside));
-      b.setAttribute("aria-label", y + " : " + plural(n, "publication", "publications"));
+      b.setAttribute("aria-label", y + " · " + plural(n, "publication", "publications"));
     });
+    inspectYear(plot.querySelector(":focus") || peak || bars[0]);
     typeBox.querySelectorAll("button[data-type]").forEach(function (b) {
       var t = b.dataset.type;
       b.querySelector(".pubx-type-n").textContent = perType[t] || 0;
