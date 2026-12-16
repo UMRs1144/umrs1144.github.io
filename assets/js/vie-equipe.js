@@ -7,14 +7,16 @@
   const recurrence = typeof module !== 'undefined' && module.exports ? require('./recurrence.js') : window.UMRSRecurrence;
 
   function lireArticle(article, type, english) {
-    const jour = article.querySelector('time').dateTime;
+    const time = article.querySelector('time');
+    const jour = time.dataset.focusDate || time.dateTime;
+    const anneeArticle = time.dataset.focusDate ? time.dateTime : '';
     const titre = article.querySelector('h3').textContent;
     const details = article.querySelector('small');
     if (article.hasAttribute('data-une')) type = english ? 'Unit life' : 'Vie de l’unité';
     const lien = article.matches('a') ? article : article.querySelector('a');
     return {
       id: lien?.href || [jour, details?.dataset.heure, titre].join('|'),
-      jour, titre, type, une: article.hasAttribute('data-une'),
+      jour, titre, type, anneeArticle, une: article.hasAttribute('data-une'),
       texte: article.querySelector('p')?.textContent || '',
       lieu: details?.dataset.lieu || article.dataset.lieu || '', heureLocale: details?.dataset.heure || article.dataset.heure || '',
       recurrence: article.dataset.frequence ? {frequence: article.dataset.frequence, fin: article.dataset.fin} : null,

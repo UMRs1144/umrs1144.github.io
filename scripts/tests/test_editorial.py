@@ -8,11 +8,48 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_site import (load_teams, load_members, prefix_paths, profile_link, reading_footers,
+from grades import public_grade
+from build_site import (ContentError, funding_entries, team_funding, team_tabs, social_links, news_time,
+                        load_teams, load_members, prefix_paths, profile_link, reading_footers,
                         reading_route, stamp_assets, team_features, load_news, news_cards, is_funding, ENGLISH_PAGES)
 
 
 class EditorialTest(unittest.TestCase):
+    def test_focus_article_year_and_calendar_date(self):
+        item = {"date": "2026-12-16", "annee_article": "2021", "categorie": "Résultats"}
+        self.assertEqual(news_time(item, False, "16 décembre"), '<time datetime="2021">Article de 2021</time>')
+        feed = news_time(dict(item, categorie="Results"), True, "December 16", feed=True)
+        self.assertIn("Published in 2021", feed)
+        self.assertIn('data-focus-date="2026-12-16"', feed)
+        self.assertIn("16 décembre", news_time(dict(item, categorie="Séminaire"), False, "16 décembre"))
+
+    def test_hidden_and_complete_funding(self):
+        team = dict(num=2, publications_phares=[], financements=funding_entries([{}, {"texte": " "}], "test"))
+        self.assertNotIn("#financements", team_tabs(team, ""))
+        for en in (False, True):
+            self.assertEqual(team_funding(team, en), "")
+        with self.assertRaises(ContentError):
+            funding_entries([{"organisme": "Test"}], "test")
+        team["financements"] = funding_entries([{"organisme": "A & B", "texte": "Projet"}], "test")
+        self.assertIn('href="#financements"', team_tabs(team, ""))
+        self.assertIn("A &amp; B", team_funding(team))
+        self.assertIn("equipe-2.html#financements", team_funding(team, True))
+        team["financements"][0]["texte_en"] = "English description"
+        self.assertIn("English description", team_funding(team, True))
+
+    def test_optional_unit_accounts(self):
+        self.assertEqual(social_links([]), "")
+        self.assertEqual(social_links([{"nom": "", "url": " "}], True), "")
+        accounts = [{"nom": "UMR-S 1144", "url": "https://example.org/unit"}]
+        self.assertIn("Follow the unit", social_links(accounts, True))
+        self.assertIn('href="https://example.org/unit"', social_links(accounts))
+        with self.assertRaises(ContentError):
+            social_links([{"nom": "UMR-S 1144", "url": "invalide"}])
+
+    def test_technician_grade(self):
+        for label in ("TCH", "Tech", "tech "):
+            self.assertEqual(public_grade(label), "TCH")
+
     def test_questions_and_counts_follow_teams(self):
         teams, members = load_teams(), load_members()
         questions = json.loads((ROOT / "content/questions-equipes.json").read_text())
@@ -206,11 +243,11 @@ class EditorialTest(unittest.TestCase):
             self.assertEqual(visited + [page], list(pages))
             self.assertEqual(page, end)
             if suffix:
-                self.assertEqual(set(visited), set(ENGLISH_PAGES) - {"search.html", end})
+                self.assertEqual(set(visited), set(ENGLISH_PAGES) - {"search.html", "tutorials.html", end})
                 self.assertEqual(visited[visited.index("team-5.html") + 1], "seminars.html")
             else:
                 self.assertEqual(visited[:3], ["index.html", "unite.html", "membres.html"])
-                self.assertEqual(visited[-2:], ["formations.html", "tutoriels.html"])
+                self.assertEqual(visited[-1], "formations.html")
                 self.assertEqual(visited[visited.index("equipe-5.html") + 1], "seminaires.html")
                 self.assertIn('rel="next" href="../membres.html"', prefix_paths(footers["membres/"]))
 

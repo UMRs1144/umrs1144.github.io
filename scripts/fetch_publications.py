@@ -209,6 +209,13 @@ def search(term):
     return ids
 
 
+def display_title(title, pmid="", doi=""):
+    """PubMed and the publisher include an erroneous prefix on this one paper."""
+    if str(pmid) == "43166655" or doi.lower() == "10.1182/bloodadvances.2026023051":
+        return title.removeprefix("Ψ").lstrip()
+    return title
+
+
 def parse(article, members, by_name, aliases):
     """One <PubmedArticle> -> the dict stored in pubmed.json."""
     cit = article.find("MedlineCitation")
@@ -230,7 +237,7 @@ def parse(article, members, by_name, aliases):
     title = text(art.find("ArticleTitle")) or text(art.find("VernacularTitle"))
     return {
         "pmid": pmid,
-        "titre": title.rstrip("."),
+        "titre": display_title(title.rstrip("."), pmid),
         "revue": text(art.find("Journal/Title")),
         "revue_abr": text(art.find("Journal/ISOAbbreviation")),
         "date": article_date(article),

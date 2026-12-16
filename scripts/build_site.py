@@ -84,7 +84,7 @@ GRADES = {
     "DR": "Directeur de recherche", "DR émérite": "Directeur de recherche émérite",
     "CR": "Chargé de recherche", "PH": "Praticien hospitalier",
     "AHU": "Assistant hospitalo-universitaire", "Postdoc": "Chercheur post-doctoral",
-    "IE": "Ingénieur d'études", "AI": "Assistant ingénieur", "Tech": "Technicien", "TCH": "Technicien",
+    "IE": "Ingénieur d'études", "AI": "Assistant ingénieur", "TCH": "Technicien",
 }
 
 SVG = ('<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -306,6 +306,19 @@ def need(entry, field, where):
     return v
 
 
+def funding_entries(items, where):
+    """Skip blank editor rows. A grant must identify its funder and what it supports."""
+    rows = []
+    for i, item in enumerate(items or [], 1):
+        row = {key: (item.get(key) or "").strip() for key in ("organisme", "texte", "texte_en", "logo")}
+        if not any(row.values()):
+            continue
+        for field in ("organisme", "texte"):
+            need(row, field, f"{where}, financement {i}")
+        rows.append(row)
+    return rows
+
+
 def load_teams():
     teams = []
     for path in sorted(glob.glob(os.path.join(ROOT, "content", "equipes", "*.json"))):
@@ -324,6 +337,7 @@ def load_teams():
             a["responsables"] = [r for r in (a.get("responsables") or []) if str(r).strip()]
             axes.append(a)
         t["axes"] = axes
+        t["financements"] = funding_entries(t.get("financements"), where)
         for k in ("codirection", "services", "mots_cles", "publications", "diaporama", "publications_phares"):
             t[k] = t.get(k) or []
         for i, sl in enumerate(t["diaporama"], 1):
@@ -429,6 +443,11 @@ def load_news():
                 raise ContentError("%s : dates de récurrence invalides" % where) from erreur
         if n.get("evenement") and n.get("heure") and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", n["heure"]):
             raise ContentError("%s : heure de l’événement attendue au format HH:MM" % where)
+        if n.get("annee_article"):
+            year = str(n["annee_article"]).strip()
+            if not re.fullmatch(r"[12][0-9]{3}", year):
+                raise ContentError("%s : année de l’article attendue sur quatre chiffres" % where)
+            n["annee_article"] = year
         n["date"] = d
         n["date_fr"] = "%s/%s/%s" % (d[8:10], d[5:7], d[:4])
         n["equipe"] = str(n.get("equipe") or "")
@@ -485,7 +504,7 @@ def lead_profiles(labels, members):
     return "".join(links)
 
 
-def team_features(teams, members, questions, *, link_profiles=False, english=False):
+def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None):
     """Public research questions on the home page and full affiliations on the unit page."""
     rows = []
     for t in teams:
@@ -507,6 +526,9 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
             if english:
                 names = [re.sub(r"^Pr ", "Prof. ", name) for name in names]
             text = '<p class="question-subject">%s</p>' % esc((" and " if english else " et ").join(names))
+            summary = (summaries_en or {}).get(str(num), {}).get("summary") if english else t.get("resume")
+            if summary:
+                text = f'<p class="question-summary">{esc(summary)}</p>' + text
             media = picture(illu(t), "", "question-illustration")
         destination = "team" if english else "equipe"
         rows.append(
@@ -565,13 +587,22 @@ def section_icon(name):
             '<use href="assets/img/navigation.svg#%s"/></svg>' % name)
 
 
+def news_time(item, english, label, feed=False):
+    """Show the paper year on a Focus. Keep the editorial date for the calendar."""
+    year = item.get("annee_article")
+    if year and item.get("categorie") in ("Résultats", "Results"):
+        extra = f' data-focus-date="{esc(item["date"])}"' if feed else ""
+        return f'<time datetime="{esc(year)}"{extra}>{"Published in" if english else "Article de"} {esc(year)}</time>'
+    return f'<time datetime="{esc(item["date"])}">{esc(label)}</time>'
+
+
 def feed_article(item, english=False):
     day = item["date"]
     featured = ' data-une' if item.get("a_la_une") and item.get("evenement") else ""
     details = " · ".join(filter(None, (item.get("heure"), item.get("lieu"))))
     cadence = schedule_label(item, english, details=False)
-    return ('<article%s><time datetime="%s">%s</time><h3>%s</h3>%s%s%s%s</article>'
-            % (recurrence_attrs(item) + featured, esc(day), esc(day), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
+    return ('<article%s>%s<h3>%s</h3>%s%s%s%s</article>'
+            % (recurrence_attrs(item) + featured, news_time(item, english, day, feed=True), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
                '<span class="meta">%s</span>' % cadence if cadence else "",
                "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
                '<a href="%s.html#%s">%s</a>' % ("news" if english else "actualites", esc(item["id"]), "Read more" if english else "Lire l’actualité") if item.get("id") else ""))
@@ -587,6 +618,22 @@ def team_life(t, news):
             % (t["num"], "".join(map(feed_article, events)), "".join(map(feed_article, stories)) or "<p>Aucune actualité publiée pour le moment.</p>"))
 
 
+def team_funding(t, english=False):
+    if not t.get("financements"):
+        return ""
+    rows = []
+    for item in t["financements"]:
+        logo = picture(item["logo"]) if item["logo"] else ""
+        description = esc(item["texte_en"] if english else item["texte"])
+        if english and not description:
+            description = f'<a href="equipe-{t["num"]}.html#financements" hreflang="fr">Project description (FR) →</a>'
+        rows.append(f'<li>{logo}<div><h3>{esc(item["organisme"])}</h3><p>{description}</p></div></li>')
+    title = "Research funding" if english else "Financements de l’équipe"
+    css = "team-funding container" if english else "team-funding"
+    return (f'<section class="{css}" id="financements" aria-labelledby="titre-financements">'
+            f'<h2 id="titre-financements">{title}</h2><ul>{"".join(rows)}</ul></section>')
+
+
 def team_tabs(t, page_html):
     """In-page links to the sections that exist on this team page."""
     tabs = []
@@ -594,12 +641,14 @@ def team_tabs(t, page_html):
         tabs.append(("presentation", "Présentation"))
     tabs.append(("axes", "Axes de recherche"))
     tabs += [("membres", "Membres"), ("vie-equipe", "Actualités de l’équipe"), ("publications", "Publications récentes")]
+    if t.get("financements"):
+        tabs.insert(-1, ("financements", "Financements"))
     if 'id="formation"' in page_html:
         tabs.append(("formation", "Formation"))
     if t["publications_phares"]:                   # band placed after the main block (page order = tab order)
         tabs.append(("publications-phares", "Publications phares"))
     icons = {"vie-equipe": "news", "presentation": "institute", "axes": "network", "membres": "people", "publications": "book",
-             "formation": "degree", "publications-phares": "feature"}
+             "financements": "support", "formation": "degree", "publications-phares": "feature"}
     return ('<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>%s</ul></div></nav>'
             % "".join('<li><a href="#%s">%s%s</a></li>' % (k, section_icon(icons[k]), esc(v)) for k, v in tabs))
 
@@ -1104,9 +1153,9 @@ def news_list(news, english=False):
     for i, n in enumerate(news):
         schedule = schedule_label(n, english)
         out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s"%s>\n  %s\n  <div>\n'
-                   '    <div class="meta"><span class="badge">%s</span><time datetime="%s">%s</time>%s</div>\n'
+                   '    <div class="meta"><span class="badge">%s</span>%s%s</div>\n'
                    '    <h2>%s</h2>\n%s\n  </div>\n</article>'
-                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n, lazy=i > 0), esc(n["categorie"]), n["date"], n["date"] if english else n["date_fr"],
+                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n, lazy=i > 0), esc(n["categorie"]), news_time(n, english, n["date"] if english else n["date_fr"]),
                       " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), ('<p class="meta">%s</p>\n' % schedule if schedule else "") + n["corps_html"]))
     return "".join(out)
 
@@ -1192,7 +1241,7 @@ def news_cards(news, count=3, english=False, today=None):
         out.append(
             f'<a class="news-card" href="{page}.html#{esc(n["id"])}">'
             f'<div class="thumb">{picture(src, n.get("alt", ""))}{flag}{credit}</div>'
-            f'<div class="meta"><span>{esc(category)}</span><time datetime="{n["date"]}">{label}</time></div>'
+            f'<div class="meta"><span>{esc(category)}</span>{news_time(n, english, label)}</div>'
             f'<h3>{esc(title)}</h3><span class="story-arrow" aria-hidden="true">→</span></a>')
     return "\n".join(out + ["</div>"])
 
@@ -1268,6 +1317,7 @@ def english_team(team, copy, members, catalogue):
     <a href="funding.html">Find a fellowship →</a>
   </aside>
 </div></section>
+{team_funding(team, english=True)}
 <section class="block soft"><div class="container">
   <div class="section-head"><h2>Recent publications</h2><a href="publications-en.html?eq={n}">All Team {n} publications →</a></div>
   {recent_papers(catalogue, english=True, team=n)}
@@ -1963,6 +2013,21 @@ def member_page(m, teams, members, works, header, footer):
 
 
 # ------------------------------------------------------------------ header / footer
+def social_links(accounts, english=False):
+    links = []
+    for account in accounts:
+        name, url = (str(account.get(key) or "").strip() for key in ("nom", "url"))
+        if not (name or url):
+            continue
+        if not (name and url.startswith("https://") and urlsplit(url).hostname):
+            raise ContentError("reseaux.json : nom et lien HTTPS du compte officiel requis")
+        links.append(f'<li><a href="{esc(url)}">{esc(name)}</a></li>')
+    if not links:
+        return ""
+    label = "Follow the unit" if english else "Suivre l’unité"
+    return f'<h2 class="unit-social-title">{label}</h2><ul>{"".join(links)}</ul>'
+
+
 def reading_route(header, home):
     """One stop per local page, in the order of the main menu for this language."""
     menu = ET.fromstring(re.search(r'<nav class="main-nav".*?</nav>', header, re.S).group())
@@ -1992,6 +2057,7 @@ def reading_footers(header, footer, english=False):
         # Side trips return to the main itinerary without visiting every profile.
         following.update({"membres/": "membres.html", "contact.html": "acces.html",
                           "publications-equipe-2.html": "publications.html"})
+    following["tutorials.html" if english else "tutoriels.html"] = "support.html" if english else "soutenir.html"
     eyebrow = "Next stop" if english else "Prochaine escale"
     hint = "Scroll down to continue" if english else "Faites défiler pour continuer"
     result = {}
@@ -2072,6 +2138,9 @@ def build():
     intranet = load_json(os.path.join(ROOT, "content", "intranet.json"))
     header, footer = read("partials/header.html"), read("partials/footer.html")
     english_header, english_footer = read("partials/header-en.html"), read("partials/footer-en.html")
+    accounts = load_json(os.path.join(ROOT, "content/reseaux.json")).get("comptes") or []
+    footer = footer.replace("<!-- comptes-unite -->", social_links(accounts))
+    english_footer = english_footer.replace("<!-- comptes-unite -->", social_links(accounts, english=True))
     stops = reading_footers(header, footer)
     english_stops = reading_footers(english_header, english_footer, english=True)
     english_for = {fr: en for en, fr in ENGLISH_PAGES.items()}
@@ -2128,7 +2197,7 @@ def build():
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
         "equipes:accueil": team_features(teams, members, questions),
-        "equipes:accueil:en": team_features(teams, members, questions_en, english=True),
+        "equipes:accueil:en": team_features(teams, members, questions_en, english=True, summaries_en=team_copy),
         "equipes:unite": team_features(teams, members, questions, link_profiles=True),
         "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
@@ -2154,6 +2223,7 @@ def build():
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
+        blocks[f"equipe-{n}:financements"] = team_funding(t)
         flux = feeds[n]
         articles = sorted(flux.get("articles", []), key=lambda article: article.get("date", ""), reverse=True)
         reperes = ['<article><time datetime="%s"></time><h3>%s</h3><p>%s</p><a href="%s">Voir la publication</a></article>'

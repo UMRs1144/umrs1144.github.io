@@ -47,7 +47,7 @@ final class Equipe extends ControllerBase {
     'gestionnaire' => ['Gestionnaire', 'Gestionnaires'], 'autre' => ['Autre membre', 'Autres membres'],
   ];
 
-  const GRADES = ['PU-PH', 'MCU-PH', 'PR', 'MCF', 'DR', 'CR', 'PH', 'AHU', 'CCA', 'Postdoc', 'IR', 'IE', 'AI', 'ASI', 'Tech'];
+  const GRADES = ['PU-PH', 'MCU-PH', 'PR', 'MCF', 'DR', 'CR', 'PH', 'AHU', 'CCA', 'Postdoc', 'IR', 'IE', 'AI', 'ASI', 'TCH'];
 
   /** Champs d'une fiche membre modifiables depuis l'intranet => longueur maximale. */
   const CHAMPS_MEMBRE = [
@@ -59,7 +59,7 @@ final class Equipe extends ControllerBase {
   const CHAMPS_EQUIPE = ['titre' => 220, 'resume' => 700, 'presentation' => 10000, 'illustration' => 200, 'logo' => 200];
 
   /** Rubriques des actualités proposées aux équipes (filtres de la page Actualités du site). */
-  const CATEGORIES_ACTU = ['Résultats', 'Offre de stage', 'Vie de l’unité', 'Congrès scientifiques', 'Appels d’offres', 'Publications et médias', 'Annonce', 'Hommage'];
+  const CATEGORIES_ACTU = ['Vie de l’unité', 'Résultats', 'Offre de stage', 'Congrès scientifiques', 'Appels d’offres', 'Publications et médias', 'Annonce', 'Hommage'];
 
   /** Champs texte d'une actualité => [longueur maximale, une seule ligne]. */
   const CHAMPS_ACTU = [
@@ -394,6 +394,32 @@ final class Equipe extends ControllerBase {
           unset($nouvelle['logo']);
         }
       }
+      if (array_key_exists('financements', $f)) {
+        $logos = array_filter(array_column($actuelle['financements'] ?? [], 'logo'));
+        $financements = [];
+        foreach ((array) $f['financements'] as $i => $item) {
+          $nom = 'Financement ' . ($i + 1);
+          $ligne = [
+            'organisme' => self::texte($item['organisme'] ?? '', 180, "$nom : organisme", TRUE),
+            'texte' => self::texte($item['texte'] ?? '', 1200, "$nom : texte"),
+            'texte_en' => self::texte($item['texte_en'] ?? '', 1200, "$nom : texte anglais"),
+            'logo' => $image($item['logo'] ?? '', $logos, 'assets/img/equipes', "equipe-$num-financeur", "$nom : logo"),
+          ];
+          if (!array_filter($ligne, 'strlen')) {
+            continue;
+          }
+          if ($ligne['organisme'] === '' || $ligne['texte'] === '') {
+            throw new \InvalidArgumentException("$nom : indiquez l’organisme et décrivez le projet soutenu.");
+          }
+          $financements[] = $ligne;
+        }
+        if ($financements) {
+          $nouvelle['financements'] = $financements;
+        }
+        else {
+          unset($nouvelle['financements']);
+        }
+      }
       if (array_key_exists('calendrier', $f)) {
         $nouvelle['calendrier'] = self::calendrier($f['calendrier']);
       }
@@ -631,6 +657,18 @@ final class Equipe extends ControllerBase {
       }
       if (!self::dateValide($nouvelle['date'] ?? '')) {
         throw new \InvalidArgumentException("$nom : date manquante ou invalide.");
+      }
+      if (array_key_exists('annee_article', $f)) {
+        $annee = trim((string) $f['annee_article']);
+        if ($annee === '') {
+          unset($nouvelle['annee_article']);
+        }
+        elseif (preg_match('/^[12][0-9]{3}$/D', $annee)) {
+          $nouvelle['annee_article'] = $annee;
+        }
+        else {
+          throw new \InvalidArgumentException("$nom : indiquez l’année de l’article sur quatre chiffres.");
+        }
       }
       if (array_key_exists('categorie', $f)) {
         $categorie = trim((string) $f['categorie']);

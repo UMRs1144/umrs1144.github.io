@@ -26,6 +26,8 @@ Vous avez un portrait à ajouter, une actualité à partager ou un axe de recher
 | --- | --- |
 | Ajouter un portrait ou corriger une fonction | **Membres**. La fiche alimente aussi l’annuaire et la page de l’équipe. |
 | Présenter un projet ou ajouter une photo au diaporama | **Équipes**. Ouvrez la fiche de l’équipe concernée. |
+| Ajouter un financement à la page d’une équipe | Dans **Mon équipe**, ouvrez **Financements de l’équipe**, puis **Ajouter un financement**. Saisissez le nom de l’organisme et décrivez le projet soutenu. Vous pouvez joindre son logo et une traduction anglaise. La rubrique apparaît une fois le premier financement publié. |
+| Afficher un compte officiel de l’unité en pied de page | Ouvrez **Réseaux sociaux de l’unité** et renseignez le nom et le lien HTTPS du compte. Laissez la liste vide tant que l’unité n’a pas fourni ses liens. |
 | Annoncer un séminaire ou une offre | **Actualités**. La case *Événement* alimente l’agenda et les catégories *Annonce* et *Offre de stage* alimentent les deux listes de la page *Rejoindre l’unité*. Retirez l’annonce une fois le recrutement terminé. |
 | Changer un lien de la page Intranet du site | **Intranet**. Cette page est publique. Les documents internes se déposent sur l’[intranet](https://intranet.umrs1144.fr/). |
 
@@ -33,7 +35,7 @@ L’enregistrement nécessite un accès en écriture au dépôt. Les contenus so
 
 ## Accueil et version anglaise
 
-Les accueils français et anglais affichent les trois derniers **Focus** illustrés. Créez une actualité dans la rubrique **Résultats**. Indiquez la date du Focus, l’équipe, une photo et son texte alternatif. Dans le corps, résumez la question et le résultat, puis citez la revue, l’année de l’article et le lien PubMed ou DOI. Une photo différente peut être choisie pour l’accueil. Les cartes sont actualisées à chaque publication GitHub, selon la date de Paris. Les autres actualités complètent les cartes si nécessaire. Le calendrier conserve toutes les dates et fait défiler six sujets au maximum sur l’accueil.
+Les accueils français et anglais affichent les trois derniers **Focus** illustrés. Créez une actualité dans la rubrique **Résultats**. Indiquez la date du Focus, l’équipe, une photo et son texte alternatif. La date du Focus détermine sa place dans le calendrier. Renseignez séparément l’année de publication de l’article pour l’afficher sur la carte et dans la liste. Dans le corps, résumez la question et le résultat, puis citez la revue, l’année de l’article et le lien PubMed ou DOI. Une photo différente peut être choisie pour l’accueil. Les cartes sont actualisées à chaque publication GitHub, selon la date de Paris. Les autres actualités complètent les cartes si nécessaire. Le calendrier conserve toutes les dates et fait défiler six sujets au maximum sur l’accueil.
 
 - Pour publier aussi en anglais, renseignez le **titre** et le **résumé anglais** dans Actualités. Le corps anglais est facultatif. Les présentations scientifiques se trouvent dans [teams-en.json](content/teams-en.json) et les questions dans [questions-equipes-en.json](content/questions-equipes-en.json).
 - La catégorie **Appels d’offres** classe l’article dans les archives des financements et le retire du fil général. Pour afficher une échéance, ajoutez-la dans [appels-offres.json](content/appels-offres.json) avec son fuseau horaire. Les champs `titre_en`, `resume_en` et `etape_en` alimentent la version anglaise. Les deux pages utilisent la même date limite et le même lien officiel.

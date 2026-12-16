@@ -14,5 +14,7 @@ _PUBLIC = {"PUPH": "PU-PH", "MCUPH": "MCU-PH"}
 
 def public_grade(value):
     title = _CLASS.sub("", value.strip())
+    if title.casefold() in {"tech", "tch"}:
+        return "TCH"
     title = _CODE.sub(lambda m: _PUBLIC.get(m[1].replace("-", "").replace(" ", ""), m[1]), title)
     return re.sub(r"\b[EÉ]merite\b|\b[EÉ]mérite\b", "émérite", title)

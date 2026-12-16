@@ -48,7 +48,10 @@ window.UMRSFilActualites = (() => {
       }
       const date = element('date');
       date.hidden = !item;
-      if (item) {
+      if (item?.anneeArticle) {
+        date.dateTime = item.anneeArticle;
+        date.textContent = (english ? 'Published in ' : 'Article de ') + item.anneeArticle;
+      } else if (item) {
         date.dateTime = item.horaire ? new Date(item.horaire).toISOString() : item.jour;
         date.textContent = dateLongue.format(Date.parse(item.jour + 'T12:00:00Z')) + ((item.heureLocale || item.horaire) ? ' · ' + (item.heureLocale || heure.format(item.horaire)).replace(':', english ? ':' : ' h ') + (english ? ' (Paris)' : '') : '');
       }

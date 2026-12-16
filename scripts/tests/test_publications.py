@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from publication_catalog import catalogue, link, recent
 from fetch_citations import DATA, identifiers
-from fetch_publications import profile_only_dois
+from fetch_publications import display_title, profile_only_dois
 
 
 def read(name):
@@ -19,6 +19,13 @@ def read(name):
 
 
 class CatalogueTest(unittest.TestCase):
+    def test_strip_only_the_spurious_pubmed_prefix(self):
+        title = "Impact of FXI(a) inhibitors on coagulation assays"
+        self.assertEqual(display_title("Ψ" + title, pmid="43166655"), title)
+        self.assertEqual(display_title("Ψ " + title, doi="10.1182/BloodAdvances.2026023051"), title)
+        self.assertEqual(display_title(title, pmid="43166655"), title)
+        self.assertEqual(display_title("Ψ in RNA", pmid="1234"), "Ψ in RNA")
+
     def test_orcid_only_work_and_cross_team_deduplication(self):
         one, two = "0000-0000-0000-0001", "0000-0000-0000-0002"
         people = [dict(id="a", prenom="Aline", nom="Durand", orcid=one, equipe="1"),

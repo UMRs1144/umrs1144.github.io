@@ -5,7 +5,7 @@ import re
 from urllib.parse import quote
 
 from fetch_citations import DATA, CACHE, identifiers, title_key
-from fetch_publications import fold, orcid_norm, BYLINE_ALIASES, profile_only_dois
+from fetch_publications import display_title, fold, orcid_norm, BYLINE_ALIASES, profile_only_dois
 
 
 def link(a):
@@ -76,6 +76,8 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
                 if compatible(candidate):
                     extra = candidate
         doi, pmid = doi or extra.get("doi", ""), pmid or extra.get("pmid", "")
+        # Cached and ORCID records also pass through this display correction.
+        title = display_title(title, pmid, doi)
         issued = extra.get("date") or source["date"]
         if issued and source["date"].startswith(issued) and owner:
             issued = source["date"]

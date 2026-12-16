@@ -56,6 +56,10 @@ egal('une fiche stagiaire', String(avecStage.includes('Stagiaire <span class="co
 egal('lien de stage sans fiche', String(essai.teamMembers([], 2).includes('formations.html?stage=2#candidature')), 'true');
 // Page Actualités (liste et filtres), à partir des mêmes fiches.
 const ctxActus = R.contexte({});
+const financeurs = R.equipe({num: 2, financements: attendu.financement.fiches});
+egal('financements et logos', images(essai.teamFunding(financeurs)), images(attendu.financement.section));
+egal('onglet de financement', essai.teamTabs(financeurs, false), attendu.financement.onglets);
+egal('aucun financement', essai.teamFunding(R.equipe({num: 2, financements: [{}]})), '');
 egal('actualités liste', images(ctxActus.newsList(news)), images(attendu.actualites.liste));
 egal('actualités filtres', ctxActus.newsFilters(news), attendu.actualites.filtres);
 const serie = attendu.serie;

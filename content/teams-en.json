@@ -15,7 +15,8 @@
         "texte": "Through projects including the European R-LiNK initiative, we study how biological rhythms, sleep and the melatonin pathway relate to the effects of lithium.",
         "libelle": "Theme 2"
       }
-    ]
+    ],
+    "summary": "We look for signs of treatment response and relapse in people with substance use disorders or bipolar disorder."
   },
   "2": {
     "title": "Drug toxicity and substance use disorders",
@@ -51,7 +52,8 @@
         "texte": "Registries bring together reports of poisonings and substance use. The team examines these records for emerging patterns of harm.",
         "libelle": "Core 2"
       }
-    ]
+    ],
+    "summary": "We study the toxic effects of psychoactive drugs and what makes some people more vulnerable to substance use disorders."
   },
   "3": {
     "title": "The blood–brain barrier in health and disease",
@@ -69,7 +71,8 @@
         "texte": "We use complementary studies in human cells, isolated tissues and animal models to understand how disease and long-term drug exposure change the barrier and the surrounding neurovascular unit.",
         "libelle": ""
       }
-    ]
+    ],
+    "summary": "We investigate how the blood–brain barrier regulates the passage of medicines into the brain."
   },
   "4": {
     "title": "Stroke, thrombosis and vascular inflammation",
@@ -111,7 +114,8 @@
         "texte": "Our work explores how platelets are activated and how they help regulate the local environment in small blood vessels.",
         "libelle": ""
       }
-    ]
+    ],
+    "summary": "We study how clotting and inflammation interact in stroke and other diseases of the brain’s blood vessels."
   },
   "5": {
     "title": "Translational research in neurodegenerative diseases",
@@ -141,6 +145,7 @@
         "texte": "We look for markers of damage to nerve cells and their connections to better characterise cognitive disorders.",
         "libelle": ""
       }
-    ]
+    ],
+    "summary": "We study Lewy body disease and Alzheimer’s disease, looking at hearing, nutrition and early signs of cognitive decline."
   }
 }

@@ -201,8 +201,8 @@ body:has(.micrograph[open]) { overflow: hidden; }
 }
 @media (max-width: 700px) {
   .unit { --chapter-height: 2.9rem; }
-  .chapters .container { justify-content: space-between; gap: .25rem; }
-  .chapters a { font-size: clamp(.81rem, 3.55vw, .94rem); }
+  .chapters .container { justify-content: space-between; gap: .25rem; overflow-x: auto; scrollbar-width: thin; }
+  .chapters a { flex: none; font-size: clamp(.75rem, 3.55vw, .94rem); }
   .chapters a[aria-current] { text-decoration: underline; text-underline-offset: .45rem; }
   .chapters a[aria-current]::before { content: none; }
   .unit-opening { display: block; min-height: 0; padding-block: 2.15rem; }
@@ -247,4 +247,26 @@ body:has(.micrograph[open]) { overflow: hidden; }
       to { transform: translateY(0); opacity: 1; }
     }
   }
+}
+
+.unit-history { padding: 1.65rem 0 var(--space); }
+.unit-history ol {
+  margin: clamp(2rem,4vw,3.8rem) 0 0; list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.unit-history li { position: relative; border-top: 1px solid var(--line); padding: 1.6rem 1.8rem 0 0; }
+.unit-history li::before {
+  content: ""; position: absolute; top: -.35rem; left: 0; border-radius: 50%;
+  width: .68rem; height: .68rem; background: var(--accent); outline: .35rem solid var(--bg);
+}
+.unit-history li > span { color: var(--accent); font: 450 clamp(1.7rem,2.4vw,2.5rem)/1.15 var(--display); }
+.unit-history h3 { margin: 1rem 0 .65rem; font: 550 1.38rem/1.2 var(--display); text-wrap: balance; }
+.unit-history p { font-size: .98rem; color: var(--ink-soft); line-height: 1.6; }
+.unit-history a { font-size: .92rem; font-weight: 600; text-underline-offset: .22em; }
+@media (max-width: 940px) {
+  .unit-history ol { grid-template-columns: 1fr; margin-left: .5rem; }
+  .unit-history li { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 2rem 1.55rem; }
+  .unit-history li::before { top: .5rem; left: -.36rem; }
+  .unit-history li:last-child { padding-bottom: 0; border-color: transparent; }
+  .unit-history h3 { margin-top: .45rem; }
 }

@@ -45,6 +45,11 @@ for t in equipes:
     }
 for m in membres:
     sortie["membres"][m["id"]] = b.md(m["presentation"])
+# Tester aussi la section facultative tant qu’aucune équipe ne l’a renseignée.
+financements = [{"organisme": "Institut A & B", "texte": "Une étude", "logo": "assets/img/equipes/equipe-5-logo.png"},
+                {"organisme": "Fondation", "texte": "Une deuxième étude"}, {}]
+exemple = {"num": 2, "publications_phares": [], "financements": b.funding_entries(financements, "test")}
+sortie["financement"] = {"fiches": financements, "section": b.team_funding(exemple), "onglets": b.team_tabs(exemple, "")}
 sortie["actualites"] = {"liste": b.news_list(news), "filtres": b.news_filters(news)}
 # Aucune réunion de démonstration n’est ajoutée aux contenus publiés.
 serie = {"id": "reunion-test", "titre": "Réunion", "date": "2027-01-12", "date_fr": "12/01/2027",

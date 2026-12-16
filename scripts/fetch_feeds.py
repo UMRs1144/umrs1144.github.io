@@ -19,6 +19,7 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from fetch_publications import display_title
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 TEAMS_DIR = os.path.join(ROOT, "content", "equipes")
@@ -48,7 +49,7 @@ def parse(xml_bytes):
             continue
         items.append({
             "pmid": pmid,
-            "titre": text(it.findtext("title")),
+            "titre": display_title(text(it.findtext("title")), pmid, doi),
             "revue": text(it.findtext("dc:source", default="", namespaces=NS)),
             "date": date,
             "auteurs": authors[:MAX_AUTHORS],
