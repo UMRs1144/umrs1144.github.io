@@ -177,21 +177,19 @@
 .garden-note a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
 .garden-note a svg { margin-left: .1em; color: var(--accent); }
 .garden-note p { max-width: 51ch; margin: .35rem 0 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.55; text-wrap: pretty; }
-.home-location { color: var(--muted); font: 400 .88rem/1.55 var(--font); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 1.75rem; }
 /* L’accueil anglais conserve les renseignements qui ont leurs propres pages en français. */
-.unit-overview summary, .home-visit summary { cursor: pointer; list-style: none; }
-.unit-overview summary::-webkit-details-marker, .home-visit summary::-webkit-details-marker { display: none; }
-.unit-overview summary, .home-visit summary span:first-child { color: var(--accent); }
-.unit-overview summary::after, .home-visit summary span:first-child::after {
+.unit-overview summary { cursor: pointer; list-style: none; color: var(--accent); gap: 0; }
+.unit-overview summary::-webkit-details-marker { display: none; }
+.unit-overview summary::after {
   content: "+"; display: inline-block; font-size: 1.3em; line-height: 1; margin-inline-start: .4em;
 }
-.unit-overview[open] summary::after, .home-visit[open] summary span:first-child::after { content: "−"; }
-.unit-overview summary { gap: 0; }
+.unit-overview[open] summary::after { content: "−"; }
 .unit-overview #research { font-size: .95rem; color: var(--ink-soft); }
 .unit-overview li + li { margin-top: .5rem; }
 .inside:has(.unit-overview[open]) { align-items: start; }
-.home-visit summary span:first-child { text-decoration: underline; text-underline-offset: .25em; }
-.home-visit .layout-aside { padding-bottom: 2rem; }
+/* Les liens Contact et Visit the unit ouvrent le plan et les coordonnées sur demande. */
+.home-visit { padding-block: 2rem; }
+.home-visit:not(:has(:target)) { display: none; }
 .home :is(#news, #research, #deliveries) { scroll-margin-top: calc(var(--header-h, 73px) + 1rem); }
 .editorial .pubfeed-cards .pubfeed-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.6rem 3rem; }
 .editorial .pubfeed-cards li { border-radius: 0; background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line); padding: 1.4rem 0 0; gap: .5rem; overflow-wrap: anywhere; }
@@ -277,7 +275,6 @@
   .inside { grid-template-columns: 1fr; gap: 1.6rem; padding-block: 2.4rem 3rem; }
   .editorial .eyebrow { font-size: .69rem; letter-spacing: .095em; }
   .editorial .pubfeed-cards .pubfeed-list { grid-template-columns: minmax(0,1fr); }
-  .home-location { gap: .5rem; }
   .question-row { grid-template-columns: minmax(0,1fr) 1.4rem; gap: .6rem; padding: 1.4rem 0; }
   .question-row > picture { display: none; }
   .question-arrow { font-size: 1.45rem; }
