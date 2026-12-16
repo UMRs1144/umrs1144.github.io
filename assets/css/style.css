@@ -68,10 +68,11 @@ p { margin: 0 0 1em; }
 .utility-bar, .site-header {
   --header-tint: color-mix(in srgb, var(--brand-rose) 32%, var(--cream));
   --header-glow: rgb(255 255 255 / 78%);
-  background-color: rgba(255, 255, 255, .94);
-  background-image:
+  --header-gradient:
     radial-gradient(ellipse 28% 7rem at 12% var(--glow-y, 0%), var(--header-glow), transparent),
     linear-gradient(to right, var(--header-tint), transparent 72%);
+  background-color: rgba(255, 255, 255, .94);
+  background-image: var(--header-gradient);
   border-bottom: 1px solid var(--line);
 }
 .site-header {
@@ -102,9 +103,13 @@ p { margin: 0 0 1em; }
 /* Sous-menus : panneaux (bureau) ; affichés par la classe .open posée par main.js
    (sans JavaScript : au survol et au focus) */
 .main-nav .submenu {
+  --entry-width: min(20rem, 26vw);
   position: absolute; top: calc(100% + 12px); left: -.4rem; z-index: 60;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: .1rem; align-items: stretch; width: 360px;
-  margin: 0; padding: .55rem; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  display: grid; grid-template-columns: var(--entry-width); grid-auto-rows: minmax(3.875rem, 1fr);
+  gap: .25rem; align-items: stretch; width: max-content;
+  margin: 0; padding: .55rem; list-style: none; border: 1px solid var(--line); border-radius: 16px;
+  background-color: var(--surface, var(--bg));
+  background-image: var(--header-gradient);
   box-shadow: 0 26px 50px -14px rgba(42, 12, 24, .30), 0 2px 6px rgba(42, 12, 24, .06);
   opacity: 0; visibility: hidden; transform: translateY(-6px);
   transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
@@ -113,19 +118,18 @@ p { margin: 0 0 1em; }
 .main-nav .has-sub.open > .submenu,
 html:not(.js) .main-nav .has-sub:hover > .submenu,
 html:not(.js) .main-nav .has-sub:focus-within > .submenu { opacity: 1; visibility: visible; transform: none; transition: opacity .16s ease, transform .16s ease; }
-.main-nav .submenu-cols { width: 620px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.main-nav .submenu-teams { width: 560px; }
+.main-nav .submenu-cols, .main-nav .submenu-teams { grid-template-columns: repeat(2, var(--entry-width)); }
+.main-nav .submenu > li { display: grid; min-width: 0; }
 .main-nav .submenu a { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: .8rem; align-items: center; padding: .6rem .7rem; border-radius: 11px; white-space: normal; color: var(--ink); }
-.main-nav .submenu a:hover, .main-nav .submenu a:focus-visible { background: var(--bg-soft); }
-.mi-icon, .mi-num { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--brand); transition: background .15s ease, color .15s ease; }
+.main-nav .submenu a:hover, .main-nav .submenu a:focus-visible { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.mi-icon, .mi-num { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, currentColor 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 8%, transparent); transition: background .15s ease, color .15s ease; }
 .mi-num { color: #fff; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; background: var(--team, var(--brand)); }
 .main-nav .submenu a:hover .mi-icon, .main-nav .submenu a:focus-visible .mi-icon { background: var(--brand); color: #fff; }
-.mi-text { display: flex; flex-direction: column; min-width: 0; }
+.mi-text { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .mi-title { font-weight: 650; font-size: .92rem; color: var(--navy); line-height: 1.25; }
 .mi-desc { font-size: .78rem; font-weight: 400; color: var(--muted); line-height: 1.35; margin-top: .12rem; }
 .main-nav .submenu a[aria-current="page"] { background: var(--accent-soft); }
 .main-nav .submenu a[aria-current="page"] .mi-title { color: var(--brand); }
-.main-nav .submenu .mi-all { padding-bottom: .35rem; margin-bottom: .3rem; border-bottom: 1px solid var(--line); }
 
 /* Bandeau d'accueil */
 .hero {
@@ -330,16 +334,15 @@ figure.fig figcaption { font-size: .86rem; color: var(--muted); margin-top: .55r
 }
 @media (max-width: 1240px) {
   .nav-toggle { display: block; }
-  .main-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background: #fff; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); padding: .6rem 1.25rem 1rem; max-height: calc(100vh - 72px); overflow: auto; }
+  .main-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; background-color: var(--surface, var(--bg)); background-image: var(--header-gradient); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); padding: .6rem 1.25rem 1rem; max-height: calc(100vh - 72px); overflow: auto; }
   .main-nav.open { display: block; }
   .main-nav ul { flex-direction: column; align-items: stretch; }
   /* sur mobile, chaque rubrique se déplie au toucher */
-  .main-nav .submenu, .main-nav .submenu-cols, .main-nav .submenu-teams { position: static; display: none; width: auto; grid-template-columns: minmax(0, 1fr); opacity: 1; visibility: visible; transform: none; transition: none; box-shadow: none; border: 0; border-radius: 0; padding: .1rem 0 .6rem .4rem; }
+  .main-nav .submenu { position: static; display: none; width: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(3.375rem, 1fr); opacity: 1; visibility: visible; transform: none; transition: none; box-shadow: none; border: 0; border-radius: 0; padding: .1rem 0 .6rem .4rem; background: transparent; }
   .main-nav .submenu::before { display: none; }
   .main-nav .has-sub.open > .submenu, html:not(.js) .main-nav .submenu { display: grid; }
-  .mi-desc { display: none; }
   .mi-icon, .mi-num { width: 32px; height: 32px; }
-  .main-nav .submenu a { grid-template-columns: 32px minmax(0, 1fr); padding: .45rem .5rem; }
+  .main-nav .submenu a { grid-template-columns: 32px minmax(0, 1fr); gap: .625rem; padding: .45rem .5rem; }
   .sub-toggle::after { content: "+"; float: right; font-weight: 700; color: var(--accent); }
   .has-sub.open .sub-toggle::after { content: "\2212"; }
   .main-nav button.sub-toggle { width: 100%; text-align: left; }
@@ -1045,8 +1048,7 @@ html.js .featured-abstract.is-open { max-height: none; overflow: visible; paddin
   --header-glow: rgb(242 196 207 / 10%);
   background-color: rgba(31, 20, 27, .96);
 }
-.main-nav .submenu { background: var(--surface); }
-.mi-icon, .mi-num { color: var(--accent); }
+.mi-num { color: var(--accent); }
 .main-nav .submenu a[aria-current="page"] .mi-title { color: var(--accent); }
 .btn-primary { background: var(--surface); }
 .page-hero { background: url(../img/brand/courtyard-brand.svg) right -40px bottom -4px / 560px auto no-repeat, linear-gradient(110deg, #30121e, #52182d); }
@@ -1057,9 +1059,6 @@ details.fold { background: var(--surface); }
 .year-nav a { background: var(--surface); }
 .person { background: var(--surface); }
 .partners { background: var(--surface); }
-@media (max-width: 1240px) {
-.main-nav { background: var(--surface); }
-}
 .main-nav .has-sub.is-current > .sub-toggle { color: var(--accent); }
 .main-nav .has-sub.open > .sub-toggle { color: var(--accent); }
 .utility-links a:hover { color: var(--accent); }
@@ -1273,7 +1272,7 @@ details.fold { background: var(--surface); }
 }
 .main-nav > ul > li > :is(a, button) > .section-icon { color: var(--accent); }
 .main-nav .mi-icon .section-icon { width: 1.28rem; height: 1.28rem; margin: 0; }
-.main-nav .mi-team { color: var(--team); background: color-mix(in srgb, var(--team) 10%, var(--surface)); }
+.main-nav .mi-team { color: var(--team); }
 
 /* Le bandeau des tutelles s’efface au défilement, le menu reste à portée de main. */
 @media (min-width: 1241px) {
