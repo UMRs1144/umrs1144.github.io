@@ -1,6 +1,10 @@
 // Le formulaire reste une recherche classique si le téléchargement de l’index échoue.
 (() => {
   const english = document.documentElement.lang === 'en';
+  if (english && ['#contact', '#deliveries', '#plan-paris'].includes(location.hash)) {
+    location.replace('contact-en.html' + location.hash);
+    return;
+  }
   const papers = english ? 'publications-en.html' : 'publications.html';
   const box = document.querySelector('.lookup');
   const input = box.querySelector('input');
@@ -166,4 +170,32 @@
 
   show(0);
   nav.hidden = false;
+})();
+
+// Dates absolues du même agenda que le programme des séminaires.
+// Le premier rendez-vous est déjà lisible en HTML, même sans script.
+(() => {
+  const row = document.querySelector('.next-event');
+  if (!row) return;
+  const time = row.querySelector('time');
+  const title = time.nextElementSibling;
+  const later = JSON.parse(row.dataset.upcoming);
+  let timer;
+  function refresh() {
+    clearTimeout(timer);
+    const now = Date.now();
+    while (Date.parse(time.dateTime) <= now) {
+      if (!later.length) {
+        row.hidden = true;
+        return;
+      }
+      const [stamp, label, name] = later.shift();
+      time.dateTime = stamp;
+      time.textContent = label;
+      title.textContent = name;
+    }
+    timer = setTimeout(refresh, Math.min(86400000, Date.parse(time.dateTime) - now));
+  }
+  refresh();
+  window.addEventListener('pageshow', refresh);
 })();

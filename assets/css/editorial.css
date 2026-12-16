@@ -175,8 +175,6 @@
 .unit-overview li + li { margin-top: .5rem; }
 .inside:has(.unit-overview[open]) { align-items: start; }
 /* Les liens Contact et Visit the unit ouvrent le plan et les coordonnées sur demande. */
-.home-visit { padding-block: 2rem; }
-.home-visit:not(:has(:target)) { display: none; }
 .home :is(#news, #research, #deliveries) { scroll-margin-top: calc(var(--header-h, 73px) + 1rem); }
 .editorial .pubfeed-cards .pubfeed-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.6rem 3rem; }
 .editorial .pubfeed-cards li { border-radius: 0; background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line); padding: 1.4rem 0 0; gap: .5rem; overflow-wrap: anywhere; }
@@ -331,7 +329,7 @@
   .news-links { justify-content: flex-start; }
 }
 
-/* Une bande illustrée reprend le ciel de l’Observatoire au pied des deux accueils. */
+/* Une bande illustrée reprend le ciel de l’Observatoire sur les deux accueils. */
 .unit-figures {
   background: url(../img/brand/ciel.svg) right 6% top -2rem / min(45vw, 32rem) auto no-repeat,
               linear-gradient(115deg, #350f20, #65142e 75%, #741b39);
@@ -407,3 +405,47 @@
 .unit-overview + .unit-overview { margin-top: .1rem; }
 .unit-overview + .unit-overview summary { margin-top: 0; }
 .unit-overview p { font-size: .95rem; line-height: 1.6; }
+
+/* Quatre parcours, avec les mêmes pictogrammes que la navigation. */
+.audience { padding: clamp(2.5rem,5vw,4.5rem) 0 0; }
+.audience h2 { margin: 0 0 1.65rem; font-size: clamp(2.15rem,4vw,4rem); line-height: 1.07; }
+.audience-links { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(.85rem,1.4vw,1.6rem); }
+.audience-links a {
+  display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: .9rem;
+  padding: clamp(1.15rem,1.85vw,2.1rem); color: var(--navy); text-decoration: none;
+  border: 1px solid var(--line); border-radius: .85rem;
+  background: linear-gradient(145deg, var(--bg-soft), var(--bg) 75%);
+}
+.audience-links .section-icon { width: 2rem; height: 2rem; margin-bottom: .85rem; color: var(--accent); }
+.audience-links strong { font: 400 clamp(1.6rem,2.2vw,2.25rem)/1.08 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+.audience-links a > span { font-size: .94rem; font-weight: 600; color: var(--accent); }
+.audience-links a:is(:hover,:focus-visible) { border-color: var(--accent); background: var(--bg-soft); }
+.audience-links a:is(:hover,:focus-visible) > span, .next-event:is(:hover,:focus-visible) span:first-of-type {
+  text-decoration: underline; text-underline-offset: .25em;
+}
+.home :is(#actualites,#news) { padding-top: clamp(3.75rem,6.5vw,6.4rem); }
+.next-event {
+  display: flex; align-items: center; gap: .75rem 1.1rem; flex-wrap: wrap;
+  margin-top: 2rem; padding: 1.1rem 1.3rem; background: var(--bg-soft);
+  border-left: 3px solid var(--accent); color: var(--navy); text-decoration: none;
+}
+.next-event[hidden] { display: none; }
+.next-event .section-icon { flex: none; width: 1.45rem; height: 1.45rem; }
+.next-event time { color: var(--ink-soft); font-size: .97rem; }
+.next-event span:first-of-type { flex: 1 1 21rem; font-weight: 550; }
+.next-event span:last-child { font-size: 1.35rem; margin-left: auto; }
+@media (max-width: 1000px) {
+  .audience-links { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .next-event { display: grid; grid-template-columns: auto 1fr auto; gap: .45rem .8rem; }
+  .next-event :is(time,span:first-of-type) { grid-column: 2; }
+  .next-event span:last-child { grid-column: 3; grid-row: 1 / 4; }
+}
+@media (max-width: 600px) {
+  .audience-links { grid-template-columns: minmax(0,1fr); gap: .6rem; }
+  .audience-links a { grid-template-columns: 2.2rem 1fr; grid-template-rows: auto auto; gap: .25rem .95rem; padding: 1.05rem; }
+  .audience-links .section-icon { grid-row: 1 / 3; align-self: center; margin: 0; width: 1.7rem; height: 1.7rem; }
+  .audience-links strong { font-size: 1.45rem; }
+  .audience-links a > span { font-size: .875rem; }
+  .next-event { padding: 1rem .85rem; gap: .35rem .65rem; line-height: 1.4; }
+  .next-event time { font-size: .875rem; }
+}
