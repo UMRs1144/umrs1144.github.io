@@ -37,6 +37,7 @@ class EditorialTest(unittest.TestCase):
                 caption = slide.split('<figcaption>', 1)[1].split('</figcaption>', 1)[0]
                 self.assertRegex(caption, r'<span>[^<]+</span>')
                 self.assertRegex(caption, r'<small>.+</small>')
+                self.assertRegex(caption, r'<small><a href="https://[^"]+"')
                 files = re.findall(r'assets/img/[^" ,]+', slide)
                 self.assertTrue(files)
                 for path in set(files):

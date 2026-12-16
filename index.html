@@ -26,7 +26,7 @@
 <script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
 <script defer src="assets/js/fil-actualites.js?v=75da6b98d1"></script>
 <script defer src="assets/js/vie-equipe.js?v=8eb47a87df"></script>
-<link rel="stylesheet" href="assets/css/editorial.css?v=822ffa906e">
+<link rel="stylesheet" href="assets/css/editorial.css?v=413367a581">
 <script defer src="assets/js/accueil.js?v=598a5cc14e"></script>
 </head>
 <body>
@@ -139,8 +139,8 @@
   </div>
 </div>
 
-<section class="inside container" aria-labelledby="unite-titre">
-  <div class="campus" role="region" aria-roledescription="diaporama" aria-label="Visite de la Faculté de pharmacie de Paris">
+<section class="inside container" id="jardin-botanique" aria-labelledby="unite-titre">
+  <div class="campus" role="region" aria-roledescription="diaporama" aria-label="Le jardin botanique et la Faculté de pharmacie de Paris">
     <div class="campus-nav" hidden>
       <button type="button" class="campus-play" aria-label="Suspendre le diaporama">
         <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor">
@@ -160,8 +160,53 @@
       <span class="visually-hidden" role="status"></span>
     </div>
     <figure>
+      <img class="campus-iris" src="assets/img/faculte/jardin-iris.webp" srcset="assets/img/faculte/jardin-iris-512.webp 512w, assets/img/faculte/jardin-iris-900.webp 900w, assets/img/faculte/jardin-iris.webp 1440w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1440" height="1800" loading="lazy" decoding="async"
+           alt="Des iris violets et des coquelicots bordent le chemin ensoleillé qui longe les serres.">
+      <figcaption>
+        <span>Les iris au pied des serres</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Instagram de la Faculté de pharmacie de Paris, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte/allee-rosiers.webp" srcset="assets/img/faculte/allee-rosiers-512.webp 512w, assets/img/faculte/allee-rosiers-900.webp 900w, assets/img/faculte/allee-rosiers.webp 1440w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1440" height="1079" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Deux rangées de rosiers en fleurs encadrent l’allée centrale du jardin.">
+      <figcaption>
+        <span>L’allée des rosiers</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Instagram de la Faculté de pharmacie de Paris, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img class="campus-cat" src="assets/img/faculte/chat-serre.webp" srcset="assets/img/faculte/chat-serre-512.webp 512w, assets/img/faculte/chat-serre.webp 1080w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1080" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Un chat noir et blanc se retourne dans l’allée, entre les plantes de la serre.">
+      <figcaption>
+        <span>Un chat dans la serre</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Instagram de la Faculté de pharmacie de Paris, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte/heron-serres.webp" srcset="assets/img/faculte/heron-serres-512.webp 512w, assets/img/faculte/heron-serres.webp 1080w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1080" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Un héron cendré se tient sur la verrière devant les feuillages jaunes de l’automne.">
+      <figcaption>
+        <span>Un héron sur la verrière</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Instagram de la Faculté de pharmacie de Paris, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
+      <img src="assets/img/faculte/jardin-neige.webp" srcset="assets/img/faculte/jardin-neige-512.webp 512w, assets/img/faculte/jardin-neige.webp 1080w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1080" height="1080" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Les massifs enneigés entourent le bassin, au pied de la verrière et de l’escalier.">
+      <figcaption>
+        <span>Le bassin sous la neige</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Instagram de la Faculté de pharmacie de Paris, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
+      </figcaption>
+    </figure>
+    <figure inert>
       <img src="assets/img/faculte-pharmacie-paris.jpg" srcset="assets/img/faculte-pharmacie-paris-500.jpg 500w, assets/img/faculte-pharmacie-paris-960.jpg 960w, assets/img/faculte-pharmacie-paris.jpg 1280w"
-           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1280" height="854" loading="lazy" decoding="async"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1280" height="854" loading="lazy" decoding="async" fetchpriority="low"
            alt="La façade de la Faculté de pharmacie de Paris, son horloge et ses arcades vues depuis la cour.">
       <figcaption>
         <span>Faculté de pharmacie de Paris</span>
@@ -169,39 +214,12 @@
       </figcaption>
     </figure>
     <figure inert>
-      <img src="assets/img/faculte/jardin-botanique.jpg" srcset="assets/img/faculte/jardin-botanique-500.jpg 500w, assets/img/faculte/jardin-botanique-960.jpg 960w, assets/img/faculte/jardin-botanique.jpg 1280w"
-           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1280" height="960" loading="lazy" decoding="async" fetchpriority="low"
-           alt="Les serres du jardin botanique de la Faculté au printemps, côté rue d’Assas.">
+      <img src="assets/img/faculte/collections.webp" srcset="assets/img/faculte/collections-512.webp 512w, assets/img/faculte/collections-900.webp 900w, assets/img/faculte/collections.webp 1440w"
+           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1440" height="958" loading="lazy" decoding="async" fetchpriority="low"
+           alt="Des vitrines de flacons et des planches botaniques sous les voûtes de la Faculté.">
       <figcaption>
-        <span>Les serres du jardin botanique</span>
-        <small><a href="https://commons.wikimedia.org/wiki/File:Paris_2014_botanique.jpg"><span>Photo de </span>Hadonos</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr">CC BY-SA 3.0</a></small>
-      </figcaption>
-    </figure>
-    <figure inert>
-      <img src="assets/img/faculte/hall-honneur.jpg" srcset="assets/img/faculte/hall-honneur-500.jpg 500w, assets/img/faculte/hall-honneur-960.jpg 960w, assets/img/faculte/hall-honneur.jpg 1280w"
-           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1280" height="854" loading="lazy" decoding="async" fetchpriority="low"
-           alt="Les hautes fenêtres et les colonnes du hall d’honneur ouvrent sur la cour.">
-      <figcaption>
-        <span>Le hall d’honneur</span>
-        <small><a href="https://commons.wikimedia.org/wiki/File:Hall_d%27honneur_de_la_facult%C3%A9_de_pharmacie_de_Paris.jpg"><span>Photo de </span>Tiraden</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></small>
-      </figcaption>
-    </figure>
-    <figure inert>
-      <img src="assets/img/faculte/galerie-pots.jpg" srcset="assets/img/faculte/galerie-pots-500.jpg 500w, assets/img/faculte/galerie-pots-960.jpg 960w, assets/img/faculte/galerie-pots.jpg 1280w"
-           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1280" height="854" loading="lazy" decoding="async" fetchpriority="low"
-           alt="Une collection de pots de pharmacie en faïence sous les fenêtres en arc de la galerie.">
-      <figcaption>
-        <span>La galerie des pots</span>
-        <small><a href="https://commons.wikimedia.org/wiki/File:Galerie_des_pots_de_la_facult%C3%A9_de_pharmacie_de_Paris.jpg"><span>Photo de </span>Tiraden</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></small>
-      </figcaption>
-    </figure>
-    <figure inert>
-      <img src="assets/img/faculte/salle-actes.jpg" srcset="assets/img/faculte/salle-actes-500.jpg 500w, assets/img/faculte/salle-actes-960.jpg 960w, assets/img/faculte/salle-actes.jpg 1280w"
-           sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 2048px) 48vw, 930px" width="1280" height="854" loading="lazy" decoding="async" fetchpriority="low"
-           alt="Les boiseries dorées et les lustres de la salle des Actes, où se tiennent des soutenances de thèse.">
-      <figcaption>
-        <span>La salle des Actes</span>
-        <small><a href="https://commons.wikimedia.org/wiki/File:Salle_des_actes_de_la_facult%C3%A9_de_pharmacie_de_Paris_(1).jpg"><span>Photo de </span>Tiraden</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a></small>
+        <span>Les collections de la Faculté</span>
+        <small><a href="https://www.instagram.com/facpharmaparis/" aria-label="Instagram de la Faculté de pharmacie de Paris, @facpharmaparis"><span>Instagram · </span>@facpharmaparis</a></small>
       </figcaption>
     </figure>
   </div>
@@ -210,6 +228,12 @@
     <h2 id="unite-titre">Du laboratoire <em>à l’hôpital</em></h2>
     <p>À la Faculté de pharmacie de Paris et dans les hôpitaux partenaires, nos cinq équipes réunissent chercheurs, médecins et pharmaciens. Ensemble, ils étudient les maladies du système nerveux pour améliorer les traitements et limiter leurs effets indésirables.</p>
     <a class="read-on" href="unite.html">Découvrir l’unité <span aria-hidden="true">→</span></a>
+    <aside class="garden-note" aria-labelledby="jardin-titre">
+      <div>
+        <h3 id="jardin-titre"><a href="https://pharmacie.u-paris.fr/le-jardin-botanique/">Le jardin botanique <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h3>
+        <p>En 1884, Léon Guignard crée ce jardin pour apprendre aux futurs pharmaciens à reconnaître les plantes médicinales.</p>
+      </div>
+    </aside>
   </div>
 </section>
 <section class="block soft" id="equipes">

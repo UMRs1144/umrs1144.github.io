@@ -77,6 +77,7 @@
 .editorial .home-tools nav a:hover { text-decoration: underline; }
 .editorial.home section.block { padding-block: var(--space); }
 .inside { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: var(--space); }
+.inside#jardin-botanique { scroll-margin-top: var(--header-h, 73px); }
 /* Photos de la Faculté. Les vues partagent la même place, légendes comprises. */
 .campus { display: grid; min-width: 0; container-type: inline-size; }
 .campus figure, .campus-nav { grid-area: 1 / 1; }
@@ -85,13 +86,14 @@
 .campus figure:not([inert]) { z-index: 1; }
 .campus img {
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  object-position: center top;
   border-radius: 2px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
+.campus .campus-iris { object-position: center 58%; }
+.campus .campus-cat { object-position: center bottom; }
 .campus figcaption {
   margin-top: .9rem;
   font: 400 1.27rem/1.2 var(--display);
@@ -136,12 +138,45 @@
   .campus-nav:not([hidden]) ~ figure figcaption { padding-right: 0; }
   .campus-nav:not([hidden]) ~ figure small { min-height: 44px; margin: 0; padding-right: 8rem; align-content: center; }
   .campus small span { display: none; }
+  .campus a[href*="instagram.com/"]::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -.16em;
+    margin-right: .35em;
+    border: 1px solid;
+    border-radius: 30%;
+    background: radial-gradient(circle at 79% 21%, currentColor 9%, transparent 11%),
+                radial-gradient(circle, transparent 26%, currentColor 29% 42%, transparent 45%);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .campus img { transition: opacity .7s ease; }
   .campus figure[inert] img { opacity: 0; transition: opacity 0s .7s, visibility 0s .7s; }
 }
 .inside h2 + p { margin: 1rem 0 0; max-width: 57ch; font-size: clamp(1rem, 1.13vw, 1.24rem); color: var(--ink-soft); text-wrap: pretty; }
+.garden-note {
+  display: flex;
+  align-items: center;
+  gap: clamp(.85rem, 1.4vw, 1.5rem);
+  margin-top: clamp(1rem, 2vw, 2rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.garden-note::before {
+  content: "";
+  flex: none;
+  width: clamp(3.2rem, 5vw, 4.65rem);
+  aspect-ratio: 96 / 148;
+  background: var(--accent);
+  mask: url(../img/faculte/iris.svg) center / contain no-repeat;
+}
+.garden-note h3 { margin: 0; font: italic 400 clamp(1.4rem, 1.8vw, 1.85rem)/1.2 var(--display); }
+.garden-note a { color: var(--navy); text-decoration: none; }
+.garden-note a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.garden-note a svg { margin-left: .1em; color: var(--accent); }
+.garden-note p { max-width: 51ch; margin: .35rem 0 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.55; text-wrap: pretty; }
 .home-location { color: var(--muted); font: 400 .88rem/1.55 var(--font); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 1.75rem; }
 .editorial .pubfeed-cards .pubfeed-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.6rem 3rem; }
 .editorial .pubfeed-cards li { border-radius: 0; background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line); padding: 1.4rem 0 0; gap: .5rem; overflow-wrap: anywhere; }
