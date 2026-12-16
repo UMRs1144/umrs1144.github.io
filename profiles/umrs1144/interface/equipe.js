@@ -161,7 +161,7 @@ const RenduSite = (function () {
     }
 
     const mailLink = (m) => m.email
-      ? '<a class="person-mail" href="contact.html" data-courriel="' + esc([...m.email].reverse().join('')) + '">' + SVG(COURRIER) + '<span>Contacter</span></a>' : '';
+      ? '<a class="person-mail" href="mailto:' + esc(m.email) + '">' + SVG(COURRIER) + '<span>Contacter</span></a>' : '';
     const orcidLink = (m) => m.orcid
       ? '<a class="orcid" href="https://orcid.org/' + m.orcid + '" aria-label="Profil ORCID de ' + esc(m.nom_complet) + '">' + ORCID_ICON + '<span>ORCID</span></a>' : '';
 
@@ -222,13 +222,21 @@ const RenduSite = (function () {
     }
 
     function axesBlock(t, annuaire) {
-      const out = ['<div class="axes-detail">'];
+      const labels = t.axes.map((a, i) => (a.libelle || '').trim() || 'Axe ' + (i + 1));
+      const links = t.axes.map((a, i) => '<a href="#axe-' + (i + 1) + '" title="' + esc(a.titre) + '">' + esc(labels[i]) + '</a>').join('');
+      const out = ['<nav class="axes-nav" aria-label="Accéder à un axe de recherche">' + links + '</nav>', '<div class="axes-detail">'];
       t.axes.forEach((a, i) => {
+        const n = i + 1;
         const resp = (a.responsables || []).filter((r) => String(r).trim());
-        const s = resp.length > 1 ? 's' : '';
-        const leads = resp.length ? '  <p class="axe-leads">Responsable' + s + ' scientifique' + s + ' : ' + resp.map((r) => personLink(r, annuaire)).join(', ') + '</p>\n' : '';
-        out.push('<section class="axe">\n  <h3><span class="axe-num">' + (esc((a.libelle || '').trim()) || '2.' + t.num + '.' + (i + 1)) + '</span>' + esc(a.titre) + '</h3>\n'
-          + leads + (a.texte ? '  ' + md(a.texte) + '\n' : '') + '</section>');
+        out.push('<section class="axe" id="axe-' + n + '" aria-labelledby="titre-axe-' + n + '">');
+        out.push('  <h3 id="titre-axe-' + n + '"><span class="axe-num">' + esc(labels[i]) + '</span>' + esc(a.titre) + '</h3>');
+        if (a.question) out.push('  <p class="axe-question">' + esc(a.question) + '</p>');
+        if (a.texte) out.push('  <div class="axe-text">' + md(a.texte) + '</div>');
+        if (resp.length) {
+          const role = resp.length > 1 ? 'Responsables scientifiques' : 'Responsable scientifique';
+          out.push('  <p class="axe-leads"><span>' + role + '</span> ' + resp.map((r) => personLink(r, annuaire)).join(', ') + '</p>');
+        }
+        out.push('</section>');
       });
       out.push('</div>');
       return out.join('\n');
@@ -296,12 +304,12 @@ const RenduSite = (function () {
       const gradeTitle = m.libelle_grade || GRADES[m.grade] || '';
       const gradeLine = (gradeTitle ? gradeTitle + ' (' + m.grade + ')' : m.grade) || CATEGORIES[m.categorie] || '';
       let eyebrow = t ? 'Équipe ' + m.equipe : 'UMR-S 1144';
-      if (CATEGORIES[m.categorie]) eyebrow += ' · ' + CATEGORIES[m.categorie];
+      if (m.grade && CATEGORIES[m.categorie]) eyebrow += ' · ' + CATEGORIES[m.categorie];
       const [src] = portraitSrc(m);
       const photo = m.photo ? pic(m.photo, 'Photo de ' + m.nom_complet, false) : src ? pic(src, '', false) : '<span class="member-initials" aria-hidden="true">' + esc(initials(m)) + '</span>';
-      const buttons = [m.email
-        ? '<a class="btn btn-accent btn-contact" href="contact.html" data-courriel="' + esc([...m.email].reverse().join('')) + '">' + SVG(COURRIER) + 'Contacter</a>'
-        : '<a class="btn btn-outline" href="contact.html">' + SVG(COURRIER) + 'Contacter l\'unité</a>'];
+      const email = m.email || 'secretariat.u1144@inserm.fr?subject=' + encodeURIComponent('À l’attention de ' + m.nom_complet).replace(/'/g, '%27');
+      const buttons = ['<a class="btn btn-accent btn-contact" href="mailto:' + esc(email) + '">' + SVG(COURRIER)
+        + (m.email ? 'Contacter' : 'Écrire via le secrétariat') + '</a>'];
       if (m.orcid) buttons.push('<a class="btn btn-outline" href="https://orcid.org/' + m.orcid + '">' + ORCID_ICON + 'Profil ORCID</a>');
       const fonction = m.fonction && !m.fonction.startsWith('Thèse : ');
       return '<section class="page-hero member-hero t' + (m.equipe || '0') + '"><div class="container member-hero-grid">\n'
@@ -342,13 +350,15 @@ const RenduSite = (function () {
     function newsFilters(news) {
       const chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">' + sectionIcon('teams') + 'Toutes</button>',
         '<button type="button" class="chip" aria-pressed="false" data-events>' + sectionIcon('calendar') + 'Événements</button>'];
-      const icones = {'Vie de l’unité': 'people', 'Congrès scientifiques': 'science', 'Appels d’offres': 'clipboard', 'Publications et médias': 'book'};
-      for (const c of new Set(news.map((n) => n.categorie))) {
+      const icones = {'Résultats': 'science', 'Vie de l’unité': 'people', 'Congrès scientifiques': 'science', 'Appels d’offres': 'clipboard', 'Publications et médias': 'book'};
+      for (const c of new Set(['Résultats', ...news.map((n) => n.categorie)])) {
         chips.push('<button type="button" class="chip" aria-pressed="false" data-cat="' + esc(c) + '">' + sectionIcon(icones[c] || 'news') + esc(c) + '</button>');
       }
-      for (const e of [...new Set(news.map((n) => n.equipe).filter(Boolean))].sort()) {
+      chips.push('<span class="filter-group">');
+      for (const e of [1, 2, 3, 4, 5]) {
         chips.push('<button type="button" class="chip" aria-pressed="false" data-eq="' + e + '">' + sectionIcon('people') + 'Équipe ' + e + '</button>');
       }
+      chips.push('</span>');
       return '<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités">' + chips.join('') + '</div>';
     }
 
@@ -1212,10 +1222,11 @@ if (typeof module !== 'undefined') {
       if (typeof a === 'string') e.axes[i] = a = {titre: a, texte: ''};
       a.responsables = a.responsables || [];
       const details = h('details.eq-axe', {open: e.axes.length <= 2 || AXES_OUVERTS.has(a) || undefined, ontoggle: (ev) => { ev.target.open ? AXES_OUVERTS.add(a) : AXES_OUVERTS.delete(a); }},
-        h('summary', {}, h('span.eq-axe-num', {}, (a.libelle || '').trim() || '2.' + R().num + '.' + (i + 1)), h('span.eq-axe-titre', {}, a.titre || 'Nouvel axe'), boutonsOrdre(e.axes, i, '#axes')),
+        h('summary', {}, h('span.eq-axe-num', {}, (a.libelle || '').trim() || 'Axe ' + (i + 1)), h('span.eq-axe-titre', {}, a.titre || 'Nouvel axe'), boutonsOrdre(e.axes, i, '#axes')),
         h('div.eq-grille', {},
           champ('Titre de l’axe', a, 'titre', {max: 220, cible: '#axes', large: true}),
-          champ('Numéro affiché', a, 'libelle', {max: 30, cible: '#axes', facultatif: true, placeholder: '2.' + R().num + '.' + (i + 1), aide: 'Par exemple « Axe 1 ». Vide : numérotation automatique.'})),
+          champ('Numéro affiché', a, 'libelle', {max: 30, cible: '#axes', facultatif: true, placeholder: 'Axe ' + (i + 1), aide: 'Par exemple « Axe 1 ». Vide : numérotation automatique.'})),
+        champ('Question de recherche', a, 'question', {max: 260, cible: '#axes', facultatif: true}),
         pastilles('Responsables scientifiques', a.responsables, {cible: '#axes', liste: 'eq-noms', placeholder: 'C. Paquet, puis Entrée', aide: 'Le nom devient un lien vers la fiche quand il désigne un seul membre de l’unité.'}),
         champ('Description', a, 'texte', {lignes: 6, max: 8000, cible: '#axes', markdown: true, facultatif: true}));
       return details;
