@@ -40,6 +40,24 @@
       <path d="M-18 0H19M0-16V17" stroke="#fff7c9" stroke-width="1" opacity=".74"/>
       <path d="M-57 103H-21M-49 107H-9M-42 111H-16M-27 116H6M-32 119H-21M-17 124H13M-10 130H-6" fill="none" stroke="#fdad68" stroke-width="1.8"/>
     </g>
+    <g id="nova">
+      <circle r="28" fill="url(#shine)"/>
+      <circle r="14" fill="none" stroke="#c48636" stroke-width=".85"/>
+      <path d="M0-26L3-6L15-15L6-3L22 0L6 3L15 15L3 6L0 26L-3 6L-15 15L-6 3L-22 0L-6-3L-15-15L-3-6Z" fill="#ecac43" stroke="#ad6428" stroke-width=".85"/>
+      <path d="M0-19Q1-1 16 0Q1 1 0 19Q-1 1-16 0Q-1-1 0-19" fill="#fffddd"/>
+    </g>
+    <linearGradient id="plume" x2=".95" y2=".31">
+      <stop stop-color="#9b3b40"/><stop offset=".26" stop-color="#4f2749"/><stop offset=".65" stop-color="#1b3646"/><stop offset="1" stop-color="#255676"/>
+    </linearGradient>
+    <g id="winglet" stroke-linejoin="round">
+      <path fill="url(#plume)" stroke="#dc985a" stroke-width=".75" d="M2-8Q18-13 34-1C24-5 24-3 31 0L23-2L26 1L19-1L22 2L15 1L17 4L9 4L11 6L1 7Z"/>
+      <path d="M4-5Q11-9 23-5M6-4L16-3M5-3L10 0" fill="none" stroke="#e6c690" stroke-width=".9"/>
+    </g>
+    <g id="swallow">
+      <path d="M-3-14L0-19L2-15Q9-11 3 6L13 28L0 15L-14 28L-3 6Q-9-11-3-14" fill="url(#plume)" stroke="#d48b4d" stroke-width=".9"/>
+      <path d="M-4-5Q0-3 4-5Q5 4 0 12Q-5 4-4-5" fill="#ffefc6"/>
+      <path d="M-3-10Q0-15 3-10L0-6Z" fill="#e45b2b"/>
+    </g>
     <g id="plane" stroke="#a95751" stroke-width="1.1" stroke-linejoin="round">
       <path fill="#fff4d4" d="M0-31L23 16L4 11L-5 24L-8 8L-26 4Z"/>
       <path fill="#d58c71" d="M0-31L-8 8L-5 24L-3 7Z"/>

@@ -2,15 +2,15 @@
   <title>Du jardin de l’Observatoire à la Seine</title>
   <defs>
     <linearGradient id="sage" x2=".85" y2=".5">
-      <stop stop-color="#538e83"/><stop offset=".46" stop-color="#79a894"/>
-      <stop offset=".49" stop-color="#bed0a1"/><stop offset="1" stop-color="#75937d"/>
+      <stop stop-color="#07544b"/><stop offset=".46" stop-color="#308576"/>
+      <stop offset=".49" stop-color="#bed0a1"/><stop offset="1" stop-color="#386449"/>
     </linearGradient>
     <linearGradient id="iris" x1=".2" y1="0" x2=".7" y2="1">
-      <stop stop-color="#a96c9b"/><stop offset=".48" stop-color="#c88a9e"/>
+      <stop stop-color="#853368"/><stop offset=".48" stop-color="#bc5476"/>
       <stop offset="1" stop-color="#f6ce9e"/>
     </linearGradient>
     <linearGradient id="velvet" x2=".38" y2="1">
-      <stop stop-color="#f6d69d"/><stop offset=".48" stop-color="#c76180"/><stop offset="1" stop-color="#832d58"/>
+      <stop stop-color="#f6d69d"/><stop offset=".48" stop-color="#c33d65"/><stop offset="1" stop-color="#641338"/>
     </linearGradient>
     <radialGradient id="sun">
       <stop stop-color="#ffd783" stop-opacity=".85"/><stop offset="1" stop-color="#ffc262" stop-opacity="0"/>
@@ -39,7 +39,7 @@
     <g id="leaves" stroke="#4d8476" stroke-width="1.15" stroke-linejoin="round" fill="url(#sage)">
       <path d="M39 511C50 431 12 390 4 325C4 391 31 416 39 511Z"/>
       <path d="M38 514C35 435 64 424 103 344C81 420 55 406 38 514Z"/>
-      <path d="M36 514C19 453 24 443-12 409C22 431 42 478 36 514Z"/>
+      <path d="M36 514C19 453 24 443 2 409C22 431 42 478 36 514Z"/>
       <path d="M40 515C44 468 86 441 89 433C85 457 53 478 40 515Z"/>
       <path d="M38 515C70 438 40 375 77 310C50 385 85 439 38 515Z"/>
       <path d="M38 496C36 453 22 429 14 381M43 477C68 401 76 412 95 362M38 509C73 433 50 384 68 340" fill="none" stroke="#f8eccb" stroke-width="1"/>
@@ -57,6 +57,8 @@
       <path d="M0 0C-2-20-22-32-14-55C-8-64-5-53 1-65C11-70 11-60 17-57C30-40 8-32 0 0Z"/>
       <path d="M0-5Q3-29-7-47M1-13Q7-36 13-45M-5-14L-25-37M5-10Q20-37 33-41" stroke="#864168" fill="none" stroke-width=".9"/>
       <path d="M-1-15Q-2-36 1-55M5-9Q13-30 20-37M-8-19L-19-40" fill="none" stroke="#ffe0bd"/>
+      <path d="M3-6C13-32 31-31 34-46M-2-9C-12-36-25-30-28-43M0-12C12-46 4-45 8-59M0-7C-10-34-12-30-13-46M4-2Q27-44 36-36" fill="none" stroke="#732153" stroke-width=".75"/>
+      <path d="M-26-45Q-22-47-21-46M6-60L10-57M28-50L34-48M-11-54L-8-56M-6-27L-8-40" fill="none" stroke="#ffe2c4" stroke-width="1.35" stroke-linecap="round"/>
     </g>
     <g id="falls" fill="url(#velvet)" stroke="#994667" stroke-width="1.1">
       <path d="M-1-3Q21-33 49-18C69-8 43-9 54-2C42 5 41 11 27 3Q13-5-1-3Z"/>
@@ -67,15 +69,26 @@
         <path d="M0-3Q-1 4-2 12M4-5L18-10M-4-4L-16-5" stroke="#f5b143" stroke-width="4"/>
         <path d="M-2 0L-4 8M3-6L15-9" stroke="#fff1b7" stroke-width="1.5"/>
       </g>
+      <g fill="none" stroke-width=".82" stroke-linecap="round">
+        <path d="M-3 2Q-8 12-17 19M-1 0Q-1 20-10 29M0 5Q2 21 3 35M2 4Q13 17 13 30M10-5Q23-15 41-6M7-5Q30-19 47-12M-12-3Q-27-4-38 10M-4-4Q-23-15-38 1" stroke="#5a1640"/>
+        <path d="M-2 3L-9 13M2 3L5 10M9-2L17-6M-16-3L-22 0" stroke="#ffcc5d" stroke-width="1.65" stroke-dasharray=".1 2.4"/>
+        <path d="M-1-4Q-6-13-2-17M1-4Q7-13 6-16M3-4L13-16M-2-5L-9-13" stroke="#e2931c" stroke-width="1.2"/>
+      </g>
     </g>
-    <g id="wing" stroke="#76395a" stroke-linejoin="round" stroke-width="1.2">
-      <path d="M1 2Q12 0 15 7Q17 16 10 14L9 18Q1 15 1 2Z" fill="#be6275"/>
-      <path d="M0 4C-1-11 13-24 23-23C26-7 14 5 0 4Z" fill="#b45965"/>
-      <path d="M1 2Q5-15 20-20L14-10L10-10L12-8L10-4Z" stroke="none" fill="#f3b35f"/>
-      <path d="M2 3L15-13M2 4Q9 5 12 12M1 3L19-5" fill="none" stroke-width=".9"/>
-      <g fill="#fff3cd" stroke="none">
-        <circle cx="19" cy="-9" r="1.4"/><circle cx="16" cy="-5" r="1.1"/>
-        <circle cx="12" cy="-1" r=".95"/><circle cx="10" cy="10" r="1.8"/>
+    <linearGradient id="ambre" x1=".2" y1=".9" x2=".95" y2="0">
+      <stop stop-color="#9f1e32"/><stop offset=".44" stop-color="#ed6d25"/><stop offset=".85" stop-color="#fbc94c"/><stop offset="1" stop-color="#ffe89c"/>
+    </linearGradient>
+    <g id="wing" stroke-linejoin="round">
+      <path d="M1 3Q13-3 20 7L17 13L15 12L15 17L11 16L10 22L5 16Q1 14 1 3Z" fill="#34182c" stroke="#f7be71" stroke-width=".92"/>
+      <path d="M1 3Q13-2 17 7Q15 13 10 14Q6 16 1 3Z" fill="url(#ambre)"/>
+      <path d="M1 5C-3-7 12-25 27-24C27-19 25-18 25-15Q26-11 20-6Q18 0 12 1L11 3L1 5Z" fill="#231829" stroke="#ffcd88" stroke-width=".82"/>
+      <path d="M1 3Q3-11 20-19L18-12L15-9L14-5Q10 1 1 3Z" fill="url(#ambre)"/>
+      <path d="M1 2L8-10L17-13M2 3L12-10M4 3L14-5M2 3L16 8M3 4L12 14M2 5L8 16" stroke="#421934" fill="none" stroke-width=".8"/>
+      <g fill="#ffefbe">
+        <circle cx="23" cy="-19" r="1.45"/><circle cx="21" cy="-13" r="1.7"/>
+        <circle cx="18" cy="-8" r="1.24"/><circle cx="16" cy="-4" r="1"/>
+        <circle cx="13" cy="-2" r=".72"/><circle cx="17" cy="10" r="1.1"/>
+        <circle cx="13" cy="14" r="1.15"/><circle cx="10" cy="17" r=".77"/>
       </g>
     </g>
     <g id="body" fill="#673756">

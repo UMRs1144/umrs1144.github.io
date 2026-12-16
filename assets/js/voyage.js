@@ -3,7 +3,10 @@
   "use strict";
   const footer = document.querySelector(".site-footer");
   if (!footer || !document.currentScript) return;
-  const images = new URL("../img/brand/", document.currentScript.src);
+  // Garder les planches SVG synchronisées avec les déplacements du script en cache.
+  const source = new URL(document.currentScript.src);
+  const revision = source.search;
+  const images = new URL("../img/brand/", source);
   const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), print");
   const canonical = document.querySelector('link[rel="canonical"]');
   const page =
@@ -28,9 +31,22 @@
     tutorials: "tutoriels",
   };
   const scene = profile || (Object.hasOwn(versions, page) ? versions[page] : page);
+  // Le motif quitte la scène, puis continue sa course dans le panorama.
+  const botanical = ["theses", "equipes", "rejoindre"].includes(scene);
+  const scientific =
+    scene.startsWith("equipe-") ||
+    [
+      "plateaux",
+      "publications-equipe-2",
+      "participer-a-une-etude",
+      "membres",
+      "recherche",
+      "profil",
+      "doctorat",
+      "gestion",
+    ].includes(scene);
   const paper = [
     "publications",
-    "publications-equipe-2",
     "actualites",
     "contact",
     "appels-offres",
@@ -42,10 +58,19 @@
     "404",
   ].includes(scene);
 
-  const gold = "#ca8b40",
-    rose = "#ad4562",
-    sage = "#49897f",
-    ink = "#805276";
+  const motif = botanical
+    ? "feuille"
+    : scientific
+      ? "astre"
+      : paper
+        ? "avion"
+        : scene === "index"
+          ? "papillon"
+          : "hirondelle";
+  const gold = "#b36b21",
+    rose = "#992c49",
+    sage = "#156358",
+    ink = "#522141";
   const colors = [ink, sage, gold, "#c35043", "#3f7296"];
   const clamp = t => Math.max(0, Math.min(1, t));
   function step(x, from, to) {
@@ -66,7 +91,8 @@
     return parent.appendChild(node);
   }
   const svg = (parent, name) => add(parent, "svg", { class: name, "aria-hidden": "true", focusable: "false" });
-  const use = (parent, id, file = "herbier") => add(parent, "use", { href: images + file + ".svg#" + id });
+  const use = (parent, id, file = "herbier") =>
+    add(parent, "use", { href: images + file + ".svg" + revision + "#" + id });
   function margin(name) {
     const el = svg(document.body, name);
     attr(el, "viewBox", "0 0 120 560");
@@ -87,10 +113,21 @@
     "stroke-linejoin": "round",
   });
   const flight = add(left, "path", {
-    d: paper ? "M44 255L77 173L27 186L-30 58" : "M43 246C105 196 0 154 31 97S72 146-24 103",
+    d:
+      scene === "theses"
+        ? "M48 244C44 185 85 168 67 131S12 100-31 137"
+        : paper
+          ? "M44 255C98 176 77 161 31 143L-38 67"
+          : scientific
+            ? "M44 245C17 181 98 131 48 109Q14 91-25 128"
+            : "M43 246C105 196 0 154 31 97S72 146-24 103",
   });
   const river = add(right, "path", {
-    d: paper ? "M-32 54L68 168L27 158L40 380" : "M-24 63C75 104 81 140 41 167S3 85 52 172S-10 333 40 380",
+    d: botanical
+      ? "M-33 86C93 175 73 163 34 216S-7 316 40 380"
+      : paper
+        ? "M-32 54Q97 167 57 206C-4 270 34 287 40 380"
+        : "M-24 63C75 104 81 140 41 167S3 85 52 172S-10 333 40 380",
   });
 
   // Chaque motif est créé une seule fois. La lecture commande ses étapes dans les deux sens.
@@ -138,7 +175,7 @@
     stamp("sheet", 0.17, 0.29, t => pos(0, y + 30 * (1 - t), 12 * (1 - t), t));
     for (let i = 0; i < 4; i++) {
       const start = from + i * 0.038;
-      trace(`M-21 ${y - 12 + i * 10}h${i === 3 ? 26 : 42}`, start, start + 0.036, ink, 2.5);
+      trace(`M-21 ${y - 12 + i * 10}h${i === 3 ? 26 : 42}`, start, start + 0.036, ink, 1.65);
     }
     const pen = use(art, "quill", "estampes");
     animate(from - 0.04, from + 0.2, t => {
@@ -157,7 +194,9 @@
         const [px, py] = points[i - 1];
         trace(`M${px} ${py}L${x} ${y}`, from - 0.03, from + 0.04, gold, 1.6);
       }
-      dot(x, y, 5 + (i % 3), tint || colors[i % 5], from, from + 0.07, -x, 18);
+      const bead = use(art, "jewel", "estampes");
+      attr(bead, "color", tint || colors[i % 5]);
+      arrive(bead, from, from + 0.07, t => pos(x * t, y + 18 * (1 - t), 0, (0.64 + (i % 3) * 0.15) * t));
     });
   }
   function iris() {
@@ -180,7 +219,7 @@
         y = 512 - grow * 266;
       paint(halo, bloom * 0.76, pos(x, y, step(p, 0.39, 0.75) * 38 - 20));
       paint(upper, grow, pos(x, y, 0, 0.15 + 0.7 * bloom, grow));
-      paint(lower, bloom, pos(x, y, 0, bloom * 0.83, bloom));
+      paint(lower, bloom, pos(x, y, 0, bloom * 0.75, bloom));
       paint(pollen, step(p, 0.34, 0.46) * (1 - step(p, 0.51, 0.57)), pos(x, y));
     });
   }
@@ -203,27 +242,29 @@
     colors.forEach((c, i) => {
       const x = (i - 2) * 16;
       const start = 0.25 + i * 0.033;
-      trace(`M${x} 60Q${x * 1.6} 0 0 -73`, start, start + 0.135, c, 2.2);
-      dot(x, 60, 4, c, start, start + 0.045);
+      trace(`M${x} ${38 - Math.abs(2 - i) * 2}Q${x * 1.6} -10 0 -73`, start, start + 0.135, c, 2.2);
+      dot(x, 38 - Math.abs(2 - i) * 2, 3, c, start, start + 0.045);
     });
     twinkle(0, -73, 0.435, 1.7);
   }
   function teams() {
     colors.forEach((c, i) => {
-      const ring = add(art, "ellipse", {
-        rx: 16,
-        ry: 45,
-        cy: -36,
-        fill: c,
-        "fill-opacity": 0.11,
-        stroke: c,
-        "stroke-width": 2.5,
-      });
-      arrive(ring, 0.17 + i * 0.041, 0.35 + i * 0.041, t => pos(0, 0, i * 72 * t, 0.5 * t));
+      const petal = use(art, "floret", "estampes");
+      attr(petal, "color", c);
+      arrive(petal, 0.17 + i * 0.041, 0.35 + i * 0.041, t => pos(0, -12, i * 72 * t, 0.92 * t));
     });
-    twinkle(0, 0, 0.43, 1.7);
+    twinkle(0, -12, 0.43, 1.3);
+    for (const side of [-1, 1]) {
+      trace(`M0 100 Q${side * 36} 78 ${side * 12} 35`, 0.21, 0.43, sage, 1.5);
+      stamp("blade", 0.28, 0.45, t => pos(side * 12, 35, side * 27, 0.6 * t));
+      stamp("blade", 0.32, 0.48, t => pos(side * 15, 83, side * 54, 0.72 * t));
+    }
   }
   function directory() {
+    for (const angle of [12, -12]) {
+      const orbit = add(art, "ellipse", { rx: 29, ry: 89, stroke: gold, "stroke-width": 0.67, fill: "none" });
+      arrive(orbit, 0.17, 0.4, t => pos(0, 0, angle * t, t));
+    }
     const points = [
       [-16, 93],
       [25, 59],
@@ -238,88 +279,162 @@
     twinkle(0, -93, 0.44);
   }
   function tree() {
-    book(101, 0.16);
-    trace("M0 81Q6 32-6-4T5-83M3 55Q-29 34-28 18M-2 23Q29 15 22-18M-6-12Q-28-25-24-45", 0.23, 0.43, sage, 3.8);
-    [
-      [-27, 19, -34],
-      [2, 50, 45],
-      [22, -15, 29],
-      [-25, -42, -26],
-      [4, -72, 9],
-      [0, -33, 58],
-    ].forEach(([x, y, a], i) => {
-      stamp("leaf", 0.29 + i * 0.025, 0.37 + i * 0.025, t => pos(x, y, a * t, t * 0.64));
+    book(96, 0.12);
+    stamp("ribbon", 0.22, 0.29, t => pos(0, 96, 0, 1, t));
+    const crown = add(art, "g");
+    arrive(crown, 0.22, 0.405, t => pos(0, 76, 0, t));
+    const detail = add(crown, "g", { class: "arbre-detail" });
+    use(detail, "trunk", "estampes");
+    const small = add(crown, "g", { class: "arbre-poche" });
+    use(small, "sapling", "estampes");
+    const sprigs = [
+      [-26, -55, -26],
+      [31, -73, 10],
+      [-29, -112, -19],
+      [27, -131, 24],
+      [-16, -148, -35],
+      [24, -31, 39],
+      [3, -68, -45],
+    ];
+    for (const [x, y, a] of sprigs) {
+      const start = 0.26 - y * 0.001;
+      arrive(use(small, "smallLeaf", "estampes"), start, start + 0.08, t => pos(x, y, a, 0.83 * t));
+    }
+
+    // En mode statique, la feuille reste sur la cime et le quai est déjà illuminé.
+    const tip = use(crown, "autumn", "estampes");
+    steps.push((p, still) => paint(tip, still ? 1 : 0, pos(4, -162, 4, 0.69)));
+    // Les pétioles restent solidaires de leur branche pendant toute la pousse.
+    // Une ligne par groupe de rameaux, de la base à la cime (x, y, angle, taille).
+    // prettier-ignore
+    const foliage = [
+      [-28,-45,-27,.50],[-32,-66,-10,.4],[-31,-58,-58,.34],[-20,-56,8,.50],
+      [-26,-33,-87,.43],[-17,-27,-57,.44],[-12,-35,27,.43],[-13,-28,-114,.46],
+      [19,-44,7,.54],[21,-34,63,.58],[25,-30,105,.43],[15,-24,87,.58],[10,-17,115,.35],
+      [-39,-95,2,.48],[-34,-84,-28,.42],[-31,-109,-31,.49],[-24,-119,-17,.5],
+      [-26,-102,11,.39],[-34,-86,-42,.31],[-19,-108,-9,.45],[-14,-111,26,.42],
+      [-9,-83,-23,.49],[-21,-69,-28,.5],[15,-88,16,.47],[15.5,-77,-15,.52],
+      [27,-83,9,.57],[36,-92,-3,.5],[35,-81,14,.49],[37,-72,9,.31],
+      [25,-128,20,.6],[36,-123,15,.47],[28,-112,36,.42],[16,-105,-5,.43],
+      [-7,-135,6,.47],[-16,-138,-6,.62],[-28,-139,-21,.54],[-24,-127,-57,.44],
+      [-9,-155,-39,.54],[22,-148,22,.55],[12,-140,12,.49],[5,-126,39,.52],[0,-73,-6,.62],
+      [-16,-138,-53,.46],[4,-149,-21,.39],[-4,-111,-25,.49],[22,-148,-14,.4],
+      [27,-111,7,.38],[0,-28,30,.6],[-8,-55,31,.51],[-31,-58,-22,.36],[16,-23,48,.42],
+    ];
+    foliage.forEach(([x, y, a, size], i) => {
+      const start = 0.26 - y * 0.0009 + (i % 3) * 0.01;
+      const leaf = use(detail, i % 8 === 1 ? "autumn" : "blade", "estampes");
+      arrive(leaf, start, start + 0.08, t => pos(x, y, a + (1 - t) * 15, size * t * (i % 2 ? -1 : 1), size * t));
     });
-    twinkle(5, -93, 0.46);
+    for (const [x, y, a] of [
+      [-20, -56, 8],
+      [16, -23, -11],
+      [32, -76, -2],
+      [-26, -102, -24],
+      [21, -113, 23],
+      [-7, -135, -10],
+      [-1, -74, -45],
+    ]) {
+      arrive(use(detail, "bud", "estampes"), 0.385, 0.48, t => pos(x, y, a, t * 0.8));
+    }
   }
 
   // Cinq sujets de recherche : rythmes, analyse, barrière, circulation et audition.
   function rhythms() {
-    for (let i = 0; i < 3; i++) {
-      const y = 54 - i * 48;
+    stamp("day", 0.12, 0.29, t => pos(0, 68, 70 * (1 - t), 0.86 * t));
+    stamp("night", 0.24, 0.42, t => pos(0, -52, 32 * (t - 1), t));
+    for (let i = 0; i < 5; i++) {
+      const y = 5 + i * 4;
       trace(
-        `M-39 ${y}h12q7 0 12 -12l10 34l9 -53l9 36l8 -5h18`,
-        0.17 + i * 0.073,
-        0.29 + i * 0.073,
+        `M-39 ${y}Q-30 ${y - 21} -19 ${y}T2 ${y}T22 ${y}T41 ${y}`,
+        0.21 + i * 0.032,
+        0.37 + i * 0.032,
         colors[i],
-        2.65
+        1.3
       );
     }
-    const moon = path("M0-15A16 16 0 1 0 15 5Q-4 9 0-15", ink, 1, ink);
-    arrive(moon, 0.22, 0.45, t => pos(-18 + 36 * t, -88, -30 * t, t));
-    twinkle(-21, -98, 0.39, 1.3);
+    twinkle(31, -88, 0.39, 0.82);
   }
   function analysis() {
     stamp("flask", 0.15, 0.28, t => pos(0, 48, 0, t));
-    const liquid = path("M-29 0H29L13-32Q0-25-13-32Z", sage, 2, "#76bcb0");
-    arrive(liquid, 0.32, 0.49, t => pos(0, 92, 0, 1, t));
+    stamp("elixir", 0.31, 0.45, t => pos(0, 93, 0, 0.7 + 0.3 * t, t));
+    stamp("graduation", 0.26, 0.32, t => pos(0, 48, 0, t));
     const drop = path("M0-14Q-19 10 0 11Q19 10 0-14", gold, 1.5, "#f8c56d");
     animate(0.19, 0.36, t => paint(drop, step(t, 0, 0.17) * (1 - step(t, 0.88, 1)), pos(0, -101 + 177 * t)));
-    for (let i = 0; i < 5; i++)
-      dot((i % 2 ? 1 : -1) * i * 5, 25 - i * 26, 4 + i * 0.7, sage, 0.33 + i * 0.02, 0.42 + i * 0.025, 0, 47);
+    const points = [
+      [0, 21],
+      [-2, -17],
+      [-20, -44],
+      [12, -54],
+      [6, -85],
+      [25, -100],
+    ];
+    points.forEach(([x, y], i) => {
+      if (i > 1) {
+        const [px, py] = points[i - 1];
+        trace(`M${px} ${py}L${x} ${y}`, 0.3 + i * 0.024, 0.35 + i * 0.024, ink, 1.2);
+      }
+      stamp("bubble", 0.29 + i * 0.024, 0.37 + i * 0.024, t =>
+        pos(x, y + 47 * (1 - t), 0, (0.72 + (i % 3) * 0.34) * t)
+      );
+    });
   }
   function barrier() {
     for (const side of [-1, 1]) {
+      const wall = add(art, "g", { transform: pos(side * 14, 0, 0, side, 1) });
       for (let i = 0; i < 6; i++) {
-        const cell = add(art, "rect", {
-          x: -5,
-          y: -13,
-          width: 10,
-          height: 27,
-          rx: 5,
-          stroke: sage,
-          "stroke-width": 1.7,
-          fill: "#93c8bb",
-        });
-        arrive(cell, 0.14 + i * 0.023, 0.24 + i * 0.023, t =>
-          pos(side * (13 + 25 * (1 - t)), 72 - i * 30, 0, t)
+        const cell = use(wall, "wall", "estampes");
+        arrive(cell, 0.13 + i * 0.023, 0.24 + i * 0.023, t =>
+          pos(24 * (1 - t), 76 - i * 30, 0, i % 2 ? -t : t, t)
         );
       }
+      trace(`M${side * 4} 89v-178`, 0.19, 0.36, ink, 1.15);
     }
-    trace("M-33 86Q-4 48-31 13T0-3Q37-25 34-87", 0.29, 0.49, gold, 2.4);
-    for (let i = 0; i < 4; i++) dot(-30, 60 - i * 37, 5, rose, 0.21 + i * 0.026, 0.37 + i * 0.02, -8, 24);
-    twinkle(34, -87, 0.43, 1.1);
+    const route = path("M-33 96C-17 68-46 37-29 15C-17-1 20 12 29-20S20-72 34-97", "none");
+    trace(route.getAttribute("d"), 0.25, 0.48, gold, 2.4);
+    const length = route.getTotalLength();
+    for (let i = 0; i < 4; i++) {
+      stamp("bubble", 0.23 + i * 0.039, 0.49 + i * 0.04, t => {
+        const pt = route.getPointAtLength(length * t * (1 - i * 0.11));
+        return pos(pt.x, pt.y, 0, t * 0.32 + 0.54);
+      });
+    }
   }
   function flow() {
-    const vessel = "M2 91C-41 19 44 1 2-93";
-    trace(vessel, 0.14, 0.33, "#c67078", 24);
-    trace(vessel, 0.14, 0.33, "#ffe4cd", 15);
-    trace("M5 10Q-28 0-28-46", 0.26, 0.39, "#cc7778", 9);
+    const vessel = "M2 97C-44 5 49-5 2-98";
+    stamp("network", 0.15, 0.38, t => pos(0, 0, 0, t));
+    stamp("artery", 0.14, 0.33, t => pos(0, 0, 0, t));
     const route = path(vessel, "none");
-    const distance = route.getTotalLength();
-    for (let i = 0; i < 4; i++) {
-      const cell = add(art, "ellipse", { rx: 5, ry: 8, stroke: rose, "stroke-width": 2.7, fill: "#e99583" });
-      arrive(cell, 0.24 + i * 0.055, 0.47 + i * 0.055, t => {
-        const pt = route.getPointAtLength(distance * t);
-        return pos(pt.x, pt.y, 240 * t);
+    const length = route.getTotalLength();
+    for (let i = 0; i < 6; i++) {
+      const cell = use(art, "discocyte", "estampes");
+      animate(0.18 + i * 0.052, 0.55 + i * 0.052, t => {
+        const pt = route.getPointAtLength(length * t);
+        paint(
+          cell,
+          step(t, 0, 0.09) * (1 - step(t, 0.93, 1)),
+          pos(pt.x, pt.y, 320 * t + i * 30, 0.82, 0.67 + 0.22 * Math.sin(i + 12 * t))
+        );
       });
     }
   }
   function sound() {
-    trace("M-36 93l4-16l7 25l9-45l10 29l8-40l10 52l9-27l9 19l10-9", 0.15, 0.29, sage, 2.4);
-    trace("M5 57Q42 35 38-1C33-46-31-45-34-4S21 35 21-1S-23-20-15 2Q-8 15 4 3", 0.24, 0.47, colors[4], 6);
-    for (let i = 0; i < 3; i++)
-      trace(`M-30 ${-44 - i * 21}q30-26 60 0`, 0.36 + i * 0.04, 0.44 + i * 0.04, gold, 2.5);
+    stamp("ear", 0.18, 0.4, t => pos(0, 0, 85 * (t - 1), t));
+    for (let i = 0; i < 23; i++) {
+      const x = i * 3.4 - 37,
+        h = 2 + Math.abs(Math.cos(i * 0.51)) * Math.sin((i * Math.PI) / 22) * 19;
+      trace(`M${x} ${78 + h}v${-2 * h}`, 0.12 + i * 0.007, 0.23 + i * 0.007, i % 2 ? sage : ink, 1.65);
+    }
+    for (let i = 0; i < 4; i++) {
+      const y = -52 - i * 11;
+      trace(
+        `M-39 ${y}c24 -34 54 28 78-8`,
+        0.29 + i * 0.038,
+        0.38 + i * 0.038,
+        i % 2 ? ink : gold,
+        2.4 - i * 0.38
+      );
+    }
   }
 
   function papers() {
@@ -335,9 +450,8 @@
   }
   function training() {
     for (let i = 0; i < 4; i++) {
-      const row = add(art, "g");
-      add(row, "rect", { x: -36, y: -9, width: 72, height: 17, rx: 4, fill: colors[i], stroke: ink });
-      add(row, "path", { d: "M-26-8V7M-21-8V7M-13 0H19M28-8V7", stroke: "#ffd091", "stroke-width": 2 });
+      const row = use(art, "volume", "estampes");
+      attr(row, "color", colors[i]);
       arrive(row, 0.14 + i * 0.047, 0.26 + i * 0.047, t =>
         pos(i % 2 ? -4 : 4, 89 - i * 19 - 110 * (1 - t), 9 * (1 - t), t)
       );
@@ -364,7 +478,9 @@
     for (const side of [-1, 1]) {
       stamp("palm", 0.13, 0.3, t => pos(0, 62, side * 27 * (1 - t), side * t, t));
     }
-    const heart = use(art, "heart", "estampes");
+    const heart = add(art, "g");
+    use(heart, "heart", "estampes");
+    use(heart, "facet", "estampes");
     animate(0.21, 0.6, t =>
       paint(
         heart,
@@ -376,21 +492,10 @@
     twinkle(0, -96, 0.43, 1.3);
   }
   function lecture() {
-    const bubble = (y, side, color, start) => {
-      const outline = path(
-        "M-33-22H22Q37-22 37-6V6Q37 19 24 19H6L-12 34V19H-25Q-38 19-38 5V-10Q-38-22-33-22Z",
-        color,
-        2.6
-      );
-      arrive(outline, start, start + 0.11, t => pos(0, y, 0, t * side, t));
-      for (let i = 0; i < 3; i++)
-        dot((i - 1) * 14 * side, y - 2, 4, color, start + 0.08 + i * 0.026, start + 0.14 + i * 0.026);
-    };
-    bubble(44, 1, rose, 0.15);
-    bubble(-26, -1, sage, 0.27);
-    for (let i = 0; i < 7; i++) {
-      const h = 5 + 14 * Math.sin((i * Math.PI) / 6);
-      trace(`M${i * 10 - 30} ${-84 + h}v${-h * 2}`, 0.35 + i * 0.02, 0.41 + i * 0.02, gold, 3.8);
+    stamp("microphone", 0.15, 0.34, t => pos(0, 29, 0, t));
+    for (let i = 0; i < 15; i++) {
+      const h = 3 + Math.abs(Math.sin(i * 0.72)) * 24;
+      trace(`M${i * 5 - 35} ${-69 + h}v${-h * 2}`, 0.24 + i * 0.013, 0.32 + i * 0.013, i % 2 ? ink : sage, 2.4);
     }
   }
   function letter() {
@@ -439,11 +544,10 @@
       );
     }
     if (locked) {
-      const key = path("M0-12a12 12 0 1 1-0.1 0M0 12V53H12V46H7V40H0", gold, 5);
-      arrive(key, 0.18, 0.45, t => pos(0, -88 + 55 * t, t * 360, t));
+      stamp("key", 0.18, 0.45, t => pos(0, -95 + 12 * t, 335 * t, t));
     } else {
       for (let i = 0; i < 3; i++)
-        stamp("leaf", 0.27 + i * 0.04, 0.4 + i * 0.04, t => pos(0, -31, 65 * (i - 1) * t, 0.69 * t));
+        stamp("blade", 0.27 + i * 0.04, 0.4 + i * 0.04, t => pos(0, -26, 49 * (i - 1) * t, 0.97 * t));
     }
     twinkle(0, 46, 0.39, 1.55);
   }
@@ -470,10 +574,15 @@
     twinkle(-11, -70, 0.4, 1.4);
   }
   function tutorials() {
-    trace("M-42 85h18V60h20V35h20V10h21V-14", 0.13, 0.34, sage, 3.5);
-    const bulb = path("M-10 18Q-10 10-20-3A25 25 0 1 1 20-3Q10 10 10 18ZM-9 24H9M-6 30H6", gold, 3, "#ffe5a0");
-    arrive(bulb, 0.27, 0.46, t => pos(0, -60, 0, t));
-    trace("M-4-44L-8-65L0-58L8-65L4-44", 0.35, 0.46, rose, 2.2);
+    for (let i = 0; i < 4; i++) {
+      const row = use(art, "volume", "estampes");
+      attr(row, "color", colors[i]);
+      arrive(row, 0.13 + i * 0.04, 0.24 + i * 0.04, t =>
+        pos(-31 + i * 18, 84 - i * 22, 0, t * (0.27 + 0.05 * i), t * 0.87)
+      );
+    }
+    stamp("lamp", 0.27, 0.46, t => pos(0, -43, 0, t));
+    trace("M-4-23L-8-55L0-48L8-55L4-23", 0.35, 0.46, rose, 1.8);
     twinkle(0, -103, 0.42);
   }
 
@@ -509,20 +618,48 @@
     recherche: find,
     tutoriels: tutorials,
   };
+  if (!garden) {
+    const y =
+      {
+        "equipe-1": -52,
+        theses: -57,
+        equipes: -12,
+        soutenir: -42,
+        contact: 12,
+        acces: 42,
+        404: 42,
+        "participer-a-une-etude": -48,
+        formations: 0,
+        tutoriels: -54,
+        seminaires: 0,
+        plateaux: -67,
+        rejoindre: 18,
+        intranet: 18,
+        "equipe-5": 0,
+      }[scene] ?? -43;
+    stamp("disc", 0.17, 0.45, t => pos(0, y, (t - 1) * 34, t));
+  }
   (Object.hasOwn(stories, scene) ? stories[scene] : directory)();
 
   // Le même passager passe de la marge à la lanterne puis au mât de la vedette.
-  const passenger = add(left, "g", { class: paper ? "avion" : "papillon" });
+  const passenger = add(left, "g", { class: motif });
   const halo = use(passenger, "aura", "escale");
-  const front = paper ? use(passenger, "plane", "escale") : use(passenger, "wing");
-  const back = paper ? null : use(passenger, "wing");
-  if (back) use(passenger, "body");
+  const wings = motif === "papillon" || motif === "hirondelle";
+  const sprite = { feuille: "autumn", astre: "nova", avion: "plane", papillon: "wing", hirondelle: "winglet" }[
+    motif
+  ];
+  const file = botanical ? "estampes" : garden ? "herbier" : "escale";
+  const front = use(passenger, sprite, file);
+  const back = wings ? use(passenger, sprite, file) : null;
+  if (back) use(passenger, garden ? "body" : "swallow", file);
   function carry(parent, alpha, x, y, angle, scale, beat) {
     if (passenger.parentNode !== parent) parent.appendChild(passenger);
     paint(passenger, alpha, pos(x, y, angle, scale));
     if (back) {
       paint(front, 1, pos(0, 0, 0, beat, 1));
       paint(back, 1, pos(0, 0, 0, -beat, 1));
+    } else if (botanical) {
+      paint(front, 1, pos(0, 0, 0, 0.7 + 0.3 * beat, 1));
     }
   }
 
@@ -551,13 +688,12 @@
       requestAnimationFrame(draw);
     }
   }
-  function drawPort(time, visible, width, scale, rect, progress, stopped) {
+  function drawPort(time, visible, width, scale, rect, progress, frozen) {
     const lamp = Math.min(454, width / 2 - 184);
     const startX = width / 2 - 44,
       startY = 44;
     const endX = Math.min(118, lamp - 130);
     const startMast = -Math.min(325, width * 0.28);
-    const frozen = reduced.matches || stopped;
     // Un changement de largeur peut déplacer le quai de plusieurs écrans.
     // Ne recommencer la traversée que si le lecteur est remonté dans la page.
     const height = document.documentElement.scrollHeight;
@@ -574,8 +710,8 @@
     const join = step(visible, 0.02, 0.81) * step(progress, 0.91, 1);
     // Le SVG est fixe et retourné. Son point (40, 380) se situe donc
     // à 40 unités du bord droit et à 180 unités du bas, avant translation.
-    const style = getComputedStyle(right);
-    const size = parseFloat(style.width) / 120;
+    const style = join ? getComputedStyle(right) : null;
+    const size = join ? parseFloat(style.width) / 120 : 0;
     if (join) {
       const x = document.documentElement.clientWidth - parseFloat(style.right) - 40 * size;
       const y = innerHeight - parseFloat(style.bottom) - 180 * size;
@@ -596,17 +732,19 @@
     paint(glint, step(t, 0.63, 0.74) * (1 - 0.65 * step(t, 0.78, 1)), pos(0, -2, 0, 1.65));
     const lightX = lamp,
       lightY = 89;
-    const perch = paper ? -17 : -13;
+    const perch = paper ? -17 : botanical ? -2 : scientific ? -3 : -13;
     const cross = step(t, 0.21, 0.73);
     const lift = Math.sin(cross * Math.PI);
     const first = step(t, 0, 0.2);
-    const x = startX + (lightX - startX) * first + (mastX - lightX) * cross;
+    const drift = botanical ? Math.sin(4 * Math.PI * cross) * lift : 0;
+    const x = startX + (lightX - startX) * first + (mastX - lightX) * cross + 30 * drift;
     const y =
       startY +
       (lightY - startY) * first -
       24 * Math.sin(first * Math.PI) +
       (mastY + perch - lightY) * cross -
-      lift * (90 + 22 * Math.cos(cross * 3 * Math.PI));
+      lift * (botanical ? 32 : scientific ? 79 : paper ? 52 : 90 + 22 * Math.cos(cross * 3 * Math.PI)) -
+      18 * drift;
     attr(approach, "d", `M${startX} ${startY} Q${(startX + lightX) / 2} 20 ${lightX} ${lightY}`);
     attr(approach, "opacity", 0.62 * step(t, 0.08, 0.23) * (1 - step(t, 0.25, 0.48)));
     paint(halo, 0.8 * step(t, 0.05, 0.22));
@@ -614,10 +752,18 @@
 
     const settled = step(t, 0.72, 0.92);
     const beat = (0.81 + 0.41 * Math.sin(16 * Math.PI * t)) * (1 - settled) + 0.74 * settled;
-    const angle = paper ? -116 + 87 * cross : -130 + 122 * cross + lift * 28;
+    const angle = botanical
+      ? -44 + 78 * cross + Math.sin(t * 19) * (1 - settled) * 42
+      : scientific
+        ? 90 * cross
+        : paper
+          ? -116 + 87 * cross
+          : -130 + 122 * cross + lift * 28;
     const initial = Math.min(1.35, size / scale);
     const finalSize = clamp(1.1 / scale) * 0.47 + 0.44;
-    const k = initial + (finalSize - initial) * step(t, 0, 0.15);
+    // L’astre devient la lumière du mât, la feuille se pose contre le mât.
+    const k =
+      (initial + (finalSize - initial) * step(t, 0, 0.15)) * (scientific ? 1 - 0.58 * step(t, 0.52, 0.78) : 1);
     // Après le contact, les coordonnées deviennent locales au bateau, même au redimensionnement.
     if (t >= 0.73) carry(ship, 1, 0, perch, angle, k, beat);
     else carry(port, 1, x, y, angle, k, beat);
@@ -626,7 +772,7 @@
 
   const distances = new Map([fall, flight, river].map(el => [el, el.getTotalLength()]));
   const point = (el, t) => el.getPointAtLength(t * distances.get(el));
-  let lastProgress;
+  let lastProgress, lastStill;
   function draw(time) {
     pending = false;
     const rect = port.getBoundingClientRect();
@@ -634,12 +780,14 @@
     const max = document.documentElement.scrollHeight - innerHeight;
     const end = Math.max(max * 0.65, max - rect.height);
     const stopped = max < 60;
-    const p = reduced.matches || stopped ? 0.5 : clamp(scrollY / end);
+    const still = reduced.matches || stopped;
+    const p = still ? 0.5 : clamp(scrollY / end);
     const visible = clamp((innerHeight - rect.top) / rect.height);
     const scale = rect.height / 260;
-    const onBoard = drawPort(time, visible, rect.width / scale, scale, rect, p, stopped);
+    const onBoard = drawPort(time, visible, rect.width / scale, scale, rect, p, still);
 
-    if (p !== lastProgress || p < 0.23) {
+    if (p !== lastProgress || p < 0.23 || still !== lastStill) {
+      lastStill = still;
       lastProgress = p;
       const drop = step(p, 0, 0.23);
       const seed = point(fall, drop);
@@ -649,21 +797,36 @@
       paint(fall, 0.52 * (1 - step(p, 0.18, 0.29)));
       paint(star, 1 - step(p, 0.22, 0.29), pos(seed.x, seed.y, 360 * drop, 1.55));
       paint(art, 1 - step(p, 0.67, 0.85));
-      steps.forEach(render => render(p));
+      steps.forEach(render => render(p, still));
       paint(flight, 0.42 * step(p, 0.52, 0.69) * (1 - step(p, 0.68, 0.77)));
       paint(river, 0.42 * step(p, 0.68, 0.76) * (1 - step(p, 0.89, 0.98)));
     }
     if (!onBoard) {
       const curve = p < 0.69 ? flight : river;
       const u = p < 0.69 ? step(p, 0.52, 0.69) : step(p, 0.69, 0.97);
-      const wing = point(curve, u),
+      const here = point(curve, u),
         ahead = point(curve, Math.min(1, u + 0.015)),
         before = point(curve, Math.max(0, u - 0.015));
       const angle = (Math.atan2(ahead.y - before.y, ahead.x - before.x) * 180) / Math.PI + 90;
       const beat = Math.sin(u * Math.PI * 7);
       const turn = curve === river ? step(u, 0.94, 1) : 0;
-      const heading = angle + ((paper ? 116 : 130) - angle) * turn;
-      carry(curve.parentNode, step(p, 0.5, 0.55), wing.x, wing.y, heading + beat * 12, 1, 0.78 + 0.38 * beat);
+      const heading = botanical
+        ? 4 + 39 * u + 61 * Math.sin(u * Math.PI * 4)
+        : scientific
+          ? 180 * u
+          : angle + ((paper ? 116 : 130) - angle) * turn;
+      const leaf = scene === "theses";
+      const grow = step(p, 0.405, 0.49);
+      const size = leaf ? grow * (0.69 + 0.31 * step(p, 0.52, 0.57)) : 1;
+      carry(
+        curve.parentNode,
+        leaf ? grow : step(p, 0.5, 0.55),
+        here.x,
+        here.y,
+        heading + beat * 10,
+        size,
+        0.78 + 0.38 * beat
+      );
     }
     if (!footer.classList.contains("en-scene")) footer.classList.add("en-scene");
   }
