@@ -1,5 +1,6 @@
 # Publie le site sur GitHub Pages :
-# - à chaque modification de la branche main : publication rapide (PubMed et ORCID actualisés, environ 40 s) ;
+# - édition depuis « Mon équipe » : reprise des bibliographies de la dernière mise en ligne ;
+# - autres modifications de main : actualisation de PubMed et ORCID ;
 #   les généalogies AcademicTree déjà en ligne sont reprises telles quelles ;
 # - chaque jour à 5 h 17 (UTC) ou avec le bouton « Run workflow » : publication complète, avec AcademicTree
 #   et theses.fr, qui prennent plusieurs minutes.
@@ -32,29 +33,53 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Plusieurs enregistrements rapprochés peuvent être publiés ensemble.
+          fetch-depth: 10
+      - name: Reprendre la dernière version publique
+        run: git fetch --depth 1 origin ovh
+      - name: Reprendre les bibliographies pour une modification d’équipe
+        id: bibliographies
+        if: "github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Intranet : équipe')"
+        run: |
+          # Ne remplacer les données qu’une fois le lot complet et lisible.
+          dossier="$RUNNER_TEMP/bibliographies"
+          mkdir -p "$dossier"
+          for fichier in pubmed.json pubmed-equipe-{1..5}.json orcid.json citations.json; do
+            if ! git show "FETCH_HEAD:assets/data/$fichier" > "$dossier/$fichier" ||
+               ! python3 -m json.tool "$dossier/$fichier" > /dev/null; then
+              echo "Données absentes ou illisibles, actualisation complète."
+              exit 0
+            fi
+          done
+          cp "$dossier"/*.json assets/data/
+          echo "reprises=true" >> "$GITHUB_OUTPUT"
       - name: Récupérer les images et documents archivés
         run: bash scripts/fetch_assets.sh
         continue-on-error: true
       - name: Mettre à jour les flux PubMed des équipes
+        if: steps.bibliographies.outputs.reprises != 'true'
         run: python3 scripts/fetch_feeds.py
         continue-on-error: true
       # Liste complète des publications (page publications.html) : recherche PubMed sur les ORCID des membres.
       # En cas d'échec, le fichier assets/data/pubmed.json du dépôt est conservé.
       - name: Mettre à jour la liste complète des publications
+        if: steps.bibliographies.outputs.reprises != 'true'
         run: python3 scripts/fetch_publications.py
         continue-on-error: true
       - name: Actualiser les bibliographies publiques ORCID
+        if: steps.bibliographies.outputs.reprises != 'true'
         run: python3 scripts/fetch_orcid.py
         continue-on-error: true
       # Sans cette reprise, les arbres trouvés la nuit disparaîtraient du site : un échec arrête la publication.
       - name: Reprendre les généalogies déjà en ligne
         run: |
-          git fetch --depth 1 origin ovh
           git show FETCH_HEAD:assets/data/academic-tree-live.json > "$RUNNER_TEMP/academic-tree-live.json"
           git show FETCH_HEAD:assets/data/academic-tree.json > "$RUNNER_TEMP/academic-tree.json"
           cp "$RUNNER_TEMP/academic-tree.json" assets/data/academic-tree.json
           python3 scripts/fetch_academic_tree.py --restore-only --previous-live "$RUNNER_TEMP/academic-tree-live.json"
       - name: Compléter les références bibliographiques des membres
+        if: steps.bibliographies.outputs.reprises != 'true'
         run: |
           if git show FETCH_HEAD:assets/data/citations.json > "$RUNNER_TEMP/citations.json"; then
             mv "$RUNNER_TEMP/citations.json" "$RUNNER_TEMP/citations.previous"
@@ -80,6 +105,8 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p 'test_publications.py'
       - name: Désigner umrs1144.fr comme adresse officielle
         run: find . -name '*.html' -exec sed -i '/rel="canonical"/s|//umrs1144.github.io/|//umrs1144.fr/|' {} +
+      - name: Identifier les versions incluses dans cette publication
+        run: git log -10 --format=%H > version-site.txt
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

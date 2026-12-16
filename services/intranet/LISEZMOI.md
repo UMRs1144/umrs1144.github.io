@@ -72,7 +72,11 @@ Bouton « Mon équipe » du rail de gauche (visible des seules personnes désign
 - **Aperçu** à droite : la vraie page de umrs1144.fr, en version ordinateur ou téléphone, mise à jour à chaque frappe.
   Rien n'est en ligne avant « Publier ». Le brouillon reste sur l'ordinateur tant qu'il n'est pas publié.
 - **Publier** : un seul commit sur `main` (fiches et images ensemble, à votre nom dans le message), puis la
-  construction habituelle du site. L'éditeur suit la mise en ligne jusqu'à umrs1144.fr (2 à 3 minutes). Un contenu
+  construction habituelle du site. L'éditeur indique le temps écoulé et une estimation (environ une minute). Après fermeture de la
+  fenêtre, « Suivre la publication » permet de revenir au suivi dans le même onglet. La confirmation attend
+  que la version soit visible sur umrs1144.fr. Les pages sont reconstruites avec les bibliographies déjà
+  en ligne. Les nouveaux articles issus de PubMed ou d’ORCID sont récupérés lors de la prochaine
+  actualisation complète, chaque nuit ou sur lancement manuel de « Publier le site ». Un contenu
   refusé par la construction ne change rien en ligne.
 
 | Pour… | Qui | Où |

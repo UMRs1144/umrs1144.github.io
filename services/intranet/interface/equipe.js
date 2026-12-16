@@ -626,8 +626,16 @@ if (typeof module !== 'undefined') {
   function compteur() {
     const n = nombreModifs();
     const etat = $('[data-eq-etat]');
-    etat.textContent = n ? n + ' modification' + (n > 1 ? 's' : '') + ' · brouillon gardé sur cet ordinateur' : 'À jour avec le site';
-    etat.classList.toggle('eq-etat--modifie', n > 0);
+    const suivi = S.publication;
+    if (suivi && suivi.etape !== 'en-ligne') {
+      const libelle = {echec: 'Échec de publication', long: 'Vérifier la publication'}[suivi.etape] || 'Suivre la publication';
+      etat.replaceChildren(h('button.eq-suivi', {type: 'button', onclick: () => afficherSuivi(suivi)}, libelle));
+      if (n) etat.append(' · ' + n + ' modif. en cours');
+    }
+    else {
+      etat.textContent = n ? n + ' modification' + (n > 1 ? 's' : '') + ' · brouillon gardé sur cet ordinateur' : 'À jour avec le site';
+    }
+    etat.classList.toggle('eq-etat--modifie', n > 0 || !!suivi && suivi.etape !== 'en-ligne');
     $('[data-eq-publier]').disabled = !n;
     $('[data-eq-annuler]').hidden = !n;
     const compte = $('[data-eq-compte]');
@@ -692,9 +700,10 @@ if (typeof module !== 'undefined') {
 
   async function pagePublique(chemin) {
     if (S.pages[chemin] !== undefined) return S.pages[chemin];
-    const r = await fetch(R().page + '?chemin=' + encodeURIComponent(chemin), {credentials: 'same-origin'});
-    S.pages[chemin] = r.ok ? await r.text() : '';
-    return S.pages[chemin];
+    const pages = S.pages;
+    const r = await fetch(R().page + '?chemin=' + encodeURIComponent(chemin), {credentials: 'same-origin', cache: 'no-store'});
+    pages[chemin] = r.ok ? await r.text() : '';
+    return pages[chemin];
   }
 
   /** Charge une page dans le cadre : 'equipe' ou l'identifiant (ou clé provisoire) d'un membre. */
@@ -1472,7 +1481,7 @@ if (typeof module !== 'undefined') {
       }
     }
     dialogue('Publier sur umrs1144.fr', [
-      h('p', {}, 'Ces modifications seront visibles par tous sur le site public dans environ deux minutes :'),
+      h('p', {}, 'Comptez environ une minute pour la mise en ligne. Vérifiez vos modifications avant de publier.'),
       h('ul.eq-resume', {}, resumeModifs().map((l) => h('li', {}, l))),
       h('p.eq-aide', {}, 'Chaque publication est enregistrée à votre nom et peut être annulée par l’administrateur.')],
     [['Continuer à modifier', null], ['Publier', publier, 'plein']]);
@@ -1499,7 +1508,12 @@ if (typeof module !== 'undefined') {
       }
       corps.images[cle] = S.images[cle].split(',')[1];
     }
-    progression('envoi');
+    const suivi = {etape: 'envoi', debut: Date.now(), page: S.onglet === 'actualites' ? 'actualites.html' : 'equipe-' + R().num + '.html'};
+    S.publication = suivi;
+    // Pendant l’envoi, un nouveau brouillon serait écrasé par le rechargement du contenu.
+    $('[data-eq-panneau]').inert = true;
+    $('.eq-actions').inert = true;
+    afficherSuivi(suivi);
     try {
       const r = await fetch(R().publier, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': R().jeton}, body: JSON.stringify(corps)});
       let j = {};
@@ -1509,77 +1523,132 @@ if (typeof module !== 'undefined') {
         erreur.conflit = !!j.conflit;
         throw erreur;
       }
-      S.publication = j.commit;
+      suivi.commit = j.commit;
       // Le brouillon est publié : il ne doit jamais revenir (fermeture de l'onglet, rechargement), sinon un nouveau
       // membre serait créé une seconde fois. L'éditeur repart tout de suite du nouveau contenu de main.
       S.bloque = true;
-      localStorage.removeItem(cleBrouillon());
-      progression('construction');
-      suivre(j.commit, Date.now());
+      try { localStorage.removeItem(cleBrouillon()); } catch (e) { /* stockage indisponible */ }
+      avancer(suivi, 'attente');
+      suivre(suivi);
       S.pages = {};
       await charger();
       S.bloque = false;
     }
     catch (e) {
+      S.publication = null;
       dialogue(e.conflit ? 'Quelqu’un a modifié le site entre-temps' : 'Publication impossible', [h('p', {}, e.message)],
         e.conflit ? [['Recharger et réappliquer mon brouillon', () => { sauver(); S.pages = {}; charger(); }, 'plein']] : [['Fermer', null]]);
     }
+    finally {
+      $('[data-eq-panneau]').inert = false;
+      $('.eq-actions').inert = false;
+    }
   }
 
-  /** Suit la construction et la mise en ligne. */
-  async function suivre(commit, debut) {
-    let etat = 'attente';
+  // Durées indicatives des publications récentes. Seul le serveur valide les étapes.
+  const DUREE_SITE = 60;
+  const DUREE_TRANSFERT = 20;
+  const termine = (s) => ['en-ligne', 'echec', 'long'].includes(s.etape);
+  const duree = (secondes) => secondes < 60 ? secondes + ' s'
+    : Math.floor(secondes / 60) + ' min' + (secondes % 60 ? ' ' + String(secondes % 60).padStart(2, '0') + ' s' : '');
+
+  function actualiserTemps(s) {
+    const temps = $('[data-eq-temps]');
+    if (!temps || !temps.closest('dialog').open) { clearInterval(horloge); return; }
+    const maintenant = Date.now();
+    const ecoule = Math.floor((maintenant - s.debut) / 1000);
+    const restant = s.transfert ? DUREE_TRANSFERT - Math.floor((maintenant - s.transfert) / 1000)
+      : DUREE_SITE - ecoule;
+    const estimation = s.indisponible ? 'Suivi indisponible · nouvel essai automatique'
+      : restant <= 0 ? 'Délai habituel dépassé · suivi en cours'
+      : 'Encore environ ' + duree(Math.ceil(restant / 5) * 5);
+    const texte = $('.eq-estimation', temps);
+    if (texte.textContent !== estimation) texte.textContent = estimation;
+    $('time', temps).textContent = duree(ecoule);
+  }
+
+  function avancer(s, etape) {
+    if (s !== S.publication || s.etape === etape) return;
+    if (etape === 'long') s.derniereEtape = s.etape;
+    s.etape = etape;
+    if (etape === 'transfert') s.transfert = Date.now();
+    if (termine(s)) { clearInterval(horloge); s.fin = Date.now(); }
+    compteur();
+    // Une fenêtre fermée reste fermée. Ne jamais remplacer un autre dialogue de l’éditeur.
+    if ($('[data-eq-dialogue]').open && $('[data-eq-temps]')) afficherSuivi(s);
+    else if (termine(s)) notifier({'en-ligne': 'Modifications publiées sur umrs1144.fr.', echec: 'La publication a échoué.', long: 'Mise en ligne à vérifier.'}[etape]);
+  }
+
+  async function suivre(s) {
+    if (s !== S.publication) return;
     try {
-      const r = await fetch(R().etat + '?commit=' + commit, {credentials: 'same-origin'});
+      const r = await fetch(R().etat + '?commit=' + s.commit, {credentials: 'same-origin', cache: 'no-store'});
       const j = await r.json();
-      etat = j.etat;
-      if (j.url) S.lienSuivi = j.url;
+      if (s !== S.publication) return;
+      s.indisponible = !r.ok || !['attente', 'construction', 'transfert', 'en-ligne', 'echec'].includes(j.etat);
+      if (!s.indisponible) avancer(s, j.etat);
     }
-    catch (e) { /* réessai plus bas */ }
-    if (etat === 'en-ligne') {
-      progression('en-ligne');
+    catch (e) { s.indisponible = true; }
+    if (s !== S.publication) return;
+    if (s.etape === 'en-ligne') {
       S.pages = {};
-      if (!nombreModifs()) ouvrirApercu(S.onglet === 'actualites' ? 'actualites' : S.ouvert || 'equipe');     // page en ligne fraîche, sans perdre une saisie en cours
-      return;
+      if (!nombreModifs()) ouvrirApercu(S.onglet === 'actualites' ? 'actualites' : S.ouvert || 'equipe');
     }
-    if (etat === 'echec') {
-      progression('echec');
-      return;
+    else if (!termine(s)) {
+      if (Date.now() - (s.reprise || s.debut) > 12 * 60 * 1000) avancer(s, 'long');
+      else setTimeout(() => suivre(s), s.etape === 'transfert' ? 3000 : 6000);
     }
-    progression(etat === 'transfert' ? 'transfert' : 'construction');
-    if (Date.now() - debut > 12 * 60 * 1000) {
-      progression('long');
-      return;
-    }
-    setTimeout(() => suivre(commit, debut), 6000);
   }
 
-  function progression(etape) {
+  let horloge;
+  function afficherSuivi(s) {
+    clearInterval(horloge);
     const ordre = ['envoi', 'construction', 'transfert', 'en-ligne'];
-    const textes = {envoi: 'Enregistrement des modifications', construction: 'Vérification et construction du site', transfert: 'Mise en ligne sur umrs1144.fr', 'en-ligne': 'En ligne'};
-    const i = ordre.indexOf(etape);
-    const lignes = ordre.map((k, j) => h('li', {class: j < i || etape === 'en-ligne' ? 'fait' : j === i ? 'en-cours' : ''}, textes[k]));
-    const corps = [h('ol.eq-etapes', {}, lignes)];
-    let boutons = [];
-    if (etape === 'en-ligne') {
-      corps.push(h('p', {}, 'C’est publié. Rechargez la page publique si l’ancienne version s’affiche encore.'));
-      const page = S.onglet === 'actualites' ? 'actualites.html' : 'equipe-' + R().num + '.html';
-      boutons = [['Voir la page', () => window.open(R().site + page, '_blank', 'noopener')], ['Fermer', null, 'plein']];
+    const textes = ['Enregistrement des modifications', s.etape === 'attente' ? 'En attente de démarrage' : 'Vérification et construction du site',
+      'Mise en ligne sur umrs1144.fr', 'En ligne'];
+    const i = s.etape === 'attente' ? 1 : ordre.indexOf(s.etape);
+    const corps = [];
+    let titre = 'Publication en cours';
+    const boutons = [['Fermer', null]];
+    if (!termine(s)) {
+      corps.push(h('div.eq-temps', {'data-eq-temps': true},
+        h('strong.eq-estimation'), h('span', {}, 'Temps écoulé · ', h('time', {role: 'timer'}))));
     }
-    else if (etape === 'echec') {
-      corps.push(h('p', {}, 'Le site a refusé ces modifications : le site en ligne n’a pas changé. Prévenez l’administrateur du site'
-        + (S.lienSuivi ? ' (le détail de l’erreur est sur GitHub).' : '.')));
-      boutons = [['Fermer', null]];
+    if (i >= 0) {
+      corps.push(h('ol.eq-etapes', {}, textes.map((texte, j) => h('li', {
+        class: j < i || s.etape === 'en-ligne' ? 'fait' : j === i ? 'en-cours' : '',
+        'aria-current': j === i ? 'step' : null,
+      }, texte))));
     }
-    else if (etape === 'long') {
-      corps.push(h('p', {}, 'La mise en ligne prend plus de temps que d’habitude. Vos modifications sont enregistrées ; elles apparaîtront dès que GitHub aura fini.'));
-      boutons = [['Fermer', null]];
+    if (s.etape === 'en-ligne') {
+      titre = 'Publication terminée';
+      corps.push(h('p', {}, 'Mise en ligne en ' + duree(Math.round((s.fin - s.debut) / 1000)) + '.'));
+      boutons.push(['Voir la page', () => window.open(R().site + s.page, '_blank', 'noopener'), 'plein']);
+    }
+    else if (s.etape === 'echec') {
+      titre = 'Échec de la publication';
+      corps.push(h('p', {}, 'Les modifications ont été enregistrées, mais la mise en ligne a échoué. Prévenez l’administrateur du site.'));
+    }
+    else if (s.etape === 'long') {
+      titre = 'Mise en ligne à vérifier';
+      corps.push(h('p', {}, 'Vos modifications sont enregistrées. Après 12 minutes, le suivi automatique s’est arrêté sans confirmation de mise en ligne.'));
+      boutons.push(['Reprendre le suivi', () => {
+        s.reprise = Date.now();
+        avancer(s, s.derniereEtape);
+        afficherSuivi(s);
+        suivre(s);
+      }, 'plein']);
     }
     else {
-      corps.push(h('p.eq-aide', {}, 'Vous pouvez fermer cette fenêtre : la publication continue.'));
-      boutons = [['Fermer', null]];
+      corps.push(h('p.eq-aide', {}, s.etape === 'envoi'
+        ? 'Gardez cette page ouverte pendant l’enregistrement.'
+        : 'Vous pouvez fermer cette fenêtre et retrouver le suivi dans la barre du haut.'));
     }
-    dialogue(etape === 'en-ligne' ? 'Publié' : etape === 'echec' ? 'Publication refusée' : 'Publication en cours', corps, boutons);
+    dialogue(titre, corps, boutons);
+    if (!termine(s)) {
+      actualiserTemps(s);
+      horloge = setInterval(() => actualiserTemps(s), 1000);
+    }
   }
 
   // ------------------------------------------------------------------------------------------------- Fenêtres
@@ -1589,6 +1658,7 @@ if (typeof module !== 'undefined') {
     corps.replaceChildren(h('h2', {id: 'eq-dialogue-titre'}, titre), ...contenu,
       h('footer', {}, boutons.map(([texte, action, genre]) => h('button.eq-bouton' + (genre ? '.eq-bouton--' + genre : ''), {type: 'button', onclick: () => { d.close(); if (action) action(); }}, texte))));
     if (!d.open) d.showModal();
+    else $('footer button', corps)?.focus({preventScroll: true});
   }
 
   let avisMinuteur = null;

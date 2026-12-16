@@ -224,13 +224,34 @@ final class Depot {
       return ['etat' => 'construction', 'url' => $publier['html_url']];
     }
     if ($publier['status'] !== 'completed') {
-      return ['etat' => 'construction', 'url' => $publier['html_url']];
+      $etat = $publier['status'] === 'in_progress' ? 'construction' : 'attente';
+      return ['etat' => $etat, 'url' => $publier['html_url']];
     }
     if ($publier['conclusion'] !== 'success') {
       return ['etat' => 'echec', 'url' => $publier['html_url']];
     }
-    if ($ovh && $ovh['status'] === 'completed') {
-      return $ovh['conclusion'] === 'success' ? ['etat' => 'en-ligne', 'url' => $ovh['html_url']] : ['etat' => 'echec', 'url' => $ovh['html_url']];
+    if ($ovh && $ovh['status'] === 'completed' && $ovh['conclusion'] !== 'success') {
+      return ['etat' => 'echec', 'url' => $ovh['html_url']];
+    }
+    // Le webhook OVH est asynchrone. Une version plus récente peut inclure plusieurs publications.
+    if (!$ovh || $ovh['status'] === 'completed') {
+      $cle = 'umrs1144:publie:' . $commit;
+      if (\Drupal::cache()->get($cle)) {
+        return ['etat' => 'en-ligne'];
+      }
+      try {
+        $version = \Drupal::httpClient()->get(self::SITE . 'version-site.txt', [
+          'timeout' => 5, 'query' => ['v' => time()], 'headers' => ['Cache-Control' => 'no-cache'],
+        ]);
+        if (in_array($commit, explode("\n", trim((string) $version->getBody())), TRUE)) {
+          \Drupal\Core\Cache\Cache::invalidateTags(['umrs1144:apercus']);
+          \Drupal::cache()->set($cle, TRUE, time() + 1800);
+          return ['etat' => 'en-ligne'];
+        }
+      }
+      catch (\GuzzleHttp\Exception\GuzzleException $e) {
+        // Réessayer au prochain contrôle, sans annoncer une mise en ligne non confirmée.
+      }
     }
     return ['etat' => 'transfert', 'url' => $publier['html_url']];
   }
@@ -253,7 +274,7 @@ final class Depot {
 
   /** Page publique du site, pour l'aperçu (gardée 5 minutes). */
   public static function pagePublique(string $chemin): string {
-    $cle = 'umrs1144:page:' . $chemin;
+    $cle = 'umrs1144:apercu:' . $chemin;
     if ($deja = \Drupal::cache()->get($cle)) {
       return $deja->data;
     }
@@ -264,7 +285,7 @@ final class Depot {
       return '';
     }
     $html = (string) $reponse->getBody();
-    \Drupal::cache()->set($cle, $html, time() + 300);
+    \Drupal::cache()->set($cle, $html, time() + 300, ['umrs1144:apercus']);
     return $html;
   }
 
