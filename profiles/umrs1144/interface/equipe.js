@@ -91,7 +91,7 @@ const RenduSite = (function () {
     'MCF': 'Maître de conférences', 'PR': 'Professeur des universités', 'PU': 'Professeur des universités', 'DR': 'Directeur de recherche',
     'DR émérite': 'Directeur de recherche émérite', 'CR': 'Chargé de recherche', 'PH': 'Praticien hospitalier',
     'AHU': 'Assistant hospitalo-universitaire', 'Postdoc': 'Chercheur post-doctoral', 'IE': "Ingénieur d'études", 'AI': 'Assistant ingénieur',
-    'Tech': 'Technicien', 'TCH': 'Technicien',
+    'TCH': 'Technicien',
   };
 
   /**
@@ -103,6 +103,7 @@ const RenduSite = (function () {
     for (const k of ['prenom', 'nom', 'grade', 'equipe', 'categorie', 'fonction', 'orcid', 'site', 'email', 'photo', 'presentation', 'role_equipe', 'direction_these', 'these_url', 'libelle_grade']) {
       m[k] = String(fiche[k] ?? '').trim();
     }
+    if (/^(tech|tch)$/i.test(m.grade)) m.grade = 'TCH';
     m.nom_complet = (m.prenom + ' ' + m.nom).trim();
     return m;
   }
@@ -195,13 +196,22 @@ const RenduSite = (function () {
         + (t.codirection.length ? '<p class="leads">' + esc(t.codirection.join(' et ')) + '</p>' : '') + '</div></div></div></section>';
     }
 
+    function teamFunding(t) {
+      if (!t.financements?.length) return '';
+      const rows = t.financements.map(f => '<li>' + (f.logo ? pic(f.logo) : '')
+        + '<div><h3>' + esc(f.organisme.trim()) + '</h3><p>' + esc(f.texte.trim()) + '</p></div></li>');
+      return '<section class="team-funding" id="financements" aria-labelledby="titre-financements">'
+        + '<h2 id="titre-financements">Financements de l’équipe</h2><ul>' + rows.join('') + '</ul></section>';
+    }
+
     function teamTabs(t, avecFormation) {
       const tabs = [];
       if (t.presentation) tabs.push(['presentation', 'Présentation']);
       tabs.push(['axes', 'Axes de recherche'], ['membres', 'Membres'], ['vie-equipe', 'Actualités de l’équipe'], ['publications', 'Publications récentes']);
+      if (t.financements?.length) tabs.splice(-1, 0, ['financements', 'Financements']);
       if (avecFormation) tabs.push(['formation', 'Formation']);
       if (t.publications_phares.length) tabs.push(['publications-phares', 'Publications phares']);
-      const icons = {'vie-equipe': 'news', presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', formation: 'degree', 'publications-phares': 'feature'};
+      const icons = {'vie-equipe': 'news', presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', financements: 'support', formation: 'degree', 'publications-phares': 'feature'};
       return '<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>'
         + tabs.map(([k, v]) => '<li><a href="#' + k + '"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false">'
           + '<use href="assets/img/navigation.svg#' + icons[k] + '"/></svg>' + esc(v) + '</a></li>').join('') + '</ul></div></nav>';
@@ -341,7 +351,7 @@ const RenduSite = (function () {
     function newsList(news) {
       return news.map((n, i) => '<article class="news" id="' + esc(n.id) + '" data-categorie="' + esc(n.categorie) + '" data-equipe="' + esc(n.equipe) + '"'
         + (n.evenement ? ' data-event' : '') + '>\n  ' + newsFigure(n, i > 0) + '\n  <div>\n'
-        + '    <div class="meta"><span class="badge">' + esc(n.categorie) + '</span><time datetime="' + n.date + '">' + n.date_fr + '</time>'
+        + '    <div class="meta"><span class="badge">' + esc(n.categorie) + '</span>' + dateActu(n)
         + (n.auteurs ? ' · ' + esc(n.auteurs) : '') + '</div>\n'
         + '    <h2>' + esc(n.titre) + '</h2>\n' + (horaireActu(n) ? '<p class="meta">' + horaireActu(n) + '</p>\n' : '') + n.corps_html + '\n  </div>\n</article>').join('');
     }
@@ -362,7 +372,7 @@ const RenduSite = (function () {
       return '<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités">' + chips.join('') + '</div>';
     }
 
-    return {portraitSrc, avatar, carousel, teamHero, teamTabs, axesBlock, personLink, teamMembers, teamAside, memberHero, memberFacts, newsFigure, newsList, newsFilters};
+    return {portraitSrc, avatar, carousel, teamHero, teamTabs, teamFunding, axesBlock, personLink, teamMembers, teamAside, memberHero, memberFacts, newsFigure, newsList, newsFilters};
   }
 
   const sectionIcon = (nom) => '<svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#' + nom + '"/></svg>';
@@ -392,6 +402,7 @@ const RenduSite = (function () {
       return a;
     });
     for (const k of ['codirection', 'services', 'mots_cles', 'publications', 'diaporama', 'publications_phares']) t[k] = t[k] || [];
+    t.financements = (t.financements || []).filter(f => f.organisme?.trim() && f.texte?.trim());
     return t;
   }
 
@@ -413,8 +424,17 @@ const RenduSite = (function () {
     return (details ? [cadence, item.heure, item.lieu] : [cadence]).filter(Boolean).map(esc).join(' · ');
   }
 
+  function dateActu(item, fil = false) {
+    if (item.categorie === 'Résultats' && item.annee_article) {
+      const annee = esc(String(item.annee_article));
+      const extra = fil ? ' data-focus-date="' + esc(item.date) + '"' : '';
+      return '<time datetime="' + annee + '"' + extra + '>Article de ' + annee + '</time>';
+    }
+    return '<time datetime="' + esc(item.date || '') + '">' + esc(fil ? item.date : item.date_fr) + '</time>';
+  }
+
   function vieEquipe(t, news) {
-    const article = (item) => '<article' + attributsRecurrence(item) + '><time datetime="' + esc(item.date || '') + '">' + esc(item.date || '') + '</time><h3>' + esc(item.titre || '') + '</h3>'
+    const article = (item) => '<article' + attributsRecurrence(item) + '>' + dateActu(item, true) + '<h3>' + esc(item.titre || '') + '</h3>'
       + (item.heure || item.lieu ? '<small data-heure="' + esc(item.heure) + '" data-lieu="' + esc(item.lieu) + '">' + esc([item.heure, item.lieu].filter(Boolean).join(' · ')) + '</small>' : '')
       + (horaireActu(item, false) ? '<span class="meta">' + horaireActu(item, false) + '</span>' : '')
       + (item.texte ? '<p>' + esc(item.texte) + '</p>' : '')
@@ -440,9 +460,9 @@ if (typeof module !== 'undefined') {
   if (typeof Drupal === 'undefined' || typeof document === 'undefined') return;
 
   const R = () => drupalSettings.umrsEquipe;
-  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier'];
+  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
-  const CHAMPS_ACTU = ['titre', 'date', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
+  const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
   const FREQUENCES = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
   const copie = (x) => JSON.parse(JSON.stringify(x));
   const pareil = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
@@ -549,7 +569,7 @@ if (typeof module !== 'undefined') {
     f = copie(f);
     f.axes = (f.axes || []).map((a) => (typeof a === 'string' ? {titre: a, texte: ''} : a));
     f.axes.forEach((a) => { a.texte = a.texte || ''; a.responsables = a.responsables || []; });
-    for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier']) f[k] = f[k] || [];
+    for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier', 'financements']) f[k] = f[k] || [];
     return f;
   }
 
@@ -825,6 +845,7 @@ if (typeof module !== 'undefined') {
         ['membres:equipe-' + n]: ctx.teamMembers(rows, n),
         ['equipe-' + n + ':encart']: ctx.teamAside(t, rows),
         ['equipe-' + n + ':vie']: RenduSite.vieEquipe(t, actusVisibles()),
+        ['equipe-' + n + ':financements']: ctx.teamFunding(t),
       };
     }
     const fiche = ficheDe(S.apercu);
@@ -1265,6 +1286,7 @@ if (typeof module !== 'undefined') {
         champ('Présentation', e, 'presentation', {lignes: 7, max: 10000, cible: '#presentation', markdown: true, aide: 'Le premier paragraphe est mis en valeur en haut de la page.'}),
         champ('Résumé pour la carte de l’équipe', e, 'resume', {lignes: 3, max: 700, facultatif: true, aide: 'Affiché sur l’accueil et la page « Nos équipes ».'})),
       calendrierEquipe(e.calendrier),
+      financementsEquipe(e.financements),
       carte('Axes de recherche', 'Ouvrez un axe pour le modifier ; les flèches changent l’ordre.', '#axes', ...axes,
         h('button.eq-bouton.eq-bouton--ajout', {type: 'button', onclick: () => { const axe = {titre: '', texte: '', responsables: []}; e.axes.push(axe); AXES_OUVERTS.add(axe); dessinerGarde(); change('#axes'); }}, icone('plus', 16), 'Ajouter un axe')),
       carte('Bandeau d’images', 'Les images défilent en haut de la page de l’équipe.', '.team-hero', ...diapos, depot, erreurDiapo, ajoutDiapo),
@@ -1275,6 +1297,29 @@ if (typeof module !== 'undefined') {
         pastilles('Mots-clés', e.mots_cles, {cible: '.aside-card'}),
         pastilles('Services associés', e.services, {cible: '.aside-card', placeholder: 'Service hospitalier, plateforme…'})),
       h('p.eq-note', {}, 'Les publications phares et la codirection se modifient dans « Unité ». Le flux PubMed est automatique.'));
+  }
+
+  function financementsEquipe(entrees) {
+    const cible = '#financements';
+    const lignes = entrees.map((item, i) => h('fieldset.eq-entree', {},
+      h('legend', {}, 'Financement ' + (i + 1)),
+      boutonsOrdre(entrees, i, cible),
+      champ('Organisme financeur', item, 'organisme', {max: 180, cible}),
+      champ('Projet et soutien apporté', item, 'texte', {lignes: 3, max: 1200, cible}),
+      champ('Description anglaise', item, 'texte_en', {lignes: 3, max: 1200, cible, facultatif: true,
+        aide: 'Sans traduction, la page anglaise renvoie vers le descriptif français.'}),
+      zoneImage('Logo de l’organisme', item, 'logo', 'logo', {retirable: true, cible, vide: 'Sans logo',
+        aide: 'Facultatif. Utilisez le logo officiel fourni par le financeur.'})));
+    const ajouter = h('button.eq-bouton.eq-bouton--ajout', {type: 'button', onclick: () => {
+      entrees.push({organisme: '', texte: '', texte_en: '', logo: ''});
+      dessinerGarde();
+      document.querySelectorAll('[data-rubrique="financements"] fieldset')[entrees.length - 1].querySelector('input').focus();
+      change(cible);
+    }}, icone('plus', 16), 'Ajouter un financement');
+    const section = carte('Financements de l’équipe',
+      'Indiquez les projets soutenus et leurs financeurs. Sans financement renseigné, cette rubrique reste masquée sur le site.', cible, ...lignes, ajouter);
+    section.dataset.rubrique = 'financements';
+    return section;
   }
 
   function calendrierEquipe(entrees) {
@@ -1538,6 +1583,8 @@ if (typeof module !== 'undefined') {
         h('div.eq-grille', {},
           champ('Date', f, 'date', {type: 'date', cible, aide: 'Pour une série, choisissez la date de la première séance.'}),
           choix('Rubrique', f, 'categorie', rubriques.map((c) => [c, c]), cible)),
+        champ('Année de l’article', f, 'annee_article', {max: 4, cible, facultatif: true, placeholder: '2025',
+          aide: 'Pour les Focus dans Résultats, indiquez l’année de publication scientifique. La date ci-dessus sert au classement et au calendrier.'}),
         optionsEvenement(f, cible),
         champ('Auteurs ou contact', f, 'auteurs', {max: 300, cible, facultatif: true, placeholder: R().num ? 'Équipe ' + R().num + ', Prénom Nom…' : 'UMR-S 1144…'})),
       carte('Image', null, cible,
@@ -1609,7 +1656,7 @@ if (typeof module !== 'undefined') {
     const d = differences();
     const lignes = [];
     const noms = {titre: 'nom de l’équipe', resume: 'résumé', presentation: 'présentation', axes: 'axes de recherche', mots_cles: 'mots-clés',
-      calendrier: 'calendrier', services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo'};
+      calendrier: 'calendrier', financements: 'financements', services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo'};
     const nomsM = {prenom: 'prénom', nom: 'nom', grade: 'grade', categorie: 'catégorie', role_equipe: 'groupe', fonction: 'fonction', site: 'lieu',
       email: 'adresse', orcid: 'ORCID', presentation: 'biographie', photo: 'photo'};
     if (Object.keys(d.equipe).length) lignes.push('Page de l’équipe : ' + Object.keys(d.equipe).map((k) => noms[k]).join(', '));
