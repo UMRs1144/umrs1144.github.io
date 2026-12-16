@@ -251,7 +251,7 @@
         const personne = original.membres[ligne.membre];
         const lien = element('a', 'profile-link');
         const portrait = element('span', 'portrait-frame');
-        if (personne?.photo) portrait.append(elementImage(config.site + personne.photo));
+        if (personne?.photo) portrait.append(elementImage(config.site + personne.photo.replace(/^\/+/, '') + '.portrait-mini.webp'));
         if (personne?.photo) lien.append(portrait);
         const info = element('span', 'profile-copy');
         info.append(element('span', 'profile-name', ligne.nom || 'Nouvelle personne'),

@@ -141,7 +141,7 @@
 .mbx-card-body > *, .mbx-identity p, .mbx-identity h4 { margin: 0; }
 .mbx-identity { display: flex; align-items: flex-start; justify-content: space-between; gap: .9rem; }
 .mbx-identity > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.mbx-portrait { flex: none; width: 52px; height: 65px; object-fit: cover; object-position: center 30%; border-radius: 3px; }
+.mbx-portrait { flex: none; width: 56px; height: 56px; }
 .mbx-role { padding-block-start: .2rem; font-size: .79rem; line-height: 1.4; color: var(--muted); }
 .mbx-role abbr { text-decoration: none; border-bottom: 1px dotted currentColor; cursor: help; }
 .mbx-name, .mbx-fallback .member-name { font: 600 clamp(1.17rem, 1.6vw, 1.38rem)/1.22 var(--serif); color: var(--navy); }

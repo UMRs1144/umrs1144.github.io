@@ -3,3 +3,6 @@ node_modules/
 .reports/
 *.tmp
 __pycache__/
+# Cadrages publics régénérés avant publication
+assets/img/**/*.portrait.webp
+assets/img/**/*.portrait-mini.webp

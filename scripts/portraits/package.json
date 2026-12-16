@@ -1,0 +1,7 @@
+{
+  "name": "portraits-umrs1144",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.80"
+  }
+}

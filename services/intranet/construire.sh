@@ -20,6 +20,7 @@ cp "$source/ImportMembres.php" "$source/ResponsablesEquipes.php" "$source/Delega
 cp "$source/Umrs1144ServiceProvider.php" "$source/Connexion.php" "$source/Depot.php" "$source/ConflitException.php" "$source/PagePublique.php" "$source/Rubriques.php" "$p/src/"
 cp "$source/umrs1144.libraries.yml" "$p/"
 cp -R "$source/interface" "$p/"
+cp -R "$source/../../scripts/portraits/portrait.js" "$source/../../scripts/portraits/pico" "$p/interface/"
 cp "$source/../../assets/css/fil-actualites.css" "$p/interface/actualites-unite.css"
 cp "$source/../../assets/js/recurrence.js" "$source/../../assets/js/fil-actualites.js" "$p/interface/"
 php "$source/construire-actualites.php" "$p/interface/fil-actualites.json"

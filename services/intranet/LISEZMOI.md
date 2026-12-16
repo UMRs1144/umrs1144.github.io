@@ -87,9 +87,11 @@ Bouton « Équipe » de la barre d’outils (visible des seules personnes désig
 - **Réunion récurrente** : dans « Actualités », cocher « Ajouter cet événement au calendrier », saisir la date de la première séance puis choisir la répétition (semaine, quinzaine ou mois). L’heure de Paris, le lieu et la date de fin sont facultatifs. Une seule fiche permet de modifier ou de retirer toute la série. Le calendrier de l’équipe affiche chaque séance et le bandeau annonce la prochaine.
 - **Gérer les droits** : un responsable choisit un compte actif de l’intranet pour lui confier l’édition de cette page et peut retirer son droit à tout moment. La délégation reste dans Drupal. Elle ne donne ni la gestion des délégations ni la modification des fiches individuelles.
 - **Membres** : fiche de chaque membre (identité, grade, groupe, fonction, lieu, adresse, ORCID), **biographie** et
-  **photo** (recadrée en portrait dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre.
-  Dans « Photo », choisir ou remplacer une image, puis la déplacer avec la souris, le doigt ou les flèches du clavier.
-  Ajuster le zoom, puis choisir « Appliquer ». « Centrer » conserve le zoom, « Réinitialiser » revient au cadrage centré à 100 %.
+  **photo** (recadrée dans le navigateur, métadonnées et position GPS retirées), ajout d'un membre.
+  Dans « Photo », choisir une photo individuelle. L’éditeur propose un cadre carré autour du visage.
+  Si la détection est incertaine, il montre la photo entière. Ajuster le zoom puis déplacer l’image avec la souris, le doigt ou les flèches.
+  « Auto » rétablit la proposition quand elle existe. « Centrer » garde le zoom et « Photo entière » revient à 100 %.
+  Vérifier la photo avant de choisir « Appliquer ».
   « Recadrer » permet de recommencer. Seul le JPEG recadré est conservé dans le brouillon et envoyé à la publication.
   Après rechargement, utiliser « Remplacer » avec le fichier original pour retrouver les parties coupées.
   Un responsable peut ouvrir une fiche depuis la liste ou l’aperçu pour la corriger ou la supprimer.

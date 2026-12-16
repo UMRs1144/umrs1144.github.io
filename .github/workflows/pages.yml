@@ -96,6 +96,14 @@ jobs:
         if: github.event_name != 'push'
         run: python3 scripts/fetch_theses.py
         continue-on-error: true
+      - name: Cadrer les portraits et préparer les miniatures
+        run: |
+          mkdir -p "$RUNNER_TEMP/portraits"
+          cp scripts/portraits/package*.json "$RUNNER_TEMP/portraits/"
+          npm ci --prefix "$RUNNER_TEMP/portraits" --ignore-scripts --no-audit --no-fund
+          export NODE_PATH="$RUNNER_TEMP/portraits/node_modules"
+          node --test scripts/portraits/portrait.test.js
+          node scripts/portraits/preparer.js
       # Régénère les pages à partir de content/ (modifications faites dans /admin).
       # Si un contenu est invalide, cette étape échoue : rien n'est publié et le site
       # en ligne reste dans son état précédent. Le message d'erreur est dans le journal.

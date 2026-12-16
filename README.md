@@ -61,6 +61,8 @@ Modifiez les fiches dans [content/](content/). Le menu et le pied de page se tro
 
 **Import de l’annuaire.** Pour fusionner une liste Excel avec les fiches existantes, utilisez `python3 scripts/import_membres.py "liste.xlsx"` avec le module `openpyxl`. Le script conserve les fonctions déjà saisies dans l’administration.
 
-**Images et identité visuelle.** Les [sources graphiques](assets/brand/sources/) regroupent les dessins et les signatures institutionnelles. Les couleurs et les polices sont définies dans la [feuille de style](assets/css/style.css). Les [outils de traitement des images](scripts/variantes_images.py) préparent notamment les miniatures de portraits.
+**Images et identité visuelle.** Les [sources graphiques](assets/brand/sources/) regroupent les dessins et les signatures institutionnelles. Les couleurs et les polices sont définies dans la [feuille de style](assets/css/style.css). À chaque publication, [le traitement des portraits](scripts/portraits/preparer.js) produit une photo carrée et une miniature WebP de 640 et 160 pixels au maximum. Le cadrage choisi dans « Mon équipe » est respecté. Pour les photos ajoutées depuis l’administration, un visage unique détecté sert de repère. En cas de doute, la photo reste entière.
+
+Pour reproduire ce traitement localement, exécutez `npm ci --prefix scripts/portraits --ignore-scripts` puis `node scripts/portraits/preparer.js` avant la génération Python. Les fichiers sources restent inchangés. Sans ces deux étapes, le site utilise les images disponibles.
 
 </details>

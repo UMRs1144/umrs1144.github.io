@@ -268,6 +268,8 @@ def picture(src, alt="", cls="", lazy=True, mini=False, mobile=False):
     mini: 120 x 160 thumbnail (avatars); mobile: 960 px version for screens up to 700 px wide (banners).
     Each <source> holds a single URL so that prefix_paths() can rewrite it for member pages."""
     src = src.lstrip("/")
+    if mini and src.endswith(".portrait.webp"):
+        src = variant(src, "-mini.webp") or src
     if not os.path.exists(os.path.join(ROOT, src)):
         raise ContentError("image introuvable : %s" % src)
     w, h = image_size(src)
@@ -830,7 +832,7 @@ def directory(members, teams):
         if m["fonction"]:
             meta.append(esc(m["fonction"]))
         src = directory_thumbnail(m)
-        portrait = ('<img class="mbx-portrait" src="%s" width="52" height="65" alt="" loading="lazy" decoding="async">' % esc(src)) if src else ""
+        portrait = ('<img class="mbx-portrait" src="%s" width="56" height="56" alt="" loading="lazy" decoding="async">' % esc(src)) if src else ""
         return (
             '<li class="member" id="m-%s" data-equipe="%s" data-tags="%s" data-search="%s">\n'
             '  <div class="mbx-identity"><div class="member-body">\n'
@@ -1645,13 +1647,13 @@ def member_main(m, teams, members, works):
                                                              % (member_url(c), avatar(c, "xs"), esc(c["prenom"]), esc(c["nom"])) for c in colleagues)))
     aside.append('  <h3>Annuaire</h3>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>')
     return ('<section class="page-hero member-hero t%s"><div class="container member-hero-grid">\n'
-            '  <div class="member-photo">%s</div>\n  <div>\n'
+            '  <div class="member-photo%s">%s</div>\n  <div>\n'
             '    <nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Laboratoire / <a href="membres.html">Membres</a> / %s</nav>\n'
             '    <p class="eyebrow team-eyebrow t%s">%s</p>\n    <h1>%s <span class="nom">%s</span></h1>\n'
             '    <p class="member-grade">%s</p>\n%s    <div class="btn-row">%s</div>\n  </div>\n</div></section>\n'
             '<section class="block t%s"><div class="container layout-aside"><div class="prose">\n%s\n</div>'
             '<aside class="aside-card aside-static">\n%s\n</aside></div></section>'
-            % (m["equipe"] or "0", photo, esc(m["nom_complet"]), m["equipe"] or "0", esc(eyebrow), esc(m["prenom"]), esc(m["nom"]),
+            % (m["equipe"] or "0", " has-portrait" if m["photo"] else "", photo, esc(m["nom_complet"]), m["equipe"] or "0", esc(eyebrow), esc(m["prenom"]), esc(m["nom"]),
                esc(grade_line),
                '    <p class="member-fonction">%s</p>\n' % esc(m["fonction"]) if m["fonction"] and not m["fonction"].startswith("Thèse : ") else "",
                "".join(buttons), m["equipe"] or "0", "\n".join(body), "\n".join(aside)))
@@ -1725,6 +1727,11 @@ def page_text(s):
 # ------------------------------------------------------------------ main
 def build():
     teams, members, news = load_teams(), load_members(), load_news()
+    # Use the same non-destructive crop on every page, including the directory JSON.
+    for member in members:
+        photo = member["photo"].lstrip("/")
+        if photo and os.path.isfile(os.path.join(ROOT, photo + ".portrait.webp")):
+            member["photo"] = photo + ".portrait.webp"
     registry = read_thesis_registry(members)
     member_notices = load_json(os.path.join(ROOT, "content/academic-tree-theses.json"))
     notices = {t["id"]: t for t in member_notices}
