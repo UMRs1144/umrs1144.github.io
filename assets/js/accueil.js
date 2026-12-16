@@ -1,5 +1,6 @@
 // Le formulaire reste une recherche classique si le téléchargement de l’index échoue.
 (() => {
+  const english = document.documentElement.lang === 'en';
   const box = document.querySelector('.lookup');
   const input = box.querySelector('input');
   const results = box.querySelector('.lookup-matches');
@@ -15,6 +16,7 @@
     const a = document.createElement('a');
     a.textContent = label;
     a.href = url;
+    if (english) a.hreflang = 'fr';
     results.append(a);
   }
   function suggest() {
@@ -33,14 +35,15 @@
     const query = encodeURIComponent(q);
     results.replaceChildren();
     for (const person of matches) link(person.t, person.u);
-    link('Chercher dans les publications', 'publications.html?q=' + query);
-    link('Filtrer l’annuaire', 'membres.html?q=' + query + '#explorateur');
+    link(english ? 'Search publications (FR)' : 'Chercher dans les publications', 'publications.html?q=' + query);
+    link(english ? 'Search the directory (FR)' : 'Filtrer l’annuaire', 'membres.html?q=' + query + '#explorateur');
     results.hidden = false;
     const rect = box.getBoundingClientRect();
     const viewport = window.visualViewport;
     const below = (viewport ? viewport.height + viewport.offsetTop : innerHeight) - rect.bottom;
     results.classList.toggle('above', below < results.offsetHeight && rect.top - 80 > below);
-    status.textContent = matches.length ? 'Fiches proposées : ' + matches.map(x => x.t).join(', ') : '';
+    const suggested = english ? 'Suggested profiles in French. ' : 'Fiches proposées : ';
+    status.textContent = matches.length ? suggested + matches.map(x => x.t).join(', ') : '';
   }
   // Le lien (ou l’identifiant) collé peut être envoyé directement au catalogue.
   input.form.addEventListener('submit', event => {
@@ -73,6 +76,7 @@
 (() => {
   const campus = document.querySelector('.campus');
   if (!campus) return;
+  const english = document.documentElement.lang === 'en';
   const slides = [...campus.querySelectorAll('figure')];
   const nav = campus.querySelector('.campus-nav');
   const play = nav.querySelector('.campus-play');
@@ -89,7 +93,9 @@
     clearTimeout(timer);
     progress?.cancel();
     play.classList.toggle('paused', paused);
-    play.setAttribute('aria-label', paused ? 'Lancer le diaporama' : 'Suspendre le diaporama');
+    const startLabel = english ? 'Play slideshow' : 'Lancer le diaporama';
+    const pauseLabel = english ? 'Pause slideshow' : 'Suspendre le diaporama';
+    play.setAttribute('aria-label', paused ? startLabel : pauseLabel);
     if (!visible || paused || document.hidden) return;
     if (!reduced.matches && ring.animate) {
       progress = ring.animate({ strokeDashoffset: [100, 0] }, duration);
@@ -104,7 +110,7 @@
     count.textContent = number(index + 1) + ' / ' + number(slides.length);
     if (manual) {
       const title = slides[index].querySelector('figcaption span').textContent;
-      status.textContent = title + ', photo ' + (index + 1) + ' sur ' + slides.length;
+      status.textContent = title + ', photo ' + (index + 1) + (english ? ' of ' : ' sur ') + slides.length;
     }
     schedule();
   }

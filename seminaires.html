@@ -21,8 +21,11 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=562af148a2">
-<link rel="stylesheet" href="assets/css/agenda.css?v=2">
-<script type="module" src="assets/js/agenda.js?v=b25d4eed6f"></script>
+<link rel="stylesheet" href="assets/css/fil-actualites.css?v=7384011a89">
+<link rel="stylesheet" href="assets/css/vie-equipe.css?v=2a544e416e">
+<script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
+<script defer src="assets/js/fil-actualites.js?v=f60d821cf3"></script>
+<script defer src="assets/js/vie-equipe.js?v=60e5ecbf68"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -110,26 +113,53 @@
 <section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> / Activités scientifiques / Colloques et séminaires</nav><h1>Colloques et séminaires</h1><p>Séminaires, rencontres et colloques organisés par l'unité ou auxquels ses équipes ont participé.</p></div></section>
 <section class="block"><div class="container">
 <h2 style="margin-top:0">Événements</h2>
-<!-- agenda:debut -->
-<section class="defense-agenda" hidden aria-label="Agenda scientifique">
-      <div class="agenda-calendar" aria-hidden="true">
-        <div class="agenda-month" data-agenda="month"></div>
-        <div class="agenda-grid agenda-week"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
-        <div class="agenda-grid" data-agenda="days"></div>
+<!-- fil:modele:debut -->
+<template id="modele-fil-actualites">
+    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
+      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
+        <div class="actu-mois">
+          <button type="button" data-actu="mois-avant" aria-label="Mois précédent"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <strong data-actu="mois"></strong>
+          <button type="button" data-actu="mois-apres" aria-label="Mois suivant"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="actu-semaine" aria-hidden="true">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="actu-jours" data-actu="jours"></div>
       </div>
-      <div>
-        <article class="agenda-bubble" data-agenda="bubble">
-          <div class="agenda-folio" aria-hidden="true"><b data-agenda="folio"></b><span data-agenda="shortmonth"></span></div>
-          <time data-agenda="when"></time><h3 data-agenda="name"></h3>
-          <p data-agenda="topic"></p><small class="agenda-room" data-agenda="room"></small>
-        </article>
-        <div class="agenda-controls" data-agenda="controls">
-          <small data-agenda="count"></small><button type="button" data-agenda="prev" aria-label="Événement précédent">←</button>
-          <button type="button" data-agenda="pause">Pause</button>
-          <button type="button" data-agenda="next" aria-label="Événement suivant">→</button>
+      <div class="actu-journal">
+        <header class="actu-entete">
+          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
+          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
+        </header>
+        <div class="actu-corps">
+          <article class="actu-edition" data-actu="edition">
+            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
+            <h3 data-actu="titre"></h3>
+            <p data-actu="detail"></p>
+            <p class="actu-lieu" data-actu="lieu"></p>
+            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
+        </div>
+        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
+          <small data-actu="position"></small>
+          <button type="button" data-actu="precedent" aria-label="Actualité précédente"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
+          <button type="button" data-actu="suivant" aria-label="Actualité suivante"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
       </div>
+      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
+        <b>À suivre</b>
+        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
+      </div>
     </section>
+</template>
+<!-- fil:modele:fin -->
+<!-- agenda:debut -->
+<umrs-fil-public data-agenda>
+  <p data-repli><a href="actualites.html#agenda-actualites">Consulter l’agenda scientifique de l’unité</a></p>
+</umrs-fil-public>
 <!-- agenda:fin -->
 <!-- seminaires:liste:debut -->
 <ul class="archive-list"><li><time datetime="2026-12-17">17/12/2026</time><div><strong><a href="actualites.html#noel-unite-2026">Fête de Noël de l’unité</a></strong><p></p></div></li><li><time datetime="2026-11-05">05/11/2026</time><div><strong><a href="actualites.html#reunion-unite-novembre-2026">Réunion d’unité du 5 novembre 2026</a></strong><p></p></div></li><li><time datetime="2026-06-19">19/06/2026</time><div><strong><a href="actualites.html#seminaire-equipe-1-2026">Séminaire de l&#x27;équipe 1</a></strong><p>Équipe 1</p></div></li></ul>
