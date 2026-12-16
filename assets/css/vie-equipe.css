@@ -1,7 +1,6 @@
 .ve-section { margin-block:clamp(1.4rem,4vw,3.2rem); scroll-margin-top:6rem; }
 umrs-vie-equipe, umrs-fil-public { display:block; }
 .fil-pret > :is(.ve-agenda, .ve-actus, [data-repli]) { display:none; }
-.actu-calendrier [data-actu="prochain"] { margin-top:.75rem; }
 
 /* L’annuaire accompagne le texte de présentation. Le fil et les publications
    occupent leur propre rangée sur toute la largeur de la page d’équipe. */
@@ -59,7 +58,143 @@ umrs-vie-equipe, umrs-fil-public { display:block; }
   .team-layout .person-card-name { margin: 0; }
   .team-layout .person-card-links { margin: .1rem 0 0; }
   .team-layout .person-card-links a { display: inline-flex; align-items: center; min-height: 28px; }
+}
 
-  .actu-unite .actu-edition h3 { font-size: 1.2rem; }
-  .actu-journal { gap: .45rem; padding: .75rem; }
+/* Le site public utilise le même calendrier sur les deux accueils, la page
+   Actualités et les pages d’équipe. Le rendu Drupal reste dans fil-actualites.css. */
+@font-face {
+  font-family: Newsreader;
+  src: url("../fonts/newsreader-normal.woff2") format("woff2");
+  font-display: swap;
+}
+.actu-unite {
+  grid-template-columns: clamp(16rem, 27%, 22rem) minmax(0, 1fr);
+  border-radius: 1.25rem;
+  font-family: var(--font);
+}
+.actu-calendrier {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1rem, 2vw, 2rem);
+}
+.actu-mois strong { font: 400 clamp(1.25rem, 1.65vw, 1.65rem)/1.2 Newsreader, var(--serif); letter-spacing: -.025em; }
+.actu-mois button { width: 2rem; height: 2.25rem; }
+.actu-mois .accueil-chevron, .actu-commandes .accueil-chevron { width: 1.125rem; height: 1.125rem; }
+.actu-semaine { margin: .75rem 0 .4rem; font: 650 .77rem/1.6 var(--font); }
+.actu-jours > :is(span, button) { min-height: clamp(2rem, 2.45vw, 2.5rem); font: 550 .94rem/1 var(--font); }
+.actu-jours .marked::after { bottom: 8%; width: 5px; height: 5px; }
+.actu-calendrier [data-actu="prochain"] { align-self: center; margin-top: .75rem; }
+.actu-journal {
+  gap: clamp(1rem, 1.45vw, 1.65rem);
+  padding: clamp(1.5rem, 2.25vw, 2.5rem) clamp(1.5rem, 3vw, 3.5rem);
+}
+.fil-pret .actu-unite .actu-journal .actu-entete h2 {
+  font: 650 .87rem/1.4 var(--font);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.actu-entete svg { width: 1.55rem; height: 1.55rem; }
+.actu-edition { align-self: center; padding-inline-start: clamp(1rem, 1.6vw, 1.8rem); }
+.actu-reperes { margin-bottom: .85rem; gap: .45rem .9rem; font: 550 .9rem/1.45 var(--font); }
+.actu-reperes:has(time[hidden]) { display: none; }
+.actu-unite .actu-edition h3 {
+  font: 400 clamp(2rem, 2.65vw, 2.95rem)/1.1 Newsreader, var(--serif);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.actu-edition p { margin-top: .5rem; max-width: 77ch; font: 400 clamp(1rem, 1.13vw, 1.15rem)/1.5 var(--font); text-wrap: pretty; }
+.actu-edition .actu-lieu { font-size: .95rem; }
+.actu-unite a.actu-source { margin-top: .85rem; font: 630 .95rem/1.45 var(--font); text-underline-offset: .25em; }
+.actu-source::after { content: "→"; display: inline-block; margin-left: .4em; }
+.actu-commandes { gap: .5rem; flex-wrap: wrap; }
+.actu-commandes small { margin-inline-end: .6rem; font: 600 .87rem/1.4 var(--font); font-variant-numeric: tabular-nums; }
+.actu-commandes button, .actu-unite .actu-toutes {
+  min-width: 2.625rem; min-height: 2.625rem;
+  padding: .45rem .75rem;
+  border-radius: .75rem;
+  font: 600 .88rem/1.35 var(--font);
+}
+.actu-commandes [data-actu="pause"] { min-width: 6.25rem; }
+.actu-commandes:has([data-actu="precedent"]:disabled):has([data-actu="pause"]:is(:disabled, [hidden])) { display: none; }
+.actu-unite button:disabled { opacity: .48; cursor: default; }
+.actu-ruban { font: 500 .94rem/1.5 var(--font); }
+.actu-ruban > b { padding: .75rem clamp(1rem, 2vw, 2rem); font-size: .9rem; }
+.actu-segment > span::before { width: 5px; height: 5px; margin-inline: 1.25rem; }
+
+/* Papier clair et encre bordeaux, avec la cour de la Faculté en filigrane. */
+html:not([data-theme="dark"]) .actu-unite {
+  & {
+    --accent-agenda: var(--brand);
+    --filet-agenda: #ead9d8;
+    color: var(--ink);
+    border-color: var(--filet-agenda);
+    background: linear-gradient(115deg, #fffdfa 30%, #fff 64%, #fff8f4);
+    box-shadow: 0 12px 34px -15px #59213626, 0 2px 6px #59213606;
+  }
+  .actu-calendrier {
+    background: radial-gradient(ellipse at 10% 5%, #fffaf3, transparent 80%), linear-gradient(135deg, #f8edec, #f5e6e9);
+  }
+  .actu-mois, .actu-edition h3 { color: var(--brand-deep); }
+  .actu-semaine, .actu-reperes, .actu-edition .actu-lieu, .actu-commandes small { color: var(--muted); }
+  .actu-jours .today { box-shadow: inset 0 0 0 1px var(--brand); }
+  .actu-jours .marked { color: var(--brand); font-weight: 720; }
+  .actu-jours .selected {
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 3px 8px #8a153832;
+  }
+  .actu-journal .actu-entete h2 { color: var(--brand); }
+  .actu-edition { border-color: #dbabb5; }
+  .actu-reperes > span { padding: .22em .7em; border-radius: .4rem; background: var(--accent-soft); font-size: .9em; }
+  .actu-edition p, .actu-ruban { color: var(--ink-soft); }
+  & a.actu-source { color: var(--brand); }
+  & a.actu-source:hover { color: var(--brand-deep); }
+  .actu-commandes button, .actu-toutes { background: #fff; border-color: #dfc7cf; color: var(--brand); }
+  & button:not(:disabled):hover { background: var(--brand-deep); color: #fff; }
+  & button.marked:hover::after { background: #fff; }
+  :is(button, a):focus-visible { outline-color: var(--brand); }
+  .actu-ruban { background: var(--bg-soft); }
+  .actu-ruban > b { background: var(--brand); color: #fff; }
+  .actu-segment > span::before { background: var(--brand); }
+  @media (min-width: 961px) {
+    .actu-journal {
+      background: url(../img/brand/courtyard-brand.svg) right bottom / min(55%, 46rem) auto no-repeat;
+    }
+  }
+}
+
+/* Sur grand écran, regrouper les commandes en tête et dégager le bas du journal. */
+@media (min-width: 961px) {
+  .actu-journal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+  }
+  .actu-commandes { grid-area: 1 / 2; }
+  .actu-corps { grid-column: 1 / -1; }
+}
+@media (max-width: 960px) {
+  .actu-journal { padding: 1.25rem; }
+  .actu-unite .actu-edition h3 { font-size: 1.85rem; }
+  .actu-edition p { font-size: .96rem; }
+}
+@media (max-width: 720px) {
+  .actu-unite { grid-template-columns: minmax(0, 1fr); border-radius: 1rem; }
+  .actu-calendrier { padding: .8rem max(.7rem, calc((100% - 19rem) / 2)); }
+  .actu-semaine { margin: .3rem 0; font-size: .7rem; }
+  .actu-jours > :is(span, button) { min-height: 1.8rem; font-size: .85rem; }
+  .actu-jours .marked::after { width: 4px; height: 4px; }
+  .actu-journal { gap: .85rem; padding: 1.05rem; }
+  .fil-pret .actu-unite .actu-journal .actu-entete h2 { font-size: .76rem; }
+  .actu-reperes { gap: .35rem .55rem; margin-bottom: .6rem; font-size: .8rem; }
+  .actu-edition { padding-inline-start: .8rem; }
+  .actu-unite .actu-edition h3 { font-size: clamp(1.45rem, 5.2vw, 1.75rem); line-height: 1.15; }
+  .actu-edition p { font-size: .92rem; }
+  .actu-edition .actu-lieu, .actu-unite a.actu-source { font-size: .85rem; }
+  .actu-commandes button, .actu-unite .actu-toutes { min-width: 2.4rem; min-height: 2.4rem; font-size: .8rem; padding: .4rem .58rem; }
+  .actu-commandes [data-actu="pause"] { min-width: 5.5rem; }
+  .actu-commandes small { font-size: .8rem; margin-inline-end: .25rem; }
+  .actu-ruban { font-size: .82rem; }
+  .actu-ruban > b { font-size: .78rem; padding: .65rem .8rem; }
 }
