@@ -25,6 +25,23 @@ class EditorialTest(unittest.TestCase):
                 self.assertIn(f'· {count} membre', page)
             self.assertEqual('class="profile-link"' in page, links)
 
+    def test_home_gallery_keeps_photos_and_credits_together(self):
+        page = (ROOT / "index.html").read_text()
+        gallery = page.split('<div class="campus"', 1)[1].split('</section>', 1)[0]
+        slides = re.findall(r'<figure([^>]*)>(.*?)</figure>', gallery, re.S)
+        self.assertGreater(len(slides), 1)
+        for i, (attrs, slide) in enumerate(slides):
+            with self.subTest(slide=i):
+                self.assertEqual('inert' in attrs, i != 0)
+                self.assertRegex(slide, r'alt="[^"]+"')
+                caption = slide.split('<figcaption>', 1)[1].split('</figcaption>', 1)[0]
+                self.assertRegex(caption, r'<span>[^<]+</span>')
+                self.assertRegex(caption, r'<small>.+</small>')
+                files = re.findall(r'assets/img/[^" ,]+', slide)
+                self.assertTrue(files)
+                for path in set(files):
+                    self.assertTrue((ROOT / path).is_file(), path)
+
     def test_unit_features_one_linked_study_per_team(self):
         page = (ROOT / "unite.html").read_text()
         story = page.split('<section id="recherches"', 1)[1].split('</section>', 1)[0]

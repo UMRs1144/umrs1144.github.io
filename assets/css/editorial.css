@@ -75,12 +75,72 @@
 .editorial .home-tools nav a:hover { text-decoration: underline; }
 .editorial.home section.block { padding-block: var(--space); }
 .inside { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: var(--space); }
-.inside figure { margin: 0; }
-.inside img { display: block; width: 100%; height: auto; border-radius: 2px; }
-.inside figcaption, .home-location { color: var(--muted); font: 400 .88rem/1.55 var(--font); }
-.inside figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem 1rem; margin-top: .75rem; }
+/* Photos de la Faculté. Les vues partagent la même place, légendes comprises. */
+.campus { display: grid; min-width: 0; container-type: inline-size; }
+.campus figure, .campus-nav { grid-area: 1 / 1; }
+.campus figure { margin: 0; min-width: 0; }
+.campus figure[inert] { visibility: hidden; }
+.campus figure:not([inert]) { z-index: 1; }
+.campus img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 2px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.campus figcaption {
+  margin-top: .9rem;
+  font: 400 1.27rem/1.2 var(--display);
+  color: var(--navy);
+  text-wrap: pretty;
+}
+.campus small { display: block; margin-top: .28rem; font: 400 .78rem/1.5 var(--font); color: var(--muted); }
+.campus small a { white-space: nowrap; color: inherit; text-decoration-color: var(--line); }
+.campus small a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.campus-nav:not([hidden]) {
+  display: flex;
+  align-items: center;
+  place-self: end;
+  z-index: 2;
+  margin-right: -.55rem;
+}
+.campus-nav:not([hidden]) ~ figure figcaption { padding-right: 12.5rem; }
+.campus-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+}
+.campus-nav button:hover { color: var(--navy); background: var(--bg-soft); }
+.campus-play { margin-right: .4rem; }
+.campus-play.paused .pause, .campus-play:not(.paused) .play { display: none; }
+.campus-count { font: 500 .82rem var(--font); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+@container (max-width: 480px) {
+  .campus-count { display: none; }
+  .campus-play { margin: 0; }
+  .campus figcaption { font-size: 1.1rem; }
+  .campus-nav:not([hidden]) ~ figure figcaption { padding-right: 8.25rem; }
+  .campus small { font-size: .73rem; }
+}
+@container (max-width: 395px) {
+  .campus-nav:not([hidden]) ~ figure figcaption { padding-right: 0; }
+  .campus-nav:not([hidden]) ~ figure small { min-height: 44px; margin: 0; padding-right: 8rem; align-content: center; }
+  .campus small span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .campus img { transition: opacity .7s ease; }
+  .campus figure[inert] img { opacity: 0; transition: opacity 0s .7s, visibility 0s .7s; }
+}
 .inside h2 + p { margin: 1rem 0 0; color: var(--ink-soft); text-wrap: pretty; }
-.home-location { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 1.75rem; }
+.home-location { color: var(--muted); font: 400 .88rem/1.55 var(--font); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 1.75rem; }
 .editorial .pubfeed-cards .pubfeed-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.6rem 3rem; }
 .editorial .pubfeed-cards li { border-radius: 0; background: none; box-shadow: none; border: 0; border-top: 1px solid var(--line); padding: 1.4rem 0 0; gap: .5rem; overflow-wrap: anywhere; }
 .editorial .pubfeed-cards .pub-title { font: 400 clamp(1.42rem, 2vw, 1.85rem)/1.17 var(--display); letter-spacing: -.015em; }

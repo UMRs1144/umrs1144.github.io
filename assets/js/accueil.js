@@ -68,3 +68,96 @@
     }
   });
 })();
+
+// Visite de la Faculté. La première photo et son crédit restent accessibles sans script.
+(() => {
+  const campus = document.querySelector('.campus');
+  if (!campus) return;
+  const slides = [...campus.querySelectorAll('figure')];
+  const nav = campus.querySelector('.campus-nav');
+  const play = nav.querySelector('.campus-play');
+  const count = nav.querySelector('.campus-count');
+  const status = nav.querySelector('[role=status]');
+  const ring = play.querySelector('.campus-time');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 6500;
+  const number = value => String(value).padStart(2, '0');
+  let index = 0, visible = false, paused = reduced.matches;
+  let timer, progress;
+
+  function schedule() {
+    clearTimeout(timer);
+    progress?.cancel();
+    play.classList.toggle('paused', paused);
+    play.setAttribute('aria-label', paused ? 'Lancer le diaporama' : 'Suspendre le diaporama');
+    if (!visible || paused || document.hidden) return;
+    if (!reduced.matches && ring.animate) {
+      progress = ring.animate({ strokeDashoffset: [100, 0] }, duration);
+    }
+    timer = setTimeout(() => show(index + 1), duration);
+  }
+
+  function show(n, manual = false) {
+    if (manual) paused = true;
+    index = (n + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.toggleAttribute('inert', i !== index));
+    count.textContent = number(index + 1) + ' / ' + number(slides.length);
+    if (manual) {
+      const title = slides[index].querySelector('figcaption span').textContent;
+      status.textContent = title + ', photo ' + (index + 1) + ' sur ' + slides.length;
+    }
+    schedule();
+  }
+
+  play.addEventListener('click', () => {
+    paused = !paused;
+    schedule();
+  });
+  nav.querySelector('.campus-prev').addEventListener('click', () => show(index - 1, true));
+  nav.querySelector('.campus-next').addEventListener('click', () => show(index + 1, true));
+  nav.addEventListener('keydown', event => {
+    const targets = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: slides.length - 1 };
+    if (!(event.key in targets)) return;
+    event.preventDefault();
+    show(targets[event.key], true);
+  });
+  // Un crédit ne doit pas disparaître pendant qu’on s’apprête à l’ouvrir.
+  campus.addEventListener('focusin', event => {
+    if (event.target !== play || play.matches(':focus-visible')) {
+      paused = true;
+      schedule();
+    }
+  });
+  campus.addEventListener('pointerover', event => {
+    if (event.pointerType === 'mouse' && event.target.closest('figcaption a')) {
+      paused = true;
+      schedule();
+    }
+  });
+  let start;
+  campus.addEventListener('pointerdown', event => {
+    if (event.target.matches('img') && event.isPrimary && event.pointerType !== 'mouse') {
+      start = event;
+    }
+  });
+  campus.addEventListener('pointercancel', () => { start = null; });
+  campus.addEventListener('pointerup', event => {
+    if (!start || start.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) show(index + (dx < 0 ? 1 : -1), true);
+  });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) paused = true;
+    schedule();
+  });
+  document.addEventListener('visibilitychange', schedule);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .25;
+    schedule();
+  }, { threshold: .25 }).observe(campus);
+
+  show(0);
+  nav.hidden = false;
+})();
