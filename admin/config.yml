@@ -137,7 +137,7 @@ collections:
         required: false
         field: { name: personne, label: Personne, widget: string }
         hint: "Une ligne par personne, ex. « Pr Bruno Mégarbane (PU-PH) »."
-      - { name: resume, label: "Résumé (page Nos équipes)", widget: text, required: false }
+      - { name: resume, label: "Résumé (accueil et page Nos équipes)", widget: text, required: false }
       - { name: presentation, label: "Présentation (haut de la page d'équipe)", widget: markdown, required: false }
       - name: axes
         label: Axes de recherche
@@ -155,6 +155,18 @@ collections:
             field: { name: personne, label: Personne, widget: string }
             hint: "Ex. « L. Chevillard ». Le nom devient un lien vers la page du membre s'il correspond à un seul membre."
           - { name: texte, label: Description, widget: markdown, required: false }
+      - name: financements
+        label: Financements de l’équipe
+        label_singular: Financement
+        widget: list
+        required: false
+        summary: "{{fields.organisme}}"
+        hint: "Cette section est masquée tant que la liste est vide."
+        fields:
+          - { name: organisme, label: Organisme financeur, widget: string }
+          - { name: texte, label: Projet et soutien apporté, widget: text }
+          - { name: texte_en, label: Description anglaise, widget: text, required: false }
+          - { name: logo, label: Logo de l’organisme, widget: image, required: false }
       - name: services
         label: Services associés
         widget: list
@@ -253,6 +265,7 @@ collections:
     sortable_fields: [date, titre, categorie]
     fields:
       - { name: titre, label: Titre, widget: string }
+      - { name: annee_article, label: Année de l’article scientifique, widget: string, required: false, pattern: ['^[12][0-9]{3}$', 'Année sur quatre chiffres'], hint: "Pour un Focus dans Résultats, indiquez l’année de l’article. La date reste celle du Focus." }
       - { name: titre_en, label: Titre anglais, widget: string, required: false }
       - { name: resume_en, label: Résumé pour l’accueil anglais, widget: text, required: false }
       - { name: corps_en, label: Article en anglais, widget: markdown, required: false, hint: "Sans ce texte, le résumé anglais est affiché." }
@@ -313,8 +326,21 @@ collections:
 
   # ------------------------------------------------------------------ Intranet
   - name: pages
-    label: Intranet
+    label: Pages et réseaux
     files:
+      - name: reseaux
+        label: Réseaux sociaux de l’unité
+        file: content/reseaux.json
+        fields:
+          - name: comptes
+            label: Comptes officiels
+            label_singular: Compte
+            widget: list
+            required: false
+            hint: "Uniquement les comptes de l’UMR-S 1144. Si la liste est vide, la rubrique est masquée."
+            fields:
+              - { name: nom, label: Nom du réseau, widget: string }
+              - { name: url, label: Adresse du compte, widget: string, pattern: ['^https://.+', 'Utilisez une adresse HTTPS'] }
       - name: intranet
         label: Page Intranet
         file: content/intranet.json

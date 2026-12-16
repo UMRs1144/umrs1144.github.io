@@ -184,7 +184,7 @@
   content: "+"; display: inline-block; font-size: 1.3em; line-height: 1; margin-inline-start: .4em;
 }
 .unit-overview[open] summary::after { content: "−"; }
-.unit-overview #research { font-size: .95rem; color: var(--ink-soft); }
+.unit-overview :is(#research, #history) { font-size: .95rem; color: var(--ink-soft); }
 .unit-overview li + li { margin-top: .5rem; }
 .inside:has(.unit-overview[open]) { align-items: start; }
 /* Les liens Contact et Visit the unit ouvrent le plan et les coordonnées sur demande. */
@@ -414,3 +414,9 @@
 @media (max-width: 740px) {
   .news-grid .focus-label { top: .35rem; left: .35rem; padding: .2rem .4rem; font-size: .64rem; }
 }
+
+.question-summary { max-width: 72ch; margin: .75rem 0 0; color: var(--ink-soft); font-size: .99rem; line-height: 1.55; }
+.question-summary + .question-subject { margin-top: .5rem; color: var(--navy); font-size: .91rem; font-weight: 600; }
+.unit-overview + .unit-overview { margin-top: .1rem; }
+.unit-overview + .unit-overview summary { margin-top: 0; }
+.unit-overview p { font-size: .95rem; line-height: 1.6; }
