@@ -1,0 +1,723 @@
+/* Édition du site public. Le navigateur manipule des champs, jamais le code à publier. */
+(() => {
+  'use strict';
+  const racine = document.querySelector('[data-unite]');
+  if (!racine) return;
+  const config = drupalSettings.umrsUnite;
+  const trouver = selecteur => racine.querySelector(selecteur);
+  const page = trouver('[data-page]');
+  const edition = trouver('[data-edition]');
+  const cadre = trouver('iframe');
+  const etat = trouver('[data-etat]');
+  const publier = trouver('[data-publier]');
+  const annuler = trouver('[data-annuler]');
+  const avis = trouver('[data-avis]');
+  const suivi = trouver('[data-suivi]');
+  const dialogue = trouver('dialog');
+  const zone = trouver('.eq-panneau');
+  let original, brouillon, envoi = false, conflit = false, numero = 0;
+  let reperes = new Map();
+  let controles = new Map();
+  let temporaire = [];
+  let dernier, dernierCommit;
+  const espaces = new WeakMap();
+  const cle = () => 'umrs-unite-' + config.uid + '-' + page.value;
+  const cleSuivi = 'umrs-publication-unite-' + config.uid;
+
+  function element(tag, classe, libelle) {
+    const noeud = document.createElement(tag);
+    if (classe) noeud.className = classe;
+    if (libelle !== undefined) noeud.textContent = libelle;
+    return noeud;
+  }
+
+  function bouton(libelle, action, classe = 'eq-bouton eq-bouton--petit') {
+    const b = element('button', classe, libelle);
+    b.type = 'button';
+    b.addEventListener('click', action);
+    return b;
+  }
+
+  function erreur(texte) {
+    avis.hidden = !texte;
+    avis.textContent = texte;
+    if (texte) avis.scrollIntoView({block: 'nearest'});
+  }
+
+  function confirmer(titre, details, action, suite) {
+    trouver('#unite-confirmation').textContent = titre;
+    trouver('[data-resume]').replaceChildren(...details);
+    trouver('[data-confirmer]').textContent = action;
+    dialogue.returnValue = '';
+    dialogue.onclose = () => { if (dialogue.returnValue === 'confirmer') suite(); };
+    dialogue.showModal();
+  }
+
+  function message() {
+    const rubriques = {};
+    for (const [cle, lignes] of Object.entries(brouillon.rubriques)) {
+      if (JSON.stringify(lignes) !== JSON.stringify(original.rubriques[cle].lignes)) rubriques[cle] = lignes;
+    }
+    return {...brouillon, rubriques};
+  }
+
+  function decrire(d) {
+    return [
+      ...Object.keys(d.champs).map(id => original.champs[id].groupe + ' · ' + original.champs[id].libelle),
+      ...d.ajouts.map(ajout => 'Ajout · ' + (ajout.titre || 'Sans titre')),
+      ...d.retraits.map(id => 'Retrait · ' + reperes.get(id)?.textContent.trim().slice(0, 70)),
+      ...Object.keys(d.rubriques).map(id => original.rubriques[id].titre),
+    ];
+  }
+
+  function actualiser() {
+    const d = message();
+    const modifie = !!decrire(d).length;
+    edition.inert = conflit;
+    publier.disabled = envoi || conflit || !config.publication || !modifie;
+    annuler.hidden = !modifie && !conflit;
+    etat.classList.toggle('eq-etat--modifie', modifie || conflit);
+    etat.textContent = conflit ? 'Version à vérifier' : modifie ? 'Brouillon dans cet onglet' : 'À jour';
+    if (conflit) return;
+    try {
+      if (modifie) sessionStorage.setItem(cle(), JSON.stringify(d));
+      else sessionStorage.removeItem(cle());
+    }
+    catch {
+      etat.textContent = 'Brouillon en mémoire uniquement';
+    }
+  }
+
+  function vue(apercu) {
+    racine.classList.toggle('eq--lecture', apercu);
+    trouver('[data-vue]').setAttribute('aria-expanded', String(apercu));
+    trouver('[data-vue]').textContent = apercu ? 'Modifier' : 'Aperçu';
+  }
+
+  function montrer(noeud) {
+    if (!noeud) return;
+    const cible = noeud.nodeType === Node.ELEMENT_NODE ? noeud : noeud.parentElement;
+    if (!cible) return;
+    for (let parent = cible; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
+    dernier?.removeAttribute('data-selection');
+    cible.setAttribute('data-selection', '');
+    dernier = cible;
+    cible.scrollIntoView({block: 'center', inline: 'nearest'});
+  }
+
+  function ouvrir(champ) {
+    if (!champ) return;
+    if (champ.ouvrir) return champ.ouvrir();
+    vue(false);
+    const filtre = trouver('.eq-recherche');
+    if (filtre?.value) {
+      filtre.value = '';
+      filtre.dispatchEvent(new Event('input'));
+    }
+    for (let parent = champ; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
+    champ.focus({preventScroll: true});
+    champ.scrollIntoView({block: 'center'});
+  }
+
+  // Les marqueurs sont créés par PagePublique et absents de la publication.
+  function preparerApercu() {
+    const doc = cadre.contentDocument;
+    reperes = new Map();
+    const textes = new WeakMap();
+    const lecteur = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT);
+    while (lecteur.nextNode()) {
+      const repere = lecteur.currentNode;
+      if (!repere.data.startsWith('unite:')) continue;
+      for (const id of repere.data.slice(6).split(',')) {
+        const cible = original.ajouts[id] ? repere : repere.nextSibling;
+        if (cible) {
+          reperes.set(id, cible);
+          if (id.startsWith('texte')) textes.set(cible, id);
+        }
+      }
+    }
+    doc.addEventListener('click', evenement => {
+      evenement.preventDefault();
+      if (conflit || envoi) return;
+      // Un paragraphe peut contenir plusieurs fragments séparés par un lien.
+      const {clientX: x, clientY: y} = evenement;
+      const texte = doc.caretPositionFromPoint?.(x, y)?.offsetNode ?? doc.caretRangeFromPoint?.(x, y)?.startContainer;
+      const cible = evenement.target.closest('[data-champ]');
+      if (cible) ouvrir(controles.get(textes.get(texte) || cible.dataset.champ));
+    }, true);
+    doc.querySelectorAll('input, textarea, select, button').forEach(n => { n.disabled = true; });
+    for (const [id, valeur] of Object.entries(brouillon.champs)) modifierApercu(id, valeur);
+    for (const id of brouillon.retraits) masquer(id, true);
+    dessiner();
+    apercuAjouts();
+    for (const cle of Object.keys(brouillon.rubriques)) apercuRubrique(cle);
+    if (page.value.startsWith('partials/footer')) doc.querySelector('footer')?.scrollIntoView();
+    actualiser();
+  }
+
+  function modifierApercu(id, valeur) {
+    const noeud = reperes.get(id);
+    if (!noeud) return;
+    const type = original.champs[id].type;
+    if (type === 'texte') {
+      if (!espaces.has(noeud)) espaces.set(noeud, [noeud.textContent.match(/^\s*/)[0], noeud.textContent.match(/\s*$/)[0]]);
+      const [debut, fin] = espaces.get(noeud);
+      noeud.textContent = debut + valeur.trim() + fin;
+    }
+    if (type === 'alt') noeud.alt = valeur;
+    if (type === 'image') {
+      noeud.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());
+      noeud.removeAttribute('srcset');
+      noeud.src = valeur;
+    }
+  }
+
+  function masquer(id, retirer) {
+    const cible = reperes.get(id);
+    if (!cible) return;
+    cible.toggleAttribute('data-retire', retirer);
+    if (cible.matches('section[id]')) {
+      for (const lien of cadre.contentDocument.querySelectorAll('main li > a')) {
+        if (lien.getAttribute('href') === '#' + cible.id) lien.closest('li')?.toggleAttribute('data-retire', retirer);
+      }
+    }
+  }
+
+  function apercuAjouts() {
+    temporaire.forEach(noeud => noeud.remove());
+    temporaire = [];
+    for (const ajout of brouillon.ajouts) {
+      const repere = reperes.get(ajout.position);
+      if (!repere) continue;
+      const type = original.ajouts[ajout.position].type;
+      const bloc = element(type === 'section' ? 'section' : type === 'logo' ? 'a' : 'li');
+      const contenu = element(type === 'section' ? 'div' : 'a');
+      if (type === 'section') {
+        bloc.className = 'block';
+        contenu.className = 'container';
+        contenu.append(element('h2', '', ajout.titre));
+        if (ajout.image) contenu.append(elementImage(ajout.image));
+        for (const paragraphe of (ajout.texte || '').split(/\n\s*\n/)) contenu.append(element('p', '', paragraphe));
+        if (ajout.url) contenu.append(element('a', '', ajout.libelle || ajout.titre));
+        bloc.append(contenu);
+      }
+      else if (type === 'logo') {
+        if (ajout.image) {
+          const image = elementImage(ajout.image);
+          image.style.maxHeight = '48px';
+          image.style.maxWidth = '160px';
+          bloc.append(image);
+        }
+        else bloc.textContent = ajout.titre || 'Logo';
+      }
+      else {
+        if (type === 'ecole') contenu.append(element('span', 'ed-num', ajout.numero));
+        contenu.append(ajout.titre || '');
+        if (type === 'ecole') contenu.append(element('small', 'link-note', ajout.texte));
+        bloc.append(contenu);
+      }
+      bloc.dataset.champ = 'ajout' + temporaire.length;
+      repere.before(bloc);
+      temporaire.push(bloc);
+    }
+  }
+
+  function elementImage(src) {
+    const image = element('img');
+    image.src = src;
+    image.alt = '';
+    return image;
+  }
+
+  function apercuRubrique(cle) {
+    const doc = cadre.contentDocument;
+    const lignes = brouillon.rubriques[cle];
+    if (cle === 'questions') {
+      doc.querySelectorAll('.question-row h3 a').forEach((lien, i) => {
+        lien.textContent = lignes[0]['q' + (i + 1)];
+        lien.dataset.champ = 'q' + (i + 1);
+      });
+      return;
+    }
+    if (cle === 'missions' || cle === 'direction') {
+      const liste = doc.querySelectorAll('.profile-list')[cle === 'missions' ? 1 : 0];
+      if (!liste) return;
+      liste.replaceChildren();
+      lignes.forEach((ligne, i) => {
+        const personne = original.membres[ligne.membre];
+        const lien = element('a', 'profile-link');
+        const portrait = element('span', 'portrait-frame');
+        if (personne?.photo) portrait.append(elementImage(config.site + personne.photo));
+        if (personne?.photo) lien.append(portrait);
+        const info = element('span', 'profile-copy');
+        info.append(element('span', 'profile-name', ligne.nom || 'Nouvelle personne'),
+          element('span', 'profile-detail', ligne.role === 'Gestion' && ligne.qualification === 'Gestionnaire' ? ligne.qualification : [ligne.role, ligne.qualification].filter(Boolean).join(' · ')));
+        lien.append(info);
+        lien.dataset.champ = cle + i;
+        liste.append(lien);
+      });
+      return;
+    }
+    const conteneurs = {
+      appels: '[data-appels-vide]', codirection: '.team-title .leads', publications_phares: '.featured-band',
+      introduction: '.intranet-intro', liens: '.intranet-grid', depot: '.intranet-main',
+    };
+    const cible = doc.querySelector(conteneurs[cle]);
+    if (!cible) return;
+    let extrait = doc.getElementById('brouillon-' + cle);
+    if (!extrait) {
+      extrait = element('div', 'container');
+      extrait.id = 'brouillon-' + cle;
+      cible.after(extrait);
+    }
+    const modifie = JSON.stringify(lignes) !== JSON.stringify(original.rubriques[cle].lignes);
+    extrait.replaceChildren();
+    if (cle === 'appels') doc.querySelectorAll('[data-appel]').forEach(n => n.toggleAttribute('data-retire', modifie));
+    else if (cle === 'liens') cible.querySelectorAll('li:not(.intranet-main)').forEach(n => n.toggleAttribute('data-retire', modifie));
+    else cible.toggleAttribute('data-retire', modifie);
+    if (!modifie) return;
+    lignes.forEach((ligne, i) => {
+      const item = element('article');
+      item.dataset.champ = cle + i;
+      item.append(element('strong', '', ligne.titre || ligne.nom || ''), element('p', '',
+        [ligne.presentation, ligne.texte, ligne.financeur, ligne.resume, ligne.description, ligne.auteurs, ligne.echeance].filter(Boolean).join(' · ')));
+      extrait.append(item);
+    });
+  }
+
+  function champ(label, valeur, type, changer, choix = {}) {
+    const boite = element('div', 'eq-champ');
+    const titre = element('label', '', label);
+    const long = type === 'long' || (type === 'texte' && valeur.length > 72);
+    const saisie = element(type === 'select' ? 'select' : long ? 'textarea' : 'input');
+    saisie.id = 'unite-champ-' + ++numero;
+    titre.htmlFor = saisie.id;
+    boite.append(titre, saisie);
+    if (type === 'image') {
+      const image = element('img');
+      image.alt = '';
+      image.hidden = !valeur;
+      if (valeur) image.src = valeur.startsWith('data:') ? valeur : config.site + valeur;
+      boite.prepend(image);
+      saisie.type = 'file';
+      saisie.accept = 'image/jpeg,image/png,image/webp';
+      saisie.onchange = async () => {
+        const fichier = saisie.files[0];
+        if (!fichier) return;
+        try {
+          const bitmap = await createImageBitmap(fichier);
+          const ratio = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+          const toile = element('canvas');
+          toile.width = Math.max(1, Math.round(bitmap.width * ratio));
+          toile.height = Math.max(1, Math.round(bitmap.height * ratio));
+          toile.getContext('2d').drawImage(bitmap, 0, 0, toile.width, toile.height);
+          bitmap.close();
+          const source = toile.toDataURL(fichier.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .9);
+          if (source.length > 4 * 1024 * 1024 * 4 / 3) throw new Error();
+          if (!saisie.isConnected || envoi) return;
+          image.src = source;
+          image.hidden = false;
+          changer(source);
+        }
+        catch {
+          erreur('Choisissez une image PNG, WebP ou JPEG plus petite (4 Mo après redimensionnement).');
+        }
+      };
+    }
+    else {
+      if (type === 'select') {
+        for (const [id, nom] of Object.entries(choix)) saisie.add(new Option(nom, id));
+      }
+      if (type === 'echeance') saisie.type = 'datetime-local';
+      if (saisie.tagName === 'TEXTAREA') saisie.rows = Math.max(3, Math.min(10, Math.ceil(valeur.length / 52)));
+      saisie.value = type === 'echeance' ? valeur.slice(0, 16) : valeur;
+      saisie.addEventListener('input', () => changer(saisie.value));
+    }
+    return {boite, saisie};
+  }
+
+  function carte(titre, ouverte = false) {
+    const details = element('details', 'eq-carte eq-plie');
+    details.open = ouverte;
+    details.append(element('summary', '', titre));
+    return details;
+  }
+
+  function rubrique(cle, modele) {
+    const liste = brouillon.rubriques[cle];
+    const section = carte(modele.titre + (modele.bouton ? ' · ' + liste.length : ''));
+    const choix = {'': 'Choisir dans l’annuaire public'};
+    for (const [id, membre] of Object.entries(original.membres || {})) choix[id] = membre.nom;
+    function redessiner(index) {
+      const nouvelle = rubrique(cle, modele);
+      nouvelle.open = true;
+      section.replaceWith(nouvelle);
+      apercuRubrique(cle);
+      actualiser();
+      if (index >= 0) ouvrir(controles.get(cle + index));
+    }
+    if (modele.bouton) section.append(bouton('+ ' + modele.bouton, () => {
+      liste.push({});
+      redessiner(liste.length - 1);
+    }, 'eq-bouton eq-bouton--ajout'));
+    liste.forEach((ligne, i) => {
+      const bloc = carte(ligne.nom || ligne.titre || 'Nouvel élément', ligne.origine === undefined);
+      bloc.classList.add('eq-entree');
+      const contenu = modele.bouton ? bloc : section;
+      const champs = {};
+      for (const [nom, libelle] of Object.entries(modele.champs)) {
+        const type = nom === 'membre' ? 'select' : ['description', 'resume', 'presentation', 'texte'].includes(nom) ? 'long' : nom;
+        const {boite, saisie} = champ(libelle, String(ligne[nom] ?? ''), type, valeur => {
+          ligne[nom] = valeur;
+          if (nom === 'membre' && original.membres[valeur]) {
+            const personne = original.membres[valeur];
+            champs.nom.value = ligne.nom = personne.nom;
+            champs.qualification.value = ligne.qualification = personne.grade;
+          }
+          if (modele.bouton) bloc.firstChild.textContent = ligne.nom || ligne.titre || 'Nouvel élément';
+          apercuRubrique(cle);
+          actualiser();
+          montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
+        }, choix);
+        if (cle === 'questions') {
+          controles.set(nom, saisie);
+          saisie.onfocus = () => montrer(cadre.contentDocument.querySelector('[data-champ="' + nom + '"]'));
+        }
+        champs[nom] = saisie;
+        contenu.append(boite);
+      }
+      controles.set(cle + i, Object.values(champs)[0]);
+      if (!modele.bouton) return;
+      const actions = element('div', 'unite-actions');
+      for (const [sens, texte] of [[-1, 'Monter'], [1, 'Descendre']]) {
+        if (!liste[i + sens]) continue;
+        actions.append(bouton(texte, () => {
+          [liste[i], liste[i + sens]] = [liste[i + sens], liste[i]];
+          redessiner(i + sens);
+        }));
+      }
+      actions.append(bouton('Retirer', () => {
+        liste.splice(i, 1);
+        redessiner(-1);
+      }, 'eq-bouton eq-bouton--danger eq-bouton--petit'));
+      bloc.append(actions);
+      section.append(bloc);
+    });
+    return section;
+  }
+
+  function ajout(positions, type, titre) {
+    const boutonAjout = bouton('+ ' + titre, () => {
+      const index = brouillon.ajouts.length;
+      const position = positions.find(([, p]) => p.titre === 'Fin de page') || positions[0];
+      brouillon.ajouts.push({position: position[0], titre: ''});
+      dessiner();
+      apercuAjouts();
+      actualiser();
+      ouvrir(controles.get('ajout' + index));
+    }, 'eq-bouton eq-bouton--ajout');
+    edition.append(boutonAjout);
+    brouillon.ajouts.forEach((entree, index) => {
+      if (original.ajouts[entree.position].type !== type) return;
+      const bloc = element('fieldset', 'eq-carte eq-entree');
+      bloc.append(element('legend', '', titre));
+      const champs = {titre: 'Titre'};
+      if (type !== 'section') champs.url = 'Lien';
+      if (type === 'section') Object.assign(champs, {texte: 'Texte', url: 'Lien facultatif', libelle: 'Libellé du lien', image: 'Image facultative', alt: 'Description de l’image'});
+      if (type === 'ecole') Object.assign(champs, {numero: 'Numéro (ex. ED 123)', texte: 'Description'});
+      if (type === 'logo') Object.assign(champs, {titre: 'Nom de l’établissement', image: 'Logo'});
+      if (positions.length > 1) champs.position = 'Emplacement';
+      const choix = Object.fromEntries(positions.map(([id, p]) => [id, p.titre]));
+      for (const [nom, label] of Object.entries(champs)) {
+        const typeChamp = nom === 'position' ? 'select' : nom === 'texte' ? 'long' : nom;
+        const {boite, saisie} = champ(label, entree[nom] || '', typeChamp, valeur => {
+          entree[nom] = valeur;
+          apercuAjouts();
+          actualiser();
+          montrer(temporaire[index]);
+        }, choix);
+        if (nom === 'titre') controles.set('ajout' + index, saisie);
+        bloc.append(boite);
+      }
+      bloc.append(bouton('Retirer cet ajout', () => {
+        brouillon.ajouts.splice(index, 1);
+        dessiner();
+        apercuAjouts();
+        actualiser();
+      }, 'eq-lien'));
+      edition.append(bloc);
+    });
+  }
+
+  function ajouterRaccourcis() {
+    const numero = page.value.match(/^equipe-([1-5])\.html$/)?.[1];
+    if (!numero && !['participer-a-une-etude.html', 'membres.html', 'equipes.html', 'actualites.html', 'seminaires.html', 'rejoindre.html'].includes(page.value)) return;
+    const liens = element('div', 'unite-actions');
+    const lien = (titre, url) => {
+      const a = element('a', '', titre);
+      a.href = url;
+      liens.append(a);
+    };
+    if (numero) lien('Présentation, axes, membres et actualités', config.equipes + '/' + numero);
+    else if (page.value === 'participer-a-une-etude.html') {
+      for (let n = 1; n <= 5; n++) lien('Études · Équipe ' + n, config.equipes + '/' + n + '/etudes');
+    }
+    else if (['membres.html', 'equipes.html'].includes(page.value)) {
+      lien('Membres des équipes', config.equipes);
+      lien('Membres hors équipe', config.actualites + '#hors-equipe');
+    }
+    else lien('Rédiger une actualité ou un événement', config.actualites);
+    edition.append(liens);
+  }
+
+  function dessiner() {
+    controles = new Map();
+    edition.replaceChildren();
+    ajouterRaccourcis();
+    for (const [cle, modele] of Object.entries(original.rubriques || {})) edition.append(rubrique(cle, modele));
+    const types = {ecole: 'Ajouter une école doctorale', logo: 'Ajouter une tutelle ou un partenaire', section: 'Ajouter une section', lien: 'Ajouter un lien à une liste'};
+    for (const [type, titre] of Object.entries(types)) {
+      const positions = Object.entries(original.ajouts).filter(([, p]) => p.type === type);
+      if (positions.length) ajout(positions, type, titre);
+    }
+    const recherche = element('input', 'eq-recherche');
+    recherche.type = 'search';
+    recherche.placeholder = 'Rechercher dans les textes et les liens';
+    recherche.setAttribute('aria-label', recherche.placeholder);
+    edition.append(recherche);
+    let groupe, section;
+    const groupes = [];
+    const elements = new Map();
+    for (const [id, cible] of reperes) {
+      if (id.startsWith('retrait')) elements.set(cible, id);
+    }
+    for (const [id, fiche] of Object.entries(original.champs)) {
+      if (groupe !== fiche.groupe || section.champs.length >= 32) {
+        groupe = fiche.groupe;
+        section = {bloc: carte(groupe), champs: []};
+        groupes.push(section);
+        edition.append(section.bloc);
+      }
+      section.champs.push([id, fiche]);
+    }
+
+    // Charger les champs à l'ouverture, y compris dans les longues archives.
+    function remplir(g) {
+      if (g.rempli) return;
+      g.rempli = true;
+      const retraits = new Set();
+      for (const [id, fiche] of g.champs) {
+        const cible = reperes.get(id);
+        const {boite, saisie} = champ(fiche.libelle, brouillon.champs[id] ?? fiche.valeur, fiche.type, valeur => {
+          if (valeur === fiche.valeur) delete brouillon.champs[id];
+          else brouillon.champs[id] = valeur;
+          boite.classList.toggle('modifie', id in brouillon.champs);
+          modifierApercu(id, valeur);
+          actualiser();
+        });
+        boite.classList.toggle('modifie', id in brouillon.champs);
+        saisie.addEventListener('focus', () => montrer(cible));
+        controles.set(id, saisie);
+        g.bloc.append(boite);
+        const parent = cible?.nodeType === Node.TEXT_NODE ? cible.parentElement : cible;
+        for (let noeud = parent; noeud; noeud = noeud.parentElement) {
+          const retrait = elements.get(noeud);
+          if (!retrait || retraits.has(retrait)) continue;
+          retraits.add(retrait);
+          const actif = brouillon.retraits.includes(retrait);
+          const libelle = {SECTION: 'la section', ARTICLE: 'l’article', LI: 'cet élément', P: 'le paragraphe', A: 'ce logo'}[noeud.tagName];
+          const enlever = bouton(actif ? 'Annuler le retrait' : 'Retirer ' + libelle, () => {
+            if (actif) brouillon.retraits = brouillon.retraits.filter(cle => cle !== retrait);
+            else brouillon.retraits.push(retrait);
+            masquer(retrait, !actif);
+            const ouverts = groupes.map(g => g.bloc.open);
+            dessiner();
+            trouverTous('.unite-groupe').forEach((details, i) => { details.open = ouverts[i]; });
+            actualiser();
+          }, 'eq-lien');
+          enlever.addEventListener('mouseenter', () => montrer(noeud));
+          boite.append(enlever);
+        }
+      }
+    }
+    for (const g of groupes) {
+      g.bloc.classList.add('unite-groupe');
+      g.bloc.ontoggle = () => { if (g.bloc.open) remplir(g); };
+      for (const [id] of g.champs) {
+        const cible = reperes.get(id);
+        const parent = cible?.nodeType === Node.TEXT_NODE ? cible.parentElement : cible;
+        if (parent?.dataset && (!parent.dataset.champ || id.startsWith('texte'))) parent.dataset.champ = id;
+        controles.set(id, {ouvrir: () => { remplir(g); ouvrir(controles.get(id)); }});
+      }
+    }
+    recherche.oninput = () => {
+      const terme = recherche.value.toLocaleLowerCase().trim();
+      for (const g of groupes) {
+        const correspond = g.champs.filter(([id, f]) => (brouillon.champs[id] ?? f.valeur).toLocaleLowerCase().includes(terme));
+        g.bloc.hidden = !correspond.length && !g.bloc.firstChild.textContent.toLocaleLowerCase().includes(terme);
+        if (terme && !g.bloc.hidden) {
+          remplir(g);
+          g.bloc.open = true;
+        }
+        if (g.rempli) {
+          const visibles = new Set(correspond.map(([id]) => id));
+          for (const [id] of g.champs) controles.get(id).closest('.eq-champ').hidden = !!(terme && visibles.size && !visibles.has(id));
+        }
+      }
+    };
+  }
+
+  const trouverTous = selecteur => racine.querySelectorAll(selecteur);
+  async function requete(url, options = {}) {
+    const reponse = await fetch(url, {cache: 'no-store', ...options});
+    const resultat = await reponse.json().catch(() => ({}));
+    if (!reponse.ok || !Object.keys(resultat).length) {
+      if (reponse.status === 409) conflit = true;
+      throw new Error(resultat.erreur || (reponse.status === 403 ? 'Session expirée ou accès retiré. Reconnectez-vous.' : 'Le site est indisponible. Réessayez.'));
+    }
+    return resultat;
+  }
+
+  async function charger() {
+    erreur('');
+    vue(false);
+    page.disabled = true;
+    publier.disabled = true;
+    annuler.hidden = true;
+    conflit = false;
+    etat.textContent = 'Chargement…';
+    edition.inert = false;
+    edition.replaceChildren();
+    cadre.onload = null;
+    cadre.removeAttribute('srcdoc');
+    reperes = new Map();
+    temporaire = [];
+    dernier = null;
+    zone.scrollTop = 0;
+    try {
+      original = await requete(config.donnees + '?page=' + encodeURIComponent(page.value));
+      trouver('[data-site]').href = config.site + original.page;
+      const rubriques = {};
+      for (const [cle, r] of Object.entries(original.rubriques || {})) rubriques[cle] = structuredClone(r.lignes);
+      brouillon = {page: page.value, version: original.version, revision: original.revision, champs: {}, ajouts: [], retraits: [], rubriques};
+      let sauvegarde;
+      try { sauvegarde = JSON.parse(sessionStorage.getItem(cle())); } catch { /* Stockage désactivé. */ }
+      if (sauvegarde) {
+        if (original.version === sauvegarde.version && original.revision === sauvegarde.revision) {
+          Object.assign(brouillon, sauvegarde, {rubriques: {...rubriques, ...sauvegarde.rubriques}});
+        }
+        else {
+          conflit = true;
+          erreur('Cette page a changé. Copiez le contenu à conserver avant de choisir « Tout annuler » pour repartir de la version actuelle.');
+          const textes = element('textarea', 'eq-recherche');
+          textes.readOnly = true;
+          textes.rows = 7;
+          textes.setAttribute('aria-label', 'Textes du brouillon précédent');
+          const ligne = champs => Object.entries(champs)
+            .filter(([nom, v]) => !['origine', 'position'].includes(nom) && v !== '')
+            .map(([, v]) => String(v).startsWith('data:image') ? '[Image à sélectionner de nouveau]' : v).join('\n');
+          textes.value = [ligne(sauvegarde.champs), ...sauvegarde.ajouts.map(ligne),
+            ...Object.values(sauvegarde.rubriques).flat().map(ligne)].filter(Boolean).join('\n\n');
+          avis.append(textes);
+        }
+      }
+      const entete = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https://umrs1144.fr; style-src \'unsafe-inline\' https://umrs1144.fr; font-src https://umrs1144.fr; form-action \'none\'"><base href="' + config.site + '">' +
+        '<style>[data-champ]{cursor:pointer}[data-champ]:hover,[data-selection]{outline:2px solid #b33759;outline-offset:3px}[data-retire]{display:none!important}.actu-unite[hidden],.defense-agenda[hidden]{display:block}</style>';
+      cadre.onload = preparerApercu;
+      cadre.srcdoc = original.html.replace(/<head\b[^>]*>/i, ouverture => ouverture + entete).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    }
+    catch (e) {
+      erreur(e.message);
+      etat.textContent = 'Lecture impossible';
+      edition.append(bouton('Réessayer', charger));
+    }
+    finally { page.disabled = false; }
+  }
+
+  async function suivre(commit) {
+    dernierCommit = commit;
+    suivi.hidden = false;
+    suivi.textContent = 'Modifications enregistrées. Construction du site en cours…';
+    try {
+      const resultat = await requete(config.etat + '?commit=' + commit);
+      if (dernierCommit !== commit) return;
+      if (resultat.etat === 'en-ligne' || resultat.etat === 'echec') {
+        suivi.textContent = resultat.etat === 'en-ligne' ? 'Publication confirmée sur umrs1144.fr.' : 'La construction a échoué. Contactez l’administration du site.';
+        try { sessionStorage.removeItem(cleSuivi); } catch { /* Stockage désactivé. */ }
+        return;
+      }
+      if (resultat.etat === 'transfert') suivi.textContent = 'Transfert en cours vers umrs1144.fr…';
+    }
+    catch { suivi.textContent = 'Suivi interrompu. Nouvelle tentative automatique.'; }
+    window.setTimeout(() => { if (dernierCommit === commit) suivre(commit); }, 12000);
+  }
+
+  async function enregistrer() {
+    if (envoi || publier.disabled) return;
+    envoi = true;
+    erreur('');
+    zone.inert = true;
+    trouver('.eq-actions').inert = true;
+    etat.textContent = 'Enregistrement…';
+    try {
+      const resultat = await requete(config.publier, {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': config.jeton},
+        body: JSON.stringify(message()),
+      });
+      try {
+        sessionStorage.removeItem(cle());
+        sessionStorage.setItem(cleSuivi, resultat.commit);
+      } catch { /* Le suivi reste ouvert sur cette page. */ }
+      suivre(resultat.commit);
+      await charger();
+    }
+    catch (e) {
+      erreur(e.message);
+      actualiser();
+    }
+    finally {
+      envoi = false;
+      zone.inert = false;
+      trouver('.eq-actions').inert = false;
+    }
+  }
+
+  publier.onclick = () => {
+    const liste = element('ul', 'eq-resume');
+    for (const texte of decrire(message())) liste.append(element('li', '', texte));
+    confirmer('Publier sur umrs1144.fr ?', [element('p', '', page.selectedOptions[0].textContent), liste,
+      element('p', 'eq-aide', 'Les textes et images sélectionnés seront publics. Vérifiez le contenu avant de confirmer.')], 'Publier', enregistrer);
+  };
+  annuler.onclick = () => confirmer('Effacer ce brouillon ?', [element('p', '', page.selectedOptions[0].textContent)], 'Tout annuler', () => {
+    try { sessionStorage.removeItem(cle()); } catch { /* Aucune sauvegarde disponible. */ }
+    charger();
+  });
+  page.onchange = charger;
+  trouver('[data-vue]').onclick = () => vue(!racine.classList.contains('eq--lecture'));
+  trouverTous('[data-largeur]').forEach(b => {
+    b.onclick = () => {
+      trouverTous('[data-largeur]').forEach(autre => {
+        autre.classList.toggle('actif', b === autre);
+        autre.setAttribute('aria-pressed', String(b === autre));
+      });
+      trouver('.eq-cadre-zone').classList.toggle('eq-mobile', b.dataset.largeur === 'mobile');
+    };
+  });
+  const espace = racine.closest('.espace');
+  const rail = espace.querySelector('.rail');
+  espace.classList.add('espace--editeur');
+  if (rail) {
+    const menu = bouton('Menu intranet', () => menu.setAttribute('aria-expanded', String(rail.classList.toggle('rail--ouvert'))), 'eq-menu');
+    menu.setAttribute('aria-expanded', 'false');
+    rail.before(menu);
+  }
+  try {
+    const commit = sessionStorage.getItem(cleSuivi);
+    if (commit) suivre(commit);
+  } catch { /* Stockage désactivé. */ }
+  charger();
+})();

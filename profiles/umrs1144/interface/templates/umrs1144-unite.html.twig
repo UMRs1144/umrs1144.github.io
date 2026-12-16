@@ -1,0 +1,55 @@
+<div class="eq unite" data-unite>
+  <header class="eq-barre">
+    <div class="eq-titre">
+      <div><p class="eq-surtitre">Unité · site public</p><h1>Modifier le site</h1></div>
+    </div>
+    <nav class="unite-liens" aria-label="Autres éditeurs">
+      <a href="{{ path('umrs1144.unite_actualites') }}">Actualités</a>
+      <a href="{{ path('umrs1144.equipes') }}">Équipes et membres</a>
+      {% if droits %}<a href="{{ path('umrs1144.unite_droits') }}">Gérer les droits</a>{% endif %}
+    </nav>
+    <div class="eq-actions">
+      <button class="eq-bouton eq-vue" type="button" aria-controls="unite-apercu" aria-expanded="false" data-vue>Aperçu</button>
+      <span class="eq-etat" role="status" data-etat>Chargement…</span>
+      <button class="eq-bouton eq-bouton--discret" type="button" data-annuler hidden>Tout annuler</button>
+      <button class="eq-bouton eq-bouton--plein" type="button" data-publier disabled>Publier</button>
+    </div>
+  </header>
+  <div class="eq-corps">
+    <section class="eq-panneau" aria-label="Édition">
+      <div class="eq-champ">
+        <label for="unite-page">Page ou élément commun</label>
+        <select id="unite-page" data-page>
+          {% for chemin, titre in pages %}<option value="{{ chemin }}">{{ titre }}</option>{% endfor %}
+        </select>
+      </div>
+      <div data-avis role="alert" hidden class="eq-erreur"></div>
+      <div data-suivi role="status" hidden class="eq-carte"></div>
+      <div data-edition class="eq-pile"></div>
+    </section>
+    <section id="unite-apercu" class="eq-apercu" aria-label="Aperçu de la page publique">
+      <div class="eq-apercu-barre">
+        <span class="eq-apercu-page">Cliquez sur un texte pour le modifier</span>
+        <div class="eq-segment" role="group" aria-label="Largeur de l’aperçu">
+          <button type="button" aria-pressed="true" class="actif" data-largeur="ordinateur">Ordinateur</button>
+          <button type="button" aria-pressed="false" data-largeur="mobile">Téléphone</button>
+        </div>
+        <a class="eq-lien-externe" target="_blank" rel="noopener" data-site>Page en ligne ↗</a>
+      </div>
+      <div class="eq-cadre-zone">
+        <iframe class="eq-cadre" title="Aperçu du site public" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </section>
+  </div>
+  {% if not publication %}<p class="eq-bandeau">Vous pouvez préparer un brouillon. L’administration doit activer la publication du site.</p>{% endif %}
+  <dialog class="eq-dialogue" aria-labelledby="unite-confirmation">
+    <form method="dialog" class="eq-dialogue-corps">
+      <h2 id="unite-confirmation"></h2>
+      <div data-resume></div>
+      <div class="unite-actions">
+        <button class="eq-bouton" value="annuler">Revenir à l’édition</button>
+        <button class="eq-bouton eq-bouton--plein" value="confirmer" data-confirmer></button>
+      </div>
+    </form>
+  </dialog>
+</div>

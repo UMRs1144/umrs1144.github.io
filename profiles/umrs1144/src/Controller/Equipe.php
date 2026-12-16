@@ -71,9 +71,17 @@ final class Equipe extends ControllerBase {
 
   // ------------------------------------------------------------------------------------------------ Droits
 
+  private static function toutes(AccountInterface $compte): bool {
+    return $compte->hasPermission('modifier toutes les equipes') || Unite::peutModifier($compte);
+  }
+
+  public static function accesEtudes(AccountInterface $account, $num): AccessResult {
+    return self::accesDelegation($account, $num)->orIf(Unite::acces($account));
+  }
+
   /** Équipes que la personne peut modifier (toutes pour un administrateur). */
   public static function equipesDe(AccountInterface $compte): array {
-    if ($compte->hasPermission('modifier toutes les equipes')) {
+    if (self::toutes($compte)) {
       return range(1, self::NB_EQUIPES);
     }
     $base = \Drupal::database();
@@ -142,17 +150,18 @@ final class Equipe extends ControllerBase {
       '#theme' => 'umrs1144_equipe',
       '#num' => $num,
       '#publication' => Depot::configure(),
-      '#fiches' => $compte->hasPermission('modifier toutes les equipes') || self::estChef($compte, $num),
+      '#fiches' => $num && (self::toutes($compte) || self::estChef($compte, $num)),
       '#delegation' => self::accesDelegation($compte, $num)->isAllowed() ? Url::fromRoute('umrs1144.equipe_delegation', ['num' => $num])->toString() : NULL,
       '#cache' => ['max-age' => 0],
       '#attached' => [
         'library' => ['umrs1144/equipe'],
         'drupalSettings' => ['umrsEquipe' => [
           'num' => $num,
+          'uid' => $compte->id(),
           'jeton' => \Drupal::csrfToken()->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY),
-          'donnees' => Url::fromRoute('umrs1144.equipe_donnees', ['num' => $num])->toString(),
+          'donnees' => ($num ? Url::fromRoute('umrs1144.equipe_donnees', ['num' => $num]) : Url::fromRoute('umrs1144.unite_actualites_donnees'))->toString(),
           'page' => Url::fromRoute('umrs1144.equipe_page')->toString(),
-          'publier' => Url::fromRoute('umrs1144.equipe_publier', ['num' => $num])->toString(),
+          'publier' => ($num ? Url::fromRoute('umrs1144.equipe_publier', ['num' => $num]) : Url::fromRoute('umrs1144.unite_actualites_publier'))->toString(),
           'etat' => Url::fromRoute('umrs1144.equipe_etat')->toString(),
           'publication' => Depot::configure(),
           'site' => Depot::SITE,
@@ -176,7 +185,7 @@ final class Equipe extends ControllerBase {
     $num = (int) $num;
     try {
       $commit = Depot::tete();
-      $equipes = Depot::dossier($commit, 'content/equipes');
+      $equipes = $num ? Depot::dossier($commit, 'content/equipes') : [];
       $membres = Depot::dossier($commit, 'content/membres');
       $actualites = Depot::dossier($commit, 'content/actualites');
       $chemins = ["content/equipes/equipe-$num.json" => $equipes["equipe-$num.json"] ?? ''];
@@ -192,14 +201,15 @@ final class Equipe extends ControllerBase {
         }
       }
       $fiches = Depot::lireJson($commit, array_filter($chemins));
-      $portraits = array_values(array_filter(array_keys(Depot::dossier($commit, 'assets/img/portraits')),
-        fn($n) => preg_match('/^equipe-' . $num . '-[^.]+\.jpg$/', $n)));
+      $portraits = $num ? array_values(array_filter(array_keys(Depot::dossier($commit, 'assets/img/portraits')),
+        fn($n) => preg_match('/^equipe-' . $num . '-[^.]+\.jpg$/', $n))) : [];
       sort($portraits, SORT_STRING);
     }
     catch (\RuntimeException $e) {
       return new JsonResponse(['erreur' => $e->getMessage()], 502, ['Cache-Control' => 'no-store']);
     }
-    $equipe = $fiches["content/equipes/equipe-$num.json"] ?? NULL;
+    // Les routes Unité utilisent zéro pour les fiches et actualités sans équipe.
+    $equipe = $num ? ($fiches["content/equipes/equipe-$num.json"] ?? NULL) : ['titre' => 'Actualités et fiches hors équipe'];
     if (!$equipe) {
       return new JsonResponse(['erreur' => "Fiche de l'équipe $num introuvable."], 404);
     }
@@ -209,7 +219,7 @@ final class Equipe extends ControllerBase {
     foreach ($fiches as $chemin => $fiche) {
       if (str_starts_with($chemin, 'content/actualites/')) {
         $actus[] = ['id' => basename($chemin, '.json'), 'sha' => $chemins[$chemin], 'fiche' => $fiche,
-          'modifiable' => (string) ($fiche['equipe'] ?? '') === (string) $num];
+          'modifiable' => (string) ($fiche['equipe'] ?? '') === ($num ? (string) $num : '')];
         continue;
       }
       if (!str_starts_with($chemin, 'content/membres/')) {
@@ -217,7 +227,7 @@ final class Equipe extends ControllerBase {
       }
       $id = basename($chemin, '.json');
       $annuaire[] = ['id' => $id, 'prenom' => (string) ($fiche['prenom'] ?? ''), 'nom' => (string) ($fiche['nom'] ?? ''), 'equipe' => (string) ($fiche['equipe'] ?? '')];
-      if ((string) ($fiche['equipe'] ?? '') === (string) $num) {
+      if ((string) ($fiche['equipe'] ?? '') === ($num ? (string) $num : '')) {
         $equipeMembres[] = ['id' => $id, 'sha' => $chemins[$chemin], 'fiche' => $fiche];
       }
     }
@@ -234,7 +244,7 @@ final class Equipe extends ControllerBase {
   /** Page publique servie à l'aperçu : pages d'équipe et de membre, et le jeu d'icônes du site (intégré à l'aperçu). */
   public function page(Request $requete): Response {
     $chemin = (string) $requete->query->get('chemin', '');
-    if (!preg_match('#^((equipe-[1-9]|actualites|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
+    if (!preg_match('#^((equipe-[1-9]|actualites|membres|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
       return new Response('', 404);
     }
     $html = Depot::pagePublique($chemin);
@@ -273,7 +283,10 @@ final class Equipe extends ControllerBase {
       return new JsonResponse(['erreur' => 'Requête illisible.'], 400);
     }
     try {
-      if ((!empty($corps['membres']) || !empty($corps['retirer'])) && !$this->currentUser()->hasPermission('modifier toutes les equipes')
+      if (!$num && !empty($corps['equipe'])) {
+        throw new \InvalidArgumentException('Ouvrez « Mon équipe » pour modifier une équipe.');
+      }
+      if ((!empty($corps['membres']) || !empty($corps['retirer'])) && !self::toutes($this->currentUser())
           && !self::estChef($this->currentUser(), $num)) {
         return new JsonResponse(['erreur' => 'La délégation concerne uniquement la page d’équipe.'], 403);
       }
@@ -282,7 +295,7 @@ final class Equipe extends ControllerBase {
         return new JsonResponse(['erreur' => 'Aucune modification à publier.'], 400);
       }
       $auteur = (string) $this->currentUser()->getDisplayName();
-      $message = "Intranet : équipe $num mise à jour par $auteur\n\n" . implode("\n", array_map(fn($l) => '- ' . $l, $resume));
+      $message = $num ? "Intranet : équipe $num mise à jour" : 'Intranet : fiches et actualités de l’unité';
       $commit = Depot::enregistrer($ecrire, $images, $supprimer, $attendus, $message);
       \Drupal::logger('umrs1144')->notice('Équipe @n publiée par @a (@c) : @r', ['@n' => $num, '@a' => $auteur, '@c' => substr($commit, 0, 7), '@r' => implode(' ; ', $resume)]);
       return new JsonResponse(['ok' => TRUE, 'commit' => $commit, 'resume' => $resume], 200, ['Cache-Control' => 'no-store']);
@@ -307,8 +320,8 @@ final class Equipe extends ControllerBase {
       throw new \InvalidArgumentException('Version de référence manquante : rechargez la page.');
     }
     // État de référence : celui que l'éditeur a lu (Depot::enregistrer vérifie ensuite qu'il est toujours à jour).
-    $listeMembres = Depot::dossier($commit, 'content/membres');
-    $listeEquipes = Depot::dossier($commit, 'content/equipes');
+    $listeMembres = $num || !empty($corps['membres']) || !empty($corps['retirer']) ? Depot::dossier($commit, 'content/membres') : [];
+    $listeEquipes = $num ? Depot::dossier($commit, 'content/equipes') : [];
     $cheminEquipe = "content/equipes/equipe-$num.json";
     $ecrire = $supprimer = $attendus = $resume = [];
 
@@ -447,8 +460,8 @@ final class Equipe extends ControllerBase {
     $actuels = $lire ? Depot::lireJson($commit, $lire) : [];
     $verifier = function (string $id, $sha) use ($actuels, $listeMembres, $num) {
       $fiche = $actuels["content/membres/$id.json"] ?? NULL;
-      if (!$fiche || (string) ($fiche['equipe'] ?? '') !== (string) $num) {
-        throw new \InvalidArgumentException("« $id » ne fait pas partie de l’équipe $num.");
+      if (!$fiche || (string) ($fiche['equipe'] ?? '') !== ($num ? (string) $num : '')) {
+        throw new \InvalidArgumentException('Cette fiche est rattachée à une autre équipe.');
       }
       if ((string) $sha !== $listeMembres["$id.json"]) {
         throw new ConflitException("content/membres/$id.json");
@@ -466,7 +479,7 @@ final class Equipe extends ControllerBase {
           $nouvelle[$champ] = self::texte($f[$champ], $max, "Fiche : $champ", $champ !== 'presentation');
         }
       }
-      $nouvelle['equipe'] = (string) $num;
+      $nouvelle['equipe'] = $num ? (string) $num : '';
       $qui = trim(($nouvelle['prenom'] ?? '') . ' ' . ($nouvelle['nom'] ?? ''));
       if (trim($nouvelle['nom'] ?? '') === '') {
         throw new \InvalidArgumentException('Le nom est obligatoire pour chaque membre.');
@@ -515,7 +528,8 @@ final class Equipe extends ControllerBase {
 
     // Départs : une fiche citée ailleurs (direction de l'unité, doctorat annoncé) ne peut pas disparaître d'ici.
     if ($retires) {
-      $organisation = Depot::lireJson($commit, ['content/organisation.json' => Depot::dossier($commit, 'content')['organisation.json'] ?? ''])['content/organisation.json'] ?? [];
+      $attendus['content/organisation.json'] = Depot::dossier($commit, 'content')['organisation.json'];
+      $organisation = Depot::lireJson($commit, ['content/organisation.json' => $attendus['content/organisation.json']])['content/organisation.json'] ?? [];
       $cites = [];
       array_walk_recursive($organisation, function ($v, $k) use (&$cites) {
         if ($k === 'membre') {
@@ -574,8 +588,8 @@ final class Equipe extends ControllerBase {
     $actuelles = $lire ? Depot::lireJson($commit, $lire) : [];
     $verifier = function (string $id, $sha) use ($actuelles, $liste, $num): array {
       $fiche = $actuelles["content/actualites/$id.json"] ?? NULL;
-      if (!$fiche || (string) ($fiche['equipe'] ?? '') !== (string) $num) {
-        throw new \InvalidArgumentException("L’actualité « $id » n’est pas celle de l’équipe $num : elle se modifie avec l’administrateur du site.");
+      if (!$fiche || (string) ($fiche['equipe'] ?? '') !== ($num ? (string) $num : '')) {
+        throw new \InvalidArgumentException('Cette actualité relève d’une autre rubrique.');
       }
       if ((string) $sha !== $liste["$id.json"]) {
         throw new ConflitException("content/actualites/$id.json");
@@ -615,7 +629,7 @@ final class Equipe extends ControllerBase {
         $nouvelle['evenement'] = !empty($f['evenement']);
       }
       self::reglerEvenement($nouvelle, $f, $nom);
-      $nouvelle['equipe'] = (string) $num;
+      $nouvelle['equipe'] = $num ? (string) $num : '';
       if (trim((string) ($nouvelle['titre'] ?? '')) === '' || trim((string) ($nouvelle['categorie'] ?? '')) === '') {
         throw new \InvalidArgumentException("$nom : le titre et la rubrique sont obligatoires.");
       }

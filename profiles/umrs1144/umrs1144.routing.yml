@@ -214,6 +214,81 @@ umrs1144.etudes:
   requirements:
     num: '[1-5]'
     id: 'nouvelle|e[1-5]-[a-f0-9]{16}'
-    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesDelegation'
+    _custom_access: '\Drupal\umrs1144\Controller\Equipe::accesEtudes'
+  options:
+    no_cache: TRUE
+
+umrs1144.unite:
+  path: '/unite'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Unite::editeur'
+    _title: 'Unité'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Unite::acces'
+  options:
+    no_cache: TRUE
+
+umrs1144.unite_droits:
+  path: '/unite/droits'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\DroitsUnite'
+    _title: 'Droits de l’unité'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Unite::accesDroits'
+  options:
+    no_cache: TRUE
+
+umrs1144.unite_donnees:
+  path: '/unite/donnees'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Unite::donnees'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Unite::acces'
+  methods: [GET]
+  options:
+    no_cache: TRUE
+
+umrs1144.unite_publier:
+  path: '/unite/publier'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Unite::publier'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Unite::acces'
+    _csrf_request_header_token: 'TRUE'
+  methods: [POST]
+  options:
+    no_cache: TRUE
+
+umrs1144.unite_actualites:
+  path: '/unite/actualites'
+  defaults:
+    num: 0
+    _controller: '\Drupal\umrs1144\Controller\Equipe::editeur'
+    _title: 'Actualités de l’unité'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Unite::acces'
+  options:
+    no_cache: TRUE
+
+umrs1144.unite_actualites_donnees:
+  path: '/unite/actualites/donnees'
+  defaults:
+    num: 0
+    _controller: '\Drupal\umrs1144\Controller\Equipe::donnees'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Unite::acces'
+  methods: [GET]
+  options:
+    no_cache: TRUE
+
+umrs1144.unite_actualites_publier:
+  path: '/unite/actualites/publier'
+  defaults:
+    num: 0
+    _controller: '\Drupal\umrs1144\Controller\Equipe::publier'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Controller\Unite::acces'
+    _csrf_request_header_token: 'TRUE'
+  methods: [POST]
   options:
     no_cache: TRUE

@@ -514,8 +514,8 @@ if (typeof module !== 'undefined') {
       S.actusRetirees = new Set();
       if (S.actuOuverte && !actuDe(S.actuOuverte)) S.actuOuverte = null;
       reprendreBrouillon();
-      $('[data-eq-titre]').textContent = 'Équipe ' + R().num + ' · ' + (S.equipe.titre || '').replace(/\s*«.*$/, '');
-      $('[data-eq-en-ligne]').href = R().site + 'equipe-' + R().num + '.html';
+      $('[data-eq-titre]').textContent = !R().num ? 'Actualités et fiches hors équipe' : 'Équipe ' + R().num + ' · ' + (S.equipe.titre || '').replace(/\s*«.*$/, '');
+      $('[data-eq-en-ligne]').href = R().site + (R().num ? 'equipe-' + R().num + '.html' : 'actualites.html');
       dessiner();
       compteur();
       await ouvrirApercu(S.onglet === 'actualites' ? 'actualites' : 'equipe');
@@ -575,7 +575,7 @@ if (typeof module !== 'undefined') {
       + Object.keys(d.actus).length + d.actusNouvelles.length + d.actusRetirees.length;
   }
 
-  const cleBrouillon = () => 'umrs-equipe-' + R().num;
+  const cleBrouillon = () => R().num ? 'umrs-equipe-' + R().num : 'umrs-hors-equipe-' + R().uid;
 
   function sauver() {
     if (S.bloque || !S.origEquipe) return;
@@ -646,8 +646,8 @@ if (typeof module !== 'undefined') {
   /** Membres affichés sur le site après publication, préparés comme le fait le générateur. */
   function membresVisibles() {
     const liste = [];
-    for (const [id, fiche] of S.membres) if (!S.retires.has(id)) liste.push(RenduSite.membre(id, Object.assign({}, fiche, {equipe: String(R().num)})));
-    for (const n of S.nouveaux) liste.push(Object.assign(RenduSite.membre(n.tmp, Object.assign({}, n.fiche, {equipe: String(R().num)})), {nouveau: true}));
+    for (const [id, fiche] of S.membres) if (!S.retires.has(id)) liste.push(RenduSite.membre(id, Object.assign({}, fiche, {equipe: String(R().num || '')})));
+    for (const n of S.nouveaux) liste.push(Object.assign(RenduSite.membre(n.tmp, Object.assign({}, n.fiche, {equipe: String(R().num || '')})), {nouveau: true}));
     return RenduSite.trier(liste);
   }
 
@@ -655,7 +655,7 @@ if (typeof module !== 'undefined') {
   function actusVisibles() {
     const liste = [];
     for (const [id, fiche] of S.actus) if (!S.actusRetirees.has(id)) liste.push(RenduSite.actualite(id, fiche));
-    for (const a of S.actusNouvelles) liste.push(RenduSite.actualite(a.tmp, Object.assign({}, a.fiche, {equipe: String(R().num)})));
+    for (const a of S.actusNouvelles) liste.push(RenduSite.actualite(a.tmp, Object.assign({}, a.fiche, {equipe: String(R().num || '')})));
     return RenduSite.trierActus(liste);
   }
 
@@ -672,7 +672,7 @@ if (typeof module !== 'undefined') {
   }
 
   function annuaire() {
-    const autres = S.annuaire.filter((m) => m.equipe !== String(R().num));
+    const autres = S.annuaire.filter((m) => m.equipe !== String(R().num || ''));
     return autres.map((m) => RenduSite.membre(m.id, m)).concat(membresVisibles());
   }
 
@@ -719,19 +719,26 @@ if (typeof module !== 'undefined') {
       $('[data-eq-en-ligne]').href = R().site + 'actualites.html';
     }
     else if (qui === 'equipe') {
-      titre.textContent = 'Aperçu : page de l’équipe';
-      html = await pagePublique('equipe-' + R().num + '.html');
-      S.flous = new Set([...(html || '').matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
-      $('[data-eq-en-ligne]').href = R().site + 'equipe-' + R().num + '.html';
+      if (!R().num) {
+        titre.textContent = 'Aperçu de l’annuaire public';
+        html = await pagePublique('membres.html');
+        $('[data-eq-en-ligne]').href = R().site + 'membres.html';
+      }
+      else {
+        titre.textContent = 'Aperçu : page de l’équipe';
+        html = await pagePublique('equipe-' + R().num + '.html');
+        S.flous = new Set([...(html || '').matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
+        $('[data-eq-en-ligne]').href = R().site + 'equipe-' + R().num + '.html';
+      }
     }
     else {
       const existant = S.membres.has(qui);
       const fiche = ficheDe(qui) || {};
       titre.textContent = 'Aperçu : fiche de ' + ((fiche.prenom || '') + ' ' + (fiche.nom || '')).trim();
       // Un nouveau membre n'a pas encore de page : celle d'un collègue sert de gabarit.
-      const modele = existant ? qui : [...S.membres.keys()][0];
+      const modele = existant ? qui : [...S.membres.keys()][0] || S.annuaire[0]?.id;
       html = await pagePublique('membres/' + modele + '.html');
-      $('[data-eq-en-ligne]').href = existant ? R().site + 'membres/' + qui + '.html' : R().site + 'equipe-' + R().num + '.html';
+      $('[data-eq-en-ligne]').href = existant ? R().site + 'membres/' + qui + '.html' : R().site + (R().num ? 'equipe-' + R().num + '.html' : 'membres.html');
       html = preparerFiche(html, !existant);
     }
     if (!html) {
@@ -783,13 +790,14 @@ if (typeof module !== 'undefined') {
   /** Blocs de la page affichée, rendus à partir du brouillon. */
   function blocs() {
     const ctx = RenduSite.contexte({portraits: S.portraits, source: sourceImage, flous: S.flous});
-    const t = RenduSite.equipe(Object.assign({}, S.equipe));
+    const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
     if (S.apercu === 'actualites') {
       const news = actusVisibles();
       return {'actualites:filtres': ctx.newsFilters(news), 'actualites:liste': ctx.newsList(news)};
     }
     if (S.apercu === 'equipe') {
+      if (!n) return {};
       const rows = membresVisibles();
       const page = S.pages['equipe-' + n + '.html'] || '';
       return {
@@ -804,13 +812,13 @@ if (typeof module !== 'undefined') {
     }
     const fiche = ficheDe(S.apercu);
     if (!fiche) return {};
-    const m = RenduSite.membre(S.membres.has(S.apercu) ? S.apercu : 'nouveau', Object.assign({}, fiche, {equipe: String(n)}));
+    const m = RenduSite.membre(S.membres.has(S.apercu) ? S.apercu : 'nouveau', Object.assign({}, fiche, {equipe: String(n || '')}));
     const collegues = membresVisibles().filter((c) => c.id !== S.apercu);
     const body = (m.presentation ? '<h2 style="margin-top:0">Présentation</h2>\n' + RenduSite.md(m.presentation) + '\n' : '') + S.resteFiche;
     return {
       fiche: ctx.memberHero(m, t) + '\n<section class="block t' + n + '"><div class="container layout-aside"><div class="prose">\n' + body + '\n</div>'
         + '<aside class="aside-card aside-static">\n' + ctx.memberFacts(m, t)
-        + (collegues.length ? '\n  <h3>Équipe ' + n + ' <span class="count">(' + collegues.length + ' autres membres)</span></h3>\n  <ul class="aside-members">'
+        + (n && collegues.length ? '\n  <h3>Équipe ' + n + ' <span class="count">(' + collegues.length + ' autres membres)</span></h3>\n  <ul class="aside-members">'
           + collegues.map((c) => '<li><a href="membres/' + c.id + '.html">' + ctx.avatar(c, 'xs') + RenduSite.esc(c.prenom) + ' <span class="nom">' + RenduSite.esc(c.nom) + '</span></a></li>').join('') + '</ul>' : '')
         + '\n  <h3>Annuaire</h3>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>\n</aside></div></section>',
     };
@@ -1105,7 +1113,7 @@ if (typeof module !== 'undefined') {
       carte('Mots-clés et services', null, '.aside-card',
         pastilles('Mots-clés', e.mots_cles, {cible: '.aside-card'}),
         pastilles('Services associés', e.services, {cible: '.aside-card', placeholder: 'Service hospitalier, plateforme…'})),
-      h('p.eq-note', {}, 'Les publications phares, le flux PubMed et la co-direction se modifient avec l’administrateur du site.'));
+      h('p.eq-note', {}, 'Les publications phares et la codirection se modifient dans « Unité ». Le flux PubMed est automatique.'));
   }
 
   function calendrierEquipe(entrees) {
@@ -1231,8 +1239,8 @@ if (typeof module !== 'undefined') {
           champ('Nom', f, 'nom', {max: 80, cible: '.member-hero', apres: majTitre, aide: 'En majuscules, comme dans l’annuaire (ex. DECLEVES).'}),
           champ('Grade', f, 'grade', {max: 40, liste: 'eq-grades', cible: '.member-hero', placeholder: 'MCF, DR, PU-PH…'}),
           choix('Catégorie', f, 'categorie', [['', 'Non précisée']].concat(Object.entries(R0.categories).filter(([k]) => k !== 'doctorat-annonce' || f.categorie === k)), '.member-hero'),
-          choix('Groupe sur la page de l’équipe', f, 'role_equipe', [['', 'Automatique (catégorie et grade)']].concat(Object.entries(R0.roles).map(([k, v]) => [k, v[0]])), '#membres'),
-          champ('Fonction', f, 'fonction', {max: 200, cible: '.member-hero', facultatif: true, placeholder: 'Co-direction de l’équipe ' + R0.num + ', Thèse : …', aide: 'Pour un doctorant : « Thèse : sujet ».'})),
+          R0.num ? choix('Groupe sur la page de l’équipe', f, 'role_equipe', [['', 'Automatique (catégorie et grade)']].concat(Object.entries(R0.roles).map(([k, v]) => [k, v[0]])), '#membres') : null,
+          champ('Fonction', f, 'fonction', {max: 200, cible: '.member-hero', facultatif: true, placeholder: R0.num ? 'Co-direction de l’équipe ' + R0.num + ', Thèse : …' : 'Fonction dans l’unité', aide: 'Pour un doctorant : « Thèse : sujet ».'})),
         h('datalist', {id: 'eq-grades'}, R0.grades.map((g) => h('option', {value: g}))),
         h('datalist', {id: 'eq-sites'}, sites.map((s) => h('option', {value: s})))),
       carte('Coordonnées', 'L’adresse sert au bouton « Contacter » du site. Elle est masquée aux robots sur les pages, mais enregistrée dans le dépôt public du site : ne saisissez qu’une adresse professionnelle.', '.btn-row',
@@ -1254,7 +1262,7 @@ if (typeof module !== 'undefined') {
 
   function confirmerDepart(id) {
     dialogue('Supprimer la fiche de ' + nomPublie(id) + ' ?',
-      [h('p', {}, 'Lorsque vous publierez, cette personne disparaîtra de la page de l’équipe ' + R().num + ' et de l’annuaire public. Sa page personnelle sera supprimée. Son compte intranet sera conservé.'),
+      [h('p', {}, 'Lorsque vous publierez, cette personne disparaîtra de l’annuaire public. Sa page personnelle sera supprimée. Son compte intranet sera conservé.'),
         h('p.eq-aide', {}, 'Pour un changement d’équipe, annulez et contactez l’administrateur.')],
       [['Annuler', null], ['Retirer à la publication', () => {
         S.retires.add(id);
@@ -1270,7 +1278,7 @@ if (typeof module !== 'undefined') {
 
   function vueActus() {
     const n = R().num;
-    const miennes = actusVisibles().filter((a) => a.equipe === String(n) && (actuModifiable(a.id) || S.actusNouvelles.some((x) => x.tmp === a.id)));
+    const miennes = actusVisibles().filter((a) => a.equipe === String(n || '') && (actuModifiable(a.id) || S.actusNouvelles.some((x) => x.tmp === a.id)));
     const cartes = miennes.map((a) => {
       const nouvelle = !S.actus.has(a.id);
       const modifiee = !nouvelle && CHAMPS_ACTU.some((k) => !pareil(S.actus.get(a.id)[k], S.origActus.get(a.id).fiche[k]));
@@ -1283,17 +1291,17 @@ if (typeof module !== 'undefined') {
     const retirees = [...S.actusRetirees].map((id) => h('li', {}, S.actus.get(id).titre,
       h('button.eq-lien', {type: 'button', onclick: () => { S.actusRetirees.delete(id); dessinerGarde(); change(cibleActu(id)); }}, 'Annuler le retrait')));
     return h('div.eq-pile', {},
-      h('div.eq-membres-haut', {}, h('p.eq-aide', {}, 'Les actualités défilent sur la page de votre équipe et paraissent dans les actualités du site. L’accueil reprend les trois plus récentes de l’unité.'),
+      h('div.eq-membres-haut', {}, h('p.eq-aide', {}, !n ? 'Ces actualités paraissent sur le site public de l’unité.' : 'Les actualités défilent sur la page de votre équipe et paraissent dans les actualités du site. L’accueil reprend les trois plus récentes de l’unité.'),
         h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: ajouterActu}, icone('plus', 16), 'Rédiger une actualité')),
       cartes.length ? h('div.eq-actus', {}, cartes)
-        : h('p.eq-vide', {}, 'Votre équipe n’a pas encore d’actualité sur le site. Séminaire, publication marquante, offre de poste : rédigez la première.'),
+        : h('p.eq-vide', {}, n ? 'Rédigez la première actualité de votre équipe.' : 'Rédigez la première actualité de l’unité.'),
       retirees.length ? carte('Retraits à publier', 'Ces actualités disparaîtront du site.', null, h('ul.eq-partis', {}, retirees)) : null,
-      h('p.eq-note', {}, 'Les actualités de l’unité et celles des autres équipes se modifient avec leurs responsables ou l’administrateur du site.'));
+      n ? h('p.eq-note', {}, 'Les actualités générales se modifient depuis « Unité ».') : null);
   }
 
   function ajouterActu() {
     const tmp = 'nouvelle-actualite-' + Math.random().toString(36).slice(2, 8);
-    S.actusNouvelles.push({tmp, fiche: normaliserActu({date: new Date().toISOString().slice(0, 10), categorie: R().categoriesActu[0], equipe: String(R().num)})});
+    S.actusNouvelles.push({tmp, fiche: normaliserActu({date: new Date().toISOString().slice(0, 10), categorie: R().categoriesActu[0], equipe: String(R().num || '')})});
     ouvrirActu(tmp);
     change(cibleActu(tmp));
   }
@@ -1369,7 +1377,7 @@ if (typeof module !== 'undefined') {
           champ('Date', f, 'date', {type: 'date', cible, aide: 'Pour une série, choisissez la date de la première séance.'}),
           choix('Rubrique', f, 'categorie', rubriques.map((c) => [c, c]), cible)),
         optionsEvenement(f, cible),
-        champ('Auteurs ou contact', f, 'auteurs', {max: 300, cible, facultatif: true, placeholder: 'Équipe ' + R().num + ', Prénom Nom…'})),
+        champ('Auteurs ou contact', f, 'auteurs', {max: 300, cible, facultatif: true, placeholder: R().num ? 'Équipe ' + R().num + ', Prénom Nom…' : 'UMR-S 1144…'})),
       carte('Image', null, cible,
         h('div.eq-ligne.eq-ligne--images', {},
           zoneImage('Image de l’actualité', f, 'image', 'carte', {retirable: true, cible, vide: 'Sans image : bandeau bordeaux avec la rubrique',
@@ -1483,7 +1491,7 @@ if (typeof module !== 'undefined') {
     dialogue('Publier sur umrs1144.fr', [
       h('p', {}, 'Comptez environ une minute pour la mise en ligne. Vérifiez vos modifications avant de publier.'),
       h('ul.eq-resume', {}, resumeModifs().map((l) => h('li', {}, l))),
-      h('p.eq-aide', {}, 'Chaque publication est enregistrée à votre nom et peut être annulée par l’administrateur.')],
+      h('p.eq-aide', {}, 'L’administration peut retrouver cette publication dans l’historique de l’intranet.')],
     [['Continuer à modifier', null], ['Publier', publier, 'plein']]);
   }
 
@@ -1508,7 +1516,7 @@ if (typeof module !== 'undefined') {
       }
       corps.images[cle] = S.images[cle].split(',')[1];
     }
-    const suivi = {etape: 'envoi', debut: Date.now(), page: S.onglet === 'actualites' ? 'actualites.html' : 'equipe-' + R().num + '.html'};
+    const suivi = {etape: 'envoi', debut: Date.now(), page: S.onglet === 'actualites' ? 'actualites.html' : R().num ? 'equipe-' + R().num + '.html' : 'membres.html'};
     S.publication = suivi;
     // Pendant l’envoi, un nouveau brouillon serait écrasé par le rechargement du contenu.
     $('[data-eq-panneau]').inert = true;
@@ -1723,6 +1731,10 @@ if (typeof module !== 'undefined') {
     const racine = $('[data-eq]');
     if (!racine || racine.dataset.pret) return;
     racine.dataset.pret = '1';
+    if (!R().num) {
+      S.onglet = location.hash === '#hors-equipe' ? 'membres' : 'actualites';
+      activerOnglet();
+    }
     navigationMobile(racine);
     const bascule = $('[data-eq-vue]');
     bascule.addEventListener('click', () => vueMobile(bascule.getAttribute('aria-expanded') === 'false'));

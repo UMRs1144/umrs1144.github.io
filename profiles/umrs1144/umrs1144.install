@@ -293,6 +293,13 @@ function umrs1144_schema(): array {
       ],
       'primary key' => ['message', 'uid', 'emoji'],
     ],
+    'umrs1144_unite' => [
+      'fields' => [
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'responsable' => ['type' => 'int', 'size' => 'tiny', 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['uid'],
+    ],
     // « Mon équipe » : personnes autorisées à modifier la page publique d'une équipe (voir Equipe.php).
     'umrs1144_chef' => [
       'fields' => [
@@ -565,4 +572,48 @@ function umrs1144_update_11013() {
       $schema->addField('umrs1144_membre', $champ, umrs1144_schema()['umrs1144_membre']['fields'][$champ]);
     }
   }
+}
+
+/**
+ * Installe les droits de publication de l’unité, sans modifier les droits d’équipe.
+ */
+function umrs1144_update_11014() {
+  $db = \Drupal::database();
+  if ($db->schema()->tableExists('umrs1144_unite')) {
+    return;
+  }
+  $db->schema()->createTable('umrs1144_unite', umrs1144_schema()['umrs1144_unite']);
+
+  // Instantané immuable de la direction à l'ouverture du service. Une modification
+  // ultérieure de l'organigramme ou d'une fiche publique ne confère aucun accès.
+  $base = \Drupal\umrs1144\Depot::BRUT . '/726c4f5243277e9b183d5febe993a426a4490fe8/content/';
+  $lire = static function (string $chemin) use ($base): array {
+    $reponse = \Drupal::httpClient()->get($base . $chemin, ['timeout' => 6, 'allow_redirects' => FALSE]);
+    return json_decode((string) $reponse->getBody(), TRUE, 512, JSON_THROW_ON_ERROR);
+  };
+  $nombre = 0;
+  try {
+    foreach ($lire('organisation.json')['direction'] as $fiche) {
+      if (!in_array($fiche['role'], ['Directeur', 'Directrice adjointe'], TRUE)) {
+        continue;
+      }
+      $mail = strtolower(trim($lire('membres/' . $fiche['membre'] . '.json')['email'] ?? ''));
+      if (!$mail || !\Drupal::service('email.validator')->isValid($mail)) {
+        continue;
+      }
+      $ids = \Drupal::entityQuery('user')->accessCheck(FALSE)->condition('status', 1)
+        ->condition('uid', 0, '>')->condition('mail', $mail)->condition('init', $mail)->execute();
+      if (count($ids) === 1) {
+        $db->insert('umrs1144_unite')->fields(['uid' => reset($ids), 'responsable' => 1])->execute();
+        $nombre++;
+      }
+    }
+  }
+  catch (\GuzzleHttp\Exception\GuzzleException | \JsonException $e) {
+    // Une indisponibilité du dépôt ne doit pas bloquer les autres mises à jour.
+  }
+  if ($nombre !== 2) {
+    \Drupal::logger('umrs1144')->warning('Vérifier les responsables du site public dans Personnes → Droits de l’unité. Attribution automatique incomplète.');
+  }
+  return "$nombre responsable(s) reconnu(s). Vérifiez les accès dans Personnes → Droits de l’unité.";
 }
