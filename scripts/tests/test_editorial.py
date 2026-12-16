@@ -1,6 +1,7 @@
 """Public team introductions must stay in sync with the directory during generation."""
 import json
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -23,6 +24,21 @@ class EditorialTest(unittest.TestCase):
                 self.assertIn(questions[num].replace(" ?", " ?"), page)
                 self.assertIn(f'· {count} membre', page)
             self.assertEqual('class="profile-link"' in page, links)
+
+    def test_unit_features_one_linked_study_per_team(self):
+        page = (ROOT / "unite.html").read_text()
+        story = page.split('<section id="recherches"', 1)[1].split('</section>', 1)[0]
+        anchors = re.findall(r'<a href="#([^"]+)"', story.split('</nav>', 1)[0])
+        studies = re.findall(r'<article id="([^"]+)"(.*?)</article>', story, re.S)
+        teams = load_teams()
+        self.assertEqual(len(studies), len(teams))
+        self.assertEqual(anchors, [anchor for anchor, _ in studies])
+        for team, (_, study) in zip(teams, studies):
+            num = team["num"]
+            with self.subTest(team=num):
+                self.assertIn(f'href="equipe-{num}.html#axes"', study)
+                self.assertIn('<figure>', study)
+                self.assertRegex(study, r'href="https://pubmed\.ncbi\.nlm\.nih\.gov/\d+/"')
 
     def test_missing_portrait_keeps_only_the_name(self):
         person = {"id": "test", "photo": ""}

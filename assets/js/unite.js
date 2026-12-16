@@ -19,14 +19,26 @@
   const sections = links.map(a => document.querySelector(a.hash));
   const story = document.querySelector('.story-steps');
   const steps = Array.from(story.querySelectorAll('article'));
-  const images = story.querySelectorAll('figure');
+  const images = steps.map(article => article.querySelector('figure'));
+  const wide = matchMedia('screen and (min-width: 851px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)');
   let section = -1, step = -1, pending = false;
+
+  // Chaque image reste dans son article en lecture linéaire et à l’impression.
+  function layout() {
+    story.style.setProperty('--studies', steps.length);
+    story.classList.toggle('is-interactive', wide.matches);
+    images.forEach((image, i) => {
+      if (wide.matches) steps[i].before(image);
+      else steps[i].prepend(image);
+    });
+    update();
+  }
   function current(nodes, line) {
     return nodes.reduce((i, node, n) => node.getBoundingClientRect().top <= line ? n : i, 0);
   }
   function update() {
     pending = false;
-    const top = nav.getBoundingClientRect().bottom;
+    const top = Math.max(0, nav.getBoundingClientRect().bottom);
     const height = innerHeight - top;
     const start = sections[0].getBoundingClientRect().top;
     const end = sections.at(-1).getBoundingClientRect().bottom - innerHeight;
@@ -52,8 +64,8 @@
       requestAnimationFrame(update);
     }
   }
-  update();
-  story.classList.add('is-interactive');
+  layout();
+  wide.addEventListener('change', layout);
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   addEventListener('load', schedule);
