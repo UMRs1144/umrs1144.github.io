@@ -4,10 +4,11 @@ from pathlib import Path
 import re
 import sys
 import unittest
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_site import load_teams, load_members, profile_link, team_features
+from build_site import load_teams, load_members, prefix_paths, profile_link, stamp_assets, team_features
 
 
 class EditorialTest(unittest.TestCase):
@@ -42,6 +43,25 @@ class EditorialTest(unittest.TestCase):
                 self.assertTrue(files)
                 for path in set(files):
                     self.assertTrue((ROOT / path).is_file(), path)
+
+    def test_voyage_reaches_both_languages_and_nested_profiles(self):
+        for name in ("footer", "footer-en"):
+            footer = (ROOT / f"partials/{name}.html").read_text()
+            for prefix in ("", "../"):
+                with self.subTest(footer=name, prefix=prefix):
+                    html = stamp_assets(prefix_paths(footer) if prefix else footer)
+                    scripts = re.findall(r'<script defer src="([^"]+voyage\.js)\?v=[0-9a-f]+">', html)
+                    self.assertEqual(scripts, [prefix + "assets/js/voyage.js"])
+
+    def test_voyage_illustrations_have_resolvable_paint_and_shape_references(self):
+        for name in ("herbier", "estampes", "escale", "vedette"):
+            with self.subTest(svg=name):
+                source = (ROOT / f"assets/img/brand/{name}.svg").read_text()
+                tree = ElementTree.fromstring(source)
+                ids = [el.attrib["id"] for el in tree.iter() if "id" in el.attrib]
+                self.assertEqual(len(ids), len(set(ids)))
+                for ref in re.findall(r'(?:url\(#|href="#)([\w-]+)', source):
+                    self.assertIn(ref, ids)
 
     def test_unit_features_one_linked_study_per_team(self):
         page = (ROOT / "unite.html").read_text()
