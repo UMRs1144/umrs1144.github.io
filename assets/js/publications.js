@@ -126,7 +126,8 @@
   /** Precomputed fields used by the filters: folded search text, year. */
   function prepare(d) {
     var seen = {};
-    d.articles.forEach(function (a) {
+    d.articles.forEach(function (a, i) {
+      if (!a.ancre) a.ancre = "pub-" + (a.pmid || i);
       a.annee = (a.date || "").slice(0, 4);
       var names = a.membres.map(function (id) { return memberName(id, d); });
       a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi, a.doi_aliases, a.numero_article, a.pages, a.date].concat(names, a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
@@ -417,6 +418,9 @@
     perPageSel.addEventListener("change", function () { state.n = Number(perPageSel.value); changed(); });
     $(".pubx-reset").addEventListener("click", function () { state = defaults(); changed(); });
     $(".pubx-csv").addEventListener("click", exportCSV);
+    root.querySelectorAll("[data-format]").forEach(function (b) {
+      b.addEventListener("click", function () { bibliographicFile(b.dataset.format); });
+    });
     // narrow screens: the ribbon is folded above the list behind "Filtres" (the CSS opens it on wide screens)
     moreBtn.addEventListener("click", function () {
       var open = moreBtn.getAttribute("aria-expanded") !== "true";
@@ -514,6 +518,7 @@
   /** One paper: a date column (day and month, year in large figures) and the reference. */
   function item(a, words) {
     var li = el("li", "pubx-item" + (a.equipes.length ? " t" + a.equipes[0] : ""));
+    if (a.ancre) li.id = a.ancre;
     var when = el("div", "pubx-when");
     var month = Number((a.date || "").slice(5, 7));
     when.appendChild(el("span", "pubx-when-d", month ? (a.date.length >= 10 ? Number(a.date.slice(8, 10)) + " " : "") + CONFIG.months[month - 1] : ""));
@@ -551,6 +556,11 @@
       doi.href = "https://doi.org/" + encodeURI(a.doi).replace(/#/g, "%23");
       doi.setAttribute("aria-label", "DOI " + a.doi);
       links.appendChild(doi);
+    }
+    if (a.acces_ouvert) {
+      var free = el("a", "", tr("Accès ouvert", "Open access"));
+      free.href = a.acces_ouvert;
+      links.appendChild(free);
     }
     addCopy(links, title);
     meta.appendChild(links);
@@ -743,9 +753,50 @@
                  a.unite === null ? "" : a.unite ? tr("oui", "yes") : tr("non", "no")]);
     });
     var blob = new Blob(["﻿" + rows.map(function (r) { return r.map(cell).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    saveFile(blob, "csv");
+  }
+
+  function bibliographicFile(format) {
+    function bib(value) {
+      return String(value).replace(/[\\{}%&#_$]/g, function (c) {
+        return c === "\\" ? "{\\textbackslash}" : "\\" + c;
+      }).replace(/\s+/g, " ");
+    }
+    function ris(value) { return String(value).replace(/[\r\n]+/g, " "); }
+    var text = current.map(function (a) {
+      var authors = a.auteurs.map(function (row) { return row[0]; });
+      var url = a.doi ? "https://doi.org/" + encodeURI(a.doi).replace(/#/g, "%23") :
+        a.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + a.pmid + "/" : a.url;
+      if (format === "bib") {
+        var fields = { title: a.titre, journal: a.revue || a.revue_abr, year: a.date.slice(0, 4),
+          date: a.date, volume: a.volume, number: a.numero, pages: a.pages || a.numero_article,
+          doi: a.doi, pmid: a.pmid, url: url };
+        var rows = Object.entries(fields).filter(function (pair) { return pair[1]; })
+          .map(function (pair) { return "  " + pair[0] + " = {" + bib(pair[1]) + "}"; });
+        if (authors.length) {
+          var names = authors.map(function (s) { return "{" + bib(s) + "}"; });
+          if (a.n_auteurs > authors.length) names.push("others");
+          rows.push("  author = {" + names.join(" and ") + "}");
+        }
+        return "@article{" + a.ancre + ",\n" + rows.join(",\n") + "\n}\n";
+      }
+      var lines = ["TY  - JOUR"];
+      authors.forEach(function (name) { lines.push("AU  - " + ris(name)); });
+      var pages = (a.pages || "").split(/[-–]/);
+      var tags = { TI: a.titre, JO: a.revue || a.revue_abr, PY: a.date.slice(0, 4), DA: a.date.replace(/-/g, "/"),
+        VL: a.volume, IS: a.numero, SP: pages[0] || a.numero_article, EP: pages[1], DO: a.doi, AN: a.pmid, UR: url };
+      Object.entries(tags).forEach(function (pair) {
+        if (pair[1]) lines.push(pair[0] + "  - " + ris(pair[1]));
+      });
+      return lines.join("\r\n") + "\r\nER  - \r\n";
+    }).join("\r\n");
+    saveFile(new Blob([text], {type: format === "bib" ? "application/x-bibtex" : "application/x-research-info-systems"}), format);
+  }
+
+  function saveFile(blob, extension) {
     var link = el("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "publications-umrs1144-" + new Date().toISOString().slice(0, 10) + ".csv";
+    link.download = "publications-umrs1144-" + new Date().toISOString().slice(0, 10) + "." + extension;
     document.body.appendChild(link);
     link.click();
     setTimeout(function () { URL.revokeObjectURL(link.href); link.remove(); }, 0);

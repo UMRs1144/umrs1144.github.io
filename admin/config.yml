@@ -333,6 +333,24 @@ collections:
   - name: pages
     label: Pages et réseaux
     files:
+      - name: publications-controle
+        label: Publications et homonymes
+        file: content/publications-controle.json
+        fields:
+          - name: exclusions
+            label: Rattachements à exclure
+            widget: list
+            required: false
+            hint: "Un PMID ou DOI par ligne, sans URL. La notice reste au catalogue mais ne sera liée à aucune personne."
+            field: {name: identifiant, label: PMID ou DOI, widget: string, pattern: ['^(?:[0-9]+|10\.[0-9]+/\S+)$', 'PMID numérique ou DOI commençant par 10.']}
+          - name: ouvertes
+            label: Versions en accès ouvert vérifiées
+            widget: list
+            required: false
+            hint: "Indiquer uniquement une version libre connue de cet article."
+            fields:
+              - {name: identifiant, label: PMID ou DOI, widget: string, hint: "Sans préfixe ni URL."}
+              - {name: url, label: Lien, widget: string, hint: "Adresse HTTPS de la version libre.", pattern: ['^https://.+', 'Adresse HTTPS']}
       - name: adresses
         label: Adresses électroniques autorisées
         file: content/adresses.json
