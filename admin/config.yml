@@ -109,7 +109,7 @@ collections:
         required: false
         pattern: ['^$|^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$', "Adresse électronique invalide"]
         hint: "Utilisée par le bouton « Contacter ». Vide : le bouton mène à la page Contact de l'unité."
-      - { name: photo, label: Photo, widget: image, required: false, hint: "Portrait vertical (format 4/5), au moins 600 px de haut. Uniquement avec l'accord de la personne." }
+      - { name: photo, label: Photo, widget: image, required: false, hint: "Photo individuelle avec accord de publication, idéalement 640 px ou plus. Cadrage carré automatique à la publication. Utilisez Mon équipe sur l’intranet pour ajuster le cadre." }
       - { name: presentation, label: "Présentation (page du membre)", widget: markdown, required: false }
       - { name: direction_prevue, label: "Encadrant d’une arrivée annoncée", widget: relation, collection: membres, search_fields: [nom, prenom], display_fields: [prenom, nom], value_field: "{{slug}}", required: false }
       - { name: direction_these, label: "Direction de thèse (doctorants)", widget: string, required: false }

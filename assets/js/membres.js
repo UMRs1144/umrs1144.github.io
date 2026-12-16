@@ -899,8 +899,7 @@ function Explorer(ctx) {
     if (m.vignette) {
       const portrait = el("img", "mbx-portrait");
       portrait.alt = "";
-      portrait.width = 52;
-      portrait.height = 65;
+      portrait.width = portrait.height = 56;
       portrait.loading = "lazy";
       portrait.decoding = "async";
       portrait.addEventListener("error", () => portrait.remove(), { once: true });
