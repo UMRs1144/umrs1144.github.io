@@ -603,7 +603,7 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
 
 @media screen {
   .espace--membre {
-    --barre-outils: calc(3.55rem + env(safe-area-inset-bottom, 0px));
+    --barre-outils: calc(3.875rem + env(safe-area-inset-bottom, 0px));
     padding-bottom: var(--barre-outils);
   }
   .espace--membre .rail, .espace--application .espace-scene {
@@ -619,6 +619,9 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
     flex: 1; min-width: 0; width: auto; height: auto; max-width: 6rem;
     display: flex; flex-direction: column; justify-content: center; gap: 2px; border-radius: .55rem;
   }
+  .espace .rail-outils .rail-outil svg {
+    flex: none; width: 1.8rem; height: 1.8rem;
+  }
   .rail-outils .rail-libelle { display: block; font: 600 .68rem/1.2 metropolis, sans-serif; }
   .rail-outils .rail-outil::before { display: none; }
   .espace .rail-outils .rail-outil:focus-visible { outline-offset: -2px; }
@@ -627,6 +630,7 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
 
 @media screen and (min-width: 761px) {
   .espace--membre { --largeur-compte: 10rem; }
+  .espace .rail-outils .rail-outil svg { width: 2rem; height: 2rem; }
   .espace .rail-outils {
     justify-content: center; gap: .5rem;
     padding-inline: max(4.75rem, env(safe-area-inset-left)) calc(var(--largeur-compte) + env(safe-area-inset-right));
