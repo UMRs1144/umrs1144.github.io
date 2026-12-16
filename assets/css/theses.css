@@ -247,7 +247,7 @@
 @media (max-width: 640px) {
   /* defences: a row of cards to swipe */
   .thx-def-list { display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-    margin: 0 -1.25rem; padding: .2rem 1.25rem 1rem; scrollbar-width: thin; }
+    margin: 0 -1rem; padding: .2rem 1rem 1rem; scrollbar-width: thin; }
   .thx-def-list > li { flex: 0 0 86%; scroll-snap-align: center; }
   .thx-def-title { display: none; }
   .thx-def-topic { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
