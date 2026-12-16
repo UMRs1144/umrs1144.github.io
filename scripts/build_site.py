@@ -1690,6 +1690,57 @@ def member_page(m, teams, members, works, header, footer):
 
 
 # ------------------------------------------------------------------ header / footer
+def reading_route(header, home):
+    """One stop per local page, in the order of the main menu for this language."""
+    menu = ET.fromstring(re.search(r'<nav class="main-nav".*?</nav>', header, re.S).group())
+    pages = {home: ""}
+    for group in menu.findall("./ul/li"):
+        for link in group.iter("a"):
+            page, _, fragment = link.get("href", "").partition("#")
+            if page in pages or link.get("hreflang") or not re.fullmatch(r"[a-z0-9-]+\.html", page):
+                continue
+            # The training menu has several anchors, all on the same page.
+            label = link.find('.//span[@class="mi-title"]')
+            if fragment and group.find("button") is not None:
+                label = group.find("button")
+            pages[page] = "".join((label if label is not None else link).itertext()).strip()
+    if home == "index.html":
+        for page, title in (("unite.html", "L’unité et ses missions"), ("membres.html", "Les membres de l’unité")):
+            if page in pages:
+                pages[page] = title
+    return pages
+
+
+def reading_footers(header, footer, english=False):
+    """The next page is an ordinary link even when animation or scripting is off."""
+    pages = reading_route(header, "en.html" if english else "index.html")
+    following = dict(zip(pages, list(pages)[1:]))
+    if not english:
+        # Side trips return to the main itinerary without visiting every profile.
+        following.update({"membres/": "membres.html", "contact.html": "acces.html",
+                          "appels-offres.html": "rejoindre.html", "publications-equipe-2.html": "publications.html"})
+    eyebrow = "Next stop" if english else "Prochaine escale"
+    hint = "Scroll down to continue" if english else "Faites défiler pour continuer"
+    result = {}
+    for page, target in following.items():
+        link = f'''<div class="container passage">
+    <a class="passage-link" rel="next" href="{target}">
+      <span class="passage-label">{eyebrow}</span>
+      <span class="passage-destination">
+        <span class="passage-title">{esc(pages[target])}</span>
+        <svg class="passage-compass" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true" focusable="false">
+          <circle cx="26" cy="26" r="24"/>
+          <circle class="passage-ring" cx="26" cy="26" r="24" pathLength="1" transform="rotate(-90 26 26)"/>
+          <path d="M26 16v20m-8-8 8 8 8-8"/>
+        </svg>
+      </span>
+      <span class="passage-hint" aria-hidden="true">{hint}</span>
+    </a>
+  </div>'''
+        result[page] = footer.replace("</footer>", "  " + link + "\n</footer>")
+    return result
+
+
 def header_for(page, header):
     h = header
     if page.endswith(".html"):
@@ -1748,6 +1799,8 @@ def build():
     intranet = load_json(os.path.join(ROOT, "content", "intranet.json"))
     header, footer = read("partials/header.html"), read("partials/footer.html")
     english_header, english_footer = read("partials/header-en.html"), read("partials/footer-en.html")
+    stops = reading_footers(header, footer)
+    english_stops = reading_footers(english_header, english_footer, english=True)
     english_for = {fr: en for en, fr in ENGLISH_PAGES.items()}
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
@@ -1820,7 +1873,7 @@ def build():
     wanted = set()
     for m in members:
         wanted.add(m["id"] + ".html")
-        if write(member_url(m), member_page(m, teams, members, profiles[m["id"]], header, footer)):
+        if write(member_url(m), member_page(m, teams, members, profiles[m["id"]], header, stops["membres/"])):
             changed.append(member_url(m))
     for stale in sorted(set(os.listdir(os.path.join(ROOT, "membres"))) - wanted):
         if stale.endswith(".html"):
@@ -1831,10 +1884,10 @@ def build():
         if page in ENGLISH_PAGES:
             nav = english_header.replace('href="index.html" lang="fr"', 'href="%s" lang="fr"' % ENGLISH_PAGES[page])
             nav = nav.replace('href="%s#' % page, 'href="#')
-            s = inject_partials(page, s, nav, english_footer)
+            s = inject_partials(page, s, nav, english_stops.get(page, english_footer))
         else:
             nav = header.replace('href="en.html" lang="en"', 'href="%s" lang="en"' % english_for.get(page, "en.html"))
-            s = inject_partials(page, s, nav, footer)
+            s = inject_partials(page, s, nav, stops.get(page, footer))
         for name, content in blocks.items():
             if "<!-- %s:debut" % name in s:
                 s = fill(page, s, name, content)

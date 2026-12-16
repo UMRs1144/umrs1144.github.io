@@ -8,7 +8,8 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_site import load_teams, load_members, prefix_paths, profile_link, stamp_assets, team_features
+from build_site import (load_teams, load_members, prefix_paths, profile_link, reading_footers,
+                        reading_route, stamp_assets, team_features)
 
 
 class EditorialTest(unittest.TestCase):
@@ -52,6 +53,31 @@ class EditorialTest(unittest.TestCase):
                     html = stamp_assets(prefix_paths(footer) if prefix else footer)
                     scripts = re.findall(r'<script defer src="([^"]+voyage\.js)\?v=[0-9a-f]+">', html)
                     self.assertEqual(scripts, [prefix + "assets/js/voyage.js"])
+
+    def test_reading_route_visits_each_menu_page_once_and_ends_at_support(self):
+        for suffix, home, end in (("", "index.html", "soutenir.html"), ("-en", "en.html", "support.html")):
+            header = (ROOT / f"partials/header{suffix}.html").read_text()
+            footer = (ROOT / f"partials/footer{suffix}.html").read_text()
+            pages = reading_route(header, home)
+            footers = reading_footers(header, footer, english=bool(suffix))
+            self.assertNotIn(end, footers)
+            page, visited = home, []
+            while page in footers:
+                self.assertNotIn(page, visited)
+                visited.append(page)
+                target, = re.findall(r'rel="next" href="([^"]+)"', footers[page])
+                self.assertTrue((ROOT / target).is_file(), target)
+                self.assertTrue(pages[target])
+                page = target
+            self.assertEqual(visited + [page], list(pages))
+            self.assertEqual(page, end)
+            if suffix:
+                self.assertEqual(visited, ["en.html", "facilities.html", "training.html", "tutorials.html"])
+            else:
+                self.assertEqual(visited[:3], ["index.html", "unite.html", "membres.html"])
+                self.assertEqual(visited[-2:], ["formations.html", "tutoriels.html"])
+                self.assertEqual(visited[visited.index("equipe-5.html") + 1], "seminaires.html")
+                self.assertIn('rel="next" href="../membres.html"', prefix_paths(footers["membres/"]))
 
     def test_voyage_illustrations_have_resolvable_paint_and_shape_references(self):
         for name in ("ciel", "courtyard-source", "herbier", "estampes", "escale", "vedette"):
