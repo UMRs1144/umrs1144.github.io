@@ -67,7 +67,14 @@ p { margin: 0 0 1em; }
 /* En-tête */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  background: rgba(255, 255, 255, .94);
+  /* Deux reflets en diagonale, sous l’emblème et au-dessus de « Réserver ». */
+  --header-glow: color-mix(in srgb, var(--brand-rose) 56%, transparent);
+  --header-edge: var(--cream);
+  background-color: rgba(255, 255, 255, .94);
+  background-image:
+    radial-gradient(ellipse 45% 185% at 0% 112%, var(--header-glow), transparent),
+    radial-gradient(ellipse 47% 175% at 100% -20%, var(--header-glow), transparent),
+    linear-gradient(105deg, var(--header-edge), transparent 37%, color-mix(in srgb, var(--t1) 5%, transparent) 69%, var(--header-edge));
   backdrop-filter: saturate(1.4) blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -1034,7 +1041,11 @@ html.js .featured-abstract.is-open { max-height: none; overflow: visible; paddin
 @media screen {
 @scope (html[data-theme=dark]) {
 :scope { --ink: #f6ece8; --ink-soft: #e0ced0; --muted: #c7afb6; --line: #513942; color-scheme: dark; --surface: #261b22; --bg: #191318; --bg-soft: #2d2028; --navy: #fff3e9; --navy-2: var(--accent); --accent: #f0b4c6; --accent-soft: #472934; --t1: #dbaee8; --t2: #92d8cc; --t3: #f2bd88; --t4: #ffa8a1; --t5: #a8cbed; }
-.site-header { background: rgba(31, 20, 27, .96); }
+.site-header {
+  --header-glow: color-mix(in srgb, var(--brand) 35%, transparent);
+  --header-edge: var(--surface);
+  background-color: rgba(31, 20, 27, .96);
+}
 .main-nav .submenu { background: var(--surface); }
 .mi-icon, .mi-num { color: var(--accent); }
 .main-nav .submenu a[aria-current="page"] .mi-title { color: var(--accent); }
