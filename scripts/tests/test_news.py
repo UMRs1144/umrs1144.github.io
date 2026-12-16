@@ -9,6 +9,10 @@ class NewsTest(unittest.TestCase):
         with patch.object(site, "load_json", return_value={"statut": "brouillon"}):
             self.assertEqual(site.load_news(), [])
 
+    def test_focus_without_photo_has_no_placeholder(self):
+        for title in ("Focus · Article", "Focus · Paper"):
+            self.assertEqual(site.news_figure({"titre": title}), "")
+
     def test_pages_feeds_and_search(self):
         items = [n for n in site.load_news() if not site.is_funding(n)]
         search = {e["u"] for e in data("assets/data/recherche.json")}

@@ -33,7 +33,6 @@
   if (shell && membersMenu) {
     var toggle = shell.querySelector(".nav-toggle");
     var nav = shell.querySelector(".main-nav");
-    var join = document.querySelector(".btn-join");
     var desktop = window.matchMedia("(min-width: 1241px)");
     var panels = Array.from(nav.querySelectorAll(".has-sub > details"));
 
@@ -54,9 +53,6 @@
       if (!desktop.matches) expanded(shell, false);
     }
     function layoutMenu() {
-      // Sur téléphone, la touche Tab passe du bouton Menu à la première rubrique.
-      if (desktop.matches) join.before(shell);
-      else join.after(shell);
       closeSections();
       expanded(shell, desktop.matches);
       shell.classList.add("ready");

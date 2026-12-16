@@ -263,6 +263,8 @@ section.block.soft { background: var(--bg-soft); }
 .badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: .35rem; }
 
 article.news { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 2rem; padding: 2rem 0; border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+/* Un Focus sans illustration occupe toute la ligne. */
+article.news > div:only-child { grid-column: 1 / -1; }
 article.news:last-of-type { border-bottom: 0; }
 article.news h2 { margin-top: 0; font-size: 1.35rem; }
 article.news figure { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); align-self: start; }
@@ -372,8 +374,6 @@ figure.fig figcaption { font-size: .86rem; color: var(--muted); margin-top: .55r
 }
 @media (max-width: 1240px) {
   .main-nav { position: absolute; left: 0; right: 0; top: 100%; background-color: var(--surface, var(--bg)); background-image: var(--header-gradient); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); padding: .6rem 1.25rem 1rem; max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); overflow: auto; overscroll-behavior: contain; }
-  .js .nav-shell:not(.ready) { order: 1; }
-  .js .btn-join, html:not(.js) .nav-shell { margin-inline-start: auto; }
   .main-nav ul { flex-direction: column; align-items: stretch; }
   /* sur mobile, chaque rubrique se déplie au toucher */
   .main-nav .submenu { position: static; display: none; width: auto; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(3.375rem, 1fr); opacity: 1; visibility: visible; transform: none; transition: none; box-shadow: none; border: 0; border-radius: 0; padding: .1rem 0 .6rem .4rem; background: transparent; }
@@ -435,7 +435,7 @@ img.missing { opacity: 0; }
   .ul-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
-/* Sous-menus larges, dernier menu aligné à droite, bouton Nous rejoindre */
+/* Sous-menus larges, dernier menu aligné à droite */
 .submenu-wide { min-width: 420px; }
 .main-nav [data-section="formations"] .submenu { left: auto; right: -.4rem; }
 /* Le panneau membres reste au-dessus de l’en-tête fixe. */
@@ -460,9 +460,6 @@ img.missing { opacity: 0; }
   .members-menu summary { min-width: clamp(32px, 9.5vw, 44px); gap: .15rem; }
   .members-menu summary::after { width: .32rem; height: .32rem; }
 }
-.btn-join { display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; font-size: .92rem; text-decoration: none; white-space: nowrap; }
-.btn-join:hover { background: var(--brand-deep); color: #fff; }
-.btn-join svg { flex: none; }
 @media (min-width: 1241px) {
   .header-inner { gap: clamp(1rem, 2.7vw, 3.25rem); }
   .main-nav > ul > li > a, .main-nav .sub-toggle { white-space: nowrap; }
@@ -470,10 +467,6 @@ img.missing { opacity: 0; }
 @media (max-width: 1359px) and (min-width: 1241px) {
   .brand-text span { display: none; }
   .main-nav a, .main-nav .sub-toggle { padding: .55rem .6rem; }
-}
-@media (max-width: 480px) {
-  .btn-join { font-size: .83rem; padding: .55rem .7rem; }
-  .btn-join svg { display: none; }
 }
 
 /* Cartes des équipes : accueil (vignettes illustrées) */
@@ -1401,7 +1394,6 @@ details.fold { background: var(--surface); }
     transform-origin: left;
   }
   .main-nav .submenu { top: 100%; }
-  .btn-join { min-height: 46px; border-radius: .45rem; padding-inline: clamp(1rem, 1.45vw, 1.75rem); font-size: 1rem; }
 }
 @media (min-width: 1241px) and (max-width: 1499px) {
   .header-inner { gap: 1.2rem; }
@@ -1435,8 +1427,7 @@ details.fold { background: var(--surface); }
   .brand { gap: .5rem; }
   .brand-mark { width: 2.4rem; }
   .brand-text strong { font-size: 1.05rem; }
-  .nav-toggle, .btn-join { min-width: 44px; min-height: 44px; }
-  .btn-join { justify-content: center; }
+  .nav-toggle { min-width: 44px; min-height: 44px; }
 
   .hero { padding-block: 1.5rem 1rem; }
   .hero p.lead, .page-hero p { font-size: 1rem; }
@@ -1784,7 +1775,6 @@ html[lang="en"] .axe { scroll-margin-block-start: calc(var(--header-h, 73px) + 1
   .brand { gap: .25rem; }
   .brand-mark { width: 1.75rem; }
   .brand-text strong { font-size: .95rem; }
-  .btn-join { padding-inline: .55rem; }
 }
 
 /* Sur un hôte statique sans script, le formulaire laisse place à l’index HTML. */

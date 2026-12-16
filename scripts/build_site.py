@@ -1195,6 +1195,8 @@ def funding_calls(english=False):
 def news_figure(n, lazy=True):
     if n.get("image"):
         return "<figure>%s</figure>" % picture(n["image"], n.get("alt", ""), lazy=lazy)
+    if n.get("titre", "").lower().startswith("focus"):
+        return ""
     return ('<figure><div class="thumb placeholder" style="aspect-ratio:16/10;display:grid;place-items:center;'
             'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">%s</div></figure>' % esc(n["categorie"]))
 
@@ -2326,7 +2328,7 @@ def reading_footers(header, footer, english=False):
 
 
 def header_for(page, header):
-    # Mark exact matches in each navigation area, including the home and join links.
+    # Mark exact matches in each navigation area, including the home link.
     h = re.sub(r'(<a [^>]*?href="' + re.escape(page) + r'")', r'\1 aria-current="page"', header)
     if page in {"formations.html", "training.html"}:
         # All entries in this menu are fragments of a single page.

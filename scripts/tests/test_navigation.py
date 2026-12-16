@@ -18,7 +18,9 @@ class NavigationTest(unittest.TestCase):
             self.assertIn('class="nav-support"', menu)
             self.assertNotIn(guides, header)
             self.assertIn(guides, site.read(f"partials/footer{suffix}.html"))
-            self.assertIn(f'class="btn-join" href="{join}"', header)
+            self.assertNotIn('class="btn-join"', header)
+            self.assertEqual(header.count(f'href="{join}"'), 1)
+            self.assertIn(f'href="{join}"', menu.split('id="menu-laboratoire"', 1)[1].split('</ul>', 1)[0])
             members = header.split('class="members-menu"', 1)[1].split('</details>', 1)[0]
             self.assertIn('href="intranet.html"', members)
             self.assertIn('href="https://umr1144.mygrr.net/"', members)
