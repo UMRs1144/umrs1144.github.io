@@ -108,7 +108,11 @@ jobs:
       # Si un contenu est invalide, cette étape échoue : rien n'est publié et le site
       # en ligne reste dans son état précédent. Le message d'erreur est dans le journal.
       - name: Générer les pages à partir des contenus
-        run: python3 scripts/build_site.py
+        run: |
+          if git show FETCH_HEAD:assets/data/lastmod.json > "$RUNNER_TEMP/lastmod.json"; then
+            cp "$RUNNER_TEMP/lastmod.json" assets/data/lastmod.json
+          fi
+          python3 scripts/build_site.py
       - name: Contrôler le site avant publication
         run: |
           python3 -m unittest discover -s scripts/tests

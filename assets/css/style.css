@@ -1723,3 +1723,7 @@ html[lang="en"] .axe { scroll-margin-block-start: calc(var(--header-h, 73px) + 1
 }
 .mbx-portrait.initials { font-size: 1.35rem; border-radius: 50%; }
 .person-initials { font-size: clamp(2.35rem, 3.6vw, 3.5rem); }
+
+/* Le programme statique reste visible si l’agenda ne démarre pas. */
+.fil-pret[data-agenda] ~ .agenda-static, .agenda-static:has(+ .thx-defenses:not([hidden])) { display: none; }
+.agenda-static { margin-block: 1.5rem; }

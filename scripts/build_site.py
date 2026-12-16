@@ -18,6 +18,7 @@ with an explicit message and a non-zero exit code, so the publication is cancell
 the live site stays as it was. Standard library only.
 """
 import publication_html
+import seo
 from grades import academic_title, public_grade
 from academic_tree import BRANCH, attach_trees
 from academic_tree_doctorates import doctoral_network
@@ -40,7 +41,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-BASE_URL = "https://umrs1144.github.io/"
+BASE_URL = seo.BASE
 ENGLISH_PAGES = {"en.html": "index.html", "training.html": "formations.html",
                  "tutorials.html": "tutoriels.html", "support.html": "soutenir.html",
                  "facilities.html": "plateaux.html", "people.html": "membres.html",
@@ -142,6 +143,7 @@ def read(rel):
 
 
 ASSET_VERSIONS = {}
+METADATA = seo.Metadata(ENGLISH_PAGES)
 
 
 def asset_version(rel):
@@ -177,7 +179,17 @@ def write(rel, text):
             if 'assets/img/apple-touch-icon.png' not in text:
                 text = text.replace('<link rel="icon"', resources + '<link rel="icon"', 1)
         text = text.replace("subject=PAGE_URL", "subject=" + quote("https://umrs1144.fr/" + rel, safe=""))
-        text = stamp_assets(text)
+        def deferred(match):
+            tag = match[0]
+            if 'loading=' in tag or 'fetchpriority="high"' in tag:
+                return tag
+            return tag.replace("<img ", '<img loading="lazy" ') if any(fragment in tag for fragment in
+                ('plan-', 'atlas-emblem', 'brand/inserm.svg', 'brand/upc.svg')) else tag
+        before, sep, body = text.partition("<main")
+        text = before + sep + re.sub(r"<img [^>]+>", deferred, body)
+        text = re.sub(r'<script (?:defer )?src="([^"]+)"(?: defer)?>', r'<script defer src="\1">', text)
+        text = text.replace('https://umrs1144.github.io/', BASE_URL)
+        text = METADATA.head(rel, stamp_assets(text))
     old = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else None
     if old != text:
         with open(path, "w", encoding="utf-8", newline="") as fh:
@@ -245,6 +257,11 @@ def text_of(html_fragment):
 def image_size(rel):
     """(width, height) of a JPEG, PNG, GIF or WebP file, read from its header (standard library only)."""
     path = os.path.join(ROOT, rel)
+    if path.lower().endswith(".svg"):
+        view = ET.parse(path).getroot().get("viewBox")
+        if view:
+            return tuple(round(float(n)) for n in view.split()[2:])
+        raise ContentError("viewBox manquant : " + rel)
     with open(path, "rb") as fh:
         head = fh.read(64)
         if head[:8] == b"\x89PNG\r\n\x1a\n":
@@ -744,13 +761,13 @@ def featured(t):
                 if p.get("licence_url") else esc(p.get("licence") or ""))
             fig = ('<figure class="featured-figure"><a href="%s" title="Agrandir la figure">%s</a>'
                    '<figcaption>%s</figcaption></figure>'
-                   % (esc(p["figure"]), picture(p["figure"], p.get("figure_alt") or "Figure clé de l'article", lazy=i > 0), credit))
+                   % (esc(p["figure"]), picture(p["figure"], p.get("figure_alt") or "Figure clé de l'article"), credit))
         else:
             theme = "assets/img/equipes/equipe-%d-theme-1.jpg" % t["num"]
             fig = ('<div class="featured-card" aria-hidden="true">%s<div class="featured-card-text">'
                    '<span class="featured-card-kicker">%s</span><span class="featured-card-journal">%s</span>'
                    '<span class="featured-card-year">%s</span></div></div>'
-                   % (picture(theme, lazy=i > 0) if os.path.exists(os.path.join(ROOT, theme)) else "",
+                   % (picture(theme) if os.path.exists(os.path.join(ROOT, theme)) else "",
                       "Accès ouvert" if p.get("acces") == "ouvert" else "Article", esc(p.get("revue") or ""),
                       esc(str(p.get("annee") or ""))))
         meta = " · ".join(x for x in (esc(p.get("revue") or ""), esc(str(p.get("annee") or ""))) if x)
@@ -1103,7 +1120,8 @@ def funding_logos(label, funders):
                     or not os.path.isfile(os.path.join(ROOT, path))):
                 raise ContentError(f"content/financeurs.json : logo invalide pour {name}")
             variant = ' class="fond-sombre"' if item.get("fond_sombre") else ""
-            logos[path] = f'<img{variant} src="{path}" alt="" loading="lazy" decoding="async">'
+            width, height = image_size(path)
+            logos[path] = f'<img{variant} width="{width}" height="{height}" src="{path}" alt="" loading="lazy" decoding="async">'
     if not logos:
         return ""
     return '<div class="appel-logos" aria-hidden="true">' + "".join(logos.values()) + '</div>'
@@ -1171,7 +1189,7 @@ def news_list(news, english=False):
         out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s"%s>\n  %s\n  <div>\n'
                    '    <div class="meta"><span class="badge">%s</span>%s%s</div>\n'
                    '    <h2>%s</h2>\n%s\n  </div>\n</article>'
-                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n, lazy=i > 0), esc(n["categorie"]), news_time(n, english, n["date"] if english else n["date_fr"]),
+                   % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n), esc(n["categorie"]), news_time(n, english, n["date"] if english else n["date_fr"]),
                       " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), ('<p class="meta">%s</p>\n' % schedule if schedule else "") + n["corps_html"]))
     return "".join(out)
 
@@ -1421,22 +1439,34 @@ def next_event(english=False, now=None):
             f'<time datetime="{stamp}">{label}</time><span>{esc(title)}</span><span aria-hidden="true">→</span></a>')
 
 
-def seminar_programme():
+def seminar_programme(english=True, defences=False):
     sessions = agenda_sessions()
     now = datetime.now(ZoneInfo("Europe/Paris"))
     upcoming, archive = [], []
-    for stamp, title, subject, place, *translation in sessions:
+    graph = []
+    for stamp, title, subject, place, *translation in sorted(sessions):
+        if defences and not title.startswith("Soutenance de "):
+            continue
         start = datetime.fromisoformat(stamp)
-        if translation:
+        if english and translation:
             title, subject, *venue = translation[0]
             place = venue[0] if venue else place
+        graph.append(seo.session(stamp, title, subject, place))
+        months = MONTHS_EN if english else MONTH_NAMES
         row = (f'<li id="session-{stamp[:16].replace(":", "")}"><time datetime="{stamp}">'
-               f'{start.day} {MONTHS_EN[start.month - 1]} {start.year}<br>{start:%H:%M}</time>'
+               f'{start.day} {months[start.month - 1]} {start.year}<br>{start:%H:%M}</time>'
                f'<div><strong>{esc(title)}</strong><p>{esc(subject)}</p><p>{esc(place)}</p></div></li>')
         (upcoming if start >= now else archive).append(row)
-    return ('<h2>Upcoming events</h2><ul class="archive-list">' + "\n".join(upcoming) +
-            '</ul>' + ('' if upcoming else '<p>New dates will appear here once confirmed.</p>') +
-            '<details class="past-events"><summary>Past events</summary><ul class="archive-list">' +
+    page = (("phd" if english else "theses") if defences else ("seminars" if english else "seminaires"))
+    METADATA.graph[page + ".html"] = graph
+    title = ("Upcoming defences" if english else "Prochaines soutenances") if defences else (
+        "Upcoming events" if english else "Prochains événements")
+    past = ("Past defences" if english else "Soutenances passées") if defences else (
+        "Past events" if english else "Événements passés")
+    empty = "New dates will appear here once confirmed." if english else "Les nouvelles dates seront indiquées après confirmation."
+    return (f'<h2>{title}</h2><ul class="archive-list">' + "\n".join(upcoming) +
+            '</ul>' + ('' if upcoming else f'<p>{empty}</p>') +
+            f'<details class="past-events"><summary>{past}</summary><ul class="archive-list">' +
             "\n".join(reversed(archive)) + '</ul></details>')
 
 
@@ -2001,12 +2031,18 @@ def build_archives(years, header, footer, english, sitemap, changed):
         home = "index.html" if english else "en.html"
         nav = header.replace(f'href="{home}" lang="{other}"', f'href="{alternate}" lang="{other}"')
         nav = nav.replace('class="has-sub" data-section="activites"', 'class="has-sub is-current" data-section="activites"')
+        METADATA.pair(publication_html.archive_path(year, False), publication_html.archive_path(year, True))
+        METADATA.graph[path] = [seo.article(a) for a in years[year]]
+        title = "Research publications" if english else "Publications scientifiques"
+        desc = (f"Browse UMR-S 1144 publications for {label} by author, journal and team." if english else
+                f"Consulter les publications de l’UMR-S 1144 pour {label}, avec auteurs, revues et équipes.")
         head = f"""<!DOCTYPE html>
 <html lang="{"en" if english else "fr"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Publications · {label} | UMR-S 1144</title>
+<meta name="description" content="{desc}">
+<title>{title} · {label} | UMR-S 1144</title>
 <link rel="canonical" href="{BASE_URL}{path}">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
@@ -2028,7 +2064,11 @@ def build_archives(years, header, footer, english, sitemap, changed):
 
 
 def member_page(m, teams, members, works, header, footer):
-    desc = ", ".join(filter(None, [m["grade"] or CATEGORIES.get(m["categorie"], ""), "équipe %s" % m["equipe"] if m["equipe"] else "", "UMR-S 1144"]))
+    desc = ", ".join(filter(None, [m["nom_complet"], m["grade"] or CATEGORIES.get(m["categorie"], ""), "équipe %s" % m["equipe"] if m["equipe"] else "", "UMR-S 1144"]))
+    title = desc.removesuffix(", UMR-S 1144")
+    if len(title + " | UMR-S 1144") > 70:
+        title = ", ".join(filter(None, [m["nom_complet"], m["grade"], "équipe " + m["equipe"] if m["equipe"] else ""]))
+    METADATA.graph[member_url(m)] = [seo.person(m, member_url(m), m.get("libelle_grade") or GRADES.get(m["grade"]))]
     head = ('<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#8a1538">\n'
             '<title>%s | UMR-S 1144</title>\n<meta name="description" content="%s">\n'
@@ -2042,7 +2082,7 @@ def member_page(m, teams, members, works, header, footer):
             '<meta name="twitter:image:alt" content="UMR-S 1144">\n'
             '<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="%s%s">\n'
             '<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="../assets/css/style.css">\n</head>\n'
-            % (esc(m["nom_complet"]), esc(desc), esc(m["nom_complet"]), esc(desc), BASE_URL, member_url(m)))
+            % (esc(title), esc(desc), esc(title), esc(desc), BASE_URL, member_url(m)))
     h = header.replace('<li class="has-sub" data-section="laboratoire">', '<li class="has-sub is-current" data-section="laboratoire">')
     h = h.replace('href="en.html" lang="en"', f'href="people.html#m-{esc(m["id"])}" lang="en"')
     body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
@@ -2216,6 +2256,10 @@ def build():
     catalogue, profiles = load_catalogue(members)
     articles = publication_html.public_articles(catalogue)
     years = publication_html.by_year(articles)
+    for page in ("publications.html", "publications-en.html"):
+        METADATA.graph[page] = [seo.article(a) for a in articles[:20]]
+    for page, items in (("actualites.html", news), ("news.html", translated)):
+        METADATA.graph[page] = [seo.story(n, page + "#" + n["id"], n.get("texte") or summary(n)) for n in items]
     blocks = {
         **participation(),
         "catalogue:count": f'<strong class="pubx-status-n">{len(articles)}</strong> publications',
@@ -2228,6 +2272,8 @@ def build():
         "candidature:en": read("partials/candidature-en.html").strip(),
         "people:en": english_people(members, teams, profiles),
         "seminars:programme": seminar_programme(),
+        "seminaires:programme": seminar_programme(False),
+        "theses:agenda": seminar_programme(False, True),
         "papers:fr": recent_papers(catalogue),
         "papers:en": recent_papers(catalogue, english=True),
         "figures:fr": key_figures(teams, members, catalogue),
@@ -2350,11 +2396,8 @@ def build():
     # read by the explorer of membres.html (reuses the theses computed above for the supervisions)
     if write(os.path.join("assets", "data", "membres.json"), json.dumps(members_data(members, teams, theses), ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/membres.json")
-    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, "" if p == "index.html" else p) for p in sorted(sitemap, key=lambda p: (p != "index.html", p))]
-    xml += ["  <url><loc>%s%s</loc></url>" % (BASE_URL, member_url(m)) for m in members]
-    xml.append("</urlset>\n")
-    if write("sitemap.xml", "\n".join(xml)):
+    xml = METADATA.sitemap(sitemap + [member_url(m) for m in members], write)
+    if write("sitemap.xml", xml):
         changed.append("sitemap.xml")
     missing = [b for b in blocks if b not in used and not b.startswith(("equipes:", "annuaire:doctorants"))]
     if missing:

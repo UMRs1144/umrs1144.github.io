@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 
-Sitemap: https://umrs1144.github.io/sitemap.xml
+Sitemap: https://umrs1144.fr/sitemap.xml

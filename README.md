@@ -89,3 +89,7 @@ Pour reproduire ce traitement localement, exécutez `npm ci --prefix scripts/por
 Chaque fiche est comptée une seule fois dans son équipe, après rapprochement avec le registre et les soutenances confirmées. « N membres, dont M doctorants » inclut dans N les M doctorants en cours. Les thèses soutenues et les arrivées seulement annoncées restent consultables dans l’annuaire mais sont exclues de N et M. Une personne titulaire d’un poste actuel reste comptée au titre de ce poste. Les fiches sans équipe comptent uniquement dans le total de l’unité.
 
 Avant de créer un lien de contact, vérifier son destinataire et l’inscrire dans **Adresses électroniques autorisées**. Le nom de fichier d’une fiche reprend le prénom puis le nom sans accents. Après génération, exécuter `python3 -m unittest discover -s scripts/tests` et `node --test scripts/tests/*.test.js`. Les deux suites bloquent la publication en cas d’erreur.
+
+## Référencement
+
+Le build produit les métadonnées et le plan de site pour le domaine officiel. Le fichier généré `assets/data/lastmod.json` conserve pour chaque URL l’empreinte du HTML et la date du dernier changement, heure de Paris. La publication reprend les empreintes du dernier déploiement réussi, y compris pour les archives générées. Une reconstruction identique conserve donc les dates. Les scripts externes à la page sont différés, y compris les modules ES dont le chargement est différé par défaut.

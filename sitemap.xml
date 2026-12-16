@@ -1,287 +1,1559 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://umrs1144.github.io/</loc></url>
-  <url><loc>https://umrs1144.github.io/acces.html</loc></url>
-  <url><loc>https://umrs1144.github.io/actualites.html</loc></url>
-  <url><loc>https://umrs1144.github.io/appels-offres.html</loc></url>
-  <url><loc>https://umrs1144.github.io/contact-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/contact.html</loc></url>
-  <url><loc>https://umrs1144.github.io/en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/equipe-1.html</loc></url>
-  <url><loc>https://umrs1144.github.io/equipe-2.html</loc></url>
-  <url><loc>https://umrs1144.github.io/equipe-3.html</loc></url>
-  <url><loc>https://umrs1144.github.io/equipe-4.html</loc></url>
-  <url><loc>https://umrs1144.github.io/equipe-5.html</loc></url>
-  <url><loc>https://umrs1144.github.io/equipes.html</loc></url>
-  <url><loc>https://umrs1144.github.io/facilities.html</loc></url>
-  <url><loc>https://umrs1144.github.io/formations.html</loc></url>
-  <url><loc>https://umrs1144.github.io/funding.html</loc></url>
-  <url><loc>https://umrs1144.github.io/join.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres.html</loc></url>
-  <url><loc>https://umrs1144.github.io/mentions-legales.html</loc></url>
-  <url><loc>https://umrs1144.github.io/news.html</loc></url>
-  <url><loc>https://umrs1144.github.io/participate.html</loc></url>
-  <url><loc>https://umrs1144.github.io/participer-a-une-etude.html</loc></url>
-  <url><loc>https://umrs1144.github.io/people.html</loc></url>
-  <url><loc>https://umrs1144.github.io/plateaux.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications-equipe-2.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1976-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1976.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1977-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1977.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1979-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1979.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1980-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1980.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1981-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1981.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1983-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1983.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1984-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1984.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1985-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1985.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1986-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1986.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1987-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1987.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1988-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1988.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1989-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1989.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1990-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1990.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1991-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1991.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1992-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1992.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1993-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1993.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1994-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1994.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1995-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1995.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1996-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1996.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1997-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1997.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1998-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1998.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1999-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/1999.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2000-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2000.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2001-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2001.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2002-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2002.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2003-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2003.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2004-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2004.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2005-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2005.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2006-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2006.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2007-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2007.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2008-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2008.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2009-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2009.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2010-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2010.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2011-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2011.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2012-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2012.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2013-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2013.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2014-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2014.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2015-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2015.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2016-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2016.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2017-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2017.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2018-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2018.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2019-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2019.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2020-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2020.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2021-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2021.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2022-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2022.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2023-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2023.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2024-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2024.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2025-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2025.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2026-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2026.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2027-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/2027.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/nd-en.html</loc></url>
-  <url><loc>https://umrs1144.github.io/publications/nd.html</loc></url>
-  <url><loc>https://umrs1144.github.io/rejoindre.html</loc></url>
-  <url><loc>https://umrs1144.github.io/seminaires.html</loc></url>
-  <url><loc>https://umrs1144.github.io/seminars.html</loc></url>
-  <url><loc>https://umrs1144.github.io/soutenir.html</loc></url>
-  <url><loc>https://umrs1144.github.io/support.html</loc></url>
-  <url><loc>https://umrs1144.github.io/team-1.html</loc></url>
-  <url><loc>https://umrs1144.github.io/team-2.html</loc></url>
-  <url><loc>https://umrs1144.github.io/team-3.html</loc></url>
-  <url><loc>https://umrs1144.github.io/team-4.html</loc></url>
-  <url><loc>https://umrs1144.github.io/team-5.html</loc></url>
-  <url><loc>https://umrs1144.github.io/teams.html</loc></url>
-  <url><loc>https://umrs1144.github.io/theses.html</loc></url>
-  <url><loc>https://umrs1144.github.io/training.html</loc></url>
-  <url><loc>https://umrs1144.github.io/tutorials.html</loc></url>
-  <url><loc>https://umrs1144.github.io/tutoriels.html</loc></url>
-  <url><loc>https://umrs1144.github.io/unite.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/nadine-ajzenberg.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/theo-aliotti.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/elodie-amar-bouaziz.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/andry-andrianarivelo.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/eduardo-angles-cano.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/youmna-atta.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sylvain-auvity.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/clement-aveneau.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/christilla-bachelot-loza.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/guitta-badran.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/mahsa-bahrami.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/alexander-balcerac-dagneau-de-richecour.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/camelia-behnia.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/frank-bellivier.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/nadia-benturquia.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/valerie-besson.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/lauriane-blavette.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/vanessa-bloch.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/chloe-blondel.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/david-boels.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/vanessa-bois.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/philippe-bonnin.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/celine-bourdon.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/marie-charlotte-bourrienne.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/massimo-brasdu.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/charlotte-burdon.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/astrid-castellanos-salinas.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/jeanne-cattoni.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/stephanie-chasseigneaux.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/lucie-chevillard.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/choi-siak-leng.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/margot-chouchana.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/salvatore-cisternino.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/virgile-clergue-duval.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/veronique-cochois-guegan.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/emmanuel-cognat.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/cindie-courtin.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sebastien-da-cunha.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/souad-damnee.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/theodore-decaix.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/xavier-decleves.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/clement-delage.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/christine-delmaire.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/maxime-delrue.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/alexandra-dereux.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/jean-philippe-desilles.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/leila-djabelkhir.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/alison-domingues.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/chloe-dugast.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/laurine-duquesne.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/alice-dussouchaud.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/clara-eskenazi.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/bruno-etain.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/dorothee-faille.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/demiana-fanous.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/karim-fard.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/carine-farkh.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/alexandra-fayel.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/carla-fournie.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/aurelien-freiherr-von-seckendorff.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sophie-gandrille.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/laetitia-gerbaka.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sophie-gil.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/pauline-girardot.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/karl-gotze.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/stephane-goutagny.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/daniel-guerin.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/diane-guyot.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/capucine-habay.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/abdelhakim-hacil.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/merywell-hanna.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/olivier-hanon.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/fabien-hauw.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/vincent-hennion.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/benoit-ho-tin-noe.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/benoit-hosten.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/pascal-houze.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/pauline-hubert.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/jacques-hugon.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/romain-icick.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sandrine-indart.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/georges-jourdi.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/nathalie-kubis.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/laurence-labat-deveaux.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sebastien-larreche.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/hermine-lenoir.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/dominique-lerouet.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/matthieu-lilamand.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/murielle-lochus.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/aymen-m-rad.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/aurore-marchelli.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/isabelle-margaill.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/cynthia-marie-claire.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/jeremy-maussibot-juany.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/mikael-mazighi.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/bruno-megarbane.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/valentin-morandeau.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/stephane-mouly.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/francois-mouton-liger.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/esteban-munoz-musat.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/cedric-mwamba.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/jeremy-neel.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sophie-nicolic.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/valerie-nivet-antoine.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/ada-orefice.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/bruno-palmier.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/caroline-papeix.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/claire-paquet.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/eric-pautas.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/matthieu-piccoli.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/maribel-pino.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/quentin-pomorski.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/nathalie-prince.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/alicja-puszkiel.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/franck-questel.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/agathe-raynaud-simon.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/anne-sophie-rigaud.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/dorian-rollet.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/elisa-rossi.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/perla-sader.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/marta-sanchez-ortiz.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/bruno-saubamea.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/florence-sensi.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/clelia-siefer-gaillardin.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/virginie-siguret.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/christelle-simasotchi.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/maria-smirnova.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/meryam-taghi.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/ali-tawbeh.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/ariane-tersac.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/norman-therribout.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/johanna-thurin.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/lea-vecchioni.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/jean-sebastien-vidal.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/sebastian-voicu.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/cora-von-hammerstein.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/florence-vorspan.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/agathe-vrillon.html</loc></url>
-  <url><loc>https://umrs1144.github.io/membres/david-weisenburger.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://umrs1144.fr/acces.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/actualites.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/appels-offres.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/appels-offres.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/funding.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/appels-offres.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/contact-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/contact.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/contact-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/contact.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/contact.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/contact.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/contact-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/contact.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/equipe-1.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-1.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-1.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-1.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/equipe-2.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-2.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-2.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-2.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/equipe-3.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-3.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-3.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-3.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/equipe-4.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-4.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-4.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-4.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/equipe-5.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-5.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-5.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-5.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/equipes.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipes.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/teams.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipes.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/facilities.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/plateaux.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/facilities.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/plateaux.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/formations.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/formations.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/training.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/formations.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/funding.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/appels-offres.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/funding.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/appels-offres.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/join.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/rejoindre.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/join.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/rejoindre.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/membres.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/people.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/membres.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/abdelhakim-hacil.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/ada-orefice.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/agathe-raynaud-simon.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/agathe-vrillon.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/alexander-balcerac-dagneau-de-richecour.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/alexandra-dereux.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/alexandra-fayel.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/ali-tawbeh.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/alice-dussouchaud.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/alicja-puszkiel.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/alison-domingues.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/andry-andrianarivelo.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/anne-sophie-rigaud.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/ariane-tersac.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/astrid-castellanos-salinas.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/aurelien-freiherr-von-seckendorff.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/aurore-marchelli.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/aymen-m-rad.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/benoit-ho-tin-noe.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/benoit-hosten.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/bruno-etain.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/bruno-megarbane.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/bruno-palmier.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/bruno-saubamea.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/camelia-behnia.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/capucine-habay.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/carine-farkh.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/carla-fournie.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/caroline-papeix.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/cedric-mwamba.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/celine-bourdon.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/charlotte-burdon.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/chloe-blondel.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/chloe-dugast.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/choi-siak-leng.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/christelle-simasotchi.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/christilla-bachelot-loza.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/christine-delmaire.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/cindie-courtin.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/claire-paquet.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/clara-eskenazi.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/clelia-siefer-gaillardin.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/clement-aveneau.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/clement-delage.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/cora-von-hammerstein.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/cynthia-marie-claire.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/daniel-guerin.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/david-boels.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/david-weisenburger.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/demiana-fanous.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/diane-guyot.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/dominique-lerouet.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/dorian-rollet.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/dorothee-faille.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/eduardo-angles-cano.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/elisa-rossi.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/elodie-amar-bouaziz.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/emmanuel-cognat.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/eric-pautas.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/esteban-munoz-musat.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/fabien-hauw.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/florence-sensi.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/florence-vorspan.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/franck-questel.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/francois-mouton-liger.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/frank-bellivier.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/georges-jourdi.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/guitta-badran.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/hermine-lenoir.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/isabelle-margaill.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/jacques-hugon.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/jean-philippe-desilles.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/jean-sebastien-vidal.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/jeanne-cattoni.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/jeremy-maussibot-juany.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/jeremy-neel.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/johanna-thurin.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/karim-fard.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/karl-gotze.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/laetitia-gerbaka.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/laurence-labat-deveaux.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/lauriane-blavette.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/laurine-duquesne.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/lea-vecchioni.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/leila-djabelkhir.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/lucie-chevillard.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/mahsa-bahrami.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/margot-chouchana.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/maria-smirnova.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/maribel-pino.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/marie-charlotte-bourrienne.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/marta-sanchez-ortiz.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/massimo-brasdu.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/matthieu-lilamand.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/matthieu-piccoli.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/maxime-delrue.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/meryam-taghi.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/merywell-hanna.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/mikael-mazighi.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/murielle-lochus.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/nadia-benturquia.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/nadine-ajzenberg.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/nathalie-kubis.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/nathalie-prince.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/norman-therribout.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/olivier-hanon.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/pascal-houze.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/pauline-girardot.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/pauline-hubert.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/perla-sader.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/philippe-bonnin.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/quentin-pomorski.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/romain-icick.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/salvatore-cisternino.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sandrine-indart.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sebastian-voicu.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sebastien-da-cunha.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sebastien-larreche.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sophie-gandrille.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sophie-gil.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sophie-nicolic.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/souad-damnee.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/stephane-goutagny.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/stephane-mouly.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/stephanie-chasseigneaux.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/sylvain-auvity.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/theo-aliotti.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/theodore-decaix.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/valentin-morandeau.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/valerie-besson.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/valerie-nivet-antoine.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/vanessa-bloch.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/vanessa-bois.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/veronique-cochois-guegan.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/vincent-hennion.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/virgile-clergue-duval.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/virginie-siguret.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/xavier-decleves.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/membres/youmna-atta.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/mentions-legales.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/news.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/participate.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/participer-a-une-etude.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/participate.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/participer-a-une-etude.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/participer-a-une-etude.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/participer-a-une-etude.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/participate.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/participer-a-une-etude.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/people.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/membres.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/people.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/membres.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/plateaux.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/plateaux.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/facilities.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/plateaux.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications-equipe-2.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1976-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1976.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1976-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1976.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1976.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1976.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1976-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1976.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1977-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1977.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1977-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1977.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1977.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1977.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1977-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1977.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1979-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1979.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1979-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1979.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1979.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1979.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1979-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1979.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1980-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1980.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1980-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1980.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1980.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1980.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1980-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1980.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1981-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1981.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1981-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1981.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1981.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1981.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1981-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1981.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1983-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1983.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1983-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1983.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1983.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1983.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1983-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1983.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1984-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1984.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1984-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1984.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1984.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1984.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1984-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1984.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1985-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1985.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1985-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1985.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1985.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1985.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1985-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1985.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1986-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1986.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1986-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1986.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1986.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1986.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1986-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1986.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1987-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1987.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1987-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1987.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1987.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1987.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1987-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1987.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1988-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1988.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1988-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1988.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1988.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1988.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1988-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1988.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1989-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1989.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1989-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1989.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1989.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1989.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1989-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1989.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1990-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1990.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1990-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1990.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1990.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1990.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1990-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1990.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1991-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1991.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1991-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1991.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1991.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1991.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1991-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1991.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1992-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1992.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1992-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1992.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1992.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1992.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1992-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1992.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1993-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1993.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1993-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1993.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1993.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1993.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1993-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1993.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1994-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1994.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1994-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1994.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1994.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1994.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1994-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1994.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1995-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1995.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1995-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1995.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1995.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1995.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1995-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1995.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1996-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1996.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1996-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1996.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1996.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1996.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1996-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1996.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1997-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1997.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1997-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1997.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1997.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1997.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1997-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1997.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1998-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1998.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1998-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1998.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1998.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1998.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1998-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1998.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1999-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1999.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1999-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1999.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/1999.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/1999.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/1999-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/1999.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2000-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2000.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2000-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2000.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2000.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2000.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2000-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2000.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2001-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2001.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2001-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2001.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2001.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2001.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2001-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2001.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2002-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2002.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2002-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2002.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2002.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2002.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2002-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2002.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2003-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2003.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2003-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2003.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2003.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2003.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2003-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2003.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2004-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2004.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2004-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2004.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2004.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2004.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2004-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2004.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2005-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2005.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2005-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2005.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2005.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2005.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2005-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2005.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2006-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2006.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2006-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2006.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2006.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2006.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2006-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2006.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2007-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2007.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2007-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2007.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2007.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2007.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2007-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2007.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2008-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2008.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2008-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2008.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2008.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2008.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2008-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2008.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2009-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2009.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2009-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2009.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2009.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2009.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2009-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2009.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2010-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2010.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2010-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2010.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2010.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2010.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2010-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2010.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2011-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2011.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2011-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2011.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2011.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2011.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2011-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2011.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2012-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2012.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2012-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2012.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2012.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2012.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2012-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2012.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2013-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2013.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2013-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2013.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2013.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2013.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2013-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2013.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2014-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2014.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2014-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2014.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2014.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2014.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2014-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2014.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2015-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2015.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2015-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2015.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2015.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2015.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2015-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2015.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2016-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2016.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2016-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2016.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2016.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2016.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2016-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2016.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2017-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2017.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2017-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2017.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2017.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2017.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2017-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2017.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2018-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2018.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2018-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2018.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2018.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2018.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2018-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2018.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2019-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2019.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2019-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2019.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2019.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2019.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2019-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2019.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2020-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2020.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2020-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2020.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2020.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2020.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2020-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2020.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2021-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2021.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2021-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2021.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2021.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2021.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2021-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2021.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2022-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2022.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2022-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2022.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2022.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2022.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2022-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2022.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2023-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2023.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2023-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2023.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2023.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2023.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2023-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2023.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2024-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2024.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2024-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2024.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2024.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2024.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2024-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2024.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2025-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2025.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2025-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2025.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2025.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2025.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2025-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2025.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2026-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2026.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2026-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2026.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2026.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2026.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2026-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2026.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2027-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2027-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2027.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/2027.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/2027-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/2027.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/nd-en.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/nd.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/nd-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/nd.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/publications/nd.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/publications/nd.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/publications/nd-en.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/publications/nd.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/rejoindre.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/rejoindre.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/join.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/rejoindre.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/seminaires.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/seminaires.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/seminars.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/seminaires.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/seminars.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/seminaires.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/seminars.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/seminaires.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/soutenir.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/soutenir.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/support.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/soutenir.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/support.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/soutenir.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/support.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/soutenir.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/team-1.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-1.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-1.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-1.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/team-2.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-2.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-2.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-2.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/team-3.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-3.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-3.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-3.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/team-4.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-4.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-4.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-4.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/team-5.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipe-5.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/team-5.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipe-5.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/teams.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/equipes.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/teams.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/equipes.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/theses.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/training.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/formations.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/training.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/formations.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/tutorials.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/tutoriels.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/tutorials.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/tutoriels.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/tutoriels.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/tutoriels.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/tutorials.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/tutoriels.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/unite.html</loc>
+    <lastmod>2026-12-17</lastmod>
+  </url>
 </urlset>
