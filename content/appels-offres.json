@@ -45,6 +45,15 @@
     "url": "https://erc.europa.eu/apply-grant/consolidator-grant"
   },
   {
+    "id": "era4health-iics4all-2027",
+    "titre": "IICS4all · Essais cliniques internationaux de phase III",
+    "financeur": "ERA4Health · DGOS",
+    "resume": "Les cliniciens de l’équipe 4 peuvent proposer un essai randomisé en santé cardiovasculaire avec l’accord de leur établissement de santé. Le consortium réunit trois à cinq pays participants, six avec la Slovaquie. En France, la DGOS finance un seul établissement par projet, jusqu’à 500 000 €. Pour une étude déjà financée par le ministère via un appel national, le plafond est de 300 000 € pour les seules activités transversales européennes admissibles, sans double financement.",
+    "etape": "Préproposition et pièces DGOS",
+    "echeance": "2027-01-14T12:00:00+01:00",
+    "url": "https://era4health.eu/calls/iics4all2027.php"
+  },
+  {
     "id": "nanodiagncd-2027",
     "titre": "NanoDiagNCD",
     "financeur": "ERA4Health · ANR",
@@ -108,6 +117,15 @@
     "url": "https://www.arsla.org/actus/appel-a-projets-arsla-2027/"
   },
   {
+    "id": "efsd-novo-europe-2027",
+    "titre": "EFSD–Novo · Recherche fondamentale et clinique sur le diabète",
+    "financeur": "EFSD",
+    "resume": "Une institution à but non lucratif située en France peut déposer seule ou en groupe. Les responsables scientifiques doivent être employés par une structure éligible et y mener les travaux. Le projet peut porter sur le rôle du diabète dans les séquelles d’un AVC. L’aide est généralement plafonnée à 100 000 €, avec possibilité de demander jusqu’à 250 000 € sur justification exceptionnelle. Un seul financement EASD ou EFSD à la fois par chercheur.",
+    "etape": "Dossier complet sur le portail EFSD",
+    "echeance": "2027-02-01T12:00:00+01:00",
+    "url": "https://www.europeandiabetesfoundation.org/programmes/programme-calls/efsd-and-novo-nordisk-as-programme-for-diabetes-research-in-europe-call/"
+  },
+  {
     "id": "erdera-2027",
     "titre": "Maladies rares récemment identifiées",
     "financeur": "ERDERA · ANR",
@@ -142,6 +160,15 @@
     "etape": "Demande individuelle après dépôt du résumé",
     "echeance": "2027-02-07T23:59:00+01:00",
     "url": "https://www.fens.org/careers/grants-and-stipends/grant/travel-grants-for-the-fens-regional-meeting-2027-frm"
+  },
+  {
+    "id": "efsd-lilly-jeunes-2027",
+    "titre": "EFSD–Lilly · Jeunes chercheurs en diabétologie",
+    "financeur": "EFSD",
+    "resume": "Bourse individuelle de 50 000 € versée à l’établissement pour un projet de douze mois au plus, par exemple sur les complications vasculaires du diabète. Les scientifiques et cliniciens doivent avoir une expérience en diabétologie, travailler dans une structure éligible à but non lucratif et ne pas occuper de poste permanent. Au 1ᵉʳ janvier 2027, le dernier diplôme de MSc, PhD ou MD doit dater de sept ans au plus, sauf dérogation. Un seul financement EASD ou EFSD à la fois.",
+    "etape": "Dossier individuel complet",
+    "echeance": "2027-02-15T12:00:00+01:00",
+    "url": "https://www.europeandiabetesfoundation.org/programmes/programme-calls/efsd-and-lilly-young-investigator-research-award-programme/"
   },
   {
     "id": "upcite-pme-2027",
@@ -205,6 +232,24 @@
     "etape": "Proposition courte",
     "echeance": "2027-02-25T17:00:00+01:00",
     "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-EIC-2027-PATHFINDEROPEN-two-stage"
+  },
+  {
+    "id": "efsd-future-leaders-2027",
+    "titre": "EFSD et Novo Nordisk Foundation · Future Leaders",
+    "financeur": "EFSD",
+    "resume": "Jusqu’à 5 millions de couronnes danoises sur cinq ans pour développer une recherche indépendante sur le diabète, notamment ses complications cérébrovasculaires. Les candidats doivent justifier de travaux reconnus en diabétologie et de sept à douze ans depuis leur dernier PhD ou MD, sauf dérogation. L’établissement européen doit garantir l’accueil pendant cinq ans. Deux lettres de soutien externes sont requises. Un seul financement EASD ou EFSD à la fois.",
+    "etape": "Dossier individuel avant présélection",
+    "echeance": "2027-03-01T12:00:00+01:00",
+    "url": "https://www.europeandiabetesfoundation.org/programmes/programme-calls/efsd-and-novo-nordisk-foundation-future-leaders-award-programme/"
+  },
+  {
+    "id": "anr-astrid-2027",
+    "titre": "ASTRID · Recherche exploratoire en santé mentale et neurosciences",
+    "financeur": "ANR · Agence de l’innovation de défense",
+    "resume": "Les travaux sur le sommeil, la fatigue ou le stress peuvent relever de cet appel si le projet présente des retombées à la fois civiles et militaires. Une université ou un organisme public de recherche français peut déposer seul ou en consortium. L’aide totale atteint 400 000 € sur 18 à 36 mois. Les responsables de projets ASTRID ou ASTRID thématique retenus en 2025 ou 2026 peuvent participer sans coordonner. Les projets sur les extrêmes climatiques relèvent d’un autre appel.",
+    "etape": "Dossier complet sur le site de l’ANR",
+    "echeance": "2027-03-03T15:00:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/accompagnement-specifique-des-travaux-de-recherches-dinteret-defense-astrid-edition-2027/"
   },
   {
     "id": "iresp-autonomie-4e-annee-2027",

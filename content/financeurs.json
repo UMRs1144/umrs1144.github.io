@@ -83,5 +83,9 @@
   "France Chicago Center": {
     "logo": "france-chicago-center.jpg",
     "source": "https://fcc.uchicago.edu/files/2023/10/Logo_FCC111.jpg"
+  },
+  "EFSD": {
+    "logo": "efsd.png",
+    "source": "https://www.europeandiabetesfoundation.org/assets/img/efsd-logo-mobile.png"
   }
 }
