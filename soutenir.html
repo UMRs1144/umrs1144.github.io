@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#8a1538">
 <title>Soutenir nos recherches | UMR-S 1144</title>
-<meta name="description" content="Faites un don à la Fondation Inserm en faveur de l’UMR-S 1144 ou de l’une de ses cinq équipes de recherche en neuropharmacologie.">
+<meta name="description" content="Soutenez l’UMR-S 1144 ou une de ses équipes avec la Fondation Inserm, ou contribuez aux projets de la Fondation Université Paris Cité.">
 <meta property="og:title" content="Soutenir nos recherches | UMR-S 1144">
-<meta property="og:description" content="Choisissez l’unité ou une équipe et préparez votre don à la Fondation Inserm.">
+<meta property="og:description" content="Soutenez l’UMR-S 1144 ou une de ses équipes avec la Fondation Inserm, ou contribuez aux projets de la Fondation Université Paris Cité.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://umrs1144.fr/assets/img/equipe3-bhe.jpg">
 <link rel="canonical" href="https://umrs1144.fr/soutenir.html">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=05f9412a7b">
-<link rel="stylesheet" href="assets/css/soutenir.css?v=b9e45950c5">
+<link rel="stylesheet" href="assets/css/soutenir.css?v=d3164e16a3">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -113,8 +113,18 @@
       </div>
       <section id="preparer" class="don-card" aria-labelledby="don-titre">
         <h2 id="don-titre"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Préparer mon don</h2>
-        <p>Choisissez un montant et une équipe. Vous finaliserez votre don auprès de la Fondation Inserm.</p>
-        <form action="https://don.fondation-inserm.org/" method="get" id="don-form">
+        <fieldset class="don-route">
+          <legend class="visually-hidden">Que souhaitez-vous soutenir ?</legend>
+          <label>
+            <input type="radio" name="destination" id="don-unit" value="inserm" checked>
+            <span>L’UMR-S 1144 ou l’une de ses équipes<small>Fondation Inserm</small></span>
+          </label>
+          <label>
+            <input type="radio" name="destination" id="don-university" value="upc">
+            <span>La recherche et la formation à l’université<small>Fondation Université Paris Cité</small></span>
+          </label>
+        </fieldset>
+        <form action="https://don.fondation-inserm.org/" method="get" id="don-form" class="don-inserm">
           <input type="hidden" name="affectation" value="UMR">
           <input type="hidden" name="unite_deroulant" value="U 1144">
           <label for="don-amount"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#amount"/></svg>Montant du don en euros entiers</label>
@@ -137,9 +147,16 @@
 <!-- don:equipes:fin -->
           </select>
           <p id="don-team-help">Sur le formulaire de la Fondation, vérifiez « Oui » à la demande d’affectation et « U 1144 » dans « Unité Inserm ». L’équipe choisie figure dans « Thématique de recherche ».</p>
-          <button type="submit" class="don-submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Continuer sur la Fondation Inserm <span aria-hidden="true">→</span></button>
+          <button type="submit" class="don-submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Continuer avec la Fondation Inserm <span aria-hidden="true">→</span></button>
         </form>
-        <p class="don-private">La Fondation recueille vos coordonnées, gère le paiement et délivre le reçu fiscal.</p>
+        <p class="don-private don-inserm">La Fondation Inserm gère le paiement et vous adresse votre reçu fiscal.</p>
+        <div class="don-upc">
+          <h3>Un don ponctuel ou mensuel</h3>
+          <p>Ce don contribue à la mission générale de la Fondation Université Paris Cité. Elle finance notamment des projets de recherche et des bourses étudiantes.</p>
+          <a class="don-about" href="https://u-paris.fr/la-fondation-universite-de-paris/" hreflang="fr">Découvrir les actions de la Fondation</a>
+          <a class="don-submit" href="https://don.fondation-u-pariscite.org/b?cid=3&amp;lang=fr_FR" hreflang="fr"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Donner via l’Université Paris Cité <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="don-private don-upc">Choisissez le montant et la fréquence de votre don sur le formulaire de la Fondation.</p>
       </section>
     </div>
   </div></div>
@@ -155,15 +172,21 @@
     <div class="don-practical">
       <section class="don-fiscal" aria-labelledby="don-fiscal"><h2 id="don-fiscal"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#receipt"/></svg>La réduction d’impôt</h2>
         <div class="don-rate" aria-hidden="true">66<span> %</span></div>
-        <p>Pour un particulier imposable en France, un don éligible à la Fondation Inserm ouvre droit à une réduction d’impôt sur le revenu de <strong>66 % du montant versé</strong>, dans la limite de 20 % du revenu imposable. La fraction des dons qui dépasse ce plafond peut être reportée sur les cinq années suivantes.</p>
+        <p>Pour un particulier imposable en France, un don éligible ouvre droit à une réduction d’impôt sur le revenu de <strong>66 % du montant versé</strong>, dans la limite de 20 % du revenu imposable. La fraction des dons qui dépasse ce plafond peut être reportée sur les cinq années suivantes.</p>
         <p>Pour 100 € versés, la réduction peut atteindre 66 €, soit un coût de 34 € si vous bénéficiez de la réduction en totalité. Conservez le reçu fiscal délivré par la Fondation.</p>
         <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F426">Consulter les conditions sur Service Public</a>
       </section>
-      <section aria-labelledby="don-contact"><h2 id="don-contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Confirmer l’affectation</h2>
-        <p>Pour faire confirmer la destination de votre don, indiquez à la Fondation le nom de l’unité et, le cas échéant, celui de l’équipe.</p>
+      <section class="don-inserm" aria-labelledby="don-contact"><h2 id="don-contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Confirmer l’affectation</h2>
+        <p>Pour faire confirmer la destination de votre don, indiquez à la Fondation Inserm le nom de l’unité et, le cas échéant, celui de l’équipe.</p>
         <p class="don-reference" id="don-reference">UMR-S 1144 — Optimisation thérapeutique en neuropharmacologie</p>
         <button type="button" class="don-copy" hidden><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#copy"/></svg>Copier la mention</button><span class="don-copy-status" role="status"></span>
         <p class="don-contacts"><a id="don-mail" href="mailto:fondation.contact@inserm.fr?subject=Affectation%20d%E2%80%99un%20don%20%C3%A0%20l%E2%80%99UMR-S%201144">fondation.contact@inserm.fr</a><a href="tel:+33764432364">07 64 43 23 64</a></p>
+      </section>
+      <section class="don-upc" aria-labelledby="don-contact-upc">
+        <h2 id="don-contact-upc"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Vous pensez à un projet précis ?</h2>
+        <p>Avant de donner, demandez à la Fondation Université Paris Cité si elle peut affecter votre don à ce projet. Précisez le nom du projet et celui de l’unité.</p>
+        <p class="don-reference">UMR-S 1144 — Optimisation thérapeutique en neuropharmacologie</p>
+        <a href="mailto:contact@fondation-u-pariscite.org">Contacter la Fondation Université Paris Cité</a>
       </section>
     </div>
   </div>

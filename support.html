@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#8a1538">
 <title>Support our research | UMR-S 1144</title>
-<meta name="description" content="Support neuropharmacology research at UMR-S 1144 through Fondation Inserm. Choose the unit or a team and prepare your donation.">
+<meta name="description" content="Support UMR-S 1144 or one of its teams through Fondation Inserm, or give to the wider work of Fondation Université Paris Cité.">
 <meta property="og:title" content="Support our research | UMR-S 1144">
-<meta property="og:description" content="Support neuropharmacology research at UMR-S 1144 through Fondation Inserm. Choose the unit or a team and prepare your donation.">
+<meta property="og:description" content="Support UMR-S 1144 or one of its teams through Fondation Inserm, or give to the wider work of Fondation Université Paris Cité.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://umrs1144.fr/assets/img/equipe3-bhe.jpg">
 <link rel="canonical" href="https://umrs1144.fr/support.html">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=05f9412a7b">
-<link rel="stylesheet" href="assets/css/soutenir.css?v=b9e45950c5">
+<link rel="stylesheet" href="assets/css/soutenir.css?v=d3164e16a3">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Skip to content</a>
@@ -113,8 +113,18 @@
       </div>
       <section id="preparer" class="don-card" aria-labelledby="don-titre">
         <h2 id="don-titre"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"></use></svg>Plan my donation</h2>
-        <p>Choose an amount and the team you wish to support. You will complete your donation with the Fondation Inserm.</p>
-        <form action="https://don.fondation-inserm.org/" method="get" id="don-form">
+        <fieldset class="don-route">
+          <legend class="visually-hidden">What would you like to support?</legend>
+          <label>
+            <input type="radio" name="destination" id="don-unit" value="inserm" checked>
+            <span>UMR-S 1144 or one of its teams<small>Fondation Inserm</small></span>
+          </label>
+          <label>
+            <input type="radio" name="destination" id="don-university" value="upc">
+            <span>Research and education at the university<small>Fondation Université Paris Cité</small></span>
+          </label>
+        </fieldset>
+        <form action="https://don.fondation-inserm.org/" method="get" id="don-form" class="don-inserm">
           <input type="hidden" name="affectation" value="UMR">
           <input type="hidden" name="unite_deroulant" value="U 1144">
           <label for="don-amount"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#amount"></use></svg>Donation amount in whole euros</label>
@@ -139,7 +149,14 @@
           <p id="don-team-help">On the Foundation’s French form, check that “Oui” is selected for allocation and “U 1144” under “Unité Inserm”. Your chosen team appears under “Thématique de recherche”.</p>
           <button type="submit" class="don-submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"></use></svg>Continue to Fondation Inserm (FR) <span aria-hidden="true">→</span></button>
         </form>
-        <p class="don-private">The Foundation collects your details, processes your payment and issues your tax receipt.</p>
+        <p class="don-private don-inserm">Fondation Inserm processes your payment and issues your tax receipt.</p>
+        <div class="don-upc">
+          <h3>A one-off or monthly gift</h3>
+          <p>Your gift supports the general mission of Fondation Université Paris Cité, which funds research projects and student scholarships.</p>
+          <a class="don-about" href="https://u-paris.fr/la-fondation-universite-de-paris/" hreflang="fr">About the Foundation (FR)</a>
+          <a class="don-submit" href="https://don.fondation-u-pariscite.org/b?cid=3&amp;lang=fr_FR" hreflang="fr"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"></use></svg>Give via Université Paris Cité (FR) <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="don-private don-upc">Choose the amount and frequency of your gift on the Foundation’s French donation form.</p>
       </section>
     </div>
   </div></div>
@@ -159,11 +176,17 @@
         <p>For example, a €100 donation could reduce your tax by €66, leaving a cost of €34 if you qualify for the full reduction. Keep the receipt issued by the Foundation.</p>
         <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F426">Check eligibility on Service Public (FR)</a>
       </section>
-      <section aria-labelledby="don-contact"><h2 id="don-contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg>Confirm where your donation goes</h2>
-        <p>To confirm the allocation of your gift, give the Foundation the unit’s official name and, if applicable, the name of the team you selected.</p>
+      <section class="don-inserm" aria-labelledby="don-contact"><h2 id="don-contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg>Confirm where your donation goes</h2>
+        <p>To confirm the allocation of your gift, give Fondation Inserm the unit’s official name and, if applicable, the name of the team you selected.</p>
         <p class="don-reference" id="don-reference">UMR-S 1144 — Optimisation thérapeutique en neuropharmacologie</p>
         <button type="button" class="don-copy" hidden><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#copy"></use></svg>Copy donation reference</button><span class="don-copy-status" role="status"></span>
         <p class="don-contacts"><a id="don-mail" href="mailto:fondation.contact@inserm.fr?subject=Affectation%20d%E2%80%99un%20don%20%C3%A0%20l%E2%80%99UMR-S%201144">fondation.contact@inserm.fr</a><a href="tel:+33764432364">+33 7 64 43 23 64</a></p>
+      </section>
+      <section class="don-upc" aria-labelledby="don-contact-upc">
+        <h2 id="don-contact-upc"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg>Have a specific project in mind?</h2>
+        <p>Before donating, ask Fondation Université Paris Cité whether it can direct your gift to that project. Include the project name and the unit’s full name.</p>
+        <p class="don-reference">UMR-S 1144 — Optimisation thérapeutique en neuropharmacologie</p>
+        <a href="mailto:contact@fondation-u-pariscite.org">Contact Fondation Université Paris Cité</a>
       </section>
     </div>
   </div>
