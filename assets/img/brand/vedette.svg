@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="60" viewBox="0 0 184 60">
+  <title>Une vedette sur la Seine</title>
+  <g stroke="#f9b883" fill="none" opacity=".76">
+    <path d="M2 32H68M32 36H105M59 40H93M99 40H182M123 42H145M44 44H70M77 46H90M110 49H138M142 45H166M20 41H37M9 35H20"/>
+  </g>
+  <path fill="#251325" d="M52 27H173L182 24L170 35H60Z"/>
+  <path fill="#78394a" d="M65 26V14L70 10H140L145 15V26M130 12L135 5H148L153 13V25H138Z"/>
+  <path fill="#ffd58d" d="M69 16H142V24H69ZM137 7H147L149 12H137Z"/>
+  <path fill="none" stroke="#2c1427" d="M69 20H145" stroke-width="9" stroke-dasharray="2 7"/>
+  <path d="M60 26H168M62 14H144M134 5H151M115 14V1M154 25V20H173V26" fill="none" stroke="#36172c" stroke-width="2"/>
+  <path d="M60 29H173M70 11H131M116 2L109 4H116" stroke="#faa36e"/>
+  <circle cx="115" cy="2" r="1.4" fill="#ffc187"/><circle cx="177" cy="25" r="1.7" fill="#fff8d6"/>
+  <path stroke="#ffc384" d="M62 39H154M76 44H139" opacity=".5" stroke-width="3" stroke-dasharray="7 3"/>
+</svg>
