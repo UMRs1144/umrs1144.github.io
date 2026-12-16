@@ -87,5 +87,9 @@
   "EFSD": {
     "logo": "efsd.png",
     "source": "https://www.europeandiabetesfoundation.org/assets/img/efsd-logo-mobile.png"
+  },
+  "EP BrainHealth": {
+    "logo": "ep-brainhealth.png",
+    "source": "https://www.brainhealth-partnership.eu/wp-content/uploads/Outstanding-Paper-Brain-Health-Award-2026-call-text.pdf"
   }
 }
