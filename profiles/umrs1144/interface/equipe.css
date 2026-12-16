@@ -396,3 +396,26 @@ details.eq-plie > summary small { color: var(--secondaire); font-size: .78rem; }
   .eq-membres-haut .eq-aide { flex-basis: 100%; }
   .eq .eq-entree { padding: .75rem; margin-inline: 0; }
 }
+
+/* Le cadre représente exactement la partie conservée dans le portrait 3:4. */
+.eq-cadrage { width: min(440px, 94vw); max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain; }
+.eq-cadrage .eq-dialogue-corps { padding: clamp(14px, 4vw, 22px); }
+.eq-cadrage .eq-aide { margin: 0 0 14px; }
+.eq-cadrage-scene {
+  display: grid; place-items: center; padding: 14px; border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 35%, #79304b, #331121);
+}
+.eq-cadrage-cadre { position: relative; width: min(100%, 240px, 34dvh); box-shadow: 0 0 0 1px #fff9, 0 4px 16px #25071366; }
+.eq-cadrage canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
+.eq-cadrage canvas:focus-visible { outline: 2px solid #ffc891; outline-offset: 3px; }
+.eq-cadrage .eq-glisse canvas { cursor: grabbing; }
+.eq-cadrage .eq-glisse::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(100% - 1px), #fff9 0) 0 0 / calc(100% / 3) 100%,
+              linear-gradient(transparent calc(100% - 1px), #fff9 0) 0 0 / 100% calc(100% / 3);
+}
+.eq-cadrage-zoom { display: flex; align-items: center; gap: 12px; margin: 10px 0; font-size: .9rem; font-weight: 600; }
+.eq-cadrage-zoom input { flex: 1; min-width: 0; height: 34px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+.eq-cadrage-zoom span { min-width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
+.eq-cadrage-outils { display: flex; flex-wrap: wrap; gap: 8px; }
+.eq-cadrage footer { padding-top: 14px; border-top: 1px solid var(--filet); }

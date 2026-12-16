@@ -244,6 +244,15 @@ final class Equipe extends ControllerBase {
   /** Page publique servie à l'aperçu : pages d'équipe et de membre, et le jeu d'icônes du site (intégré à l'aperçu). */
   public function page(Request $requete): Response {
     $chemin = (string) $requete->query->get('chemin', '');
+    // Le navigateur a besoin d’une image de même origine pour recadrer un portrait public.
+    if (preg_match('#^assets/img/membres/[a-zA-Z0-9_-]{1,120}\.jpg$#D', $chemin)) {
+      $jpeg = Depot::pagePublique($chemin);
+      $info = @getimagesizefromstring($jpeg);
+      if (!$info || $info[2] !== IMAGETYPE_JPEG || strlen($jpeg) > self::IMAGE_MAX) {
+        return new Response('', 404);
+      }
+      return new Response($jpeg, 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
     if (!preg_match('#^((equipe-[1-9]|actualites|membres|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
       return new Response('', 404);
     }
