@@ -98,6 +98,7 @@
         id: 'unite|' + evenement.date + '|' + evenement.titre,
         jour: evenement.date, horaire: null, type: 'Vie de l’unité',
         titre: evenement.titre, texte: evenement.texte,
+        url: evenement.url, lien: evenement.lien,
       };
       calendrier.push(item);
       if (item.jour >= jour) vieUnite.push(item);
