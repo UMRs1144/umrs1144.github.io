@@ -148,7 +148,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|editorial|unite|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|agenda|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -439,9 +439,11 @@ def illu(t):
 
 def profile_link(member, name, detail=""):
     """Keep the frame and the name in one keyboard-accessible link."""
-    face = picture(member["photo"], "", mini=True) if member["photo"] else esc(initials(member))
+    face = ""
+    if member["photo"]:
+        face = '<span class="portrait-frame" aria-hidden="true">%s</span>' % picture(member["photo"], "", mini=True)
     return (f'<a class="profile-link" href="{member_url(member)}">'
-            f'<span class="portrait-frame" aria-hidden="true">{face}</span>'
+            f'{face}'
             f'<span class="profile-copy"><span class="profile-name">{esc(name)}</span>'
             f'<span class="profile-detail">{esc(detail)}</span></span></a>')
 
@@ -454,7 +456,9 @@ def organisation_profiles(entries, members):
         member = by_id.get(entry["membre"])
         if member is None:
             raise ContentError("Membre inconnu dans organisation.json : " + entry["membre"])
-        detail = entry["role"] + " · " + entry["qualification"]
+        detail = entry["qualification"]
+        if (entry["role"], detail) != ("Gestion", "Gestionnaire"):
+            detail = entry["role"] + " · " + detail
         links.append(profile_link(member, entry["nom"], detail))
     return '<div class="profile-list">' + "\n".join(links) + '</div>'
 
@@ -473,40 +477,32 @@ def lead_profiles(labels, members):
     return "".join(links)
 
 
-def team_features(teams, members=(), link_profiles=False, descriptions=True):
-    """Shared team cards: illustration with the team number, title, summary (or keywords when there is
-    no summary), co-direction, member count and a call to action. 3 + 2 layout on wide screens."""
-    out = ['<div class="team-features">']
+def team_features(teams, members, questions, *, link_profiles=False):
+    """Public research questions on the home page and full affiliations on the unit page."""
+    rows = []
     for t in teams:
-        n = sum(1 for m in members if m["equipe"] == str(t["num"]))
-        if not descriptions:
-            about = ""
-        elif t.get("resume"):
-            about = '<span class="tf-resume">%s</span>' % esc(t["resume"])
-        elif t["axes"]:                              # no summary: the research axes (existing content)
-            about = '<span class="tf-axes">%s</span>' % "".join('<span>%s</span>' % esc(a["titre"]) for a in t["axes"][:4])
-        else:
-            about = '<span class="tf-tags">%s</span>' % "".join('<span>%s</span>' % esc(k) for k in t["mots_cles"][:4])
-        url = f'equipe-{t["num"]}.html'
-        cta = "Découvrir l'équipe <span aria-hidden=\"true\">→</span>"
+        num = t["num"]
+        count = sum(m["equipe"] == str(num) for m in members)
+        question = esc(questions.get(str(num), t["titre"])).replace(" ?", " ?")
+        nickname = re.search("« (.+?) »", t["titre"])
+        label = f"Équipe {num}"
+        if nickname:
+            label += " · " + esc(nickname.group(1))
+        label += f" · {count} membre" + ("s" if count != 1 else "")
         if link_profiles:
-            # The team and its leaders have independent destinations.
-            opening = f'<article class="team-feature t{t["num"]}">'
-            closing = "</article>"
-            leads = lead_profiles(t["codirection"], members)
-            action = f'<a class="tf-cta" href="{url}">{cta}</a>'
+            text = (f'<p class="question-subject">{esc(t["titre"])}</p>'
+                    f'<div class="question-leads">{lead_profiles(t["codirection"], members)}</div>')
+            media = ""
         else:
-            opening = f'<a class="team-feature t{t["num"]}" href="{url}">'
-            closing = "</a>"
-            leads = '<span class="tf-leads">%s</span>' % esc(t["codirection_texte"]) if t["codirection"] else ""
-            action = f'<span class="tf-cta">{cta}</span>'
-        out.append('%s<span class="tf-media">%s<span class="tf-badge" aria-hidden="true">%d</span></span>'
-                   '<span class="tf-body"><span class="team-num">Équipe %d</span><span class="tf-title">%s</span>%s%s'
-                   '<span class="tf-foot"><span>%s</span>%s</span></span>%s'
-                   % (opening, picture(illu(t), "", "tf-img"), t["num"], t["num"], esc(t["titre"]), about,
-                      leads, "%d membres" % n if n else "", action, closing))
-    out.append("</div>")
-    return "\n".join(out)
+            text = '<p class="question-subject">%s</p>' % esc(" et ".join(
+                name.partition(" (")[0] for name in t["codirection"]))
+            media = picture(illu(t), "", "question-illustration")
+        rows.append(
+            f'<article class="question-row t{num}">{media}<div>'
+            f'<p class="eyebrow">{label}</p>'
+            f'<h3><a href="equipe-{num}.html" aria-label="Équipe {num} — {question}">{question}</a></h3>'
+            f'{text}</div><span class="question-arrow" aria-hidden="true">→</span></article>')
+    return '<div class="questions">' + "\n".join(rows) + '</div>'
 
 
 def cards_list(teams, members):
@@ -1748,6 +1744,7 @@ def build():
     english_for = {fr: en for en, fr in ENGLISH_PAGES.items()}
     pages = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "*.html")))
     real = [p for p in pages if 'http-equiv="refresh"' not in read(p) and "<main" in read(p)]
+    questions = load_json(os.path.join(ROOT, "content", "questions-equipes.json"))
     organisation = load_json(os.path.join(ROOT, "content", "organisation.json"))
     theses = theses_data(members, registry)
     # Render doctoral status from the same notices as the two figures; keep the editorial profile.
@@ -1774,7 +1771,9 @@ def build():
         ),
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
-        "equipes:accueil": team_features(teams, members, descriptions=False), "equipes:unite": team_features(teams, members, link_profiles=True), "equipes:liste": cards_list(teams, members),
+        "equipes:accueil": team_features(teams, members, questions),
+        "equipes:unite": team_features(teams, members, questions, link_profiles=True),
+        "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),

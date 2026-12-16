@@ -80,8 +80,8 @@
 
   function plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
 
-  function memberName(id) {
-    var m = data.membres && data.membres[id];
+  function memberName(id, catalogue = data) {
+    var m = catalogue.membres && catalogue.membres[id];
     return m ? m.prenom + " " + m.nom : id;
   }
 
@@ -124,7 +124,8 @@
     var seen = {};
     d.articles.forEach(function (a) {
       a.annee = (a.date || "").slice(0, 4);
-      a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi, a.doi_aliases, a.numero_article, a.pages, a.date].concat(a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
+      var names = a.membres.map(function (id) { return memberName(id, d); });
+      a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi, a.doi_aliases, a.numero_article, a.pages, a.date].concat(names, a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
       a._titre = fold(a.titre);
       a._revue = fold(a.revue);
       if (a.annee) { seen[a.annee] = true; }
@@ -187,7 +188,18 @@
     return true;
   }
 
-  function queryWords() { return fold(state.q).split(/\s+/).filter(Boolean); }
+  // Accepter la référence telle qu’elle est copiée depuis la barre d’adresse.
+  function queryWords() {
+    var raw = state.q.trim();
+    var pmid = /^(?:https?:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/|pmid\s*:\s*)(\d+)\/?(?:[?#].*)?$/i.exec(raw);
+    if (pmid) { return [pmid[1]]; }
+    var doi = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi\s*:\s*)(10\.\d{4,9}\/[^?#]+)/i.exec(raw);
+    if (doi) {
+      try { return [fold(decodeURIComponent(doi[1]))]; }
+      catch (_) { return [fold(doi[1])]; }
+    }
+    return fold(raw).split(/\s+/).filter(Boolean);
+  }
 
   function sorted(items) {
     var by = {
@@ -455,6 +467,20 @@
       doi.href = "https://doi.org/" + encodeURI(a.doi).replace(/#/g, "%23");
       doi.setAttribute("aria-label", "DOI " + a.doi);
       links.appendChild(doi);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && /^https?:/.test(title.href)) {
+      var copy = button("pubx-copy", "Copier le lien");
+      copy.setAttribute("aria-live", "polite");
+      copy.addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(title.href);
+          copy.textContent = "Lien copié";
+        } catch (_) {
+          copy.textContent = "Copie impossible";
+        }
+        setTimeout(function () { copy.textContent = "Copier le lien"; }, 2500);
+      });
+      links.appendChild(copy);
     }
     meta.appendChild(links);
     body.appendChild(meta);
