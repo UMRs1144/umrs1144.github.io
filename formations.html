@@ -22,7 +22,7 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=562af148a2">
 <link rel="stylesheet" href="assets/css/formations.css?v=37852bf826">
-<script src="assets/js/formations.js?v=ae9f393bfa" defer></script>
+<script src="assets/js/formations.js?v=2120bb73ff" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -329,50 +329,52 @@
 
 <section class="block formation-tail"><div class="container">
 <section id="candidature" class="formation-apply">
-  <h2>Candidature spontanée</h2>
+  <h2 id="titre-candidature">Candidature spontanée</h2>
   <p>Pour un stage, indiquez votre formation, la période souhaitée et la question que vous aimeriez explorer. Pour une thèse, précisez le sujet envisagé et où vous en êtes dans la recherche d’un financement. Préparez votre CV et votre lettre de motivation en PDF (5 Mo maximum chacun). Sélectionnez une des <a href="equipes.html">cinq équipes</a> ou choisissez « Toute l’unité » pour écrire au secrétariat.</p>
   <details class="fold">
     <summary><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#clipboard"/></svg>Préparer ma candidature</summary>
     <div class="fold-body">
-      <p id="dossier-instructions">Joignez votre CV et votre lettre en PDF. Le brouillon sera prêt à ouvrir dans votre messagerie pour vérifier et envoyer votre candidature.</p>
-      <form id="dossier" data-relay="/api/candidature.php" hidden>
-        <div class="dossier-fields">
-          <label>Prénom et nom<input name="identite" required autocomplete="name" maxlength="100"></label>
-          <label>Adresse de réponse<input name="courriel" type="email" required autocomplete="email" maxlength="180"></label>
-          <label>Votre démarche<select name="motif" required>
-            <option value="">Choisir un motif</option><option>Stage</option><option>Doctorat</option><option>Post-doctorat</option><option>Emploi</option><option>Autre projet</option>
-          </select></label>
-          <label>Destinataire scientifique<select name="equipe" aria-describedby="dossier-contact" required>
-            <option data-route="unite" data-to="secretariat.u1144@inserm.fr" data-contact="Secrétariat de l’unité">Toute l’unité</option>
-            <option data-route="1" data-contact="Frank Bellivier et Cynthia Marie-Claire" data-to="frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Équipe 1 · Biomarqueurs en neuropsychiatrie</option>
-            <option data-route="2" data-contact="Bruno Mégarbane et Nadia Benturquia" data-to="bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Équipe 2 · Toxicité et troubles de l’usage</option>
-            <option data-route="3" data-contact="Xavier Declèves et Salvatore Cisternino" data-to="xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Équipe 3 · Barrières hémato-encéphaliques</option>
-            <option data-route="4" data-contact="Benoît Ho-Tin-Noé et Mikaël Mazighi" data-to="benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Équipe 4 · Maladies cérébrovasculaires et thrombotiques</option>
-            <option data-route="5" data-to="francois.mouton-liger@inserm.fr" data-contact="François Mouton-Liger">Équipe 5 · Transand · Maladies neurodégénératives</option>
-          </select></label>
-          <p class="dossier-wide dossier-contact" id="dossier-contact" aria-live="polite"></p>
-          <label class="dossier-wide">Votre projet<textarea name="projet" required rows="4" maxlength="3000" placeholder="Indiquez le sujet qui vous intéresse, votre parcours et vos disponibilités."></textarea></label>
-          <label>CV (PDF, 5 Mo maximum)<input type="file" name="cv" accept=".pdf,application/pdf" required></label>
-          <label>Lettre de motivation (PDF, 5 Mo maximum)<input type="file" name="lettre" accept=".pdf,application/pdf" required></label>
-        </div>
-        <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Envoyer ma candidature"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span>Préparer le brouillon</span></button>
-        <p id="dossier-status" role="status"></p>
-        <div id="dossier-result" hidden>
-          <p>Ouvrez le <a id="dossier-download" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>
-          <p>Vous utilisez une messagerie en ligne ? <a id="dossier-mail">Ouvrez le message prérempli</a> et ajoutez les deux PDF avant l’envoi.</p>
-        </div>
-      </form>
-      <noscript>
-        <p>Choisissez votre destinataire et envoyez-lui votre CV et votre lettre de motivation en précisant votre projet.</p>
-        <ul>
-          <li>Toute l’unité · <a href="mailto:secretariat.u1144@inserm.fr">Secrétariat de l’unité</a></li>
-          <li>Équipe 1 · <a href="mailto:frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Frank Bellivier et Cynthia Marie-Claire</a></li>
-          <li>Équipe 2 · <a href="mailto:bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Bruno Mégarbane et Nadia Benturquia</a></li>
-          <li>Équipe 3 · <a href="mailto:xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Xavier Declèves et Salvatore Cisternino</a></li>
-          <li>Équipe 4 · <a href="mailto:benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Benoît Ho-Tin-Noé et Mikaël Mazighi</a></li>
-          <li>Équipe 5 · Transand · <a href="mailto:francois.mouton-liger@inserm.fr">François Mouton-Liger</a></li>
-        </ul>
-      </noscript>
+<!-- candidature:formulaire:debut -->
+<p id="dossier-instructions" hidden>Joignez votre CV et votre lettre en PDF. Vous pourrez vérifier le brouillon dans votre messagerie avant de l’envoyer.</p>
+<form id="dossier" aria-labelledby="titre-candidature" aria-describedby="dossier-instructions" data-relay="/api/candidature.php" hidden>
+  <div class="dossier-fields">
+    <label>Prénom et nom<input name="identite" required autocomplete="name" maxlength="100"></label>
+    <label>Adresse électronique<input name="courriel" type="email" required autocomplete="email" maxlength="180"></label>
+    <label>Votre démarche<select name="motif" required>
+      <option value="">Choisir un motif</option><option>Stage</option><option>Doctorat</option><option>Post-doctorat</option><option>Emploi</option><option>Autre projet</option>
+    </select></label>
+    <label>Équipe destinataire<select name="equipe" aria-describedby="dossier-contact" required>
+      <option data-route="unite" data-to="secretariat.u1144@inserm.fr" data-contact="Secrétariat de l’unité">Toute l’unité</option>
+      <option data-route="1" data-contact="Frank Bellivier et Cynthia Marie-Claire" data-to="frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Équipe 1 · Biomarqueurs en neuropsychiatrie</option>
+      <option data-route="2" data-contact="Bruno Mégarbane et Nadia Benturquia" data-to="bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Équipe 2 · Toxicité et troubles de l’usage</option>
+      <option data-route="3" data-contact="Xavier Declèves et Salvatore Cisternino" data-to="xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Équipe 3 · Barrières hémato-encéphaliques</option>
+      <option data-route="4" data-contact="Benoît Ho-Tin-Noé et Mikaël Mazighi" data-to="benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Équipe 4 · Maladies cérébrovasculaires et thrombotiques</option>
+      <option data-route="5" data-to="francois.mouton-liger@inserm.fr" data-contact="François Mouton-Liger">Équipe 5 · Transand · Maladies neurodégénératives</option>
+    </select></label>
+    <p class="dossier-wide dossier-contact" id="dossier-contact" aria-live="polite"></p>
+    <label class="dossier-wide">Votre projet<textarea name="projet" required rows="4" maxlength="3000" placeholder="Décrivez le sujet qui vous intéresse, votre parcours et vos disponibilités."></textarea></label>
+    <label>CV (PDF, 5 Mo maximum)<input type="file" name="cv" accept=".pdf,application/pdf" required></label>
+    <label>Lettre de motivation (PDF, 5 Mo maximum)<input type="file" name="lettre" accept=".pdf,application/pdf" required></label>
+  </div>
+  <button id="dossier-submit" class="formation-button" type="submit" data-send-label="Envoyer ma candidature"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span>Préparer le brouillon</span></button>
+  <p id="dossier-status" role="status"></p>
+  <div id="dossier-result" hidden>
+    <p>Ouvrez le <a id="dossier-download" download="candidature-umrs1144.eml">brouillon avec ses deux pièces jointes (.eml)</a> dans votre logiciel de messagerie, puis envoyez-le.</p>
+    <p>Vous utilisez une messagerie en ligne ? <a id="dossier-mail">Ouvrez le message prérempli</a> et ajoutez les deux PDF avant l’envoi.</p>
+  </div>
+</form>
+<noscript>
+  <p>Choisissez votre destinataire et envoyez-lui votre CV et votre lettre de motivation en précisant votre projet.</p>
+  <ul>
+    <li>Toute l’unité · <a href="mailto:secretariat.u1144@inserm.fr">Secrétariat de l’unité</a></li>
+    <li>Équipe 1 · <a href="mailto:frank.bellivier@inserm.fr,cynthia.marie-claire@u-pariscite.fr">Frank Bellivier et Cynthia Marie-Claire</a></li>
+    <li>Équipe 2 · <a href="mailto:bruno.megarbane@aphp.fr,nadia.benturquia@u-pariscite.fr">Bruno Mégarbane et Nadia Benturquia</a></li>
+    <li>Équipe 3 · <a href="mailto:xavier.decleves@u-pariscite.fr,salvatore.cisternino@jvr.aphp.fr">Xavier Declèves et Salvatore Cisternino</a></li>
+    <li>Équipe 4 · <a href="mailto:benoit.ho-tin-noe@inserm.fr,mikael.mazighi@aphp.fr">Benoît Ho-Tin-Noé et Mikaël Mazighi</a></li>
+    <li>Équipe 5 · Transand · <a href="mailto:francois.mouton-liger@inserm.fr">François Mouton-Liger</a></li>
+  </ul>
+</noscript>
+<!-- candidature:formulaire:fin -->
     </div>
   </details>
 </section>
