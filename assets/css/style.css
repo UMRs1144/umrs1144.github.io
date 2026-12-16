@@ -1374,10 +1374,10 @@ details.fold { background: var(--surface); }
   .team-title:has(.team-eyebrow.t5) .team-logo { width: 4.25rem; height: auto; }
 }
 
-.herbier { display: none; }
+.herbier, .escale { display: none; }
 /* De l’Observatoire à la Seine. Une scène dans les marges, sans interaction. */
 @media screen and (forced-colors: none) {
-  /* L’iris s'efface à la limite du texte, même au zoom ou sur un petit écran. */
+  /* Les illustrations s’effacent à la limite du texte, même au zoom ou sur un petit écran. */
   .herbier {
     display: block;
     --edge: max(var(--gutter), (100vw - var(--wide)) / 2);
@@ -1462,13 +1462,19 @@ details.fold { background: var(--surface); }
     .page-hero::after, .team-hero-text::after { right: 0; width: 35%; max-height: 5rem; opacity: .29; }
   }
 
+  /* Laisser les légendes des bandeaux et le panorama statique dégagés. */
+  .team-banner { z-index: 2; }
+  @media (prefers-reduced-motion: reduce) {
+    .site-footer { z-index: 2; }
+  }
+
   /* Les silhouettes des deux rives se rapprochent par recadrage sur petit écran. */
-  .site-footer { position: relative; padding-bottom: 0; }
+  .site-footer { --seine: max(8rem, 16.25vw); position: relative; padding-bottom: 0; }
   .site-footer::after, .site-footer::before { content: ""; pointer-events: none; }
   .site-footer::after {
     display: block;
     margin-top: 1rem;
-    height: max(8rem, 16.25vw);
+    height: var(--seine);
     background: url(../img/brand/paris.svg) center bottom / cover no-repeat;
   }
   .site-footer::before {
@@ -1480,11 +1486,16 @@ details.fold { background: var(--surface); }
     background: url(../img/brand/vedette.svg) center / contain no-repeat;
     transform: translateX(-35%);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .site-footer.arrival::before { animation: crossing 4.9s cubic-bezier(.24,.43,.57,.97) both; }
-    @keyframes crossing {
-      from { transform: translateX(-140%); }
-      to { transform: translateX(-35%); }
-    }
+  /* La vedette immobile sert aussi si le script décoratif est désactivé. */
+  .site-footer.en-scene::before { content: none; }
+  .escale {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    width: 100%;
+    height: var(--seine);
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
   }
 }

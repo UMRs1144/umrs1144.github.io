@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260">
+  <title>Le réverbère du quai et ses reflets sur la Seine</title>
+  <defs>
+    <linearGradient id="stone" x2=".22" y2="1">
+      <stop stop-color="#542339"/><stop offset="1" stop-color="#220f20"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="1" y2=".3">
+      <stop stop-color="#512236"/><stop offset=".34" stop-color="#ffac69"/>
+      <stop offset=".46" stop-color="#9f5247"/><stop offset="1" stop-color="#37162c"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fff5c3"/><stop offset=".23" stop-color="#ffc465" stop-opacity=".68"/>
+      <stop offset=".58" stop-color="#fb9948" stop-opacity=".28"/><stop offset="1" stop-color="#f78153" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Le centre de la lanterne est le point d'ancrage (0,0). -->
+    <g id="quay">
+      <path d="M-59 83L9 72H460V171Z" fill="url(#stone)"/>
+      <path d="M-59 87L460 157V176L-59 97Z" fill="#190c1c"/>
+      <path d="M-59 83L-17 73 460 72V127Z" fill="#713144"/>
+      <path d="M-59 83L460 127M-59 83L-17 73 253 72" fill="none" stroke="#dc8555" stroke-width="2"/>
+      <path d="M-40 81L-5 75M-30 84L70 78M-52 90L47 105M-41 95L6 102" fill="none" stroke="#f8a361" opacity=".65"/>
+      <path d="M30 80V62Q34 57 38 62V80M109 87V63H118V88M202 95V65H212V98" fill="#271125"/>
+      <path d="M35 64Q76 98 114 65Q161 106 207 67Q258 111 314 68" fill="none" stroke="#261325" stroke-width="3"/>
+      <path d="M-12 80H13V76H9L7 71L5 55L3 52V19H-3V52L-5 55L-7 71L-10 76H-12Z" fill="#2b1427"/>
+      <path d="M-2 23V52L-4 57L-6 71M-8 76H9M-4 55H5M-4 61H4" stroke="#995046" stroke-width="1.6" fill="none"/>
+      <path d="M-4 34Q-15 28-8 24Q-5 24-7 27M4 34Q15 28 8 24Q5 24 7 27" fill="none" stroke="#301327" stroke-width="2"/>
+      <path d="M-12-10H12L8 10L4 13V20H-4V13L-8 10Z" fill="#35162a"/>
+      <path d="M-15-11L-11-14L-8-15Q0-26 8-15L11-14L15-11Z" fill="url(#brass)" stroke="#311529" stroke-width="1.6"/>
+      <path d="M-14-10H14M-7 12H7M-5 18H5M0-20V-25" stroke="#301125" stroke-width="2.5"/>
+      <circle cy="-25" r="2.2" fill="#dea16f"/>
+      <path d="M-10-8H10L6 8H-6Z" fill="#ffb973"/>
+      <path d="M-6-8H5L3 8H-3Z" fill="#fff3ba"/>
+      <path d="M-6-8L-4 8M6-8L4 8" stroke="#9e553d"/>
+      <path d="M-5 87V103M14 91V105M-7 94L15 97M-7 101L15 104M-36 81V73H-29V82" fill="none" stroke="#260d1f" stroke-width="3"/>
+      <path d="M-39 74H-26M-8 89L1 90M13 92H17" stroke="#ea9a67" stroke-width="1.5"/>
+    </g>
+    <g id="aura"><circle r="35" fill="url(#shine)"/></g>
+    <g id="lit">
+      <circle r="54" fill="url(#shine)"/><circle r="6" fill="#fff7c9"/>
+      <path d="M-18 0H19M0-16V17" stroke="#fff7c9" stroke-width="1" opacity=".74"/>
+      <path d="M-57 103H-21M-49 107H-9M-42 111H-16M-27 116H6M-32 119H-21M-17 124H13M-10 130H-6" fill="none" stroke="#fdad68" stroke-width="1.8"/>
+    </g>
+    <g id="plane" stroke="#a95751" stroke-width="1.1" stroke-linejoin="round">
+      <path fill="#fff4d4" d="M0-31L23 16L4 11L-5 24L-8 8L-26 4Z"/>
+      <path fill="#d58c71" d="M0-31L-8 8L-5 24L-3 7Z"/>
+      <path fill="#bd5c5b" d="M-3 7L4 11L-5 24Z"/>
+      <path d="M-22 3L-10 5M4 8L19 13" stroke="#eba74e" stroke-width="2"/>
+    </g>
+  </defs>
+</svg>

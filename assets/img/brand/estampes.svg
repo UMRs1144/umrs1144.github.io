@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-48 -70 96 140">
+  <title>Petites estampes de la vie de l’unité</title>
+  <defs>
+    <linearGradient id="paper" x2="1" y2=".6">
+      <stop stop-color="#f8d7a1"/><stop offset=".64" stop-color="#fff5da"/><stop offset="1" stop-color="#eac397"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".95" y2=".25">
+      <stop stop-color="#965144"/><stop offset=".45" stop-color="#ffc579"/><stop offset="1" stop-color="#ba6553"/>
+    </linearGradient>
+    <linearGradient id="wine" x2=".25" y2="1">
+      <stop stop-color="#e69891"/><stop offset=".48" stop-color="#bb5066"/><stop offset="1" stop-color="#812c51"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".88" y2=".6">
+      <stop stop-color="#b6dadd"/><stop offset=".5" stop-color="#eaf4e5"/><stop offset="1" stop-color="#61a7a5"/>
+    </linearGradient>
+    <g id="sheet" stroke-linejoin="round" stroke-width="1.8">
+      <path d="M-31-45H17L32-29V46H-31Z" fill="url(#paper)" stroke="#af7453"/>
+      <path d="M17-45L16-29H32" fill="#ffefc1" stroke="#af7453"/>
+      <path d="M-23-33H6M-23-27H-3" stroke="#995069" stroke-width="3"/>
+      <path d="M-23 37H23" stroke="#c48659"/>
+    </g>
+    <g id="page" stroke-linejoin="round">
+      <path d="M0 5Q17-3 43 2L38-27Q16-30 0-19Z" fill="url(#wine)" stroke="#813952" stroke-width="2"/>
+      <path d="M0 1Q15-9 40-2L36-31C20-33 10-30 0-19Z" fill="url(#paper)" stroke="#c5825f" stroke-width="1.7"/>
+      <path d="M1 0Q15-13 37-6L33-35Q15-36 0-20Z" fill="#fff3d4" stroke="#ba8465"/>
+      <path d="M5-16Q14-24 28-25M6-11Q16-19 29-20M6-6Q16-14 30-15" stroke="#b48a72" fill="none" stroke-width="1.65"/>
+    </g>
+    <g id="quill">
+      <path d="M-1 0Q-16-26-8-50L-3-45L-6-56Q7-83 30-96L27-71L16-59L25-63Q23-50 13-38L6-36L12-34Q7-17-1 0Z" fill="url(#glass)" stroke="#467878" stroke-width="1.7"/>
+      <path d="M-5 8Q0-45 24-85" fill="none" stroke="#875267" stroke-width="2.6"/>
+      <path d="M0-16L-6-32M4-34L17-50M9-50L4-62M15-64L23-72" stroke="#62928b" stroke-width="1.5"/>
+      <path d="M-4 0L-5 8" stroke="#cca045" stroke-width="3"/>
+    </g>
+    <g id="seal">
+      <path d="M-8 7L-12 30L-4 25L1 32L4 10L10 28L14 21L19 22L10 4Z" fill="#96455b"/>
+      <circle r="15" fill="url(#wine)" stroke="#902a54" stroke-width="1.5"/>
+      <circle r="11" stroke="#ffda91" fill="none" stroke-width="1.6"/>
+      <path d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8" fill="#ffda91"/>
+    </g>
+    <g id="cap">
+      <path fill="url(#wine)" d="M-26-2V15Q0 33 26 15V-2Z"/>
+      <path d="M-42-5L0-21L42-5L0 12Z" stroke="#783554" stroke-width="2" fill="#965373"/>
+      <path d="M-39-5L0 10L39-5M0-6L31-1V21" fill="none" stroke="#eab758" stroke-width="2.4"/>
+      <path d="M31 17L26 31H35Z" fill="#e7a54a"/><circle cy="-6" r="3" fill="#ffdd80"/>
+    </g>
+    <g id="lens">
+      <path d="M18 19L44 46" stroke="#83405b" stroke-width="10" stroke-linecap="round"/>
+      <path d="M20 18L41 40" stroke="#d59463" stroke-width="3"/>
+      <circle r="27" fill="#9bd1d7" fill-opacity=".29" stroke="url(#brass)" stroke-width="5"/>
+      <circle r="23" stroke="#658c99" fill="none"/>
+      <path d="M-17 1Q-16-14-2-17" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="microscope" stroke-linejoin="round" stroke-width="2.4">
+      <path d="M-20 51C-60 12-29-24-5-17L-8-5C-29-8-38 26-10 38L0 54" fill="url(#brass)" stroke="#8b4e56"/>
+      <path d="M-37 59H36L26 49H-23Z" fill="#744463"/>
+      <path d="M-20 17H35L32 23H-18Z" fill="#547e80"/>
+      <g transform="rotate(-25)">
+        <path d="M-6-64H8V-48H-6Z" fill="#516b77"/>
+        <path d="M-10-49H12V-8H-10Z" fill="url(#brass)" stroke="#975764"/>
+        <path d="M-8-7H8V3H-8Z" fill="#73536a"/>
+        <path d="M-6-42H9M-6-36H9M-5-13H8" stroke="#ffe0a4"/>
+      </g>
+      <circle cx="-10" cy="-14" r="8" fill="#984e5e" stroke="#ffda87"/>
+      <path d="M3 43L20 30" stroke="#4b817b" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <g id="flask" stroke-linejoin="round">
+      <path d="M-14-56H14V-49H10V-13L37 39Q41 52 24 52H-24Q-41 52-37 39L-10-13V-49H-14Z" fill="url(#glass)" fill-opacity=".45" stroke="#457f83" stroke-width="3"/>
+      <path d="M-10-46H10M11-3H2M16 7H7M21 17H12M26 27H17M31 37H22" stroke="#467e80" stroke-width="2"/>
+      <path d="M-27 31L-8-10" stroke="#ffedca" stroke-width="3"/>
+    </g>
+    <g id="heart">
+      <path d="M0 34C-7 27-48 5-33-23Q-18-43 0-21Q17-43 33-23C48 5 7 27 0 34Z" fill="url(#wine)" stroke="#a3455c" stroke-width="2"/>
+      <path d="M-27-10Q-27-23-15-23" stroke="#ffe2ae" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="palm" stroke-width="2.2" stroke="#aa6350" stroke-linejoin="round" fill="url(#paper)">
+      <path d="M0 23C-24 17-44 3-44-31Q-43-42-38-38L-30-10L-12-2Q-8-4-19-11C-27-14-24-22-17-18Q-1-12 3 0L6 16Z"/>
+      <path d="M-30-10Q-24 0-9 4" fill="none"/>
+    </g>
+    <g id="arch" stroke="#995768" stroke-width="1.8">
+      <path d="M-38 57V-16A38 38 0 0 1 38-16V57Z" fill="url(#paper)"/>
+      <path d="M-28 57V-14A28 28 0 0 1 28-14V57Z" fill="#486778"/>
+      <path d="M-43 57H43M-45 62H45M-43-14H43M0-15V-42M-20-35L0-14L20-35" stroke-width="3" stroke="#c28665" fill="none"/>
+      <path d="M-33-7V49M33-7V49" stroke="#b18263"/>
+      <path d="M-6-58H6L4-45H-4Z" fill="#cb9361"/>
+    </g>
+    <g id="door">
+      <path d="M0-12H28V56H0Z" stroke="#724458" fill="url(#wine)" stroke-width="2"/>
+      <path d="M5-6H23V18H5ZM5 25H23V50H5Z" fill="none" stroke="#edb475" stroke-width="1.5"/>
+      <circle cx="23" cy="21" r="2" fill="#ffe075"/>
+    </g>
+    <g id="quarters" stroke-width="1.6" stroke="#8c5063" fill="url(#paper)">
+      <path d="M-44 20V-18L0-35L44-18V20Z"/>
+      <path d="M-46-17H46M-47 21H47M-48 26H48M-32-14V18M-12-14V18M12-14V18M32-14V18" stroke-width="3"/>
+      <circle cy="-25" r="6" fill="#ffedc5"/>
+      <path d="M0-29V-24H3" fill="none"/>
+    </g>
+    <g id="compass">
+      <circle cy="-46" r="6" stroke="#965444" stroke-width="3" fill="none"/>
+      <circle r="41" fill="url(#paper)" stroke="url(#brass)" stroke-width="5"/>
+      <circle r="34" fill="none" stroke="#845266" stroke-dasharray="1.3 5.38" stroke-width="6"/>
+      <path d="M-32 0L-6-6L0-31L6-6L32 0L6 6L0 31L-6 6Z" fill="#76a5a2"/>
+    </g>
+    <g id="needle">
+      <path d="M0-33L7 0H-7Z" fill="#ad3658"/><path d="M0 33L7 0H-7Z" fill="#476486"/>
+      <circle r="4" fill="#f3b84e" stroke="#97565a"/>
+    </g>
+    <g id="leaf" stroke="#427b72" stroke-width="1.2">
+      <path d="M0 0Q-22-24 1-42Q19-18 0 0Z" fill="#8bb49b"/><path d="M0 0V-31M0-12L7-21M0-20L-6-27" fill="none"/>
+    </g>
+  </defs>
+</svg>
