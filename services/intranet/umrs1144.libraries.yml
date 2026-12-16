@@ -55,3 +55,12 @@ reviewhunter:
   css:
     theme:
       interface/reviewhunter.css: { weight: 55 }
+unite:
+  css:
+    theme:
+      interface/equipe.css: { weight: 52 }
+      interface/unite.css: { weight: 53 }
+  js:
+    interface/unite.js: {}
+  dependencies:
+    - core/drupalSettings

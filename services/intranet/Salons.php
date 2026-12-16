@@ -541,6 +541,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       '#logo' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/logo.svg',
       '#icones' => self::choixPictogrammes(),
       '#couleurs' => self::COULEURS,
+      '#unite' => Unite::peutModifier($compte),
       '#equipe' => Equipe::equipesDe($compte) ? Url::fromRoute('umrs1144.equipes')->toString() : '',
       '#conversations' => self::conversationsPretes(),
       '#attached' => [

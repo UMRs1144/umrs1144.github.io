@@ -1,5 +1,7 @@
 """Embarque les titres et les vignettes du site public dans le sélecteur Drupal."""
+import html
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -22,3 +24,13 @@ for fiche in sorted((racine / "content/equipes").glob("equipe-*.json")):
         entree["image"] = nom
     catalogue[numero] = entree
 (sortie / "catalogue.json").write_text(json.dumps(catalogue, ensure_ascii=False), encoding="utf-8")
+
+# Liste fermée des pages réellement publiées, hors redirections et pages techniques.
+pages = {}
+for fichier in sorted(racine.glob("*.html")):
+    source = fichier.read_text(encoding="utf-8")
+    if "<main" not in source or 'http-equiv="refresh"' in source:
+        continue
+    titre = re.search(r"<title>(.*?)</title>", source).group(1)
+    pages[fichier.name] = html.unescape(titre.removesuffix(" | UMR-S 1144"))
+(sortie / "pages.json").write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")

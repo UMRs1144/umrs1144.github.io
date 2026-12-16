@@ -33,3 +33,8 @@ umrs1144.responsables:
   description: 'Qui modifie la page de chaque équipe sur le site public.'
   route_name: umrs1144.responsables
   parent: entity.user.collection
+umrs1144.unite_droits:
+  title: 'Droits de l’unité'
+  description: 'Responsables et délégations pour tout le site public.'
+  route_name: umrs1144.unite_droits
+  parent: entity.user.collection
