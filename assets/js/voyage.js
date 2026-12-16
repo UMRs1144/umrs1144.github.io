@@ -32,6 +32,9 @@
   };
   const scene = profile || (Object.hasOwn(versions, page) ? versions[page] : page);
   // Le motif quitte la scène, puis continue sa course dans le panorama.
+  const skyLantern = scene === "tutoriels";
+  const graduation = scene === "formations";
+  const pharmacy = graduation && document.getElementById("pharmacie");
   const botanical = ["theses", "equipes", "rejoindre"].includes(scene);
   const scientific =
     scene.startsWith("equipe-") ||
@@ -51,22 +54,20 @@
     "contact",
     "appels-offres",
     "mentions-legales",
-    "tutoriels",
-    "formations",
     "seminaires",
     "acces",
     "404",
   ].includes(scene);
 
-  const motif = botanical
-    ? "feuille"
-    : scientific
-      ? "astre"
-      : paper
-        ? "avion"
-        : scene === "index"
-          ? "papillon"
-          : "hirondelle";
+  function passengerName() {
+    if (skyLantern) return "lanterne";
+    if (graduation) return "toque";
+    if (botanical) return "feuille";
+    if (scientific) return "astre";
+    if (paper) return "avion";
+    return scene === "index" ? "papillon" : "hirondelle";
+  }
+  const motif = passengerName();
   const gold = "#b36b21",
     rose = "#992c49",
     sage = "#156358",
@@ -112,23 +113,29 @@
     "stroke-linecap": "round",
     "stroke-linejoin": "round",
   });
-  const flight = add(left, "path", {
-    d:
+  function routes() {
+    if (skyLantern)
+      return ["M44 165C27 122 67 86 41 59Q32 47 13 40", "M13 523C41 508 23 489 40 463S56 413 40 380"];
+    if (graduation)
+      return ["M44 330C25 218 75 153 43 90Q34 73 13 69", "M13 72C62 48 51 130 36 182S69 288 40 380"];
+    const flight =
       scene === "theses"
         ? "M48 244C44 185 85 168 67 131S12 100-31 137"
         : paper
           ? "M44 255C98 176 77 161 31 143L-38 67"
           : scientific
             ? "M44 245C17 181 98 131 48 109Q14 91-25 128"
-            : "M43 246C105 196 0 154 31 97S72 146-24 103",
-  });
-  const river = add(right, "path", {
-    d: botanical
+            : "M43 246C105 196 0 154 31 97S72 146-24 103";
+    const river = botanical
       ? "M-33 86C93 175 73 163 34 216S-7 316 40 380"
       : paper
         ? "M-32 54Q97 167 57 206C-4 270 34 287 40 380"
-        : "M-24 63C75 104 81 140 41 167S3 85 52 172S-10 333 40 380",
-  });
+        : "M-24 63C75 104 81 140 41 167S3 85 52 172S-10 333 40 380";
+    return [flight, river];
+  }
+  const [outward, homeward] = routes();
+  const flight = add(left, "path", { d: outward });
+  const river = add(right, "path", { d: homeward });
 
   // Chaque motif est créé une seule fois. La lecture commande ses étapes dans les deux sens.
   const steps = [];
@@ -456,8 +463,8 @@
         pos(i % 2 ? -4 : 4, 89 - i * 19 - 110 * (1 - t), 9 * (1 - t), t)
       );
     }
-    stamp("cap", 0.32, 0.5, t => pos(0, 6 - 94 * Math.sin(Math.PI * t), 25 * (t - 1), t));
-    twinkle(2, -77, 0.44);
+    twinkle(-26, -48, 0.44, 0.7);
+    twinkle(28, -69, 0.49, 0.48);
   }
   function microscope() {
     stamp("microscope", 0.15, 0.33, t => pos(0, 43, 20 * (1 - t), t));
@@ -583,7 +590,9 @@
     }
     stamp("lamp", 0.27, 0.46, t => pos(0, -43, 0, t));
     trace("M-4-23L-8-55L0-48L8-55L4-23", 0.35, 0.46, rose, 1.8);
-    twinkle(0, -103, 0.42);
+    twinkle(0, -103, 0.36);
+    twinkle(-33, -130, 0.45, 0.46);
+    twinkle(36, -185, 0.52, 0.39);
   }
 
   const stories = {
@@ -641,20 +650,32 @@
   }
   (Object.hasOwn(stories, scene) ? stories[scene] : directory)();
 
-  // Le même passager passe de la marge à la lanterne puis au mât de la vedette.
+  // Le même dessin passe de la marge au panorama de la Seine.
   const passenger = add(left, "g", { class: motif });
   const halo = use(passenger, "aura", "escale");
   const wings = motif === "papillon" || motif === "hirondelle";
-  const sprite = { feuille: "autumn", astre: "nova", avion: "plane", papillon: "wing", hirondelle: "winglet" }[
-    motif
-  ];
-  const file = botanical ? "estampes" : garden ? "herbier" : "escale";
+  const sprite = {
+    lanterne: "sky-lantern",
+    toque: "cap-board",
+    feuille: "autumn",
+    astre: "nova",
+    avion: "plane",
+    papillon: "wing",
+    hirondelle: "winglet",
+  }[motif];
+  const file = graduation || botanical ? "estampes" : garden ? "herbier" : "escale";
   const front = use(passenger, sprite, file);
+  const flame = skyLantern && use(passenger, "flame", file);
+  const tassel = graduation && use(passenger, "cap-tassel", file);
   const back = wings ? use(passenger, sprite, file) : null;
   if (back) use(passenger, garden ? "body" : "swallow", file);
   function carry(parent, alpha, x, y, angle, scale, beat) {
     if (passenger.parentNode !== parent) parent.appendChild(passenger);
-    paint(passenger, alpha, pos(x, y, angle, scale));
+    // Compenser le miroir de la rive droite pour garder le dessin dans le même sens.
+    const flip = (graduation || skyLantern) && parent === right ? -1 : 1;
+    paint(passenger, alpha, pos(x, y, flip * angle, flip * scale, scale));
+    if (flame) paint(flame, 1, pos(0, 35, -angle + beat * 7, 1, 1 + 0.17 * beat));
+    if (tassel) paint(tassel, 1, pos(31, -1, -angle * 0.76 + beat));
     if (back) {
       paint(front, 1, pos(0, 0, 0, beat, 1));
       paint(back, 1, pos(0, 0, 0, -beat, 1));
@@ -666,7 +687,7 @@
   // Même échelle que le panorama (1600 × 260), recentré sur la Seine sur mobile.
   const port = svg(footer, "escale");
   const quay = use(port, "quay", "escale");
-  const lantern = use(port, "lit", "escale");
+  const lamplight = use(port, "lit", "escale");
   const ship = add(port, "g", { class: "vedette" });
   add(ship, "image", { href: images + "vedette.svg", x: -115, y: -2, width: 184, height: 60 });
   const glint = use(ship, "spark");
@@ -725,7 +746,7 @@
     }
     attr(port, "viewBox", `${-width / 2} 0 ${width} 260`);
     attr(quay, "transform", pos(lamp, 119));
-    paint(lantern, 0.14 + 0.86 * step(t, 0.13, 0.23), pos(lamp, 119));
+    paint(lamplight, 0.14 + 0.86 * step(t, 0.13, 0.23), pos(lamp, 119));
     const mastX = startMast + (endX - startMast) * (1 - (1 - t) ** 1.55);
     const mastY = 193 + Math.sin(4 * Math.PI * t) * 1.6;
     attr(ship, "transform", pos(mastX, mastY));
@@ -747,10 +768,44 @@
       18 * drift;
     attr(approach, "d", `M${startX} ${startY} Q${(startX + lightX) / 2} 20 ${lightX} ${lightY}`);
     attr(approach, "opacity", 0.62 * step(t, 0.08, 0.23) * (1 - step(t, 0.25, 0.48)));
+    if ((graduation || skyLantern) && frozen) {
+      // La scène statique reste dans la marge.
+      paint(halo, 0);
+      return false;
+    }
+    if (skyLantern) {
+      if (t <= 0) return false;
+      // Frôler le réverbère, illuminer le mât puis prendre de la hauteur au-dessus de la Seine.
+      const rise = step(t, 0.67, 1);
+      const tilt =
+        -10 * Math.sin(2 * Math.PI * first) - 13 * Math.sin(cross * Math.PI) + 8 * Math.sin(rise * Math.PI);
+      const sizeAtQuay = (0.76 * size) / scale;
+      const k = sizeAtQuay + (0.56 - sizeAtQuay) * step(t, 0, 0.16) - 0.12 * cross - 0.21 * rise;
+      paint(halo, 0.95, pos(0, 12, 0, 1.56 + 0.54 * first));
+      carry(
+        port,
+        1,
+        x - 100 * rise,
+        startY + (lightY - startY) * first - 16 * Math.sin(first * Math.PI) + 56 * cross - 125 * rise,
+        tilt,
+        k,
+        Math.sin(t * Math.PI * 23)
+      );
+      return true;
+    }
     paint(halo, 0.8 * step(t, 0.05, 0.22));
     if (t <= 0) return false;
 
     const settled = step(t, 0.72, 0.92);
+    if (graduation) {
+      const tilt = 16 * Math.sin(first * Math.PI) - 25 * Math.sin(2 * Math.PI * cross) - 5 * cross;
+      const swing = 23 * Math.sin(t * Math.PI * 8) * (1 - settled);
+      const sizeAtQuay = (0.66 * size) / scale;
+      const k = sizeAtQuay + (0.55 - sizeAtQuay) * step(t, 0, 0.15);
+      if (t >= 0.73) carry(ship, 1, 0, perch, tilt, k, swing);
+      else carry(port, 1, x, y, tilt, k, swing);
+      return true;
+    }
     const beat = (0.81 + 0.41 * Math.sin(16 * Math.PI * t)) * (1 - settled) + 0.74 * settled;
     const angle = botanical
       ? -44 + 78 * cross + Math.sin(t * 19) * (1 - settled) * 42
@@ -772,6 +827,42 @@
 
   const distances = new Map([fall, flight, river].map(el => [el, el.getTotalLength()]));
   const point = (el, t) => el.getPointAtLength(t * distances.get(el));
+  // Le lien direct ouvre le cursus au moment où la toque repose sur les livres.
+  // Le lancer suit la hauteur de la rubrique, y compris si un volet est déplié.
+  function readingProgress(end) {
+    if (!pharmacy) return clamp(scrollY / end);
+    const section = pharmacy.getBoundingClientRect();
+    const start = scrollY + section.top - parseFloat(getComputedStyle(pharmacy).scrollMarginTop);
+    const exit = start + section.height;
+    if (start <= 0 || exit >= end) return clamp(scrollY / end);
+    if (scrollY <= start) return 0.52 * clamp(scrollY / start);
+    if (scrollY <= exit) return 0.52 + (0.17 * (scrollY - start)) / section.height;
+    return 0.69 + 0.31 * clamp((scrollY - exit) / (end - exit));
+  }
+
+  // La toque part des livres, la lanterne naît dans l’éclat de l’ampoule.
+  function launch(p) {
+    const rising = p < 0.69;
+    const curve = rising ? flight : river;
+    const u = rising ? step(p, 0.52, 0.69) : 1 - (1 - clamp((p - 0.69) / 0.28)) ** 1.65;
+    const here = point(curve, u);
+    // Fondre le dessin avant qu’il ne soit rogné par le bord de la marge.
+    const fade = step(here.x, 13, 36);
+    if (skyLantern) {
+      const appear = step(p, 0.39, 0.49);
+      const tilt = (rising ? -9 : 9) * Math.sin(2 * Math.PI * u);
+      const size = rising ? appear * (1 - 0.24 * u) : 0.76;
+      paint(halo, 0.85 * appear, pos(0, 12, 0, 1.56));
+      carry(curve.parentNode, appear * fade, here.x, here.y + 62 * (1 - appear), tilt, size, Math.sin(72 * p));
+      return;
+    }
+    const appear = step(p, 0.34, 0.47);
+    const tilt = rising ? -12 * (1 - appear) + 32 * Math.sin(2 * Math.PI * u) : -22 * Math.sin(4 * Math.PI * u);
+    const swing = 24 * Math.sin(5 * Math.PI * u);
+    const size = rising ? appear * (1 - 0.34 * step(u, 0, 0.62)) : 0.66;
+    carry(curve.parentNode, appear * fade, here.x, here.y - 64 * (1 - appear), tilt, size, swing);
+  }
+
   let lastProgress, lastStill;
   function draw(time) {
     pending = false;
@@ -781,7 +872,7 @@
     const end = Math.max(max * 0.65, max - rect.height);
     const stopped = max < 60;
     const still = reduced.matches || stopped;
-    const p = still ? 0.5 : clamp(scrollY / end);
+    const p = still ? 0.5 : readingProgress(end);
     const visible = clamp((innerHeight - rect.top) / rect.height);
     const scale = rect.height / 260;
     const onBoard = drawPort(time, visible, rect.width / scale, scale, rect, p, still);
@@ -801,7 +892,8 @@
       paint(flight, 0.42 * step(p, 0.52, 0.69) * (1 - step(p, 0.68, 0.77)));
       paint(river, 0.42 * step(p, 0.68, 0.76) * (1 - step(p, 0.89, 0.98)));
     }
-    if (!onBoard) {
+    if (!onBoard && (graduation || skyLantern)) launch(p);
+    else if (!onBoard) {
       const curve = p < 0.69 ? flight : river;
       const u = p < 0.69 ? step(p, 0.52, 0.69) : step(p, 0.69, 0.97);
       const here = point(curve, u),

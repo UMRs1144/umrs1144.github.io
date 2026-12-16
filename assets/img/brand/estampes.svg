@@ -119,13 +119,22 @@
       <circle r="11" stroke="#ffe0a2" fill="none" stroke-width=".75"/>
       <path d="M0-9Q1-2 8 0Q1 2 0 9Q-1 2-8 0Q-1-2 0-9" fill="#ffdb83"/>
     </g>
-    <g id="cap">
+    <g id="cap-board">
       <path fill="url(#dusk)" d="M-26-2V15Q0 33 26 15V-2Z"/>
       <path fill="none" stroke="#de9c3e" stroke-width="1.25" d="M-25 12Q0 29 25 12M-24 15Q0 31 24 15"/>
       <path d="M-42-5L0-21L42-5L0 12Z" stroke="#46213c" stroke-width="1.6" fill="url(#leather)"/>
-      <path d="M-36-5L0-18L36-5L0 9ZM0-6L31-1V21" fill="none" stroke="#f5d07e" stroke-width=".87"/>
-      <path d="M31 17L26 33L36 31Z" fill="url(#edge)" stroke="#995036" stroke-width=".8"/>
-      <circle cx="31" cy="17" r="2.7" fill="url(#honey)"/><circle cy="-6" r="2.6" fill="#ffdd80"/>
+      <path d="M-36-5L0-18L36-5L0 9ZM0-6L31-1" fill="none" stroke="#f5d07e" stroke-width=".87"/>
+      <circle cy="-6" r="2.6" fill="#ffdd80"/>
+    </g>
+    <g id="cap-tassel">
+      <path d="M0-1V18" fill="none" stroke="#f6c95d" stroke-linecap="round" stroke-width="1.8"/>
+      <path d="M0 16L-5 34Q0 36 5 33Z" fill="url(#gilt)" stroke="#995036" stroke-width=".8"/>
+      <path d="M0 20L-2 33M1 22L2 32" stroke="#ffdf86" stroke-width=".95"/>
+      <circle cy="18" r="3" fill="url(#honey)" stroke="#925226" stroke-width=".7"/>
+    </g>
+    <g id="cap">
+      <use href="#cap-board"/>
+      <use href="#cap-tassel" x="31" y="-1"/>
     </g>
     <g id="volume">
       <path d="M-34-9H31Q39-6 34 8H-33Q-42 0-34-9Z" fill="currentColor" stroke="#3b122d" stroke-width="1.3"/>
