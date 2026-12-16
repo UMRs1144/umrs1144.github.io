@@ -17,4 +17,6 @@ def public_grade(value):
     if title.casefold() in {"tech", "tch"}:
         return "TCH"
     title = _CODE.sub(lambda m: _PUBLIC.get(m[1].replace("-", "").replace(" ", ""), m[1]), title)
+    title = re.sub(r"^PR\b", "PU", title)
+    title = "AI" if title == "ASI" else title
     return re.sub(r"\b[EÉ]merite\b|\b[EÉ]mérite\b", "émérite", title)

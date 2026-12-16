@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from grades import public_grade
 from build_site import (ContentError, funding_entries, team_funding, team_tabs, social_links, news_time,
-                        load_teams, load_members, prefix_paths, profile_link, reading_footers,
+                        load_teams, load_members, active_members, prefix_paths, profile_link, reading_footers,
                         reading_route, stamp_assets, team_features, load_news, news_cards, is_funding, ENGLISH_PAGES)
 
 
@@ -58,10 +58,10 @@ class EditorialTest(unittest.TestCase):
             page = team_features(teams, members, questions, link_profiles=links)
             for team in teams:
                 num = str(team["num"])
-                count = sum(m["equipe"] == num for m in members)
+                count = len(active_members(members, num))
                 self.assertIn(f'href="equipe-{num}.html"', page)
                 self.assertIn(questions[num].replace(" ?", " ?"), page)
-                self.assertIn(f'· {count} membre', page)
+                self.assertIn(f'data-team-count="{num}">{count} membre', page)
             self.assertEqual('class="profile-link"' in page, links)
 
     def test_join_page_exposes_the_shared_application_form(self):
@@ -91,10 +91,10 @@ class EditorialTest(unittest.TestCase):
         rows = team_features(teams, members, questions, english=True)
         for team in teams:
             num = str(team["num"])
-            count = sum(m["equipe"] == num for m in members)
+            count = len(active_members(members, num))
             self.assertIn(f'href="team-{num}.html"', rows)
             self.assertIn(questions[num], rows)
-            self.assertIn(f'· {count} member', rows)
+            self.assertIn(f'data-team-count="{num}">{count} member', rows)
             for lead in team["codirection"]:
                 self.assertIn(lead.partition(" (")[0].removeprefix("Pr "), rows)
         fr, en = [(ROOT / name).read_text() for name in ("index.html", "en.html")]

@@ -85,7 +85,12 @@ collections:
           - { label: "Gestionnaire", value: "gestionnaire" }
           - { label: "Autre", value: "autre" }
         hint: "Laisser vide : rôle déduit automatiquement (co-direction de l'équipe, puis catégorie, puis grade)."
-      - { name: grade, label: Grade, widget: string, required: false, hint: "Indiquer le corps sans la classe (PU-PH, MCU-PH, MCF, PU, DR, IE…)." }
+      - name: grade
+        label: Grade
+        widget: select
+        required: false
+        hint: "Choisir le corps sans la classe. Laisser vide si le grade est inconnu."
+        options: ["AHU", "AI", "Adj. tech.", "CCA", "CR", "Chercheur AP-HP", "DR", "DR émérite", "IE", "IR", "MCF", "MCU-PH", "PH", "PU", "PU émérite", "PU-PH", "Postdoc", "TCH"]
       - { name: libelle_grade, label: Intitulé complet du grade, widget: string, required: false }
       - name: fonction
         label: Fonction
@@ -328,6 +333,15 @@ collections:
   - name: pages
     label: Pages et réseaux
     files:
+      - name: adresses
+        label: Adresses électroniques autorisées
+        file: content/adresses.json
+        fields:
+          - name: adresses
+            label: Adresses
+            hint: "Ajouter toute nouvelle adresse publique avant de créer le lien ou la fiche. Une adresse vérifiée par ligne, sans mailto:."
+            widget: list
+            field: {name: adresse, label: Adresse, widget: string}
       - name: reseaux
         label: Réseaux sociaux de l’unité
         file: content/reseaux.json

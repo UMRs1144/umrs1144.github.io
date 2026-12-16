@@ -76,7 +76,7 @@ TEAM_2_ARCHIVE = {
 BYLINE_ALIASES = {
     ("elodie", "bouaziz amar"): "elodie-amar-bouaziz",
     ("frank", "questel"): "franck-questel",
-    ("alexandra", "dereux"): "alexandra-derreux",
+    ("alexandra", "dereux"): "alexandra-dereux",
 }
 SOURCE = "PubMed (NCBI E-utilities), recherches ORCID et notices complémentaires vérifiées"
 

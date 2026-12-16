@@ -80,11 +80,14 @@ TEAM_ROLES = {
 GRADES = {
     "PU-PH": "Professeur des universités - praticien hospitalier",
     "MCU-PH": "Maître de conférences des universités - praticien hospitalier",
-    "MCF": "Maître de conférences", "PR": "Professeur des universités", "PU": "Professeur des universités",
+    "MCF": "Maître de conférences", "PU": "Professeur des universités",
     "DR": "Directeur de recherche", "DR émérite": "Directeur de recherche émérite",
     "CR": "Chargé de recherche", "PH": "Praticien hospitalier",
     "AHU": "Assistant hospitalo-universitaire", "Postdoc": "Chercheur post-doctoral",
     "IE": "Ingénieur d'études", "AI": "Assistant ingénieur", "TCH": "Technicien",
+    "IR": "Ingénieur de recherche", "Adj. tech.": "Adjoint technique",
+    "PU émérite": "Professeur des universités émérite", "CCA": "Chef de clinique assistant",
+    "Chercheur AP-HP": "Chercheur AP-HP",
 }
 
 SVG = ('<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -172,6 +175,7 @@ def write(rel, text):
                          f'<link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/img/favicon-32.png">\n')
             if 'assets/img/apple-touch-icon.png' not in text:
                 text = text.replace('<link rel="icon"', resources + '<link rel="icon"', 1)
+        text = text.replace("subject=PAGE_URL", "subject=" + quote("https://umrs1144.fr/" + rel, safe=""))
         text = stamp_assets(text)
     old = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else None
     if old != text:
@@ -511,19 +515,32 @@ def lead_profiles(labels, members):
     return "".join(links)
 
 
+def active_members(members, number=None):
+    return [m for m in members if m["categorie"] not in ("these-soutenue", "doctorat-annonce")
+            and (number is None or m["equipe"] == str(number))]
+
+
+def headcount(members, number, english=False):
+    group = active_members(members, number)
+    n = len(group)
+    d = sum(m["categorie"] == "doctorant" for m in group)
+    label = (f'{n} member{"s" if n != 1 else ""}, including {d} PhD student{"s" if d != 1 else ""}'
+             if english else f'{n} membre{"s" if n != 1 else ""}, dont {d} doctorant{"s" if d > 1 else ""}')
+    return f'<span data-team-count="{number}">{label}</span>'
+
+
 def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None):
     """Public research questions on the home page and full affiliations on the unit page."""
     rows = []
     for t in teams:
         num = t["num"]
-        count = sum(m["equipe"] == str(num) for m in members)
         question = esc(questions.get(str(num), t["titre"])).replace(" ?", " ?")
         nickname = re.search("« (.+?) »", t["titre"])
         team = f"Team {num}" if english else f"Équipe {num}"
         label = team
         if nickname:
             label += " · " + esc(nickname.group(1))
-        label += f" · {count} " + ("member" if english else "membre") + ("s" if count != 1 else "")
+        label += " · " + headcount(members, num, english)
         if link_profiles:
             text = (f'<p class="question-subject">{esc(t["titre"])}</p>'
                     f'<div class="question-leads">{lead_profiles(t["codirection"], members)}</div>')
@@ -549,19 +566,17 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
 def cards_list(teams, members):
     out = ['<div class="team-rows">']
     for i, t in enumerate(teams):
-        n = sum(m["equipe"] == str(t["num"]) and m["categorie"] != "doctorant" for m in members)
-        d = sum(m["equipe"] == str(t["num"]) and m["categorie"] == "doctorant" for m in members)
         out.append(
             '<article class="team-row t%d" id="equipe-%d">\n  <a class="team-row-media" href="equipe-%d.html" tabindex="-1" aria-hidden="true">%s</a>\n'
             '  <div class="team-row-body">\n    <p class="team-num"><span class="team-ico" aria-hidden="true">%s</span>Équipe %d</p>\n'
             '    <h2><a href="equipe-%d.html">%s</a></h2>\n%s%s'
             '    <h3>Axes de recherche</h3>\n    <ol class="axes-list">%s</ol>\n'
-            '    <p class="team-row-foot"><span>%d membres%s</span><a class="more" href="equipe-%d.html">Découvrir l\'équipe</a></p>\n'
+            '    <p class="team-row-foot">%s<a class="more" href="equipe-%d.html">Découvrir l\'équipe</a></p>\n'
             '  </div>\n</article>'
             % (t["num"], t["num"], t["num"], picture(illu(t), lazy=i > 0), TEAM_ICONS.get(t["num"], ""), t["num"], t["num"], esc(t["titre"]),
                '    <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else "",
                '    <p>%s</p>\n' % esc(t["resume"]) if t.get("resume") else "",
-               "".join("<li>%s</li>" % esc(("%s : " % a["libelle"] if a["libelle"] else "") + a["titre"]) for a in t["axes"]), n, " et %d doctorant%s" % (d, "s" if d > 1 else "") if d else "", t["num"]))
+               "".join("<li>%s</li>" % esc(("%s : " % a["libelle"] if a["libelle"] else "") + a["titre"]) for a in t["axes"]), headcount(members, t["num"]), t["num"]))
     out.append("</div>")
     return "\n".join(out)
 
@@ -764,7 +779,7 @@ def team_aside(t, members):
     parts = []
     if t["codirection"]:
         parts.append("  <h3>Co-direction</h3>\n  <p>%s</p>" % "<br>".join(esc(c) for c in t["codirection"]))
-    rows = [m for m in members if m["equipe"] == str(t["num"])]
+    rows = active_members(members, t["num"])
     if rows:
         groups = []
         for key, (one, many) in TEAM_ROLES.items():
@@ -933,7 +948,7 @@ def role_line(m):
 
 def team_members(members, num):
     """'Meet the team': portrait cards grouped by role (photo or monogram)."""
-    rows = [m for m in members if m["equipe"] == str(num)]
+    rows = active_members(members, num)
 
     def card(m):
         src = m["photo"]
@@ -947,8 +962,7 @@ def team_members(members, num):
                 % (member_url(m), pic, member_url(m), esc(m["prenom"]), esc(m["nom"]),
                    ('<p class="person-card-role">%s</p>\n  ' % esc(role_line(m))) if role_line(m) else "",
                    extra, mail_link(m), orcid_link(m)))
-    n_doc = sum(team_role(m) == "doctorant" for m in rows)
-    out = ['<p class="count-line">%d membres%s</p>' % (len(rows), ", dont %d doctorants" % n_doc if n_doc else "")]
+    out = [f'<p class="count-line">{headcount(members, num)}</p>']
     for key, (one, many) in TEAM_ROLES.items():
         group = [m for m in rows if team_role(m) == key]
         if not group and key != "stagiaire":
@@ -1267,7 +1281,7 @@ def key_figures(teams, members, catalogue, english=False):
     papers = sum(bool(a["unite"]) and not a.get("profil_uniquement") for a in catalogue["articles"])
     rows = [
         ("teams", len(teams), "Research teams" if english else "Équipes de recherche", "teams.html" if english else "equipes.html"),
-        ("people", len(members), "People in the directory" if english else "Membres de l’annuaire", people),
+        ("people", len(active_members(members)), "Current members" if english else "Membres actuels", people),
         ("degree", sum(m["categorie"] == "doctorant" for m in members),
          "Current PhD students" if english else "Doctorants en cours de thèse", people + "?statut=doctorant#explorateur"),
         ("book", papers, "Publications citing the unit as an affiliation" if english else "Publications mentionnant l’unité en affiliation",
@@ -1289,7 +1303,7 @@ def english_team(team, copy, members, catalogue):
     return f'''<section class="team-intro t{n}"><div class="container">
   <div>
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="en.html">Home</a> / <a href="teams.html">Research teams</a> / Team {n}</nav>
-    <p class="eyebrow">Team {n} · {len(group)} members</p>
+    <p class="eyebrow">Team {n} · {headcount(members, n, True)}</p>
     <h1>{esc(copy["title"])}</h1>
     <p>{esc(copy["intro"])}</p>
     <h2>Team leaders</h2><div class="team-leads">{leads}</div>
@@ -2239,13 +2253,16 @@ def build():
         if write(member_url(m), member_page(m, teams, members, profiles[m["id"]], header, stops["membres/"])):
             changed.append(member_url(m))
     # Keep inbound links from the former spelling working without indexing a second profile.
-    if "karim-fard" in by_member and "karim-farid" not in by_member:
-        wanted.add("karim-farid.html")
-        redirect = ('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Karim Fard</title>'
-                    '<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=karim-fard.html">'
-                    '<link rel="canonical" href="karim-fard.html"></head><body><a href="karim-fard.html">Karim Fard</a></body></html>\n')
-        if write("membres/karim-farid.html", redirect):
-            changed.append("membres/karim-farid.html")
+    for old, new in (("karim-farid", "karim-fard"), ("alexandra-derreux", "alexandra-dereux")):
+        if new not in by_member or old in by_member:
+            continue
+        wanted.add(old + ".html")
+        name = esc(by_member[new]["nom_complet"])
+        redirect = (f'<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>{name}</title>'
+                    f'<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={new}.html">'
+                    f'<link rel="canonical" href="{new}.html"></head><body><a href="{new}.html">{name}</a></body></html>\n')
+        if write(f"membres/{old}.html", redirect):
+            changed.append(f"membres/{old}.html")
     for stale in sorted(set(os.listdir(os.path.join(ROOT, "membres"))) - wanted):
         if stale.endswith(".html"):
             os.remove(os.path.join(ROOT, "membres", stale))

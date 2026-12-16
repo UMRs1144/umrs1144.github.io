@@ -109,8 +109,10 @@ jobs:
       # en ligne reste dans son état précédent. Le message d'erreur est dans le journal.
       - name: Générer les pages à partir des contenus
         run: python3 scripts/build_site.py
-      - name: Vérifier les publications des membres et des équipes
-        run: python3 -m unittest discover -s scripts/tests -p 'test_publications.py'
+      - name: Contrôler le site avant publication
+        run: |
+          python3 -m unittest discover -s scripts/tests
+          node --test scripts/tests/*.test.js
       - name: Désigner umrs1144.fr comme adresse officielle
         run: find . -name '*.html' -exec sed -i '/rel="canonical"/s|//umrs1144.github.io/|//umrs1144.fr/|' {} +
       - name: Identifier les versions incluses dans cette publication
