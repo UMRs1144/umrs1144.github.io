@@ -468,6 +468,9 @@ if (typeof module !== 'undefined') {
   }
   const $ = (sel, racine = document) => racine.querySelector(sel);
   const ICONES = {
+    centre: '<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>',
+    reset: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>',
+    recadrer: '<path d="M6 3v15h15M3 6h15v15"/>',
     haut: '<path d="m6 14 6-6 6 6"/>', bas: '<path d="m6 10 6 6 6-6"/>', croix: '<path d="M6 6l12 12M18 6 6 18"/>',
     plus: '<path d="M12 5v14M5 12h14"/>', image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     retour: '<path d="M15 6l-6 6 6 6"/>', courrier: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6.5L20.5 7"/>',
@@ -979,40 +982,143 @@ if (typeof module !== 'undefined') {
   }
 
   // ------------------------------------------------------------------------------------------------- Images
-  /**
-   * Prépare une image dans le navigateur : orientation corrigée, métadonnées (EXIF, GPS) retirées, JPEG allégé.
-   * forme : 'portrait' (recadrage 3:4, 600 × 800), 'bandeau' (1920 px de large au plus), 'carte' (1440), 'logo' (600).
-   */
-  async function preparerImage(fichier, forme) {
+  // Seul le JPEG validé rejoint le brouillon. Une nouvelle ouverture de la même
+  // fiche dans cet onglet peut encore repartir du fichier original.
+  const portraitsEnCours = new WeakMap();
+
+  async function lireImage(fichier) {
     if (!/^image\/(jpeg|png|webp|gif)$/.test(fichier.type)) throw new Error('Choisissez une image JPEG, PNG ou WebP.');
     if (fichier.size > 25 * 1024 * 1024) throw new Error('Image trop lourde (25 Mo au plus).');
-    const bitmap = await createImageBitmap(fichier, {imageOrientation: 'from-image'});
-    let {width: w, height: hh} = bitmap;
-    let sx = 0, sy = 0, sw = w, sh = hh, dw, dh;
-    if (forme === 'portrait') {
-      const ratio = 3 / 4;
-      if (w / hh > ratio) { sw = Math.round(hh * ratio); sx = Math.round((w - sw) / 2); }
-      else { sh = Math.round(w / ratio); sy = Math.round((hh - sh) * 0.3); }      // garde le haut (visage)
-      dw = Math.min(600, sw); dh = Math.round(dw / ratio);
+    try { return await createImageBitmap(fichier, {imageOrientation: 'from-image'}); }
+    catch { throw new Error('Image illisible. Essayez un autre fichier.'); }
+  }
+
+  /** Le même rectangle source sert pour l’aperçu et le JPEG final. */
+  function rectanglePortrait(image, cadrage) {
+    const largeur = Math.min(image.width, image.height * .75) / cadrage.zoom;
+    const hauteur = largeur / .75;
+    const borner = (v, taille, total) => Math.max(taille / 2, Math.min(v, total - taille / 2));
+    cadrage.x = borner(cadrage.x, largeur, image.width);
+    cadrage.y = borner(cadrage.y, hauteur, image.height);
+    return [cadrage.x - largeur / 2, cadrage.y - hauteur / 2, largeur, hauteur];
+  }
+
+  function recadrerPortrait(image, precedent) {
+    const centre = {x: image.width / 2, y: image.height / 2};
+    const cadrage = precedent ? {...precedent} : {...centre, zoom: 1};
+    const toile = h('canvas', {width: 480, height: 640, tabindex: 0, 'aria-label': 'Déplacer le portrait avec les flèches'});
+    const cadre = h('div.eq-cadrage-cadre', {}, toile);
+    const zoom = h('input', {type: 'range', min: 100, max: 400, step: 1, value: Math.round(cadrage.zoom * 100)});
+    const valeur = h('span');
+    const contexte = toile.getContext('2d');
+    function afficher() {
+      contexte.fillStyle = '#fff';
+      contexte.fillRect(0, 0, toile.width, toile.height);
+      contexte.drawImage(image, ...rectanglePortrait(image, cadrage), 0, 0, toile.width, toile.height);
+      valeur.textContent = zoom.value + ' %';
+      zoom.setAttribute('aria-valuetext', valeur.textContent);
     }
-    else {
-      const max = {bandeau: 1920, carte: 1440, logo: 600}[forme] || 1600;
-      const k = Math.min(1, max / Math.max(w, forme === 'logo' ? hh : 0, 1));
-      dw = Math.round(w * k); dh = Math.round(hh * k);
+    function deplacer(dx, dy) {
+      const facteur = rectanglePortrait(image, cadrage)[2] / toile.getBoundingClientRect().width;
+      cadrage.x -= dx * facteur;
+      cadrage.y -= dy * facteur;
+      afficher();
     }
-    const toile = document.createElement('canvas');
-    toile.width = dw; toile.height = dh;
-    const c = toile.getContext('2d');
-    c.fillStyle = '#ffffff';
-    c.fillRect(0, 0, dw, dh);
-    c.imageSmoothingQuality = 'high';
-    c.drawImage(bitmap, sx, sy, sw, sh, 0, 0, dw, dh);
-    let qualite = 0.86;
-    let url = toile.toDataURL('image/jpeg', qualite);
-    while (url.length > 4.5e6 && qualite > 0.5) { qualite -= 0.1; url = toile.toDataURL('image/jpeg', qualite); }
-    const cle = nouvelleCle();
-    S.images[cle] = url;
-    return cle;
+    let prise = null;
+    toile.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      toile.setPointerCapture(e.pointerId);
+      prise = e;
+      cadre.classList.add('eq-glisse');
+    };
+    toile.onpointermove = (e) => {
+      if (prise?.pointerId !== e.pointerId) return;
+      deplacer(e.clientX - prise.clientX, e.clientY - prise.clientY);
+      prise = e;
+    };
+    toile.onlostpointercapture = () => { prise = null; cadre.classList.remove('eq-glisse'); };
+    toile.onkeydown = (e) => {
+      const direction = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[e.key];
+      if (!direction) return;
+      e.preventDefault();
+      deplacer(...direction.map((v) => v * (e.shiftKey ? 12 : 2)));
+    };
+    zoom.oninput = () => { cadrage.zoom = zoom.value / 100; afficher(); };
+    const recentrer = h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => {
+      Object.assign(cadrage, centre);
+      afficher();
+    }}, icone('centre', 16), 'Centrer');
+    const reinitialiser = h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => {
+      Object.assign(cadrage, centre, {zoom: 1});
+      zoom.value = 100;
+      afficher();
+    }}, icone('reset', 16), 'Réinitialiser');
+    const fenetre = h('dialog.eq-dialogue.eq-cadrage', {'aria-labelledby': 'eq-cadrage-titre'},
+      h('div.eq-dialogue-corps', {},
+        h('h2', {id: 'eq-cadrage-titre'}, 'Recadrer le portrait'),
+        h('p.eq-aide', {}, 'Faites glisser la photo ou utilisez les flèches du clavier.'),
+        h('div.eq-cadrage-scene', {}, cadre),
+        h('label.eq-cadrage-zoom', {}, 'Zoom', zoom, valeur),
+        h('div.eq-cadrage-outils', {}, recentrer, reinitialiser),
+        h('footer', {},
+          h('button.eq-bouton', {type: 'button', onclick: () => fenetre.close()}, 'Annuler'),
+          h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: () => fenetre.close('ok')}, 'Appliquer'))));
+    $('[data-eq]').append(fenetre);
+    afficher();
+    return new Promise((resolve) => {
+      fenetre.onclose = () => {
+        fenetre.remove();
+        resolve(fenetre.returnValue === 'ok' ? cadrage : null);
+      };
+      fenetre.showModal();
+    });
+  }
+
+  async function portraitActuel(valeur) {
+    const src = sourceImage(valeur);
+    if (!src) throw new Error('Choisissez de nouveau le fichier original.');
+    const url = src.startsWith('data:') ? src : R().page + '?chemin=' + encodeURIComponent(src);
+    const r = await fetch(url, {credentials: 'same-origin'});
+    if (!r.ok) throw new Error('Portrait indisponible. Utilisez « Remplacer » avec le fichier original.');
+    return r.blob();
+  }
+
+  /** Orientation corrigée, métadonnées (EXIF, GPS) retirées, JPEG allégé. */
+  async function preparerImage(fichier, forme, membre) {
+    const precedent = !fichier && portraitsEnCours.get(membre);
+    fichier = fichier || precedent?.fichier || await portraitActuel(membre.photo);
+    const bitmap = await lireImage(fichier);
+    try {
+      const {width: w, height: hh} = bitmap;
+      let rectangle = [0, 0, w, hh], dw, dh, cadrage;
+      if (forme === 'portrait') {
+        cadrage = await recadrerPortrait(bitmap, precedent?.cadrage);
+        if (!cadrage) return null;
+        rectangle = rectanglePortrait(bitmap, cadrage);
+        dw = Math.max(3, Math.min(600, Math.floor(rectangle[2] / 3) * 3));
+        dh = dw / 3 * 4;
+      }
+      else {
+        const max = {bandeau: 1920, carte: 1440, logo: 600}[forme] || 1600;
+        const k = Math.min(1, max / Math.max(w, forme === 'logo' ? hh : 0, 1));
+        dw = Math.round(w * k); dh = Math.round(hh * k);
+      }
+      const toile = document.createElement('canvas');
+      toile.width = dw; toile.height = dh;
+      const c = toile.getContext('2d');
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, dw, dh);
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(bitmap, ...rectangle, 0, 0, dw, dh);
+      let qualite = 0.86;
+      let url = toile.toDataURL('image/jpeg', qualite);
+      while (url.length > 4.5e6 && qualite > 0.5) { qualite -= 0.1; url = toile.toDataURL('image/jpeg', qualite); }
+      const cle = nouvelleCle();
+      S.images[cle] = url;
+      if (cadrage) portraitsEnCours.set(membre, {fichier, cadrage});
+      return cle;
+    }
+    finally { bitmap.close(); }
   }
 
   /** Zone d'image : vignette, bouton Remplacer (et Retirer si permis), dépôt par glisser-déposer. */
@@ -1020,21 +1126,43 @@ if (typeof module !== 'undefined') {
     const entree = h('input', {type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true});
     const vignette = h('div.eq-vignette.eq-vignette--' + forme);
     const erreur = h('p.eq-erreur-ligne', {role: 'alert'});
+    const choisirImage = h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => entree.click()});
+    const recadrer = h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => choisir(null)}, icone('recadrer', 16), 'Recadrer');
+    const retirer = h('button.eq-bouton.eq-bouton--petit.eq-bouton--discret', {type: 'button', onclick: () => {
+      obj[cle] = '';
+      portraitsEnCours.delete(obj);
+      rendre();
+      choisirImage.focus();
+      change(opts.cible);
+    }}, 'Retirer');
     function rendre() {
+      choisirImage.textContent = obj[cle] ? 'Remplacer' : 'Choisir une image';
+      recadrer.hidden = forme !== 'portrait' || !obj[cle];
+      retirer.hidden = !opts.retirable || !obj[cle];
       const src = sourceImage(obj[cle] || '');
       vignette.replaceChildren(src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: ''}) : h('span', {}, icone('image', 28), opts.vide || 'Aucune image'));
     }
     async function choisir(fichier) {
+      if (choisirImage.disabled) return;
+      const origine = document.activeElement;
+      choisirImage.disabled = recadrer.disabled = retirer.disabled = true;
+      entree.value = '';
       erreur.textContent = '';
       vignette.classList.add('eq-occupe');
       try {
-        obj[cle] = await preparerImage(fichier, forme);
+        const image = await preparerImage(fichier, forme, obj);
+        if (!image || !vignette.isConnected) return;
+        obj[cle] = image;
         rendre();
         change(opts.cible);
         if (opts.apres) opts.apres();
       }
       catch (e) { erreur.textContent = e.message; }
-      vignette.classList.remove('eq-occupe');
+      finally {
+        vignette.classList.remove('eq-occupe');
+        choisirImage.disabled = recadrer.disabled = retirer.disabled = false;
+        if (origine === recadrer || origine === choisirImage) origine.focus({preventScroll: true});
+      }
     }
     entree.addEventListener('change', () => entree.files[0] && choisir(entree.files[0]));
     vignette.addEventListener('dragover', (e) => { e.preventDefault(); vignette.classList.add('eq-survol'); });
@@ -1043,8 +1171,7 @@ if (typeof module !== 'undefined') {
     rendre();
     return h('div.eq-champ.eq-image', {}, h('span.eq-etiquette', {}, label), vignette,
       h('div.eq-image-actions', {},
-        h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => entree.click()}, obj[cle] ? 'Remplacer' : 'Choisir une image'),
-        opts.retirable && obj[cle] ? h('button.eq-bouton.eq-bouton--petit.eq-bouton--discret', {type: 'button', onclick: () => { obj[cle] = ''; rendre(); change(opts.cible); dessinerGarde(); }}, 'Retirer') : null,
+        choisirImage, recadrer, retirer,
         opts.aide ? h('small.eq-aide', {}, opts.aide) : null),
       erreur, entree);
   }
@@ -1231,7 +1358,7 @@ if (typeof module !== 'undefined') {
         titre),
       carte('Photo', null, '.member-photo',
         h('div.eq-ligne.eq-ligne--photo', {},
-          zoneImage('Portrait', f, 'photo', 'portrait', {retirable: true, cible: '.member-photo', vide: 'Pas de photo', aide: 'Recadrée en portrait 3:4. Sans photo, le site affiche une illustration de l’équipe.'}),
+          zoneImage('Portrait', f, 'photo', 'portrait', {retirable: true, cible: '.member-photo', vide: 'Pas de photo', aide: 'Portrait 3:4. Pour élargir une photo déjà publiée, choisissez le fichier original.'}),
           h('p.eq-aide', {}, 'Vérifiez que la personne accepte la publication de sa photo sur le site public de l’unité.'))),
       carte('Identité et statut', null, '.member-hero',
         h('div.eq-grille', {},
