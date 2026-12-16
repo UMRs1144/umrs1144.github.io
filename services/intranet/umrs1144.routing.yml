@@ -5,6 +5,14 @@ umrs1144.accueil:
     _title: 'Accueil'
   requirements:
     _permission: 'access content'
+umrs1144.noel_2026:
+  path: '/noel-unite-2026'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Accueil::noel2026'
+    _title: 'Fête de Noël de l’unité'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
 umrs1144.documents:
   path: '/documents'
   defaults:

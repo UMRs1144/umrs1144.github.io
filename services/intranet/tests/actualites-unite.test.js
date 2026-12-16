@@ -94,7 +94,12 @@ test('Un rendez-vous interne est à la une jusqu’à la fin de son jour parisie
 
 test('Un rendez-vous également annoncé au public conserve sa version interne sans doublon', () => {
   const fete = {titre: 'Fête de l’unité', date: '2026-12-17', texte: 'Annonce publique'};
-  const etat = edition({...vide, vieUnite: [{...fete, texte: 'Détails internes'}], actualites: [fete]}, '2026-12-17T12:00Z');
+  const interne = {...fete, texte: 'Détails internes', url: 'https://intranet.umrs1144.fr/noel-unite-2026', lien: 'Voir le programme'};
+  const etat = edition({...vide, vieUnite: [interne], actualites: [fete]}, '2026-12-17T12:00Z');
   assert.deepEqual(etat.fil.map(a => a.texte), ['Détails internes']);
   assert.equal(etat.calendrier.length, 1);
+  for (const item of [etat.fil[0], etat.calendrier[0]]) {
+    assert.equal(item.url, interne.url);
+    assert.equal(item.lien, interne.lien);
+  }
 });

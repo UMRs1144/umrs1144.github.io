@@ -26,7 +26,9 @@ class Accueil extends ControllerBase {
           [
             'date' => '2026-12-17',
             'titre' => 'Fête de Noël de l’unité',
-            'texte' => 'Retrouvons-nous autour du repas de Noël, suivi d’animations. Les nouveaux doctorants sont les bienvenus !',
+            'texte' => 'Rendez-vous à 9 h en salle QUININE pour les présentations des doctorants, puis à 13 h 15 pour le repas de Noël et le concours de tenues. Escape game à 14 h 30. Repas et jeu sur inscription.',
+            'url' => Url::fromRoute('umrs1144.noel_2026')->setAbsolute()->toString(),
+            'lien' => 'Voir le programme',
           ],
         ]],
       ],
@@ -49,6 +51,10 @@ class Accueil extends ControllerBase {
         ['icone' => 'biblio', 'url' => Url::fromRoute('umrs1144.reviewhunter')->toString(), 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie · Windows', 'texte' => 'Découvrir ReviewHunter et télécharger la dernière version pour Windows.'],
       ],
     ];
+  }
+
+  public function noel2026(): array {
+    return ['#theme' => 'umrs1144_noel_2026'];
   }
 
   public function reviewHunter(): array {
