@@ -137,9 +137,9 @@
             'dev_requirement' => false,
         ),
         'drupal/core' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
-            'reference' => '54b61a745705072e3516b66409664591203774b7',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
+            'reference' => 'a4734b8206cc16c1ca8ff368f5e2608f0370c293',
             'type' => 'drupal-core',
             'install_path' => __DIR__ . '/../../core',
             'aliases' => array(),
@@ -148,24 +148,24 @@
         'drupal/core-annotation' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-assertion' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-class-finder' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-composer-scaffold' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
             'reference' => 'c897b5b00ffabe21b03ddb2339de2523b15fb7ef',
             'type' => 'composer-plugin',
             'install_path' => __DIR__ . '/../drupal/core-composer-scaffold',
@@ -175,97 +175,97 @@
         'drupal/core-datetime' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-dependency-injection' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-diff' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-discovery' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-event-dispatcher' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-file-cache' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-file-security' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-filesystem' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-front-matter' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-gettext' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-graph' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-http-foundation' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-php-storage' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-plugin' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-proxy-builder' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-recommended' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
-            'reference' => '04408f2ae89252ad1af535d49295d492e3057646',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
+            'reference' => '263e3f0203135cdd547a8e44263665ac6fdc5f59',
             'type' => 'metapackage',
             'install_path' => null,
             'aliases' => array(),
@@ -274,36 +274,36 @@
         'drupal/core-render' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-serialization' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-transliteration' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-utility' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-uuid' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/core-vendor-hardening' => array(
-            'pretty_version' => '11.5.0',
-            'version' => '11.5.0.0',
+            'pretty_version' => '11.5.1',
+            'version' => '11.5.1.0',
             'reference' => '42e417a7673b9313bb3eeb1546341993b61e918d',
             'type' => 'composer-plugin',
             'install_path' => __DIR__ . '/../drupal/core-vendor-hardening',
@@ -313,7 +313,7 @@
         'drupal/core-version' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => '11.5.0',
+                0 => '11.5.1',
             ),
         ),
         'drupal/search' => array(
