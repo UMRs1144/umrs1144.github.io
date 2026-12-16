@@ -2127,8 +2127,8 @@ def reading_route(header, home):
                 continue
             # The training menu has several anchors, all on the same page.
             label = link.find('.//span[@class="mi-title"]')
-            if fragment and group.find("button") is not None:
-                label = group.find("button")
+            if fragment and group.find("details/summary") is not None:
+                label = group.find("details/summary")
             pages[page] = "".join((label if label is not None else link).itertext()).strip()
     if home == "index.html":
         for page, title in (("unite.html", "L’unité et ses missions"), ("membres.html", "Les membres de l’unité")):
@@ -2169,9 +2169,11 @@ def reading_footers(header, footer, english=False):
 
 
 def header_for(page, header):
-    h = header
-    if page.endswith(".html"):
-        h = h.replace('<a href="%s">' % page, '<a href="%s" aria-current="page">' % page, 1)
+    # Mark exact matches in each navigation area, including the home and join links.
+    h = re.sub(r'(<a [^>]*?href="' + re.escape(page) + r'")', r'\1 aria-current="page"', header)
+    if page in {"formations.html", "training.html"}:
+        # All entries in this menu are fragments of a single page.
+        h = h.replace('aria-controls="menu-formations"', 'aria-controls="menu-formations" aria-current="page"')
     section = SECTION_OF.get(page)
     if not section:
         for block in header.split('<li class="has-sub"')[1:]:
@@ -2181,6 +2183,8 @@ def header_for(page, header):
                 break
     if section:
         h = h.replace('<li class="has-sub" data-section="%s">' % section, '<li class="has-sub is-current" data-section="%s">' % section)
+    if page in ENGLISH_PAGES:
+        h = h.replace('href="%s#' % page, 'href="#')
     return h
 
 
@@ -2191,6 +2195,24 @@ def inject_partials(page, s, header, footer):
         s = re.sub(r"<footer class=\"site-footer\">.*?</footer>", "<!-- pied:debut -->\n<!-- pied:fin -->", s, count=1, flags=re.S)
     s = fill(page, s, "en-tete", header_for(page, header))
     return fill(page, s, "pied", footer)
+
+
+def static_search_index(index, english):
+    """Browsable HTML index for static hosts and browsers without scripting."""
+    lang = "en" if english else "fr"
+    pages = [(row["t"], row["u"]) for row in index if row.get("lang") == lang]
+    people = [(row["t"], row["en" if english else "u"]) for row in index if "en" in row]
+    heading = "Site index" if english else "Index du site"
+    hint = ("Use Find in page to look up a name or topic." if english else
+            "Utilisez « Rechercher dans la page » pour retrouver un nom ou un sujet.")
+    label = "People" if english else "Membres"
+    parts = [f'<section id="site-index"><h2>{heading}</h2><p>{hint} <a href="#index-people">{label} ↓</a></p>']
+    for title, anchor, entries in [("Pages", "index-pages", pages), (label, "index-people", people)]:
+        parts.append(f'<h3 id="{anchor}">{title}</h3><ul class="index-list">')
+        for text, target in sorted(entries, key=lambda pair: norm(pair[0])):
+            parts.append(f'<li><a href="{esc(target)}">{esc(text)}</a></li>')
+        parts.append("</ul>")
+    return "\n".join(parts + ["</section>"])
 
 
 def page_text(s):
@@ -2363,11 +2385,11 @@ def build():
         if stale.endswith(".html"):
             os.remove(os.path.join(ROOT, "membres", stale))
             changed.append("removed membres/" + stale)
+    search_templates = {}
     for page in real:
         s = read(page)
         if page in ENGLISH_PAGES:
             nav = english_header.replace('href="index.html" lang="fr"', 'href="%s" lang="fr"' % ENGLISH_PAGES[page])
-            nav = nav.replace('href="%s#' % page, 'href="#')
             s = inject_partials(page, s, nav, english_stops.get(page, english_footer))
         else:
             nav = header.replace('href="en.html" lang="en"', 'href="%s" lang="en"' % english_for.get(page, "en.html"))
@@ -2376,6 +2398,9 @@ def build():
             if "<!-- %s:debut" % name in s:
                 s = fill(page, s, name, content)
                 used.add(name)
+        if page in {"search.html", "recherche.html"}:
+            search_templates[page] = s
+            continue
         if write(page, s):
             changed.append(page)
         if page in NOT_IN_SITEMAP or 'name="robots" content="noindex"' in s:
@@ -2391,6 +2416,10 @@ def build():
                       "x": " ".join(filter(None, [m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
+    for page, template in search_templates.items():
+        listing = static_search_index(index, page in ENGLISH_PAGES)
+        if write(page, fill(page, template, "index-site", listing)):
+            changed.append(page)
     if write(os.path.join("assets", "data", "recherche.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/recherche.json")
     if theses and write(os.path.join("assets", "data", "theses.json"), json.dumps(theses, ensure_ascii=False, separators=(",", ":"))):

@@ -24,7 +24,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=9e36dc3435">
+<link rel="stylesheet" href="assets/css/style.css?v=9898a4cf05">
 <link rel="stylesheet" href="assets/css/editorial.css?v=92ea8026c9">
 <!-- seo:debut -->
 <link rel="alternate" hreflang="fr" href="https://umrs1144.fr/recherche.html">
@@ -47,7 +47,13 @@
     <div class="utility-links">
     <button class="theme-toggle" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><span>Dark mode</span></button>
     <a href="search.html" aria-current="page"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="ul-label">Search</span></a>
-    <a href="intranet.html" hreflang="fr"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span class="ul-label">Intranet (FR)</span></a>
+    <details class="members-menu">
+      <summary><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span class="ul-label">Member area</span></summary>
+      <div class="members-links">
+        <a href="intranet.html" hreflang="fr"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Intranet (FR)</a>
+        <a href="https://umr1144.mygrr.net/"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Book a room</span></a>
+      </div>
+    </details>
     <a href="contact-en.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span class="ul-label">Contact</span></a>
     <a class="lang" href="recherche.html" lang="fr" hreflang="fr">FR</a>
     </div>
@@ -59,59 +65,59 @@
       <img class="brand-mark" src="assets/img/brand/emblem.svg" width="139" height="138" alt="">
       <span class="brand-text"><strong>UMR-S 1144</strong><span>Therapeutic Optimization in Neuropharmacology</span></span>
     </a>
-    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-      <ul>
-        <li class="has-sub" data-section="laboratoire">
-          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-laboratoire"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#lab"/></svg>Laboratory</button>
-          <ul class="submenu submenu-cols" id="menu-laboratoire">
-            <li><a href="en.html#about"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg></span><span class="mi-text"><span class="mi-title">About the unit</span><span class="mi-desc">Mission and leadership</span></span></a></li>
-            <li><a href="people.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg></span><span class="mi-text"><span class="mi-title">People</span><span class="mi-desc">Staff and student directory</span></span></a></li>
-            <li><a href="facilities.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#lab"/></svg></span><span class="mi-text"><span class="mi-title">Core facilities</span><span class="mi-desc">Platforms and expertise</span></span></a></li>
-            <li><a href="news.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg></span><span class="mi-text"><span class="mi-title">Unit news</span><span class="mi-desc">Events and announcements</span></span></a></li>
-            <li><a href="contact-en.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#pin"/></svg></span><span class="mi-text"><span class="mi-title">Contact and directions</span><span class="mi-desc">Maps and directions</span></span></a></li>
-            <li><a href="join.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg></span><span class="mi-text"><span class="mi-title">Join us</span><span class="mi-desc">Postdocs and applications</span></span></a></li>
-          </ul>
-        </li>
-        <li class="has-sub" data-section="recherche">
-          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-recherche"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#scope"/></svg>Research</button>
-          <ul class="submenu submenu-teams" id="menu-recherche">
-            <li class="mi-all"><a href="teams.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg></span><span class="mi-text"><span class="mi-title">Our teams</span><span class="mi-desc">Five teams at a glance</span></span></a></li>
-            <li><a href="team-1.html"><span class="mi-icon mi-team t1" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#wave"/></svg></span><span class="mi-text"><span class="mi-title">Team 1</span><span class="mi-desc">Treatment response and relapse</span></span></a></li>
-            <li><a href="team-2.html"><span class="mi-icon mi-team t2" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#capsule"/></svg></span><span class="mi-text"><span class="mi-title">Team 2</span><span class="mi-desc">Drug toxicity and use disorders</span></span></a></li>
-            <li><a href="team-3.html"><span class="mi-icon mi-team t3" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#barrier"/></svg></span><span class="mi-text"><span class="mi-title">Team 3</span><span class="mi-desc">Blood–brain barriers</span></span></a></li>
-            <li><a href="team-4.html"><span class="mi-icon mi-team t4" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#vessel"/></svg></span><span class="mi-text"><span class="mi-title">Team 4</span><span class="mi-desc">Stroke and thrombosis</span></span></a></li>
-            <li><a href="team-5.html"><span class="mi-icon mi-team t5" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#neuron"/></svg></span><span class="mi-text"><span class="mi-title">Team 5</span><span class="mi-desc">Neurodegenerative diseases</span></span></a></li>
-          </ul>
-        </li>
-        <li class="has-sub" data-section="activites">
-          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-activites"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg>Scientific activity</button>
-          <ul class="submenu" id="menu-activites">
-            <li><a href="seminars.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg></span><span class="mi-text"><span class="mi-title">Seminars and meetings</span><span class="mi-desc">Dates and programmes</span></span></a></li>
-            <li><a href="theses.html" hreflang="fr"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg></span><span class="mi-text"><span class="mi-title">Doctoral research (FR)</span><span class="mi-desc">Theses and defences</span></span></a></li>
-            <li><a href="publications-en.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg></span><span class="mi-text"><span class="mi-title">Publications</span><span class="mi-desc">Papers from all five teams</span></span></a></li>
-            <li><a href="funding.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#clipboard"/></svg></span><span class="mi-text"><span class="mi-title">Funding calls</span><span class="mi-desc">Grants and fellowships</span></span></a></li>
-            <li><a href="participate.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg></span><span class="mi-text"><span class="mi-title">Take part in a study</span><span class="mi-desc">Open studies and enrolment</span></span></a></li>
-          </ul>
-        </li>
-        <li class="has-sub" data-section="formations">
-          <button class="sub-toggle" type="button" aria-expanded="false" aria-controls="menu-formations"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg>Training</button>
-          <ul class="submenu" id="menu-formations">
-            <li><a href="training.html#pharmacie"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#capsule"/></svg></span><span class="mi-text"><span class="mi-title">Pharmacy</span><span class="mi-desc">Courses and career paths</span></span></a></li>
-            <li><a href="training.html#licences"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg></span><span class="mi-text"><span class="mi-title">Undergraduate study</span><span class="mi-desc">Bachelor’s degrees</span></span></a></li>
-            <li><a href="training.html#masters"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#diploma"/></svg></span><span class="mi-text"><span class="mi-title">Master’s programmes</span><span class="mi-desc">Courses and placements</span></span></a></li>
-            <li><a href="training.html#ecoles-doctorales"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#college"/></svg></span><span class="mi-text"><span class="mi-title">Doctoral schools</span><span class="mi-desc">PhD training and supervision</span></span></a></li>
-            <li><a href="training.html#candidature"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg></span><span class="mi-text"><span class="mi-title">Apply for a placement</span><span class="mi-desc">Contact a research team</span></span></a></li>
-          </ul>
-        </li>
-        <li class="nav-support"><a href="support.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg><span>Support our research</span></a></li>
-      </ul>
-    </nav>
-    <div class="header-actions">
-      <a class="btn-reserve" href="https://umr1144.mygrr.net/"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span>Book a room</span></a>
-      <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Menu">
+    <details class="nav-shell">
+      <summary class="nav-toggle" aria-controls="main-nav" aria-label="Menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-    </div>
+      </summary>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <ul>
+          <li class="has-sub" data-section="laboratoire"><details name="sections">
+            <summary class="sub-toggle" aria-controls="menu-laboratoire"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#lab"/></svg>Laboratory</summary>
+            <ul class="submenu submenu-cols" id="menu-laboratoire">
+              <li><a href="en.html#about"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#institute"/></svg></span><span class="mi-text"><span class="mi-title">About the unit</span><span class="mi-desc">Mission and leadership</span></span></a></li>
+              <li><a href="people.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg></span><span class="mi-text"><span class="mi-title">People</span><span class="mi-desc">Staff and student directory</span></span></a></li>
+              <li><a href="facilities.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#lab"/></svg></span><span class="mi-text"><span class="mi-title">Core facilities</span><span class="mi-desc">Platforms and expertise</span></span></a></li>
+              <li><a href="news.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg></span><span class="mi-text"><span class="mi-title">Unit news</span><span class="mi-desc">Events and announcements</span></span></a></li>
+              <li><a href="contact-en.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#pin"/></svg></span><span class="mi-text"><span class="mi-title">Contact and directions</span><span class="mi-desc">Maps and directions</span></span></a></li>
+              <li><a href="join.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg></span><span class="mi-text"><span class="mi-title">Join us</span><span class="mi-desc">Postdocs and applications</span></span></a></li>
+            </ul>
+          </details></li>
+          <li class="has-sub" data-section="recherche"><details name="sections">
+            <summary class="sub-toggle" aria-controls="menu-recherche"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#scope"/></svg>Research</summary>
+            <ul class="submenu submenu-teams" id="menu-recherche">
+              <li class="mi-all"><a href="teams.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg></span><span class="mi-text"><span class="mi-title">Our teams</span><span class="mi-desc">Five teams at a glance</span></span></a></li>
+              <li><a href="team-1.html"><span class="mi-icon mi-team t1" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#wave"/></svg></span><span class="mi-text"><span class="mi-title">Team 1</span><span class="mi-desc">Treatment response and relapse</span></span></a></li>
+              <li><a href="team-2.html"><span class="mi-icon mi-team t2" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#capsule"/></svg></span><span class="mi-text"><span class="mi-title">Team 2</span><span class="mi-desc">Drug toxicity and use disorders</span></span></a></li>
+              <li><a href="team-3.html"><span class="mi-icon mi-team t3" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#barrier"/></svg></span><span class="mi-text"><span class="mi-title">Team 3</span><span class="mi-desc">Blood–brain barriers</span></span></a></li>
+              <li><a href="team-4.html"><span class="mi-icon mi-team t4" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#vessel"/></svg></span><span class="mi-text"><span class="mi-title">Team 4</span><span class="mi-desc">Stroke and thrombosis</span></span></a></li>
+              <li><a href="team-5.html"><span class="mi-icon mi-team t5" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#neuron"/></svg></span><span class="mi-text"><span class="mi-title">Team 5</span><span class="mi-desc">Neurodegenerative diseases</span></span></a></li>
+            </ul>
+          </details></li>
+          <li class="has-sub" data-section="activites"><details name="sections">
+            <summary class="sub-toggle" aria-controls="menu-activites"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg>Scientific activity</summary>
+            <ul class="submenu" id="menu-activites">
+              <li><a href="seminars.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg></span><span class="mi-text"><span class="mi-title">Seminars and meetings</span><span class="mi-desc">Dates and programmes</span></span></a></li>
+              <li><a href="theses.html" hreflang="fr"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg></span><span class="mi-text"><span class="mi-title">Doctoral research (FR)</span><span class="mi-desc">Theses and defences</span></span></a></li>
+              <li><a href="publications-en.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg></span><span class="mi-text"><span class="mi-title">Publications</span><span class="mi-desc">Papers from all five teams</span></span></a></li>
+              <li><a href="funding.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#clipboard"/></svg></span><span class="mi-text"><span class="mi-title">Funding calls</span><span class="mi-desc">Grants and fellowships</span></span></a></li>
+              <li><a href="participate.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg></span><span class="mi-text"><span class="mi-title">Take part in a study</span><span class="mi-desc">Open studies and enrolment</span></span></a></li>
+            </ul>
+          </details></li>
+          <li class="has-sub" data-section="formations"><details name="sections">
+            <summary class="sub-toggle" aria-controls="menu-formations"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg>Training</summary>
+            <ul class="submenu" id="menu-formations">
+              <li><a href="training.html#pharmacie"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#capsule"/></svg></span><span class="mi-text"><span class="mi-title">Pharmacy</span><span class="mi-desc">Courses and career paths</span></span></a></li>
+              <li><a href="training.html#licences"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg></span><span class="mi-text"><span class="mi-title">Undergraduate study</span><span class="mi-desc">Bachelor’s degrees</span></span></a></li>
+              <li><a href="training.html#masters"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#diploma"/></svg></span><span class="mi-text"><span class="mi-title">Master’s programmes</span><span class="mi-desc">Courses and placements</span></span></a></li>
+              <li><a href="training.html#ecoles-doctorales"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#college"/></svg></span><span class="mi-text"><span class="mi-title">Doctoral schools</span><span class="mi-desc">PhD training and supervision</span></span></a></li>
+              <li><a href="training.html#candidature"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg></span><span class="mi-text"><span class="mi-title">Apply for a placement</span><span class="mi-desc">Contact a research team</span></span></a></li>
+            </ul>
+          </details></li>
+          <li class="nav-support"><a href="support.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg><span>Support our research</span></a></li>
+        </ul>
+      </nav>
+    </details>
+    <a class="btn-join" href="join.html">Join us<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
   </div>
 </header>
 <!-- en-tete:fin -->
@@ -122,14 +128,182 @@
   <p>Search by name, topic or research team.</p>
 </div></section>
 <section class="block"><div class="container">
-<form class="search-form" action="search.html" method="get" role="search">
+<form class="search-form" action="search.html" data-static-search="" method="get" role="search">
+        <noscript><input type="hidden" name="mode" value="html"></noscript>
   <label for="q">Search the English site</label>
   <div class="search-row"><input type="search" id="q" name="q" autocomplete="off"><select name="dans" id="search-scope" aria-label="Search scope"><option value="">All results</option><option value="membres">People</option><option value="pages">Pages</option></select><button class="btn btn-accent" type="submit">Search</button></div>
 </form>
 <p><a href="publications-en.html" id="paper-search">Search publications by title, author or DOI →</a></p>
 <p class="tool-count" id="search-count" aria-live="polite"></p>
 <ol class="search-results" id="search-results"></ol>
-<noscript><p class="notice">Search requires JavaScript. You can also browse the <a href="people.html">directory</a> and <a href="teams.html">research teams</a>.</p></noscript>
+<noscript>
+<!-- index-site:debut -->
+<section id="site-index"><h2>Site index</h2><p>Use Find in page to look up a name or topic. <a href="#index-people">People ↓</a></p>
+<h3 id="index-pages">Pages</h3><ul class="index-list">
+<li><a href="contact-en.html">Contact and directions</a></li>
+<li><a href="join.html">Join the unit</a></li>
+<li><a href="funding.html">Open funding calls</a></li>
+<li><a href="people.html">People</a></li>
+<li><a href="facilities.html">Research facilities</a></li>
+<li><a href="publications-en.html">Research publications</a></li>
+<li><a href="teams.html">Research teams</a></li>
+<li><a href="seminars.html">Seminars and meetings</a></li>
+<li><a href="support.html">Support our research</a></li>
+<li><a href="participate.html">Take part in a study</a></li>
+<li><a href="team-2.html">Team 2 · Drug toxicity and substance use disorders</a></li>
+<li><a href="team-3.html">Team 3 · The blood–brain barrier in health and disease</a></li>
+<li><a href="team-4.html">Team 4 · Stroke, thrombosis and vascular inflammation</a></li>
+<li><a href="en.html">Therapeutic Optimization in Neuropharmacology</a></li>
+<li><a href="training.html">Training</a></li>
+<li><a href="team-5.html">Translational research in neurodegenerative diseases</a></li>
+<li><a href="team-1.html">Treatment response and relapse in neuropsychiatric disorders</a></li>
+<li><a href="tutorials.html">Tutorials</a></li>
+<li><a href="news.html">Unit news</a></li>
+</ul>
+<h3 id="index-people">People</h3><ul class="index-list">
+<li><a href="people.html#m-abdelhakim-hacil">Abdelhakim HACIL</a></li>
+<li><a href="people.html#m-ada-orefice">Ada OREFICE</a></li>
+<li><a href="people.html#m-agathe-raynaud-simon">Agathe RAYNAUD-SIMON</a></li>
+<li><a href="people.html#m-agathe-vrillon">Agathe VRILLON</a></li>
+<li><a href="people.html#m-alexander-balcerac-dagneau-de-richecour">Alexander BALCERAC-DAGNEAU DE RICHECOUR</a></li>
+<li><a href="people.html#m-alexandra-dereux">Alexandra DEREUX</a></li>
+<li><a href="people.html#m-alexandra-fayel">Alexandra FAYEL</a></li>
+<li><a href="people.html#m-ali-tawbeh">Ali TAWBEH</a></li>
+<li><a href="people.html#m-alice-dussouchaud">Alice DUSSOUCHAUD</a></li>
+<li><a href="people.html#m-alicja-puszkiel">Alicja PUSZKIEL</a></li>
+<li><a href="people.html#m-alison-domingues">Alison DOMINGUES</a></li>
+<li><a href="people.html#m-andry-andrianarivelo">Andry ANDRIANARIVELO</a></li>
+<li><a href="people.html#m-anne-sophie-rigaud">Anne-Sophie RIGAUD</a></li>
+<li><a href="people.html#m-ariane-tersac">Ariane TERSAC</a></li>
+<li><a href="people.html#m-astrid-castellanos-salinas">Astrid CASTELLANOS SALINAS</a></li>
+<li><a href="people.html#m-aurelien-freiherr-von-seckendorff">Aurelien FREIHERR VON SECKENDORFF</a></li>
+<li><a href="people.html#m-aurore-marchelli">Aurore MARCHELLI</a></li>
+<li><a href="people.html#m-aymen-m-rad">Aymen M&#x27;RAD</a></li>
+<li><a href="people.html#m-benoit-ho-tin-noe">Benoit HO-TIN-NOE</a></li>
+<li><a href="people.html#m-benoit-hosten">Benoit HOSTEN</a></li>
+<li><a href="people.html#m-bruno-etain">Bruno ETAIN</a></li>
+<li><a href="people.html#m-bruno-megarbane">Bruno MEGARBANE</a></li>
+<li><a href="people.html#m-bruno-palmier">Bruno PALMIER</a></li>
+<li><a href="people.html#m-bruno-saubamea">Bruno SAUBAMEA</a></li>
+<li><a href="people.html#m-camelia-behnia">Camelia BEHNIA</a></li>
+<li><a href="people.html#m-capucine-habay">Capucine HABAY</a></li>
+<li><a href="people.html#m-carine-farkh">Carine FARKH</a></li>
+<li><a href="people.html#m-carla-fournie">Carla FOURNIE</a></li>
+<li><a href="people.html#m-caroline-papeix">Caroline PAPEIX</a></li>
+<li><a href="people.html#m-cedric-mwamba">Cedric MWAMBA</a></li>
+<li><a href="people.html#m-celine-bourdon">Céline BOURDON</a></li>
+<li><a href="people.html#m-charlotte-burdon">Charlotte BURDON</a></li>
+<li><a href="people.html#m-chloe-blondel">Chloé BLONDEL</a></li>
+<li><a href="people.html#m-chloe-dugast">Chloé DUGAST</a></li>
+<li><a href="people.html#m-choi-siak-leng">CHOI SIAK LENG</a></li>
+<li><a href="people.html#m-christelle-simasotchi">Christelle SIMASOTCHI</a></li>
+<li><a href="people.html#m-christilla-bachelot-loza">Christilla BACHELOT-LOZA</a></li>
+<li><a href="people.html#m-christine-delmaire">Christine DELMAIRE</a></li>
+<li><a href="people.html#m-cindie-courtin">Cindie COURTIN</a></li>
+<li><a href="people.html#m-claire-paquet">Claire PAQUET</a></li>
+<li><a href="people.html#m-clara-eskenazi">Clara ESKENAZI</a></li>
+<li><a href="people.html#m-clelia-siefer-gaillardin">Clelia SIEFER GAILLARDIN</a></li>
+<li><a href="people.html#m-clement-aveneau">Clément AVENEAU</a></li>
+<li><a href="people.html#m-clement-delage">Clément DELAGE</a></li>
+<li><a href="people.html#m-cora-von-hammerstein">Cora VON HAMMERSTEIN</a></li>
+<li><a href="people.html#m-cynthia-marie-claire">Cynthia MARIE-CLAIRE</a></li>
+<li><a href="people.html#m-daniel-guerin">Daniel GUERIN</a></li>
+<li><a href="people.html#m-david-boels">David BOELS</a></li>
+<li><a href="people.html#m-david-weisenburger">David WEISENBURGER</a></li>
+<li><a href="people.html#m-demiana-fanous">Demiana FANOUS</a></li>
+<li><a href="people.html#m-diane-guyot">Diane GUYOT</a></li>
+<li><a href="people.html#m-dominique-lerouet">Dominique LEROUET</a></li>
+<li><a href="people.html#m-dorian-rollet">Dorian ROLLET</a></li>
+<li><a href="people.html#m-dorothee-faille">Dorothée FAILLE</a></li>
+<li><a href="people.html#m-eduardo-angles-cano">Eduardo ANGLES-CANO</a></li>
+<li><a href="people.html#m-elisa-rossi">Elisa ROSSI</a></li>
+<li><a href="people.html#m-elodie-amar-bouaziz">Élodie AMAR-BOUAZIZ</a></li>
+<li><a href="people.html#m-emmanuel-cognat">Emmanuel COGNAT</a></li>
+<li><a href="people.html#m-eric-pautas">Eric PAUTAS</a></li>
+<li><a href="people.html#m-esteban-munoz-musat">Esteban MUÑOZ-MUSAT</a></li>
+<li><a href="people.html#m-fabien-hauw">Fabien HAUW</a></li>
+<li><a href="people.html#m-florence-sensi">Florence SENSI</a></li>
+<li><a href="people.html#m-florence-vorspan">Florence VORSPAN</a></li>
+<li><a href="people.html#m-franck-questel">Franck QUESTEL</a></li>
+<li><a href="people.html#m-francois-mouton-liger">François MOUTON-LIGER</a></li>
+<li><a href="people.html#m-frank-bellivier">Frank BELLIVIER</a></li>
+<li><a href="people.html#m-georges-jourdi">Georges JOURDI</a></li>
+<li><a href="people.html#m-guitta-badran">Guitta BADRAN</a></li>
+<li><a href="people.html#m-hermine-lenoir">Hermine LENOIR</a></li>
+<li><a href="people.html#m-isabelle-margaill">Isabelle MARGAILL</a></li>
+<li><a href="people.html#m-jacques-hugon">Jacques HUGON</a></li>
+<li><a href="people.html#m-jean-philippe-desilles">Jean-Philippe DESILLES</a></li>
+<li><a href="people.html#m-jean-sebastien-vidal">Jean-Sébastien VIDAL</a></li>
+<li><a href="people.html#m-jeanne-cattoni">Jeanne CATTONI</a></li>
+<li><a href="people.html#m-jeremy-maussibot-juany">Jeremy MAUSSIBOT-JUANY</a></li>
+<li><a href="people.html#m-jeremy-neel">Jeremy NEEL</a></li>
+<li><a href="people.html#m-johanna-thurin">Johanna THURIN</a></li>
+<li><a href="people.html#m-karim-fard">Karim FARD</a></li>
+<li><a href="people.html#m-karl-gotze">Karl GÖTZE</a></li>
+<li><a href="people.html#m-laetitia-gerbaka">Laetitia GERBAKA</a></li>
+<li><a href="people.html#m-laurence-labat-deveaux">Laurence LABAT-DEVEAUX</a></li>
+<li><a href="people.html#m-lauriane-blavette">Lauriane BLAVETTE</a></li>
+<li><a href="people.html#m-laurine-duquesne">Laurine DUQUESNE</a></li>
+<li><a href="people.html#m-lea-vecchioni">Léa VECCHIONI</a></li>
+<li><a href="people.html#m-leila-djabelkhir">Leïla DJABELKHIR</a></li>
+<li><a href="people.html#m-lucie-chevillard">Lucie CHEVILLARD</a></li>
+<li><a href="people.html#m-mahsa-bahrami">Mahsa BAHRAMI</a></li>
+<li><a href="people.html#m-margot-chouchana">Margot CHOUCHANA</a></li>
+<li><a href="people.html#m-maria-smirnova">Maria SMIRNOVA</a></li>
+<li><a href="people.html#m-maribel-pino">Maribel PINO</a></li>
+<li><a href="people.html#m-marie-charlotte-bourrienne">Marie Charlotte BOURRIENNE</a></li>
+<li><a href="people.html#m-marta-sanchez-ortiz">Marta SANCHEZ-ORTIZ</a></li>
+<li><a href="people.html#m-massimo-brasdu">Massimo BRASDU</a></li>
+<li><a href="people.html#m-matthieu-lilamand">Matthieu LILAMAND</a></li>
+<li><a href="people.html#m-matthieu-piccoli">Matthieu PICCOLI</a></li>
+<li><a href="people.html#m-maxime-delrue">Maxime DELRUE</a></li>
+<li><a href="people.html#m-meryam-taghi">Méryam TAGHI</a></li>
+<li><a href="people.html#m-merywell-hanna">Merywell HANNA</a></li>
+<li><a href="people.html#m-mikael-mazighi">Mikael MAZIGHI</a></li>
+<li><a href="people.html#m-murielle-lochus">Murielle LOCHUS</a></li>
+<li><a href="people.html#m-nadia-benturquia">Nadia BENTURQUIA</a></li>
+<li><a href="people.html#m-nadine-ajzenberg">Nadine AJZENBERG</a></li>
+<li><a href="people.html#m-nathalie-kubis">Nathalie KUBIS</a></li>
+<li><a href="people.html#m-nathalie-prince">Nathalie PRINCE</a></li>
+<li><a href="people.html#m-norman-therribout">Norman THERRIBOUT</a></li>
+<li><a href="people.html#m-olivier-hanon">Olivier HANON</a></li>
+<li><a href="people.html#m-pascal-houze">Pascal HOUZE</a></li>
+<li><a href="people.html#m-pauline-girardot">Pauline GIRARDOT</a></li>
+<li><a href="people.html#m-pauline-hubert">Pauline HUBERT</a></li>
+<li><a href="people.html#m-perla-sader">Perla SADER</a></li>
+<li><a href="people.html#m-philippe-bonnin">Philippe BONNIN</a></li>
+<li><a href="people.html#m-quentin-pomorski">Quentin POMORSKI</a></li>
+<li><a href="people.html#m-romain-icick">Romain ICICK</a></li>
+<li><a href="people.html#m-salvatore-cisternino">Salvatore CISTERNINO</a></li>
+<li><a href="people.html#m-sandrine-indart">Sandrine INDART</a></li>
+<li><a href="people.html#m-sebastian-voicu">Sebastian VOICU</a></li>
+<li><a href="people.html#m-sebastien-da-cunha">Sébastien DA CUNHA</a></li>
+<li><a href="people.html#m-sebastien-larreche">Sébastien LARRECHE</a></li>
+<li><a href="people.html#m-sophie-gandrille">Sophie GANDRILLE</a></li>
+<li><a href="people.html#m-sophie-gil">Sophie GIL</a></li>
+<li><a href="people.html#m-sophie-nicolic">Sophie NICOLIC</a></li>
+<li><a href="people.html#m-souad-damnee">Souad DAMNÉE</a></li>
+<li><a href="people.html#m-stephane-goutagny">Stéphane GOUTAGNY</a></li>
+<li><a href="people.html#m-stephane-mouly">Stéphane MOULY</a></li>
+<li><a href="people.html#m-stephanie-chasseigneaux">Stéphanie CHASSEIGNEAUX</a></li>
+<li><a href="people.html#m-sylvain-auvity">Sylvain AUVITY</a></li>
+<li><a href="people.html#m-theo-aliotti">Theo ALIOTTI</a></li>
+<li><a href="people.html#m-theodore-decaix">Théodore DECAIX</a></li>
+<li><a href="people.html#m-valentin-morandeau">Valentin MORANDEAU</a></li>
+<li><a href="people.html#m-valerie-besson">Valérie BESSON</a></li>
+<li><a href="people.html#m-valerie-nivet-antoine">Valérie NIVET-ANTOINE</a></li>
+<li><a href="people.html#m-vanessa-bloch">Vanessa BLOCH</a></li>
+<li><a href="people.html#m-vanessa-bois">Vanessa BOIS</a></li>
+<li><a href="people.html#m-veronique-cochois-guegan">Véronique COCHOIS-GUEGAN</a></li>
+<li><a href="people.html#m-vincent-hennion">Vincent HENNION</a></li>
+<li><a href="people.html#m-virgile-clergue-duval">Virgile CLERGUE-DUVAL</a></li>
+<li><a href="people.html#m-virginie-siguret">Virginie SIGURET</a></li>
+<li><a href="people.html#m-xavier-decleves">Xavier DECLEVES</a></li>
+<li><a href="people.html#m-youmna-atta">Youmna ATTA</a></li>
+</ul>
+</section>
+<!-- index-site:fin -->
+</noscript>
 </div></section>
 </main>
 <!-- pied:debut -->
@@ -138,12 +312,14 @@
     <div class="container partners-inner">
       <a href="https://u-paris.fr/"><img loading="lazy" class="upc" src="assets/img/brand/upc.svg" width="245" height="74" alt="Université Paris Cité"></a>
       <a href="https://www.inserm.fr/"><img loading="lazy" class="inserm" src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
-      <strong>Partners</strong>
-      <ul class="partners-text">
-        <li><a href="https://pharmacie.u-paris.fr/">Paris Faculty of Pharmacy</a></li>
-        <li><a href="https://www.aphp.fr/">AP-HP</a></li>
-        <li><a href="https://www.fondation-fondamental.org/">Fondation FondaMental</a></li>
-      </ul>
+      <section class="partner-list">
+        <h2>Partners</h2>
+        <ul class="partners-text">
+          <li><a href="https://pharmacie.u-paris.fr/">Paris Faculty of Pharmacy</a></li>
+          <li><a href="https://www.aphp.fr/">AP-HP</a></li>
+          <li><a href="https://www.fondation-fondamental.org/">Fondation FondaMental</a></li>
+        </ul>
+      </section>
     </div>
   </div>
   <div class="container">
@@ -161,7 +337,7 @@
           <li><a href="support.html">Support our research</a></li>
           <li><a href="facilities.html">Research facilities</a></li>
           <li><a href="join.html">Join a research team</a></li>
-          <li><a href="tutorials.html">Practical guides</a></li>
+          <li><a href="tutorials.html">Tutorials</a></li>
           <li><a href="https://umr1144.mygrr.net/">Members: room and equipment booking</a></li>
           <li><a href="mentions-legales.html">Legal notice (FR)</a></li>
         </ul>
@@ -183,6 +359,6 @@
 </footer>
 <script defer src="assets/js/voyage.js?v=ff21f4d266"></script>
 <!-- pied:fin -->
-<script defer src="assets/js/main.js?v=a78e2ed3b0"></script>
+<script defer src="assets/js/main.js?v=a3c1054699"></script>
 </body>
 </html>

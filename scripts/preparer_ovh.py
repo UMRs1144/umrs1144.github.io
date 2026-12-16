@@ -5,7 +5,7 @@
 
 DOSSIER contient une copie du site déjà construit (voir .github/workflows/ovh.yml).
 Le script remplace l'adresse github.io, adapte les mentions d'hébergement,
-retire les fichiers de travail, installe le formulaire de candidature (PHP) et ajoute le fichier .htaccess.
+retire les fichiers de travail, installe les services PHP publics et ajoute le fichier .htaccess.
 """
 import shutil
 import sys
@@ -61,6 +61,9 @@ RewriteCond %{HTTP_HOST} ^umrs1144\\.fr$ [NC]
 RewriteCond %{SERVER_PORT} =80
 RewriteCond %{REQUEST_URI} !^/\\.well-known/
 RewriteRule ^ https://umrs1144.fr%{REQUEST_URI} [R=301,L,NE]
+# Requête des formulaires sans JavaScript, même URL publique et même langue.
+RewriteCond %{QUERY_STRING} (^|&)mode=html(&|$)
+RewriteRule ^(recherche|search)[.]html$ api/recherche.php [L]
 # « /membres/ » est un dossier sans page d'accueil : renvoyer vers l'annuaire.
 RewriteRule ^membres/?$ /membres.html [R=301,L]
 RewriteRule ^membres/karim-farid(?:[.]html)?$ /membres/karim-fard.html [R=301,L]
@@ -88,11 +91,12 @@ def main():
     racine = Path(sys.argv[1])
     if not (racine / "index.html").is_file():
         sys.exit(f"{racine} ne contient pas le site (index.html absent).")
-    # Avant de retirer services/ : seul le traitement PHP des candidatures est mis en ligne.
+    # Installer uniquement les points d’entrée publics avant de retirer services/.
     (racine / "api").mkdir(exist_ok=True)
     shutil.copyfile(racine / "services/candidatures/candidature.php", racine / "api/candidature.php")
     shutil.copyfile(racine / "services/participation/participation.php", racine / "api/participation.php")
     shutil.copyfile(racine / "services/participation/destinataires.json", racine / "api/destinataires-etudes.json")
+    shutil.copyfile(racine / "services/recherche.php", racine / "api/recherche.php")
     for nom in A_RETIRER:
         chemin = racine / nom
         if chemin.is_dir():
@@ -103,7 +107,7 @@ def main():
     fichiers = [f for ext in ("html", "xml", "txt", "yml") for f in racine.rglob("*." + ext)]
     for fichier in fichiers:
         avant = fichier.read_text(encoding="utf-8")
-        apres = avant.replace(ANCIENNE, NOUVELLE)
+        apres = avant.replace(ANCIENNE, NOUVELLE).replace(' data-static-search=""', '')
         for texte, remplacement in TEXTES.items():
             vus[texte] += apres.count(texte)
             apres = apres.replace(texte, remplacement)
