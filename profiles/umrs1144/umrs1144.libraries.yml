@@ -35,6 +35,7 @@ equipe:
     theme:
       interface/equipe.css: { weight: 52 }
   js:
+    interface/portrait.js: {}
     interface/equipe.js: {}
   dependencies:
     - core/drupal

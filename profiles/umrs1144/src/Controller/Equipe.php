@@ -165,6 +165,7 @@ final class Equipe extends ControllerBase {
           'etat' => Url::fromRoute('umrs1144.equipe_etat')->toString(),
           'publication' => Depot::configure(),
           'site' => Depot::SITE,
+          'modelePortrait' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/pico/visage.bin',
           'auteur' => (string) $compte->getDisplayName(),
           'categories' => self::CATEGORIES,
           'roles' => self::ROLES,
@@ -245,13 +246,13 @@ final class Equipe extends ControllerBase {
   public function page(Request $requete): Response {
     $chemin = (string) $requete->query->get('chemin', '');
     // Le navigateur a besoin d’une image de même origine pour recadrer un portrait public.
-    if (preg_match('#^assets/img/membres/[a-zA-Z0-9_-]{1,120}\.jpg$#D', $chemin)) {
-      $jpeg = Depot::pagePublique($chemin);
-      $info = @getimagesizefromstring($jpeg);
-      if (!$info || $info[2] !== IMAGETYPE_JPEG || strlen($jpeg) > self::IMAGE_MAX) {
+    if (preg_match('#^assets/img/membres/[a-zA-Z0-9_-]{1,120}\.(?:jpe?g|png|webp)$#iD', $chemin)) {
+      $image = Depot::pagePublique($chemin);
+      $info = @getimagesizefromstring($image);
+      if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], TRUE) || strlen($image) > self::IMAGE_MAX) {
         return new Response('', 404);
       }
-      return new Response($jpeg, 200, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+      return new Response($image, 200, ['Content-Type' => $info['mime'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
     if (!preg_match('#^((equipe-[1-9]|actualites|membres|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
       return new Response('', 404);
@@ -515,7 +516,8 @@ final class Equipe extends ControllerBase {
       }
       if (array_key_exists('photo', $nouvelle)) {
         $nouveauId = $id !== '' ? $id : self::identifiant($nouvelle, $pris);
-        $nouvelle['photo'] = $image($nouvelle['photo'], array_filter([$actuelle['photo'] ?? '']), 'assets/img/membres', $nouveauId, "$qui : photo");
+        // Le suffixe évite un second recadrage des portraits validés dans l’éditeur.
+        $nouvelle['photo'] = $image($nouvelle['photo'], array_filter([$actuelle['photo'] ?? '']), 'assets/img/membres', $nouveauId . '-cadre', "$qui : photo");
         if ($nouvelle['photo'] === '' && !array_key_exists('photo', $actuelle)) {
           unset($nouvelle['photo']);
         }

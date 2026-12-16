@@ -305,7 +305,7 @@ const RenduSite = (function () {
       if (m.orcid) buttons.push('<a class="btn btn-outline" href="https://orcid.org/' + m.orcid + '">' + ORCID_ICON + 'Profil ORCID</a>');
       const fonction = m.fonction && !m.fonction.startsWith('Thèse : ');
       return '<section class="page-hero member-hero t' + (m.equipe || '0') + '"><div class="container member-hero-grid">\n'
-        + '  <div class="member-photo">' + photo + '</div>\n  <div>\n'
+        + '  <div class="member-photo' + (m.photo ? ' has-portrait' : '') + '">' + photo + '</div>\n  <div>\n'
         + '    <nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Laboratoire / <a href="membres.html">Membres</a> / ' + esc(m.nom_complet) + '</nav>\n'
         + '    <p class="eyebrow team-eyebrow t' + (m.equipe || '0') + '">' + esc(eyebrow) + '</p>\n    <h1>' + esc(m.prenom) + ' <span class="nom">' + esc(m.nom) + '</span></h1>\n'
         + '    <p class="member-grade">' + esc(gradeLine) + '</p>\n' + (fonction ? '    <p class="member-fonction">' + esc(m.fonction) + '</p>\n' : '')
@@ -440,7 +440,7 @@ if (typeof module !== 'undefined') {
   /** État : ce qui est en ligne (origine) et le brouillon. */
   const S = {
     commit: '', origEquipe: null, origMembres: new Map(), equipe: null, membres: new Map(), nouveaux: [],
-    retires: new Set(), images: {}, annuaire: [], portraits: [], flous: new Set(), onglet: 'page', ouvert: null, pages: {}, apercu: 'equipe',
+    retires: new Set(), images: {}, photos: new Set(), annuaire: [], portraits: [], flous: new Set(), onglet: 'page', ouvert: null, pages: {}, apercu: 'equipe',
     blocsVus: {}, cadrePret: false, publication: null,
     // Actualités : toutes celles du site (aperçu) ; seules celles de l'équipe (modifiables) entrent dans le brouillon.
     origActus: new Map(), actus: new Map(), actusNouvelles: [], actusRetirees: new Set(), actuOuverte: null,
@@ -480,7 +480,10 @@ if (typeof module !== 'undefined') {
   };
   const icone = (nom, taille = 18) => h('span.eq-icone', {'aria-hidden': 'true', html: '<svg width="' + taille + '" height="' + taille + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONES[nom] + '</svg>'});
   const nouvelleCle = () => 'nouvelle:' + Math.random().toString(36).slice(2, 12).padEnd(8, '0');
-  const sourceImage = (v) => (v && v.startsWith('nouvelle:') ? (S.images[v] || '') : v);
+  function sourceImage(v) {
+    if (v?.startsWith('nouvelle:')) return S.images[v] || '';
+    return v && S.photos.has(v) ? v.replace(/^\/+/, '') + '.portrait.webp' : v;
+  }
 
   /** Axes dépliés dans le formulaire (gardés d'un redessin à l'autre, jamais enregistrés). */
   const AXES_OUVERTS = new WeakSet();
@@ -510,6 +513,7 @@ if (typeof module !== 'undefined') {
       S.nouveaux = [];
       S.retires = new Set();
       S.images = {};
+      S.photos = new Set(d.membres.map(m => m.fiche.photo?.trim()).filter(Boolean));
       d.actualites.forEach((a) => { a.fiche = normaliserActu(a.fiche); });
       S.origActus = new Map(d.actualites.map((a) => [a.id, a]));
       S.actus = new Map(d.actualites.map((a) => [a.id, copie(a.fiche)]));
@@ -993,33 +997,47 @@ if (typeof module !== 'undefined') {
     catch { throw new Error('Image illisible. Essayez un autre fichier.'); }
   }
 
-  /** Le même rectangle source sert pour l’aperçu et le JPEG final. */
-  function rectanglePortrait(image, cadrage) {
-    const largeur = Math.min(image.width, image.height * .75) / cadrage.zoom;
-    const hauteur = largeur / .75;
-    const borner = (v, taille, total) => Math.max(taille / 2, Math.min(v, total - taille / 2));
-    cadrage.x = borner(cadrage.x, largeur, image.width);
-    cadrage.y = borner(cadrage.y, hauteur, image.height);
-    return [cadrage.x - largeur / 2, cadrage.y - hauteur / 2, largeur, hauteur];
+  // Le modèle est chargé sur l’intranet, uniquement à l’ouverture du recadrage.
+  let modelePortrait;
+  async function propositionPortrait(image) {
+    try {
+      modelePortrait ??= fetch(R().modelePortrait, {signal: AbortSignal.timeout(6000)})
+        .then(r => r.arrayBuffer()).then(PortraitUMR.detecteur);
+      const cadre = PortraitUMR.cadrage(image, h('canvas'), await modelePortrait);
+      if (cadre) return {x: cadre.x + cadre.taille / 2, y: cadre.y + cadre.taille / 2,
+        zoom: Math.max(image.width, image.height) / cadre.taille};
+    }
+    catch {
+      modelePortrait = null;
+    }
+    return null;
   }
 
-  function recadrerPortrait(image, precedent) {
+  /** À 100 % la photo entière est visible, même pour une photo paysage. */
+  function rectanglePortrait(image, cadrage) {
+    const taille = Math.max(image.width, image.height) / cadrage.zoom;
+    const borner = (v, total) => taille >= total ? total / 2 : Math.max(taille / 2, Math.min(v, total - taille / 2));
+    cadrage.x = borner(cadrage.x, image.width);
+    cadrage.y = borner(cadrage.y, image.height);
+    return {x: cadrage.x - taille / 2, y: cadrage.y - taille / 2, taille};
+  }
+
+  async function recadrerPortrait(image, precedent) {
     const centre = {x: image.width / 2, y: image.height / 2};
-    const cadrage = precedent ? {...precedent} : {...centre, zoom: 1};
-    const toile = h('canvas', {width: 480, height: 640, tabindex: 0, 'aria-label': 'Déplacer le portrait avec les flèches'});
+    const auto = await propositionPortrait(image);
+    const cadrage = {...(precedent || auto || {...centre, zoom: 1})};
+    const toile = h('canvas', {tabindex: 0, 'aria-label': 'Déplacer le portrait avec les flèches'});
     const cadre = h('div.eq-cadrage-cadre', {}, toile);
-    const zoom = h('input', {type: 'range', min: 100, max: 400, step: 1, value: Math.round(cadrage.zoom * 100)});
+    const zoom = h('input', {type: 'range', min: 100, max: Math.max(400, Math.ceil((auto?.zoom || 1) * 125), Math.ceil(cadrage.zoom * 100)), step: 1});
     const valeur = h('span');
-    const contexte = toile.getContext('2d');
     function afficher() {
-      contexte.fillStyle = '#fff';
-      contexte.fillRect(0, 0, toile.width, toile.height);
-      contexte.drawImage(image, ...rectanglePortrait(image, cadrage), 0, 0, toile.width, toile.height);
+      PortraitUMR.dessiner(image, toile, rectanglePortrait(image, cadrage), 480);
+      zoom.value = Math.round(cadrage.zoom * 100);
       valeur.textContent = zoom.value + ' %';
       zoom.setAttribute('aria-valuetext', valeur.textContent);
     }
     function deplacer(dx, dy) {
-      const facteur = rectanglePortrait(image, cadrage)[2] / toile.getBoundingClientRect().width;
+      const facteur = rectanglePortrait(image, cadrage).taille / toile.getBoundingClientRect().width;
       cadrage.x -= dx * facteur;
       cadrage.y -= dy * facteur;
       afficher();
@@ -1050,16 +1068,20 @@ if (typeof module !== 'undefined') {
     }}, icone('centre', 16), 'Centrer');
     const reinitialiser = h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => {
       Object.assign(cadrage, centre, {zoom: 1});
-      zoom.value = 100;
       afficher();
-    }}, icone('reset', 16), 'Réinitialiser');
+    }}, icone('reset', 16), 'Photo entière');
+    const automatique = auto && h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => {
+      Object.assign(cadrage, auto);
+      afficher();
+    }}, icone('recadrer', 16), 'Auto');
     const fenetre = h('dialog.eq-dialogue.eq-cadrage', {'aria-labelledby': 'eq-cadrage-titre'},
       h('div.eq-dialogue-corps', {},
         h('h2', {id: 'eq-cadrage-titre'}, 'Recadrer le portrait'),
-        h('p.eq-aide', {}, 'Faites glisser la photo ou utilisez les flèches du clavier.'),
+        h('p.eq-aide', {}, (precedent ? '' : auto ? 'Visage cadré automatiquement. ' : 'Photo entière conservée. ')
+          + 'Ajustez le zoom et déplacez la photo au doigt, à la souris ou avec les flèches.'),
         h('div.eq-cadrage-scene', {}, cadre),
         h('label.eq-cadrage-zoom', {}, 'Zoom', zoom, valeur),
-        h('div.eq-cadrage-outils', {}, recentrer, reinitialiser),
+        h('div.eq-cadrage-outils', {}, automatique, recentrer, reinitialiser),
         h('footer', {},
           h('button.eq-bouton', {type: 'button', onclick: () => fenetre.close()}, 'Annuler'),
           h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: () => fenetre.close('ok')}, 'Appliquer'))));
@@ -1075,7 +1097,8 @@ if (typeof module !== 'undefined') {
   }
 
   async function portraitActuel(valeur) {
-    const src = sourceImage(valeur);
+    // Repartir du fichier publié, sans appliquer de nouvelle compression à la vignette.
+    const src = valeur.startsWith('nouvelle:') ? sourceImage(valeur) : valeur.replace(/^\/+/, '');
     if (!src) throw new Error('Choisissez de nouveau le fichier original.');
     const url = src.startsWith('data:') ? src : R().page + '?chemin=' + encodeURIComponent(src);
     const r = await fetch(url, {credentials: 'same-origin'});
@@ -1085,32 +1108,32 @@ if (typeof module !== 'undefined') {
 
   /** Orientation corrigée, métadonnées (EXIF, GPS) retirées, JPEG allégé. */
   async function preparerImage(fichier, forme, membre) {
-    const precedent = !fichier && portraitsEnCours.get(membre);
+    const existant = !fichier;
+    const precedent = existant && portraitsEnCours.get(membre);
     fichier = fichier || precedent?.fichier || await portraitActuel(membre.photo);
     const bitmap = await lireImage(fichier);
     try {
       const {width: w, height: hh} = bitmap;
-      let rectangle = [0, 0, w, hh], dw, dh, cadrage;
+      const toile = h('canvas');
+      let cadrage;
       if (forme === 'portrait') {
-        cadrage = await recadrerPortrait(bitmap, precedent?.cadrage);
+        // Les JPEG déjà cadrés s’ouvrent tels quels. L’option Auto reste disponible.
+        const valide = existant && w === hh && (membre.photo.startsWith('nouvelle:') || /-cadre-[0-9a-f]{10}\.jpg$/.test(membre.photo));
+        cadrage = await recadrerPortrait(bitmap, precedent?.cadrage || (valide ? {x: w / 2, y: hh / 2, zoom: 1} : null));
         if (!cadrage) return null;
-        rectangle = rectanglePortrait(bitmap, cadrage);
-        dw = Math.max(3, Math.min(600, Math.floor(rectangle[2] / 3) * 3));
-        dh = dw / 3 * 4;
+        PortraitUMR.dessiner(bitmap, toile, rectanglePortrait(bitmap, cadrage));
       }
       else {
         const max = {bandeau: 1920, carte: 1440, logo: 600}[forme] || 1600;
         const k = Math.min(1, max / Math.max(w, forme === 'logo' ? hh : 0, 1));
-        dw = Math.round(w * k); dh = Math.round(hh * k);
+        toile.width = Math.round(w * k); toile.height = Math.round(hh * k);
+        const c = toile.getContext('2d');
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, toile.width, toile.height);
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(bitmap, 0, 0, toile.width, toile.height);
       }
-      const toile = document.createElement('canvas');
-      toile.width = dw; toile.height = dh;
-      const c = toile.getContext('2d');
-      c.fillStyle = '#ffffff';
-      c.fillRect(0, 0, dw, dh);
-      c.imageSmoothingQuality = 'high';
-      c.drawImage(bitmap, ...rectangle, 0, 0, dw, dh);
-      let qualite = 0.86;
+      let qualite = cadrage ? .92 : .86;
       let url = toile.toDataURL('image/jpeg', qualite);
       while (url.length > 4.5e6 && qualite > 0.5) { qualite -= 0.1; url = toile.toDataURL('image/jpeg', qualite); }
       const cle = nouvelleCle();
@@ -1312,7 +1335,8 @@ if (typeof module !== 'undefined') {
     const orig = S.origMembres.get(m.id);
     const modifie = orig && CHAMPS_MEMBRE.some((k) => !pareil(S.membres.get(m.id)[k], orig.fiche[k]));
     const ctx = RenduSite.contexte({portraits: S.portraits, source: sourceImage});
-    const [src, theme] = ctx.portraitSrc(m);
+    const [chemin, theme] = ctx.portraitSrc(m);
+    const src = sourceImage(chemin);
     const visuel = src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: '', loading: 'lazy', class: theme ? 'est-theme' : ''}) : h('span', {}, RenduSite.initials(m));
     return h('button.eq-membre', {type: 'button', 'data-cherche': RenduSite.norm(m.prenom + ' ' + m.nom + ' ' + m.grade + ' ' + m.fonction), onclick: () => ouvrirFiche(m.id)},
       h('span.eq-membre-photo.t' + R().num, {}, visuel),
@@ -1358,7 +1382,7 @@ if (typeof module !== 'undefined') {
         titre),
       carte('Photo', null, '.member-photo',
         h('div.eq-ligne.eq-ligne--photo', {},
-          zoneImage('Portrait', f, 'photo', 'portrait', {retirable: true, cible: '.member-photo', vide: 'Pas de photo', aide: 'Portrait 3:4. Pour élargir une photo déjà publiée, choisissez le fichier original.'}),
+          zoneImage('Portrait', f, 'photo', 'portrait', {retirable: true, cible: '.member-photo', vide: 'Pas de photo', aide: 'Le même cadrage carré est utilisé sur tout le site. Pour l’élargir, choisissez le fichier original.'}),
           h('p.eq-aide', {}, 'Vérifiez que la personne accepte la publication de sa photo sur le site public de l’unité.'))),
       carte('Identité et statut', null, '.member-hero',
         h('div.eq-grille', {},
