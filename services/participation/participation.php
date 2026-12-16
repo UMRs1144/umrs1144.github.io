@@ -14,10 +14,23 @@ function resultat(int $code, string $titre, string $texte): never {
     header('Cache-Control: no-store');
     header('Referrer-Policy: no-referrer');
     header('X-Content-Type-Options: nosniff');
-    echo '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<title>' . $titre . ' | UMR-S 1144</title><link rel="stylesheet" href="/assets/css/style.css">'
+    $anglais = ($_POST['lang'] ?? '') === 'en';
+    if ($anglais) {
+        [$titre, $texte] = match ($code) {
+            200 => ['Request received', 'Your contact request has been accepted for delivery to the unit and its administrative office.'],
+            403, 405 => ['Study participation', 'Please use the form on the unit’s website.'],
+            410 => ['Recruitment closed', 'This study is no longer accepting requests through this form.'],
+            413 => ['Form too large', 'Please provide contact details only.'],
+            422 => ['Check your contact details', 'Check your name, email address, optional phone number and consent to be contacted.'],
+            429 => ['Too many requests', 'Please wait before trying again.'],
+            default => ['Request not sent', 'Please try again later.'],
+        };
+    }
+    $retour = $anglais ? 'https://umrs1144.fr/participate.html' : RETOUR;
+    echo '<!DOCTYPE html><html lang="' . ($anglais ? 'en' : 'fr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>' . $titre . ' | UMR-S 1144</title><link rel="stylesheet" href="/assets/css/style.css"></head><body>'
         . '<main class="container"><p>UMR-S 1144</p><h1>' . $titre . '</h1><p>' . $texte . '</p>'
-        . '<p><a href="' . RETOUR . '">Retour aux études</a></p></main></html>';
+        . '<p><a href="' . $retour . '">' . ($anglais ? 'Back to studies' : 'Retour aux études') . '</a></p></main></body></html>';
     exit;
 }
 

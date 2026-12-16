@@ -20,3 +20,13 @@ def public_grade(value):
     title = re.sub(r"^PR\b", "PU", title)
     title = "AI" if title == "ASI" else title
     return re.sub(r"\b[EÉ]merite\b|\b[EÉ]mérite\b", "émérite", title)
+
+
+def academic_title(grade, english=False):
+    """Short titles used for the unit’s team leaders. Leave unknown grades unassigned."""
+    grade = public_grade(grade)
+    if grade in {"PU-PH", "PU", "PR"}:
+        return "Prof." if english else "Pr"
+    if grade in {"MCU-PH", "DR"}:
+        return "Dr"
+    return ""

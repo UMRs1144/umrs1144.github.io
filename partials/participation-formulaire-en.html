@@ -1,0 +1,13 @@
+<form class="etude-formulaire" action="https://umrs1144.fr/api/participation.php" method="post">
+  <input type="hidden" name="lang" value="en">
+  <input type="hidden" name="etude" value="{id}">
+  <div class="etude-champs">
+    <label>Full name<input type="text" name="nom" autocomplete="name" maxlength="100" required></label>
+    <label>Email address<input type="email" name="courriel" autocomplete="email" maxlength="180" required></label>
+    <label>Phone number (optional)<input type="tel" name="telephone" autocomplete="tel" maxlength="32"></label>
+  </div>
+  <p>Please provide contact details only. You can discuss medical questions directly with the research team.</p>
+  <label class="etude-accord"><input type="checkbox" name="accord" value="oui" required><span>{accord}</span></label>
+  <button type="submit" class="btn btn-accent">Send my request</button>
+  <a class="etude-confidentialite" href="mentions-legales.html#participation" hreflang="fr">How we use your contact details (FR)</a>
+</form>

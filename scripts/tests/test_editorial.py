@@ -127,7 +127,17 @@ class EditorialTest(unittest.TestCase):
             html = (ROOT / page).read_text()
             menu = html.split('id="menu-activites"', 1)[1].split('</ul>', 1)[0]
             self.assertIn(f'href="{calls}"', menu)
-            self.assertIn('<umrs-fil-public data-unite data-limit="6">', html)
+            self.assertNotIn('<umrs-fil-public', html)
+            self.assertNotIn('fil-actualites.js', html)
+            self.assertIn('class="audience-links"', html)
+            self.assertLess(html.index('class="inside container"'), html.index('class="unit-figures"'))
+            self.assertLess(html.index('class="unit-figures"'), html.index('class="questions"'))
+            self.assertLess(html.index('class="questions"'), html.index('class="audience-links"'))
+            self.assertLess(html.index('class="audience-links"'), html.index('class="news-grid"'))
+            self.assertLess(html.index('class="news-grid"'), html.index('class="pub-title"'))
+            self.assertEqual(html.count('class="focus-label"'), 3)
+            archive_news = "news.html" if page == "en.html" else "actualites.html"
+            self.assertIn("<umrs-fil-public data-unite>", (ROOT / archive_news).read_text())
             self.assertEqual(html.count('class="news-card"'), 3)
             self.assertEqual(html.count('class="pub-title"'), 4)
             self.assertEqual(html.split('class="unit-figures"', 1)[1].split('</section>', 1)[0].count('<strong>'), 4)
@@ -294,6 +304,21 @@ class EditorialTest(unittest.TestCase):
         self.assertNotIn('portrait-frame', html)
         person["photo"] = "assets/img/news-224.jpg"
         self.assertIn('portrait-frame', profile_link(person, "Pr Nom"))
+
+
+class HomeAgendaTest(unittest.TestCase):
+    def test_next_event_expires_at_its_paris_time_in_both_languages(self):
+        from datetime import datetime
+        from unittest.mock import patch
+        from build_site import next_event
+        dates = [["2027-01-02T10:00:00+01:00", "Séance 1", "", "", ["Session 1"]],
+                 ["2027-06-02T10:00:00+02:00", "Séance 2", "", "", ["Session 2"]]]
+        with patch("build_site.agenda_sessions", return_value=dates):
+            start = datetime.fromisoformat("2027-01-02T09:00:00+00:00")
+            self.assertIn("Séance 2", next_event(now=start))
+            self.assertNotIn("Séance 1", next_event(now=start))
+            self.assertIn("Session 2", next_event(True, start))
+            self.assertEqual(next_event(True, datetime.fromisoformat("2027-06-02T08:00:00+00:00")), "")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ with an explicit message and a non-zero exit code, so the publication is cancell
 the live site stays as it was. Standard library only.
 """
 import publication_html
-from grades import public_grade
+from grades import academic_title, public_grade
 from academic_tree import BRANCH, attach_trees
 from academic_tree_doctorates import doctoral_network
 from thesis_affiliation import ThesisDirectory, name_key
@@ -46,6 +46,7 @@ ENGLISH_PAGES = {"en.html": "index.html", "training.html": "formations.html",
                  "facilities.html": "plateaux.html", "people.html": "membres.html",
                  "teams.html": "equipes.html", "seminars.html": "seminaires.html",
                  "publications-en.html": "publications.html", "funding.html": "appels-offres.html",
+                 "contact-en.html": "contact.html", "participate.html": "participer-a-une-etude.html",
                  "join.html": "rejoindre.html", "news.html": "actualites.html", "search.html": "recherche.html",
                  **{f"team-{i}.html": f"equipe-{i}.html" for i in range(1, 6)}}
 MONTHS_EN = "January February March April May June July August September October November December".split()
@@ -501,6 +502,19 @@ def organisation_profiles(entries, members):
     return '<div class="profile-list">' + "\n".join(links) + '</div>'
 
 
+def leader_names(team, members, english=False):
+    """Use directory grades without losing the editorial spelling or institutional detail."""
+    result = []
+    for label in team["codirection"]:
+        name, _, detail = label.partition(" (")
+        plain = re.sub(r"^(Pr|Dr) ", "", name)
+        matches = [m for m in members if m["equipe"] == str(team["num"]) and norm(m["nom_complet"]) == norm(plain)]
+        rank = academic_title(matches[0]["grade"], english) if len(matches) == 1 else ""
+        titled = f"{rank} {plain}" if rank else (re.sub("^Pr ", "Prof. ", name) if english else name)
+        result.append(titled + (" (" + detail if detail else ""))
+    return result
+
+
 def lead_profiles(labels, members):
     """Match editorial names with directory entries while preserving ranks and accents."""
     links = []
@@ -543,12 +557,10 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
         label += " · " + headcount(members, num, english)
         if link_profiles:
             text = (f'<p class="question-subject">{esc(t["titre"])}</p>'
-                    f'<div class="question-leads">{lead_profiles(t["codirection"], members)}</div>')
+                    f'<div class="question-leads">{lead_profiles(leader_names(t, members), members)}</div>')
             media = ""
         else:
-            names = [name.partition(" (")[0] for name in t["codirection"]]
-            if english:
-                names = [re.sub(r"^Pr ", "Prof. ", name) for name in names]
+            names = [name.partition(" (")[0] for name in leader_names(t, members, english)]
             text = '<p class="question-subject">%s</p>' % esc((" and " if english else " et ").join(names))
             summary = (summaries_en or {}).get(str(num), {}).get("summary") if english else t.get("resume")
             if summary:
@@ -574,8 +586,9 @@ def cards_list(teams, members):
             '    <p class="team-row-foot">%s<a class="more" href="equipe-%d.html">Découvrir l\'équipe</a></p>\n'
             '  </div>\n</article>'
             % (t["num"], t["num"], t["num"], picture(illu(t), lazy=i > 0), TEAM_ICONS.get(t["num"], ""), t["num"], t["num"], esc(t["titre"]),
-               '    <p class="leads">%s</p>\n' % esc(t["codirection_texte"]) if t["codirection"] else "",
-               '    <p>%s</p>\n' % esc(t["resume"]) if t.get("resume") else "",
+               '    <p class="leads">%s</p>\n' % esc(" et ".join(leader_names(t, members))) if t["codirection"] else "",
+               md(t["presentation"].split("\n\n")[0]) + "\n" if t["num"] == 5 and t.get("presentation") else
+               ('    <p>%s</p>\n' % esc(t["resume"]) if t.get("resume") else ""),
                "".join("<li>%s</li>" % esc(("%s : " % a["libelle"] if a["libelle"] else "") + a["titre"]) for a in t["axes"]), headcount(members, t["num"]), t["num"]))
     out.append("</div>")
     return "\n".join(out)
@@ -1297,7 +1310,7 @@ def key_figures(teams, members, catalogue, english=False):
 def english_team(team, copy, members, catalogue):
     n = team["num"]
     group = [m for m in members if m["equipe"] == str(n)]
-    leads = "".join(f'<a href="people.html#m-{esc(m["id"])}">{avatar(m)}{esc(m["nom_complet"])}</a>'
+    leads = "".join(f'<a href="people.html#m-{esc(m["id"])}">{avatar(m)}{esc(academic_title(m["grade"], True))} {esc(m["nom_complet"])}</a>'
                     for m in group if team_role(m) == "chef")
     topics = axes_block(copy, english=True)
     return f'''<section class="team-intro t{n}"><div class="container">
@@ -1376,15 +1389,43 @@ def english_people(members, teams, profiles):
 <div id="annuaire-liste"><ul class="members">''' + "\n".join(rows) + '</ul></div>'
 
 
-def seminar_programme():
+def agenda_sessions():
     """Read the same dated, translated sessions as the animated calendar."""
     source = re.search(r"^export const events\s*=\s*(\[.*\])\s*;?\s*\Z", read("assets/js/agenda-data.js"), re.M | re.S)
     if not source:
         raise ContentError("Tableau events introuvable dans assets/js/agenda-data.js")
-    sessions = json.loads(re.sub(r",\s*\]\Z", "]", source[1]))
+    return sorted(json.loads(re.sub(r",\s*\]\Z", "]", source[1])), key=lambda row: datetime.fromisoformat(row[0]))
+
+
+def next_event(english=False, now=None):
+    """Show one appointment even without JS. Store later dates for automatic expiry."""
+    now = now or datetime.now(ZoneInfo("Europe/Paris"))
+    months = MONTHS_EN if english else "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+    entries = []
+    for stamp, title, _, _, *translation in agenda_sessions():
+        start = datetime.fromisoformat(stamp).astimezone(ZoneInfo("Europe/Paris"))
+        if start <= now:
+            continue
+        if english and translation:
+            title = translation[0][0]
+        clock = start.strftime("%H:%M" if english else "%H h %M")
+        label = f"{start.day} {months[start.month-1]} {start.year} · {clock}" + (" Paris time" if english else "")
+        entries.append((stamp, label, title))
+    if not entries:
+        return ""
+    stamp, label, title = entries[0]
+    href = "seminars.html#programme" if english else "seminaires.html"
+    upcoming = esc(json.dumps(entries[1:], ensure_ascii=False))
+    return (f'<a class="next-event" href="{href}" data-upcoming="{upcoming}">{section_icon("calendar")}'
+            f'<strong>{"Next event" if english else "Prochain rendez-vous"}</strong>'
+            f'<time datetime="{stamp}">{label}</time><span>{esc(title)}</span><span aria-hidden="true">→</span></a>')
+
+
+def seminar_programme():
+    sessions = agenda_sessions()
     now = datetime.now(ZoneInfo("Europe/Paris"))
     upcoming, archive = [], []
-    for stamp, title, subject, place, *translation in sorted(sessions):
+    for stamp, title, subject, place, *translation in sessions:
         start = datetime.fromisoformat(stamp)
         if translation:
             title, subject, *venue = translation[0]
@@ -1442,7 +1483,12 @@ def participation():
                       '<p>%s</p><dl><dt>Qui peut participer ?</dt><dd>%s</dd><dt>Lieu</dt><dd>%s</dd></dl>%s</article>'
                       % (identifiant, nom[1], esc(fiche["titre"]), esc(fiche["resume"]), esc(fiche["public"]), esc(fiche["lieu"]), action))
     write("assets/data/etudes-ouvertes.json", json.dumps(ouvertes, ensure_ascii=False) + "\n")
-    return {"etudes:annonces": "\n".join(cartes) or '<p class="etude-vide">Aucune annonce de recrutement n’est publiée pour le moment.</p>',
+    contact_en = read("partials/participation-formulaire-en.html").format(
+        id="unite", accord="I agree that the unit and its administrative office may use my contact details to contact me about future studies.")
+    return {"studies:list": ('<a href="participer-a-une-etude.html#recrutement" hreflang="fr">View open studies and eligibility criteria (FR) →</a>'
+                             if cartes else '<p class="etude-vide">No studies are currently recruiting.</p>'),
+            "studies:contact": contact_en if collecte else '<p class="etude-vide">The contact form will be available soon.</p>',
+            "etudes:annonces": "\n".join(cartes) or '<p class="etude-vide">Aucune annonce de recrutement n’est publiée pour le moment.</p>',
             "etudes:contact": general if collecte else attente}
 
 
@@ -2203,6 +2249,8 @@ def build():
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
         "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
         "implantations": implantations(members),
+        "next:fr": next_event(),
+        "next:en": next_event(english=True),
         "news:fr": news_cards(news),
         "news:en": news_cards(translated, english=True),
         "news:filters:en": news_filters(translated, english=True),

@@ -25,7 +25,11 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=561b137c88">
 <link rel="stylesheet" href="assets/css/fil-actualites.css?v=673e17f121">
-<link rel="stylesheet" href="assets/css/editorial.css?v=f8686b7eb0">
+<link rel="stylesheet" href="assets/css/vie-equipe.css?v=2e30ee3bb8">
+<script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
+<script defer src="assets/js/fil-actualites.js?v=016fe5c44a"></script>
+<script defer src="assets/js/vie-equipe.js?v=9333b40dc4"></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=92ea8026c9">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Skip to content</a>
@@ -42,7 +46,7 @@
     <button class="theme-toggle" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><span>Dark mode</span></button>
     <a href="search.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="ul-label">Search</span></a>
     <a href="intranet.html" hreflang="fr"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span class="ul-label">Intranet (FR)</span></a>
-    <a href="en.html#contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span class="ul-label">Contact</span></a>
+    <a href="contact-en.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span class="ul-label">Contact</span></a>
     <a class="lang" href="actualites.html" lang="fr" hreflang="fr">FR</a>
     </div>
   </div>
@@ -62,7 +66,7 @@
             <li><a href="people.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg></span><span class="mi-text"><span class="mi-title">People</span><span class="mi-desc">Staff and student directory</span></span></a></li>
             <li><a href="facilities.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#lab"/></svg></span><span class="mi-text"><span class="mi-title">Core facilities</span><span class="mi-desc">Platforms and expertise</span></span></a></li>
             <li><a href="news.html" aria-current="page"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg></span><span class="mi-text"><span class="mi-title">Unit news</span><span class="mi-desc">Events and announcements</span></span></a></li>
-            <li><a href="en.html#plan-paris"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#pin"/></svg></span><span class="mi-text"><span class="mi-title">Visit the unit</span><span class="mi-desc">Maps and directions</span></span></a></li>
+            <li><a href="contact-en.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#pin"/></svg></span><span class="mi-text"><span class="mi-title">Contact and directions</span><span class="mi-desc">Maps and directions</span></span></a></li>
             <li><a href="join.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg></span><span class="mi-text"><span class="mi-title">Join us</span><span class="mi-desc">Postdocs and applications</span></span></a></li>
           </ul>
         </li>
@@ -84,7 +88,7 @@
             <li><a href="theses.html" hreflang="fr"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg></span><span class="mi-text"><span class="mi-title">Doctoral research (FR)</span><span class="mi-desc">Theses and defences</span></span></a></li>
             <li><a href="publications-en.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg></span><span class="mi-text"><span class="mi-title">Publications</span><span class="mi-desc">Papers from all five teams</span></span></a></li>
             <li><a href="funding.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#clipboard"/></svg></span><span class="mi-text"><span class="mi-title">Funding calls</span><span class="mi-desc">Grants and fellowships</span></span></a></li>
-            <li><a href="participer-a-une-etude.html" hreflang="fr"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg></span><span class="mi-text"><span class="mi-title">Take part in a study (FR)</span><span class="mi-desc">Open studies and enrolment</span></span></a></li>
+            <li><a href="participate.html"><span class="mi-icon" aria-hidden="true"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg></span><span class="mi-text"><span class="mi-title">Take part in a study</span><span class="mi-desc">Open studies and enrolment</span></span></a></li>
           </ul>
         </li>
         <li class="has-sub" data-section="formations">
@@ -120,6 +124,59 @@
 <!-- news:filters:en:debut -->
 <div class="news-filters js-only" role="group" aria-label="Filter news"><button type="button" class="chip" aria-pressed="true" data-cat=""><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>All</button><button type="button" class="chip" aria-pressed="false" data-events><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#calendar"/></svg>Events</button><button type="button" class="chip" aria-pressed="false" data-cat="Results"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg>Results</button><button type="button" class="chip" aria-pressed="false" data-cat="Unit life"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Unit life</button><button type="button" class="chip" aria-pressed="false" data-cat="Scientific meetings"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#science"/></svg>Scientific meetings</button><button type="button" class="chip" aria-pressed="false" data-cat="Research and media"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Research and media</button><button type="button" class="chip" aria-pressed="false" data-cat="In memoriam"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>In memoriam</button><span class="filter-group"><button type="button" class="chip" aria-pressed="false" data-eq="1"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Team 1</button><button type="button" class="chip" aria-pressed="false" data-eq="2"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Team 2</button><button type="button" class="chip" aria-pressed="false" data-eq="3"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Team 3</button><button type="button" class="chip" aria-pressed="false" data-eq="4"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Team 4</button><button type="button" class="chip" aria-pressed="false" data-eq="5"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Team 5</button></span></div>
 <!-- news:filters:en:fin -->
+<div id="agenda-actualites">
+<!-- fil:modele:en:debut -->
+<template id="modele-fil-actualites">
+    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
+      <div class="actu-calendrier" role="group" aria-label="Unit calendar">
+        <div class="actu-mois">
+          <button type="button" data-actu="mois-avant" aria-label="Previous month"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <strong data-actu="mois"></strong>
+          <button type="button" data-actu="mois-apres" aria-label="Next month"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div class="actu-semaine" aria-hidden="true">
+          <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+        </div>
+        <div class="actu-jours" data-actu="jours"></div>
+      </div>
+      <div class="actu-journal">
+        <header class="actu-entete">
+          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Unit news</h2>
+          <button type="button" class="actu-toutes" data-actu="toutes" hidden>All updates</button>
+        </header>
+        <div class="actu-corps">
+          <article class="actu-edition" data-actu="edition">
+            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
+            <h3 data-actu="titre">…</h3>
+            <p data-actu="detail"></p>
+            <p class="actu-lieu" data-actu="lieu"></p>
+            <a data-actu="source" class="actu-source" hidden>Read more <span aria-hidden="true">↗</span></a>
+          </article>
+          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
+        </div>
+        <div class="actu-commandes" role="group" aria-label="News controls">
+          <small data-actu="position"></small>
+          <button type="button" data-actu="precedent" aria-label="Previous update"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
+          <button type="button" data-actu="suivant" aria-label="Next update"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
+        <b>Coming up</b>
+        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
+      </div>
+    </section>
+</template>
+<!-- fil:modele:en:fin -->
+  <umrs-fil-public data-unite>
+  <template data-actualites>
+  <!-- news:feed:en:debut -->
+<article data-une><time datetime="2026-12-17">2026-12-17</time><h3>UMR-S 1144 Christmas gathering</h3><p>The five UMR-S 1144 teams will come together on Thursday 17 December to celebrate Christmas. Members can find practical details on the intranet.</p><a href="news.html#noel-unite-2026">Read more</a></article><article><time datetime="2025" data-focus-date="2026-12-16">Published in 2025</time><h3>Focus · An early sign of blood vessel damage in memory disorders</h3><p>Small vessels in the brain form a protective barrier. A study of 210 patients found signs of damage to this barrier as early as the mild cognitive impairment stage.</p><a href="news.html#focus-5-memoire">Read more</a></article><article><time datetime="2022" data-focus-date="2026-12-16">Published in 2022</time><h3>Focus · Why are some stroke clots harder to remove?</h3><p>After an ischaemic stroke, doctors try to restore blood flow by removing the clot blocking an artery. Sometimes this takes several attempts.</p><a href="news.html#focus-4-avc">Read more</a></article><article><time datetime="2021" data-focus-date="2026-12-16">Published in 2021</time><h3>Focus · How much lithium reaches the brain?</h3><p>Two people treated for bipolar disorder can have the same lithium level in their blood but different concentrations in their brains.</p><a href="news.html#focus-3-lithium">Read more</a></article><article><time datetime="2023" data-focus-date="2026-12-16">Published in 2023</time><h3>Focus · Can tiny fat droplets trap a drug?</h3><p>Doctors sometimes consider an infusion of lipids for severe poisoning. How good is the evidence that it works?</p><a href="news.html#focus-2-intoxications">Read more</a></article><article><time datetime="2021" data-focus-date="2026-12-16">Published in 2021</time><h3>Focus · What can sleep tell us about young people’s mental health?</h3><p>Young people with a history of sleep problems were more likely to develop a mood or psychotic disorder for the first time in the following years.</p><a href="news.html#focus-1-sommeil">Read more</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Three European webinars on drug development and access</h3><p>The Innovative Health Initiative will introduce calls 14 and 15 online. Sessions cover non-animal methods on 18 January 2027, compassionate use on 21 January and surrogate endpoints on 25 January. Registration is free and required.</p><a href="news.html#journees-ihi-2027">Read more</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>From nuclear medicine to rare diseases, three winter events</h3><p>The National Academy of Pharmacy holds its closing session on 16 December. January brings the ComTech symposium on animal welfare on the 21st and a patient–researcher meeting on rare cardiovascular conditions on the 29th.</p><a href="news.html#rencontres-pharmacie-hiver-2027">Read more</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Four PhD defences scheduled for 15–17 December</h3><p>Vincent Hennion, Margot Chouchana, Clément Aveneau and Perla Sader are scheduled to defend their theses at the Paris Faculty of Pharmacy.</p><a href="news.html#soutenances-decembre-2026">Read more</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Three dates for research and training</h3><p>The winter programme includes an interdisciplinary research day, the Faculty open day and a symposium on alternative preclinical models.</p><a href="news.html#rendez-vous-faculte-hiver-2027">Read more</a></article><article><time datetime="2026-11-05">2026-11-05</time><h3>Teams 2 and 4 present their joint project</h3><p>At the November unit meeting, the teams presented a project selected for funding in the unit’s 2026 internal call.</p><a href="news.html#reunion-unite-novembre-2026">Read more</a></article><article><time datetime="2026-06-19">2026-06-19</time><h3>Team 1 reviews its research priorities</h3><p>At their second strategy seminar, team members reviewed progress on biomarkers of treatment response and relapse in addiction and mood disorders.</p><a href="news.html#seminaire-equipe-1-2026">Read more</a></article><article><time datetime="2026-04-19">2026-04-19</time><h3>Screening for ADHD in addiction care</h3><p>A Team 1 study compared five ADHD screening instruments for patients seeking care for substance use disorders.</p><a href="news.html#tdah-addiction-2026">Read more</a></article><article><time datetime="2024-12-13">2024-12-13</time><h3>New findings on circadian rhythms and sleep in bipolar disorder</h3><p>Two studies used activity monitors to investigate how treatment relates to circadian rhythms in people with bipolar disorder.</p><a href="news.html#rythmes-circadiens-bipolaire-2024">Read more</a></article><article><time datetime="2023-10-03">2023-10-03</time><h3>Epigenetic age reveals accelerated ageing in bipolar disorder</h3><p>Dr Céline Bourdon and colleagues studied DNA markers of cellular ageing in people with bipolar disorder.</p><a href="news.html#age-epigenetique-bipolaire-2023">Read more</a></article><article><time datetime="2023-07-01">2023-07-01</time><h3>Remembering Jean-Michel Scherrmann (1948–2023)</h3><p>Jean-Michel Scherrmann, professor of pharmacokinetics and honorary dean of the Paris Faculty of Pharmacy, led Inserm U705, the predecessor of UMR-S 1144, from 2004 to 2013.</p><a href="news.html#hommage-jean-michel-scherrmann">Read more</a></article>
+<!-- news:feed:en:fin -->
+  </template>
+
+  </umrs-fil-public>
+</div>
 <p class="tool-count" id="news-count" aria-live="polite"></p>
 <!-- news:archive:en:debut -->
 <article class="news" id="noel-unite-2026" data-categorie="Unit life" data-equipe="" data-event>
@@ -281,8 +338,8 @@
       <div>
         <h2>Links</h2>
         <ul>
-          <li><a href="en.html#contact">Contact</a></li>
-          <li><a href="en.html#plan-paris">Visit the unit</a></li>
+          <li><a href="contact-en.html">Contact</a></li>
+          <li><a href="contact-en.html#plan-paris">Visit the unit</a></li>
           <li><a href="support.html">Support our research</a></li>
           <li><a href="facilities.html">Research facilities</a></li>
           <li><a href="join.html">Join a research team</a></li>
@@ -306,10 +363,10 @@
     </div>
   </div>
   <div class="container passage">
-    <a class="passage-link" rel="next" href="join.html">
+    <a class="passage-link" rel="next" href="contact-en.html">
       <span class="passage-label">Next stop</span>
       <span class="passage-destination">
-        <span class="passage-title">Join us</span>
+        <span class="passage-title">Contact and directions</span>
         <svg class="passage-compass" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true" focusable="false">
           <circle cx="26" cy="26" r="24"/>
           <circle class="passage-ring" cx="26" cy="26" r="24" pathLength="1" transform="rotate(-90 26 26)"/>

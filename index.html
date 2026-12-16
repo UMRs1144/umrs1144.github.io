@@ -24,13 +24,8 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=561b137c88">
-<link rel="stylesheet" href="assets/css/fil-actualites.css?v=673e17f121">
-<link rel="stylesheet" href="assets/css/vie-equipe.css?v=2e30ee3bb8">
-<script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
-<script defer src="assets/js/fil-actualites.js?v=016fe5c44a"></script>
-<script defer src="assets/js/vie-equipe.js?v=9333b40dc4"></script>
-<link rel="stylesheet" href="assets/css/editorial.css?v=f8686b7eb0">
-<script defer src="assets/js/accueil.js?v=b36bf35adf"></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=92ea8026c9">
+<script defer src="assets/js/accueil.js?v=6caaa9fe2c"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -137,7 +132,7 @@
       <span class="visually-hidden" role="status"></span>
     </div>
     <nav aria-label="Accès rapides"><a href="membres.html#explorateur"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Annuaire</a><a href="#equipes"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Équipes</a><a href="publications.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a>
-      <a href="https://intranet.umrs1144.fr/"><svg class="section-icon" width="20" height="20" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Intranet</a></nav>
+      <a href="actualites.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>Actualités</a></nav>
   </div>
 </div>
 
@@ -238,6 +233,9 @@
     </aside>
   </div>
 </section>
+<!-- figures:fr:debut -->
+<section class="unit-figures" aria-labelledby="figures"><div class="container"><h2 id="figures">Chiffres <em>clés</em></h2><ul><li><a href="equipes.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg><strong>5</strong><span>Équipes de recherche</span></a></li><li><a href="membres.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><strong>135</strong><span>Membres actuels</span></a></li><li><a href="membres.html?statut=doctorant#explorateur"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg><strong>36</strong><span>Doctorants en cours de thèse</span></a></li><li><a href="publications.html?unite=1"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg><strong>767</strong><span>Publications mentionnant l’unité en affiliation</span></a></li></ul></div></section>
+<!-- figures:fr:fin -->
 <section class="block soft" id="equipes">
   <div class="container">
     <div class="section-head"><div><p class="eyebrow">Recherche</p><h2>Cinq équipes, <em>cinq questions</em></h2></div><a href="equipes.html">Tous les axes de recherche →</a></div>
@@ -251,6 +249,15 @@
   </div>
 </section>
 
+<section class="audience" aria-labelledby="audience-title"><div class="container">
+  <h2 id="audience-title">Vous êtes…</h2>
+  <div class="audience-links">
+      <a href="rejoindre.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg><strong>Candidat</strong><span>Nous rejoindre <span aria-hidden="true">→</span></span></a>
+      <a href="participer-a-une-etude.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><strong>Patient ou volontaire</strong><span>Participer à une étude <span aria-hidden="true">→</span></span></a>
+      <a href="soutenir.html#entreprise"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg><strong>Entreprise ou mécène</strong><span>Soutenir un projet <span aria-hidden="true">→</span></span></a>
+      <a href="contact.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><strong>Partenaire ou journaliste</strong><span>Nous contacter <span aria-hidden="true">→</span></span></a>
+  </div>
+</div></section>
 <section class="block" id="actualites">
   <div class="container">
     <div class="section-head"><div><p class="eyebrow">Vie de l’unité</p><h2>Actualités</h2></div><a href="actualites.html">Toutes les actualités →</a></div>
@@ -261,56 +268,9 @@
 <a class="news-card" href="actualites.html#focus-3-lithium"><div class="thumb"><picture><source srcset="assets/img/equipe3-bhe.webp" type="image/webp"><img src="assets/img/equipe3-bhe.jpg" width="800" height="432" loading="lazy" alt="Vaisseau cérébral de rat en microscopie confocale, image de l’unité"></picture><span class="focus-label">Focus</span></div><div class="meta"><span>Résultats · Équipe 3</span><time datetime="2021">Article de 2021</time></div><h3>Combien de lithium atteint le cerveau ?</h3><span class="story-arrow" aria-hidden="true">→</span></a>
 </div>
 <!-- news:fr:fin -->
-<!-- fil:modele:debut -->
-<template id="modele-fil-actualites">
-    <section class="actu-unite" aria-labelledby="actu-unite-titre" hidden>
-      <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
-        <div class="actu-mois">
-          <button type="button" data-actu="mois-avant" aria-label="Mois précédent"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-          <strong data-actu="mois"></strong>
-          <button type="button" data-actu="mois-apres" aria-label="Mois suivant"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-        </div>
-        <div class="actu-semaine" aria-hidden="true">
-          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-        </div>
-        <div class="actu-jours" data-actu="jours"></div>
-      </div>
-      <div class="actu-journal">
-        <header class="actu-entete">
-          <h2 id="actu-unite-titre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-7v10m5-15v20m5-16v12m4-9v6"/></svg>Actualités de l’unité</h2>
-          <button type="button" class="actu-toutes" data-actu="toutes" hidden>Toutes les actualités</button>
-        </header>
-        <div class="actu-corps">
-          <article class="actu-edition" data-actu="edition">
-            <div class="actu-reperes"><span data-actu="type"></span><time data-actu="date"></time></div>
-            <h3 data-actu="titre">…</h3>
-            <p data-actu="detail"></p>
-            <p class="actu-lieu" data-actu="lieu"></p>
-            <a data-actu="source" class="actu-source" hidden>Voir l’annonce <span aria-hidden="true">↗</span></a>
-          </article>
-          <div class="actu-mesures" data-actu="mesures" aria-hidden="true" inert></div>
-        </div>
-        <div class="actu-commandes" role="group" aria-label="Défilement des actualités">
-          <small data-actu="position"></small>
-          <button type="button" data-actu="precedent" aria-label="Actualité précédente"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-          <button type="button" data-actu="pause"><span data-actu="pause-texte">Pause</span></button>
-          <button type="button" data-actu="suivant" aria-label="Actualité suivante"><svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
-        </div>
-      </div>
-      <div class="actu-ruban" data-actu="ruban" aria-hidden="true" hidden>
-        <b>À suivre</b>
-        <div class="actu-fenetre"><div class="actu-piste" data-actu="piste"></div></div>
-      </div>
-    </section>
-</template>
-<!-- fil:modele:fin -->
-<umrs-fil-public data-unite data-limit="6">
-<template data-actualites>
-    <!-- actualites:accueil:debut -->
-<article data-une><time datetime="2026-12-17">2026-12-17</time><h3>Fête de Noël de l’unité</h3><p>Le jeudi 17 décembre, les cinq équipes de l’UMR-S 1144 se retrouvent pour fêter Noël ensemble.</p><a href="actualites.html#noel-unite-2026">Lire l’actualité</a></article><article><time datetime="2025" data-focus-date="2026-12-16">Article de 2025</time><h3>Focus · Des vaisseaux fragilisés dès les premiers troubles de la mémoire</h3><p>Les petits vaisseaux du cerveau forment une barrière protectrice. Une étude menée auprès de 210 patients en a détecté des signes de fragilité dès le stade des troubles cognitifs légers.</p><a href="actualites.html#focus-5-memoire">Lire l’actualité</a></article><article><time datetime="2022" data-focus-date="2026-12-16">Article de 2022</time><h3>Focus · Pourquoi certains caillots résistent-ils après un AVC ?</h3><p>Après un AVC ischémique, les médecins cherchent à rétablir la circulation en retirant le caillot qui bouche une artère. Parfois, plusieurs passages sont nécessaires.</p><a href="actualites.html#focus-4-avc">Lire l’actualité</a></article><article><time datetime="2021" data-focus-date="2026-12-16">Article de 2021</time><h3>Focus · Combien de lithium atteint le cerveau ?</h3><p>Deux personnes traitées pour un trouble bipolaire peuvent avoir le même taux de lithium dans le sang et des concentrations différentes dans le cerveau.</p><a href="actualites.html#focus-3-lithium">Lire l’actualité</a></article><article><time datetime="2023" data-focus-date="2026-12-16">Article de 2023</time><h3>Focus · Des gouttelettes de graisse pour capter un médicament ?</h3><p>Lors de certaines intoxications graves, les médecins peuvent envisager une perfusion de lipides. Que sait-on de son efficacité ?</p><a href="actualites.html#focus-2-intoxications">Lire l’actualité</a></article><article><time datetime="2021" data-focus-date="2026-12-16">Article de 2021</time><h3>Focus · Que révèle le sommeil des jeunes sur leur santé mentale ?</h3><p>Les jeunes qui ont connu des troubles du sommeil présentent plus souvent un premier trouble de l’humeur ou un trouble psychotique dans les années qui suivent.</p><a href="actualites.html#focus-1-sommeil">Lire l’actualité</a></article><article><time datetime="2026-12-15">2026-12-15</time><h3>Trois webinaires européens sur le développement et l’accès aux médicaments</h3><p>Du 18 au 26 janvier 2027, l’Innovative Health Initiative présente ses futurs appels 14 et 15. Trois séances concernent directement la recherche préclinique et l’évaluation des traitements.</p><a href="actualites.html#journees-ihi-2027">Lire l’actualité</a></article><article><time datetime="2026-12-14">2026-12-14</time><h3>De la médecine nucléaire aux maladies rares, trois rencontres cet hiver</h3><p>L’Académie nationale de Pharmacie clôture son année le 16 décembre. En janvier, deux rencontres porteront sur le bien-être animal et le dialogue entre patients et chercheurs.</p><a href="actualites.html#rencontres-pharmacie-hiver-2027">Lire l’actualité</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Quatre soutenances annoncées du 15 au 17 décembre</h3><p>Vincent Hennion, Margot Chouchana, Clément Aveneau et Perla Sader présenteront leurs travaux à la Faculté de Pharmacie de Paris.</p><a href="actualites.html#soutenances-decembre-2026">Lire l’actualité</a></article><article><time datetime="2026-12-11">2026-12-11</time><h3>Trois rendez-vous pour la recherche et la formation</h3><p>Une journée interdisciplinaire en décembre, les portes ouvertes de la Faculté en janvier et un colloque sur les modèles précliniques en mars.</p><a href="actualites.html#rendez-vous-faculte-hiver-2027">Lire l’actualité</a></article><article><time datetime="2026-11-05">2026-11-05</time><h3>Réunion d’unité du 5 novembre 2026</h3><p>Les membres de l’UMR-S 1144 se sont réunis le jeudi 5 novembre à 14 h. Les équipes 2 et 4 ont présenté un projet lauréat de l’appel à projets interne 2026.</p><a href="actualites.html#reunion-unite-novembre-2026">Lire l’actualité</a></article><article><time datetime="2026-06-19">2026-06-19</time><h3>Séminaire de l&#x27;équipe 1</h3><p>2e séminaire stratégique de l&#x27;équipe 1, un an après celui de juin 2025.</p><a href="actualites.html#seminaire-equipe-1-2026">Lire l’actualité</a></article><article><time datetime="2026-04-19">2026-04-19</time><h3>Validation d&#x27;un questionnaire pour le diagnostic du TDAH en cas d&#x27;addiction</h3><p>Comparaison de cinq outils de dépistage du TDAH chez les patients consultant pour une addiction.</p><a href="actualites.html#tdah-addiction-2026">Lire l’actualité</a></article><article><time datetime="2024-12-13">2024-12-13</time><h3>Rythmes circadiens et sommeil dans le trouble bipolaire : nouvelles avancées</h3><p>Les perturbations des rythmes circadiens et du sommeil sont centrales dans le trouble bipolaire et persistent même en phase de rémission. L&#x27;actigraphie, outil non…</p><a href="actualites.html#rythmes-circadiens-bipolaire-2024">Lire l’actualité</a></article><article><time datetime="2023-10-03">2023-10-03</time><h3>Vieillissement accéléré dans le trouble bipolaire mesuré par l&#x27;âge épigénétique</h3><p>Financée par l&#x27;ANR et la Fondation de France et conduite par le Dr Céline Bourdon (post-doctorante), cette étude caractérise le vieillissement cellulaire au niveau de…</p><a href="actualites.html#age-epigenetique-bipolaire-2023">Lire l’actualité</a></article><article><time datetime="2023-07-01">2023-07-01</time><h3>Hommage à Jean-Michel Scherrmann (1948-2023)</h3><p>Jean-Michel Scherrmann nous a brutalement quittés le 26 juin 2023. Professeur de pharmacocinétique et doyen honoraire de la Faculté de Pharmacie de Paris, il a dirigé de…</p><a href="actualites.html#hommage-jean-michel-scherrmann">Lire l’actualité</a></article>
-<!-- actualites:accueil:fin -->
-</template>
-</umrs-fil-public>
+<!-- next:fr:debut -->
+<a class="next-event" href="seminaires.html" data-upcoming="[[&quot;2027-01-15T10:00:00+01:00&quot;, &quot;15 janvier 2027 · 10 h 00&quot;, &quot;MSCA Staff Exchanges · Préparer sa candidature&quot;], [&quot;2027-01-18T14:30:00+01:00&quot;, &quot;18 janvier 2027 · 14 h 30&quot;, &quot;IHI · Méthodes sans recours à l’animal&quot;], [&quot;2027-01-21T09:00:00+01:00&quot;, &quot;21 janvier 2027 · 09 h 00&quot;, &quot;Symposium ComTech de l’AFSTAL&quot;], [&quot;2027-01-21T10:30:00+01:00&quot;, &quot;21 janvier 2027 · 10 h 30&quot;, &quot;IHI · Accès aux traitements à titre compassionnel&quot;], [&quot;2027-01-25T15:00:00+01:00&quot;, &quot;25 janvier 2027 · 15 h 00&quot;, &quot;IHI · Critères de substitution dans les essais cliniques&quot;], [&quot;2027-01-26T09:00:00+01:00&quot;, &quot;26 janvier 2027 · 09 h 00&quot;, &quot;MSCA Staff Exchanges · Rencontres entre partenaires (1/2)&quot;], [&quot;2027-01-26T14:30:00+01:00&quot;, &quot;26 janvier 2027 · 14 h 30&quot;, &quot;Réunion de l’équipe 2 de l’UMR-S 1144&quot;], [&quot;2027-01-27T09:00:00+01:00&quot;, &quot;27 janvier 2027 · 09 h 00&quot;, &quot;MSCA Staff Exchanges · Rencontres entre partenaires (2/2)&quot;], [&quot;2027-01-29T14:00:00+01:00&quot;, &quot;29 janvier 2027 · 14 h 00&quot;, &quot;Première rencontre patients-chercheurs de l’IHM des sciences cardiovasculaires&quot;], [&quot;2027-01-31T14:00:00+01:00&quot;, &quot;31 janvier 2027 · 14 h 00&quot;, &quot;Portes ouvertes de la Faculté de Pharmacie de Paris&quot;], [&quot;2027-03-24T08:15:00+01:00&quot;, &quot;24 mars 2027 · 08 h 15&quot;, &quot;Colloque OPAL 2027&quot;]]"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#calendar"/></svg><strong>Prochain rendez-vous</strong><time datetime="2026-12-17T16:00:00+01:00">17 décembre 2026 · 16 h 00</time><span>Soutenance de Perla Sader</span><span aria-hidden="true">→</span></a>
+<!-- next:fr:fin -->
 <div class="news-links"><a href="seminaires.html">Colloques et séminaires →</a><a href="appels-offres.html">Appels d’offres →</a></div>
   </div>
 </section>
@@ -327,9 +287,7 @@
   </div>
 </section>
 
-<!-- figures:fr:debut -->
-<section class="unit-figures" aria-labelledby="figures"><div class="container"><h2 id="figures">Chiffres <em>clés</em></h2><ul><li><a href="equipes.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg><strong>5</strong><span>Équipes de recherche</span></a></li><li><a href="membres.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><strong>135</strong><span>Membres actuels</span></a></li><li><a href="membres.html?statut=doctorant#explorateur"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg><strong>36</strong><span>Doctorants en cours de thèse</span></a></li><li><a href="publications.html?unite=1"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg><strong>767</strong><span>Publications mentionnant l’unité en affiliation</span></a></li></ul></div></section>
-<!-- figures:fr:fin -->
+
 </main>
 <!-- pied:debut -->
 <footer class="site-footer">
