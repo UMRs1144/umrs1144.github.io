@@ -1383,27 +1383,30 @@ details.fold { background: var(--surface); }
   .team-title:has(.team-eyebrow.t5) .team-logo { width: 4.25rem; height: auto; }
 }
 
-.herbier, .escale { display: none; }
-/* De l’Observatoire à la Seine. Une scène dans les marges, sans interaction. */
+.herbier, .escale, .ciel-voyage, .etoile-filante { display: none; }
+/* De l’Observatoire à la Seine. Le dessin reste dans la gouttière, sans masquer le texte. */
 @media screen and (forced-colors: none) {
-  /* Les illustrations s’effacent à la limite du texte, même au zoom ou sur un petit écran. */
-  .herbier {
+  .herbier, .etoile-filante {
     display: block;
-    --edge: max(var(--gutter), (100vw - var(--wide)) / 2);
-    --drawing: clamp(1.62rem, calc(var(--edge) * 1.19), min(10rem, 15svh));
-    --inset: max(0px, var(--edge) / 2 - var(--drawing) * .37);
     position: fixed;
+    pointer-events: none;
+    user-select: none;
+    z-index: 4;
+  }
+  .herbier {
+    --edge: max(var(--gutter), (100% - var(--wide)) / 2);
+    /* Le cadre de 120 × 560 contient aussi les ailes et les halos. Réserver la
+       place de l’en-tête et des onglets en paysage et à fort grossissement. */
+    --drawing: min(var(--edge), 10rem, 15svh, max(0px, (100svh - var(--header-h, 88px) - 5rem) * .18));
+    --inset: calc((var(--edge) - var(--drawing)) / 2);
     left: var(--inset);
     bottom: 4%;
     width: var(--drawing);
     height: auto;
-    pointer-events: none;
-    user-select: none;
-    z-index: 1;
     opacity: .8;
-    mask-image: linear-gradient(90deg, black calc(var(--edge) * .8),
-      rgba(0,0,0,.07) var(--edge), transparent calc(var(--edge) + .5rem));
   }
+  /* L’étoile passe devant les onglets qui défilent, sous la navigation principale. */
+  .etoile-filante { inset: 0; width: 100%; height: 100%; z-index: 41; }
   .herbier .arbre-poche { display: none; }
   @media (max-width: 78rem) {
     .herbier .arbre-detail { display: none; }
@@ -1412,7 +1415,7 @@ details.fold { background: var(--surface); }
   .herbier-rive {
     left: auto;
     right: var(--inset);
-    bottom: 14%;
+    bottom: 10%;
     transform: scaleX(-1);
   }
   .herbier > path {
@@ -1423,57 +1426,77 @@ details.fold { background: var(--surface); }
     fill: none;
   }
   @media (max-width: 760px) {
-    .herbier { --edge: 1rem; --drawing: 1.34rem; opacity: .68; }
-    .herbier-rive { bottom: 23%; }
+    .herbier { --edge: 1rem; opacity: .75; }
+    .herbier-rive { bottom: 19%; }
   }
 
-  /* Cinq points sur un arc de carte céleste, au-dessus du dessin de la cour. */
-  :where(.page-hero, .team-hero-text, .don-cover, .unit-opening) {
+  /* Le rectangle du ciel donne au script la position exacte de la quatrième
+     étoile dans ciel.svg, quelle que soit la largeur du bandeau. */
+  :where(.page-hero, .team-hero-text, .don-cover, .unit-opening, .depart-voyage) {
     position: relative;
     isolation: isolate;
   }
-  :is(.hero, .page-hero, .team-hero-text, .don-cover, .unit-opening)::after {
+  .page-hero.depart-voyage { background-image: none; }
+  [data-theme="dark"] .page-hero.depart-voyage { background-image: linear-gradient(110deg, #30121e, #52182d); }
+  .ciel-voyage, .hero:not(.depart-voyage)::after {
     content: "";
+    display: block;
     position: absolute;
     z-index: -1;
     pointer-events: none;
     top: 0;
     right: 2%;
-    width: min(32%, 31rem);
+    width: min(32%, 29rem);
     aspect-ratio: 600 / 260;
-    max-height: 100%;
+    color: #8a1538;
+  }
+  .ciel-voyage::before, .ciel-voyage::after, .hero:not(.depart-voyage)::after {
+    content: "";
+    position: absolute;
     background: url(../img/brand/ciel.svg) center / contain no-repeat;
-    opacity: .57;
+    opacity: .66;
+  }
+  .ciel-voyage::before {
+    inset: 0;
     filter: brightness(.67) sepia(.35) hue-rotate(-32deg);
   }
-  /* L’animation est activée par le fragment, même si le navigateur ne
-     transmet pas la préférence de mouvement à une image de fond SVG. */
-  @media (prefers-reduced-motion: no-preference) {
-    :is(.hero, .page-hero, .team-hero-text, .don-cover, .unit-opening)::after {
-      background-image: url(../img/brand/ciel.svg#signal);
-    }
+  .ciel-voyage::after {
+    width: 100%;
+    aspect-ratio: 1528 / 290;
+    top: 78%;
+    left: 0;
+    background: currentColor;
+    mask: url(../img/brand/courtyard-source.svg) center / contain no-repeat;
+    opacity: .25;
   }
-  [data-theme="dark"] :is(.page-hero, .team-hero-text, .unit-opening)::after,
-  .hero::after, .don-cover::after { filter: none; }
-  .hero::after { right: 29%; width: min(27%, 23rem); opacity: .82; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ciel-voyage:not(.ciel-fixe)::before { background-image: url(../img/brand/ciel.svg?v=2#signal); }
+  }
+  [data-theme="dark"] .ciel-voyage, .don-cover .ciel-voyage { color: #ffc98c; }
+  [data-theme="dark"] .ciel-voyage::before, .hero .ciel-voyage::before, .don-cover .ciel-voyage::before { filter: none; }
+  /* La grande cour de la page d’accueil reste en place sous l’emblème. */
+  .hero .ciel-voyage::after { content: none; }
+  .hero .ciel-voyage::before { opacity: .82; }
+  .hero .ciel-voyage, .hero:not(.depart-voyage)::after { right: 29%; width: min(27%, 23rem); }
   @media (min-width: 1380px) and (min-height: 801px) {
-    .hero:lang(fr)::after { top: 3%; right: 30%; width: min(34%, 37rem); }
+    .hero:lang(fr) .ciel-voyage { top: 3%; right: 30%; width: min(34%, 37rem); }
   }
   @media (min-width: 1001px) and (max-height: 800px) {
-    .hero::after { width: 21%; right: 24%; }
+    .hero .ciel-voyage { width: 21%; right: 24%; }
   }
-  .team-hero-text::after, .page-hero.has-figure::after { opacity: .26; width: min(26%, 23rem); }
-  .unit-opening::after { right: 38%; top: 4%; width: 26%; opacity: .44; }
-  .don-cover::after { right: 44%; width: min(22%, 23rem); opacity: .46; }
+  .team-hero-text .ciel-voyage { right: 0; width: min(26%, 23rem); opacity: .65; }
+  .page-hero.has-figure .ciel-voyage { width: min(21%, 18rem); right: 43%; opacity: .65; }
+  .unit-opening .ciel-voyage { right: 38%; top: 4%; width: 26%; opacity: .72; }
+  .don-cover .ciel-voyage { right: 44%; width: min(21%, 18rem); opacity: .72; }
   @media (max-width: 1000px) {
-    .page-hero::after { width: 28%; opacity: .35; }
-    .hero::after { width: 29%; right: 27%; }
+    .page-hero .ciel-voyage { right: 1%; width: 27%; opacity: .72; }
+    .hero .ciel-voyage { width: 29%; right: 27%; }
   }
   @media (max-width: 760px) {
-    .hero::after { width: min(47%, 14rem); right: 1%; top: auto; bottom: clamp(7rem, 31vw, 9.5rem); }
-    .unit-opening::after, .don-cover::after { top: 0; width: 35%; right: 0; }
-    .unit-opening::after { width: 29%; }
-    .page-hero::after, .team-hero-text::after { right: 0; width: 35%; max-height: 5rem; opacity: .29; }
+    .hero .ciel-voyage { width: min(47%, 14rem); right: 1%; top: auto; bottom: clamp(7rem, 31vw, 9.5rem); }
+    .depart-voyage:not(.hero) .ciel-voyage { right: 1%; top: .35rem; width: min(34%, 10rem); opacity: .78; }
+    .ciel-voyage::before { opacity: .9; }
+    .ciel-voyage::after { opacity: .38; }
   }
 
   /* Laisser les légendes des bandeaux et le panorama statique dégagés. */
