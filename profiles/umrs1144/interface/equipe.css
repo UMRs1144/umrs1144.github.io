@@ -248,12 +248,23 @@ small.eq-aide { margin: 0; display: block; }
 .eq-dialogue footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .eq-resume { margin: 8px 0; padding: 12px 14px 12px 32px; background: #fbf6f4; border-radius: 12px; font-size: .88rem; }
 .eq-resume li + li { margin-top: 4px; }
-.eq-etapes { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 10px; }
-.eq-etapes li { display: flex; align-items: center; gap: 12px; color: #a08d92; font-weight: 600; font-size: .92rem; }
+.eq-suivi {
+  color: var(--accent); background: transparent; padding: 5px 0; border: 0;
+  font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; cursor: pointer;
+}
+.eq-temps {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: .25rem .75rem; margin-top: 1rem; padding: .8rem 1rem; border-radius: .75rem;
+  background: var(--papier); color: var(--secondaire); font-size: .82rem; font-variant-numeric: tabular-nums;
+}
+.eq-estimation { color: var(--accent); font-size: .95rem; }
+.eq-etapes { list-style: none; margin: 1.1rem 0 1.25rem; padding: 0; display: grid; gap: 10px; }
+.eq-etapes li { display: flex; align-items: center; gap: 12px; color: var(--secondaire); font-weight: 600; font-size: .92rem; }
 .eq-etapes li::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #e3d3d6; box-sizing: border-box; }
 .eq-etapes li.en-cours { color: var(--encre); }
 .eq-etapes li.en-cours::before { border-color: #ecdde0; border-top-color: var(--accent); animation: eq-tourne .8s linear infinite; }
 .eq-etapes li.fait { color: #1f6b45; }
+[data-apparence="sombre"] .eq-etapes li.fait { color: #a6e8c1; }
 .eq-etapes li.fait::before { border: 0; background: #2f8a5b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 6 3 3 5-6'/%3E%3C/svg%3E") center no-repeat; }
 .eq-avis {
   position: fixed; left: 50%; bottom: calc(var(--barre-outils, 0px) + 1.5rem); z-index: 80; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;

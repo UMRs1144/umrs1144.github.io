@@ -238,7 +238,7 @@ final class Equipe extends ControllerBase {
       return new Response('', 404);
     }
     $html = Depot::pagePublique($chemin);
-    return new Response($html, $html === '' ? 404 : 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'private, max-age=300', 'X-Content-Type-Options' => 'nosniff']);
+    return new Response($html, $html === '' ? 404 : 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
   }
 
   /** Avancement de la publication d'un commit. */
