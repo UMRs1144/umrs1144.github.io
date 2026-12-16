@@ -193,7 +193,8 @@
   padding-block: 1.7rem;
   border-top: 1px solid var(--line);
 }
-.question-row picture { overflow: hidden; aspect-ratio: 1.9; }
+/* Seule l’illustration de l’équipe est au format paysage, pas les portraits. */
+.question-row > picture { overflow: hidden; aspect-ratio: 1.9; }
 .question-illustration { display: block; width: 100%; height: 100%; object-fit: cover; }
 .question-row .eyebrow { color: var(--team); margin: 0 0 .6rem; }
 .editorial .question-row h3 {
@@ -263,7 +264,7 @@
   .editorial .pubfeed-cards .pubfeed-list { grid-template-columns: minmax(0,1fr); }
   .home-location { gap: .5rem; }
   .question-row { grid-template-columns: minmax(0,1fr) 1.4rem; gap: .6rem; padding: 1.4rem 0; }
-  .question-row picture { display: none; }
+  .question-row > picture { display: none; }
   .question-arrow { font-size: 1.45rem; }
   .editorial .question-row h3 { font-size: 1.58rem; line-height: 1.15; }
   .question-subject { font-size: .89rem; }
