@@ -27,22 +27,51 @@
 .don-story figcaption span { margin-top: .5rem; }
 .don-jump { display: none; }
 .don-card {
-  color-scheme: light; scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
+  color-scheme: light; container-type: inline-size; scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
   padding: clamp(1.35rem, 2.7vw, 2.45rem); background: var(--paper); color: var(--paper-ink);
   border: 1px solid #e8dfd9; border-radius: 18px; box-shadow: 0 18px 48px -26px #0f0813;
 }
 .don-page h2 { margin: 0; font: 500 clamp(1.75rem, 3.1vw, 2.8rem)/1.08 var(--serif); letter-spacing: -.035em; }
 .don-card h2 { color: var(--paper-ink); }
 .don-card > p { color: var(--paper-muted); font-size: .92rem; line-height: 1.5; margin: .55rem 0 1.2rem; }
-.don-route { display: none; margin: 1rem 0; border: 0; padding: 0; min-width: 0; gap: .5rem; }
+.don-route { display: none; margin: 1.15rem 0; border: 0; padding: 0; min-width: 0; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .don-card .don-route label {
-  display: flex; gap: .75rem; align-items: center; cursor: pointer; margin: 0;
-  border: 1px solid var(--paper-rule); border-radius: 10px; padding: .65rem .85rem; line-height: 1.35;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 2.5rem 1fr;
+  align-items: center; gap: .85rem .5rem; padding: 1rem; margin: 0; cursor: pointer;
+  border: 1px solid var(--paper-rule); border-radius: 12px; background: #fff; line-height: 1.35;
 }
-.don-route input { flex: none; margin: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--wine); }
-.don-route small { display: block; font-size: .82rem; font-weight: 400; margin-top: .1rem; color: var(--paper-muted); }
+.don-route img { grid-area: 1 / 1; width: auto; height: 2.05rem; object-fit: contain; object-position: left; }
+.don-route .don-logo-upc { height: 2.35rem; }
+.don-route label > span { grid-column: 1 / -1; align-self: start; text-wrap: balance; overflow-wrap: anywhere; }
+.don-route input {
+  grid-area: 1 / 2; margin: 0; width: 1.2rem; height: 1.2rem; cursor: pointer;
+  appearance: none; border: 1px solid #98848b; border-radius: 50%; display: grid; place-items: center;
+}
+.don-route input:checked { background: var(--wine); border-color: var(--wine); }
+.don-route input:checked::before {
+  content: ""; width: .47rem; height: .24rem; border: solid white; border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
 .don-route label:hover { border-color: var(--wine); }
-.don-route label:has(:checked) { border-color: var(--wine); background: #f7ebed; color: var(--wine); }
+.don-route label:has(:checked) {
+  border-color: var(--wine); box-shadow: inset 0 0 0 .5px var(--wine);
+  color: var(--wine); background: linear-gradient(130deg, #fff 20%, #fcf0f3);
+}
+@container (max-width: 24.5rem) {
+  .don-route { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: .55rem; }
+  .don-card .don-route label {
+    grid-template-columns: 30% 1fr auto; grid-template-rows: auto;
+    gap: .65rem; padding: .8rem .7rem; font-size: .86rem;
+  }
+  .don-route img { justify-self: center; max-height: 1.62rem; object-position: center; }
+  .don-route .don-logo-upc { max-height: 2rem; }
+  .don-route label > span { grid-area: 1 / 2; align-self: center; text-wrap: pretty; }
+  .don-route input { grid-area: 1 / 3; }
+}
+@media (forced-colors: active) {
+  .don-route input { appearance: auto; display: block; }
+  .don-route input:checked::before { content: none; }
+}
 @supports selector(:has(*)) {
   .don-route { display: grid; }
   .don-page:has(#don-unit:checked) .don-upc,
