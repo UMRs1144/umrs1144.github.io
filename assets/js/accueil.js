@@ -80,7 +80,7 @@
   const status = nav.querySelector('[role=status]');
   const ring = play.querySelector('.campus-time');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 6500;
+  const duration = 4000;
   const number = value => String(value).padStart(2, '0');
   let index = 0, visible = false, paused = reduced.matches;
   let timer, progress;
