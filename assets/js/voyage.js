@@ -736,6 +736,120 @@
     }
   }
 
+  // La traversée arme le lien. Seul un nouveau geste en bas de page peut l’ouvrir.
+  function nextStop(link) {
+    if (!link || window.top !== window) return () => {};
+    const ring = link.querySelector(".passage-ring");
+    let ready = false, leaving = false, touch = null;
+    let lastWheel = -Infinity, distance = 0, fresh = false;
+
+    function atBottom() {
+      return scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    }
+
+    // Avec une molette passive, scrollY peut déjà inclure le mouvement en cours.
+    // Exiger que la page ait atteint le bas avant le début de ce geste.
+    let bottomSince = Infinity;
+    function rememberBottom() {
+      if (!ready || !atBottom()) bottomSince = Infinity;
+      else if (bottomSince === Infinity) bottomSince = performance.now();
+    }
+    window.addEventListener("scroll", rememberBottom, { passive: true });
+    window.addEventListener("resize", rememberBottom);
+
+    function hasDraft() {
+      return [...document.querySelectorAll("#dossier, .etude-formulaire")].some(form =>
+        [...form.elements].some(field => {
+          if (field.tagName === "SELECT") return field.selectedIndex > 0;
+          if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked;
+          if (field.matches("textarea, input:not([type=hidden])")) return !!field.value;
+          return false;
+        })
+      );
+    }
+
+    function available(event) {
+      if (!ready || leaving || event.defaultPrevented || !atBottom() || document.hidden ||
+          event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+          window.visualViewport?.scale > 1.01) return false;
+      if (document.querySelector("dialog[open], .main-nav.open, .main-nav .has-sub.open") ||
+          document.activeElement?.closest("input, textarea, select, [contenteditable]")) return false;
+      const target = event.target instanceof Element ? event.target : document.body;
+      if (target.closest("form, button, .site-header, .utility-bar, [contenteditable], [role=dialog]")) return false;
+      // Un geste dans une liste, une carte ou un autre panneau défilant lui appartient.
+      for (let el = target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return false;
+      }
+      return !hasDraft();
+    }
+
+    function advance() {
+      leaving = true;
+      location.assign(link.href);
+    }
+
+    window.addEventListener("wheel", event => {
+      // Ne pas confondre l’inertie du pavé tactile avec une nouvelle impulsion.
+      const start = event.timeStamp - lastWheel > 180;
+      lastWheel = event.timeStamp;
+      if (start) {
+        fresh = event.timeStamp - bottomSince >= 100;
+        distance = 0;
+      }
+      if (!fresh) return;
+      if (event.deltaY <= Math.abs(event.deltaX) || !available(event)) {
+        fresh = false;
+        return;
+      }
+      distance += event.deltaY * (event.deltaMode === 1 ? 24 : event.deltaMode === 2 ? innerHeight : 1);
+      if (distance >= 64) advance();
+    }, { passive: true });
+
+    window.addEventListener("touchstart", event => {
+      touch = event.touches.length === 1 && available(event) ? event.touches[0] : null;
+    }, { passive: true });
+    window.addEventListener("touchcancel", () => { touch = null; }, { passive: true });
+    window.addEventListener("touchend", event => {
+      const start = touch;
+      touch = null;
+      if (!start || event.touches.length || !available(event)) return;
+      const end = event.changedTouches[0];
+      const dy = start.clientY - end.clientY;
+      if (dy >= 55 && dy > 1.5 * Math.abs(start.clientX - end.clientX)) advance();
+    }, { passive: true });
+
+    window.addEventListener("keydown", event => {
+      if (!event.repeat && ["ArrowDown", "PageDown", " "].includes(event.key) &&
+          event.target === document.body && available(event)) advance();
+    });
+
+    window.addEventListener("pageshow", () => {
+      leaving = false;
+      touch = null;
+      fresh = false;
+      lastWheel = -Infinity;
+      rememberBottom();
+    });
+    function updateHint() {
+      link.classList.toggle("is-ready", ready && !hasDraft());
+    }
+    document.addEventListener("input", updateHint);
+    document.addEventListener("reset", () => requestAnimationFrame(updateHint));
+    let last = 0;
+    return progress => {
+      if (last === progress) return;
+      last = progress;
+      ring.style.strokeDashoffset = 1 - progress;
+      if (ready === (progress === 1)) return;
+      ready = progress === 1;
+      rememberBottom();
+      fresh = false;
+      touch = null;
+      updateHint();
+    };
+  }
+  const crossing = nextStop(footer.querySelector(".passage-link"));
+
   // Même échelle que le panorama (1600 × 260), recentré sur la Seine sur mobile.
   const port = svg(footer, "escale");
   const quay = use(port, "quay", "escale");
@@ -777,6 +891,7 @@
     if (!frozen && arrival === null && visible >= 0.93 && progress >= 0.995) arrival = time;
     const elapsed = arrival === null ? 0 : clamp((time - arrival) / duration);
     const t = frozen ? 1 : Math.min(elapsed, step(visible, 0.31, 0.93));
+    crossing(t);
     if (arrival !== null && elapsed < 1 && visible > 0.31 && !document.hidden) schedule();
 
     // Pendant que le panorama entre dans le cadre, raccorder les deux espaces SVG.
@@ -953,7 +1068,7 @@
   function draw(time) {
     pending = false;
     const rect = port.getBoundingClientRect();
-    if (!rect.height) return;
+    if (!rect.height) { crossing(1); return; }
     const max = document.documentElement.scrollHeight - innerHeight;
     const end = Math.max(max * 0.65, max - rect.height);
     const stopped = max < 60;
