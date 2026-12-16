@@ -64,11 +64,14 @@ p { margin: 0 0 1em; }
 .skip-link { position: absolute; left: -999px; top: 0; background: var(--navy); color: #fff; padding: .6rem 1rem; z-index: 100; }
 .skip-link:focus { left: 1rem; }
 
-/* Même dégradé depuis les logos sur les deux bandeaux. */
+/* Le halo derrière les logos est centré à la jonction des deux bandeaux. */
 .utility-bar, .site-header {
-  --header-glow: color-mix(in srgb, var(--brand-rose) 56%, var(--cream));
+  --header-tint: color-mix(in srgb, var(--brand-rose) 32%, var(--cream));
+  --header-glow: rgb(255 255 255 / 78%);
   background-color: rgba(255, 255, 255, .94);
-  background-image: linear-gradient(to right, var(--header-glow), transparent 76%);
+  background-image:
+    radial-gradient(ellipse 28% 7rem at 12% var(--glow-y, 0%), var(--header-glow), transparent),
+    linear-gradient(to right, var(--header-tint), transparent 72%);
   border-bottom: 1px solid var(--line);
 }
 .site-header {
@@ -369,7 +372,7 @@ img.missing { opacity: 0; }
    ========================================================================== */
 
 /* Barre institutionnelle et liens utilitaires */
-.utility-bar { font-size: .82rem; }
+.utility-bar { --glow-y: 100%; font-size: .82rem; }
 .utility-inner { display: flex; justify-content: space-between; align-items: center; gap: .4rem; min-height: 44px; }
 .inst-logos { display: flex; align-items: center; gap: 1.2rem; }
 .inst-logo { display: block; line-height: 0; padding: 4px 0; }   /* marge de protection autour des logos */
@@ -1038,7 +1041,8 @@ html.js .featured-abstract.is-open { max-height: none; overflow: visible; paddin
 @scope (html[data-theme=dark]) {
 :scope { --ink: #f6ece8; --ink-soft: #e0ced0; --muted: #c7afb6; --line: #513942; color-scheme: dark; --surface: #261b22; --bg: #191318; --bg-soft: #2d2028; --navy: #fff3e9; --navy-2: var(--accent); --accent: #f0b4c6; --accent-soft: #472934; --t1: #dbaee8; --t2: #92d8cc; --t3: #f2bd88; --t4: #ffa8a1; --t5: #a8cbed; }
 .utility-bar, .site-header {
-  --header-glow: color-mix(in srgb, var(--brand) 35%, var(--surface));
+  --header-tint: color-mix(in srgb, var(--brand) 18%, var(--surface));
+  --header-glow: rgb(242 196 207 / 10%);
   background-color: rgba(31, 20, 27, .96);
 }
 .main-nav .submenu { background: var(--surface); }
