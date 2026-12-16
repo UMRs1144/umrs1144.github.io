@@ -51,6 +51,7 @@ def europe_pmc(record):
     authors = record.get("authorList", {}).get("author", [])
     types = set(record.get("pubTypeList", {}).get("pubType", []))
     row = dict(doi=record.get("doi", "").lower(), pmid=record["pmid"],
+               pmcid=record.get("pmcid"), open_access=record.get("isOpenAccess") == "Y",
                titre=clean(record.get("title")).rstrip("."), revue=journal.get("title"),
                revue_abr=journal.get("isoabbreviation"), volume=info.get("volume"),
                numero=info.get("issue"), pages=record.get("pageInfo"),

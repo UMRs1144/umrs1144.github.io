@@ -58,13 +58,13 @@ class CatalogueTest(unittest.TestCase):
         people = [dict(id="a", prenom="Alice", nom="Durand", orcid=oid, equipe="3"),
                   dict(id="b", prenom="Bruno", nom="Robert", orcid="", equipe="4")]
         title = "A research article and a conference abstract with the same title"
-        article = dict(titre=title, date="2024", revue="Journal", pmid="123", membres=["a"])
+        article = dict(titre=title, date="2024", revue="Journal", pmid="123", membres=["a"], unite=True, auteurs=[["Alice Durand", "a", 0]])
         raw = dict(mis_a_jour="2026-12-01", articles=[article], requetes={})
         abstract = dict(title=title, date="2024", journal="Proceedings", volume="16",
                         url="https://orcid.org/" + oid, auteurs=["A. Durand", "S. Durand"], position=0)
         records = {oid: dict(works=[abstract], checked="2026-12-01")}
         posters = [dict(titre="Poster " + str(i), date="2024-02", revue="Poster",
-                        url="https://hal.science/hal-" + str(i), auteurs=["Alice Durand", "Bruno Robert"])
+                        unite=True, url="https://hal.science/hal-" + str(i), auteurs=["Alice Durand", "Bruno Robert"])
                    for i in (1, 2)]
         data, profiles = catalogue(people, raw, records, {}, [], hal=posters)
         self.assertEqual(len(data["articles"]), 4)
@@ -73,6 +73,32 @@ class CatalogueTest(unittest.TestCase):
         self.assertTrue(all(a["equipes"] == [3, 4] for a in profiles["b"]))
         work = next(a for a in profiles["a"] if a["revue"] == "Proceedings")
         self.assertEqual([row[1] for row in work["auteurs"]], ["a", ""])
+
+    def test_identity_and_exclusions(self):
+        oid = "0000-0000-0000-0001"
+        people = [dict(id="a", prenom="Alice", nom="Durand", orcid=oid, equipe="3")]
+        row = dict(titre="Test", date="2024", pmid="123", auteurs=[["Alice Durand", "a", 0]],
+                   doi="10.1234/abc", membres=["a"], pmcid="PMC123")
+        raw = dict(mis_a_jour="2026-12-01", articles=[row], requetes={})
+        for affiliation, evidence, blacklist, match in (
+                (False, {}, [], False), (True, {}, [], True),
+                (False, {"Alice Durand": oid}, [], True),
+                (True, {"Alice Durand": "0000-0000-0000-0002"}, [], False),
+                (True, {}, ["123"], False), (True, {}, ["10.1234/ABC"], False)):
+            row.update(unite=affiliation, orcid_auteurs=evidence)
+            data, profiles = catalogue(people, raw, {}, {}, [], exclusions=blacklist)
+            item, = data["articles"]
+            self.assertEqual(bool(profiles["a"]), match)
+            self.assertEqual(bool(item["auteurs"][0][1]), match)
+            self.assertIn("PMC123", item["acces_ouvert"])
+        self.assertEqual(item["ancre"], "pub-pmid-123")
+
+    def test_featured_authors(self):
+        from publication_catalog import featured_issues
+        from build_site import load_teams, load_members
+        for num, key, authors in featured_issues(load_teams(), load_members()):
+            print(f"::warning::Équipe {num}, {key} — vérifier les signatures {authors}")
+            self.assertEqual((num, key, authors), (2, "39490983", ["Vodovar D", "Letavernier E"]))
 
     def test_static_catalogue_and_annual_archives(self):
         import publication_html as static
@@ -98,6 +124,8 @@ class CatalogueTest(unittest.TestCase):
         data, feeds, orcids = read("publications"), read("publications-recentes"), read("orcid")
         articles = data["articles"]
         excluded = profile_only_dois()
+        blocked = {str(x).lower() for x in json.loads((ROOT / "content/publications-controle.json").read_text()).get("exclusions") or []}
+        self.assertEqual(len({a["ancre"] for a in articles}), len(articles))
         for a in articles:
             private_to_profile = bool(excluded.intersection([a["doi"], *a.get("doi_aliases", [])]))
             self.assertEqual(bool(a.get("profil_uniquement")), private_to_profile)
@@ -121,7 +149,7 @@ class CatalogueTest(unittest.TestCase):
             keys.update(doi for a in group for doi in a.get("doi_aliases", []))
             for w in orcids.get(m["orcid"], {}).get("works", []):
                 doi, pmid = identifiers(w)
-                if doi or pmid:
+                if (doi or pmid) and not {doi, pmid} & blocked:
                     self.assertTrue(doi in keys or pmid in keys, (mid, doi, pmid))
 
 

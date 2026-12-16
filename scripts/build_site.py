@@ -1900,7 +1900,7 @@ def member_citation(a, mid):
     if len(date_parts) > 1 and date_parts[1].isdigit() and 1 <= int(date_parts[1]) <= 12:
         when = MONTH_NAMES[int(date_parts[1]) - 1] + " " + when
     aliases = ' data-dois="' + esc(" ".join(a["doi_aliases"])) + '"' if a.get("doi_aliases") else ""
-    parts = [f'<li{aliases}><a class="work-title" href="{esc(publication_link(a))}">{esc(a["titre"])}</a>']
+    parts = [f'<li id="{a["ancre"]}"{aliases}><a class="work-title" href="{esc(publication_link(a))}">{esc(a["titre"])}</a>']
     if a["retire"]:
         parts.append('<strong class="work-warning">Article rétracté</strong>')
     authors, prev = [], -1
@@ -1929,6 +1929,8 @@ def member_citation(a, mid):
         links.append(f'<a href="https://doi.org/{esc(quote(a["doi"], safe="/():;"))}">DOI {esc(a["doi"])}</a>')
     if a["pmid"]:
         links.append(f'<a href="https://pubmed.ncbi.nlm.nih.gov/{esc(a["pmid"])}/">PMID {esc(a["pmid"])}</a>')
+    if a.get("acces_ouvert"):
+        links.append(f'<a href="{esc(a["acces_ouvert"])}">Accès ouvert</a>')
     if links:
         parts.append('<span class="work-links">' + " ".join(links) + '</span>')
     return "".join(parts) + "</li>"

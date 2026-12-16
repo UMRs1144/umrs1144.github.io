@@ -1,5 +1,6 @@
 """One catalogue for profiles, the publication explorer, coauthorships and the five team feeds."""
 from collections import defaultdict
+import hashlib
 import json
 import re
 from urllib.parse import quote
@@ -16,7 +17,44 @@ def link(a):
     return a["url"]
 
 
-def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), hal=()):
+def anchor(article):
+    if article["pmid"]:
+        return "pub-pmid-" + article["pmid"]
+    key = article["doi"] or json.dumps([article.get("url"), article["titre"], article["date"], article["revue"]])
+    return "pub-" + hashlib.sha256(key.encode()).hexdigest()[:20]
+
+
+def open_link(item):
+    pmc = (item.get("pmcid") or "").upper()
+    if re.fullmatch("PMC[0-9]+", pmc):
+        return "https://pmc.ncbi.nlm.nih.gov/articles/" + pmc + "/"
+    url = item.get("url") or ""
+    if re.match(r"https://(?:hal(?:\.[a-z-]+)*\.fr|hal\.science|pmc\.ncbi\.nlm\.nih\.gov)/", url):
+        return url
+    if item.get("open_access") and item.get("doi"):
+        return "https://doi.org/" + item["doi"]
+    return ""
+
+
+def featured_issues(teams, members):
+    """Compare the two ends of the editorial byline with the team's directory."""
+    def key(value):
+        return re.sub("[^a-z]", "", fold(value))
+
+    for team in teams:
+        group = [m for m in members if m["equipe"] == str(team["num"]) and m["prenom"]]
+        for paper in team["publications_phares"]:
+            authors = paper["auteurs"].split(",")
+            ends = [authors[0].strip(), authors[-1].strip()]
+            def matches(person, byline):
+                parts = byline.rsplit(" ", 1)
+                return (len(parts) == 2 and key(parts[0]) == key(person["nom"])
+                        and key(parts[1]).startswith(key(person["prenom"])[:1]))
+            if not any(sum(matches(m, name) for m in group) == 1 for name in ends):
+                yield team["num"], paper.get("pmid") or paper["lien"], ends
+
+
+def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), hal=(), exclusions=(), opened=None):
     directory = {m["id"]: m for m in members}
     orcids = {orcid_norm(m["orcid"]): mid for mid, m in directory.items() if m["orcid"]}
     names = defaultdict(set)
@@ -30,7 +68,7 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
     for (first, last), ids in names.items():
         full_names[first + " " + last].update(ids)
 
-    def byline(authors):
+    def byline(authors, unit):
         rows = []
         for parts in authors:
             name = " ".join(filter(None, parts[:2]))
@@ -39,7 +77,7 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
             mid = ""
             if len(parts) == 3 and parts[2]:
                 mid = orcids.get(parts[2], "")
-            elif len(parts) >= 2:
+            elif unit and len(parts) >= 2:
                 candidates = names[fold(parts[0]), fold(parts[1])]
                 if len(candidates) == 1:
                     mid = next(iter(candidates))
@@ -56,7 +94,9 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
             if key:
                 meta[key] = row
     articles, by_id, titles = [], {}, defaultdict(list)
-    expected = []
+    owners = defaultdict(set)
+    confirmed = defaultdict(dict)
+    excluded = {str(item).strip().lower() for item in exclusions or []}
 
     def add(source, owner="", team=None):
         doi, pmid = identifiers(source)
@@ -86,13 +126,14 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
         # Exact long title + year only for an unambiguous work without identifiers.
         if not a and not (doi or pmid) and key and len(titles[key]) == 1 and compatible(titles[key][0]):
             a = titles[key][0]
+        unit = source.get("unite") or extra.get("unite", False)
         if not a:
             if owner and "position" in source:
                 authors = [[name, owner if i == source["position"] else "", i]
                            for i, name in enumerate(source["auteurs"])]
             else:
                 authors = [list(row) for row in source.get("auteurs", [])]
-            detailed = byline(extra.get("authors", []))
+            detailed = byline(extra.get("authors", []), unit)
             if not authors or (team and detailed):
                 authors = detailed
             elif len(detailed) == source.get("n_auteurs") and all(
@@ -101,16 +142,12 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
                     if mid:
                         detailed[pos][1] = mid
                 authors = detailed
-            for row in authors:
-                if row[1] not in directory:
-                    matches = full_names.get(fold(row[0]), set()) if team and not detailed else set()
-                    row[1] = next(iter(matches)) if len(matches) == 1 else ""
             a = dict(titre=title, date=issued, doi=doi, pmid=pmid,
                      revue=source.get("revue") or source.get("journal") or extra.get("revue", ""),
                      revue_abr=source.get("revue_abr") or extra.get("revue_abr", ""),
                      auteurs=authors, n_auteurs=max(len(authors), source.get("n_auteurs", 0)),
                      membres=[], equipes=[], type=source.get("type") or extra.get("type", "autre"),
-                     unite=source.get("unite") or extra.get("unite", False),
+                     unite=unit,
                      retire=source.get("retire") or extra.get("retire", False))
             for field in ("volume", "numero", "pages", "numero_article"):
                 value = source.get(field) or extra.get(field)
@@ -138,16 +175,20 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
         if pmid:
             by_id[pmid] = a
             a["pmid"] = a["pmid"] or pmid
+        # Re-evaluate the evidence after merging. Cached member IDs alone are not proof.
         if owner:
-            expected.append((owner, a))
-        ids = set(a["membres"]) | set(source.get("membres", [])) | {owner}
-        ids.update(x[1] for x in a["auteurs"])
-        a["membres"] = sorted(ids & directory.keys())
-        teams = {int(directory[mid]["equipe"]) for mid in a["membres"] if directory[mid]["equipe"]}
-        teams.update(source.get("equipes", []))
-        if team:
-            teams.add(team)
-        a["equipes"] = sorted(teams.union(a["equipes"]))
+            owners[id(a)].add(owner)
+        a["unite"] = bool(a["unite"] or unit)
+        evidence = confirmed[id(a)]
+        for parts in extra.get("authors", []):
+            if len(parts) == 3 and parts[2]:
+                evidence[fold(" ".join(parts[:2]))] = orcids.get(orcid_norm(parts[2]), "")
+        for name, oid in source.get("orcid_auteurs", {}).items():
+            evidence[fold(name)] = orcids.get(orcid_norm(oid), "")
+        free = open_link(source) or open_link(extra) or (opened or {}).get(doi) or (opened or {}).get(pmid)
+        if free:
+            a["acces_ouvert"] = free
+        a["equipes"] = sorted(set(a["equipes"]) | set(source.get("equipes", [])) | ({team} if team else set()))
 
     for row in pubmed["articles"]:
         add(row)
@@ -173,6 +214,30 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
     articles.sort(key=lambda a: a["date"], reverse=True)
     profiles = defaultdict(list)
     for a in articles:
+        keys = {a["pmid"], a["doi"], *a.get("doi_aliases", [])} - {""}
+        a["ancre"] = anchor(a)
+        blocked = bool(excluded & keys)
+        ids = set() if blocked else owners[id(a)].copy()
+        for row in a["auteurs"]:
+            name = fold(row[0])
+            candidates = full_names.get(name, set())
+            verified = confirmed[id(a)]
+            if blocked:
+                mid = ""
+            elif name in verified:
+                mid = verified[name]
+            elif row[1] and row[1] in owners[id(a)]:
+                mid = row[1]
+            elif len(candidates) == 1 and (a["unite"] or candidates & owners[id(a)]):
+                mid = next(iter(candidates))
+            else:
+                mid = ""
+            row[1] = mid
+            if mid:
+                ids.add(mid)
+        a["membres"] = sorted(ids)
+        a["equipes"] = sorted(set(a["equipes"]) | {int(directory[mid]["equipe"]) for mid in ids
+                                                   if directory[mid]["equipe"]})
         # Apply after all sources and DOI aliases have been merged, before team feeds.
         if profile_only.intersection([a["doi"], *a.get("doi_aliases", [])]):
             a["profil_uniquement"] = True
@@ -182,9 +247,6 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
             if team and not a.get("profil_uniquement") and int(team) not in a["equipes"]:
                 raise ValueError(f"Missing team {team} for {mid}: {link(a)}")
             profiles[mid].append(a)
-    for mid, a in expected:
-        if mid not in a["membres"]:
-            raise ValueError(f"ORCID work missing for {mid}: {link(a)}")
     used = {mid: dict(nom=m["nom"], prenom=m["prenom"], equipe=int(m["equipe"] or 0))
             for mid, m in directory.items() if mid in profiles}
     data = dict(mis_a_jour=max([pubmed["mis_a_jour"]] + [r["checked"] for r in records.values()]),
@@ -206,7 +268,19 @@ def recent(data, team):
 
 
 def load_catalogue(members):
+    content = DATA.parents[1] / "content"
+    controls = json.loads((content / "publications-controle.json").read_text())
+    opened = {row["identifiant"].lower(): row["url"] for row in controls.get("ouvertes") or []}
+    if any(not url.startswith("https://") for url in opened.values()):
+        raise ValueError("Adresse HTTPS attendue pour les versions en accès ouvert")
+    for path in (content / "equipes").glob("*.json"):
+        for paper in json.loads(path.read_text()).get("publications_phares", []):
+            if paper.get("acces") == "ouvert":
+                for identifier in identifiers(dict(url=paper["lien"], pmid=paper.get("pmid"))):
+                    if identifier:
+                        opened.setdefault(identifier, paper["lien"])
     return catalogue(members, json.loads((DATA / "pubmed.json").read_text()),
                      json.loads((DATA / "orcid.json").read_text()), json.loads(CACHE.read_text()),
                      [json.loads(p.read_text()) for p in sorted(DATA.glob("pubmed-equipe-*.json"))],
-                     profile_only_dois(), json.loads((DATA.parents[1] / "content/publications-hal.json").read_text()))
+                     profile_only_dois(), json.loads((content / "publications-hal.json").read_text()),
+                     controls.get("exclusions", []), opened)

@@ -90,9 +90,12 @@ def references(articles, english):
         if a["doi"]:
             doi = quote(a["doi"], safe="/():;")
             links += f'<a href="https://doi.org/{doi}" aria-label="DOI {escape(a["doi"])}">DOI</a>'
+        if a.get("acces_ouvert"):
+            label = "Open access" if english else "Accès ouvert"
+            links += f'<a href="{escape(a["acces_ouvert"])}">{label}</a>'
         fields = {"volume": "vol. ", "numero": "no. " if english else "n° ", "numero_article": "art. ", "pages": "p. "}
         details = ", ".join(label + str(a[key]) for key, label in fields.items() if a.get(key))
-        rows.append(f'<li class="pubx-item{color}"><div class="pubx-when"><span class="pubx-when-d">{when}</span>'
+        rows.append(f'<li id="{a["ancre"]}" class="pubx-item{color}"><div class="pubx-when"><span class="pubx-when-d">{when}</span>'
                     f'<span class="pubx-when-y">{escape(year)}</span></div><div class="pubx-body">'
                     f'<h3 class="pubx-title"><a href="{url}">{escape(a["titre"])}</a></h3>{authors(a, english)}'
                     f'<p class="pubx-meta"><cite class="pubx-journal">{escape(a["revue"] or a["revue_abr"])}</cite>'
@@ -104,6 +107,8 @@ def archive_content(years, year, english):
     back = "publications-en.html" if english else "publications.html"
     label = "Search all publications" if english else "Rechercher dans toutes les publications"
     papers = years[year]
+    filters = "Filter this year" if english else "Filtrer cette année"
+    filter_link = f'<a href="{back}?de={year}&amp;a={year}#explorateur">{filters}</a>' if year.isdigit() else ""
     return f'''<main id="contenu">
 <section class="page-hero"><div class="container">
   <a href="{back}">← {label}</a>
@@ -111,6 +116,7 @@ def archive_content(years, year, english):
 </div></section>
 <section class="container block">
   {year_menu(years, english, year)}
+{filter_link}
   <h2>{len(papers)} publication{"s" if len(papers) != 1 else ""}</h2>
   <ol class="pubx-list">{references(papers, english)}</ol>
   <a href="#contenu">↑ {"Back to top" if english else "Haut de page"}</a>

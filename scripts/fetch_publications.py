@@ -220,15 +220,18 @@ def parse(article, members, by_name, aliases):
     """One <PubmedArticle> -> the dict stored in pubmed.json."""
     cit = article.find("MedlineCitation")
     art = cit.find("Article")
-    authors, member_ids, unit = [], [], False
+    authors, member_ids, verified = [], [], {}
+    unit = any(UNIT_RE.search(text(f)) for f in art.findall("AuthorList/Author/AffiliationInfo/Affiliation"))
     for a in art.findall("AuthorList/Author"):
         name = text(a.find("CollectiveName")) or " ".join(filter(None, [a.findtext("ForeName"), a.findtext("LastName")]))
         name = re.sub(r"(?i)\.?\s*electronic address:.*", "", name)
         orcid = next((orcid_norm(i.text) for i in a.findall("Identifier") if i.get("Source") == "ORCID"), "")
-        member = members.get(orcid) if orcid else by_name_match(a.findtext("ForeName"), a.findtext("LastName"), by_name, aliases)
+        member = members.get(orcid) if orcid else (
+            by_name_match(a.findtext("ForeName"), a.findtext("LastName"), by_name, aliases) if unit else None)
+        if orcid:
+            verified[name] = orcid
         if member and member["id"] not in member_ids:
             member_ids.append(member["id"])
-        unit = unit or any(UNIT_RE.search(text(f)) for f in a.findall("AffiliationInfo/Affiliation"))
         authors.append({"nom": name, "membre": member["id"] if member else ""})
     pmid = text(cit.find("PMID"))
     kept = [(i, a) for i, a in enumerate(authors) if i < MAX_AUTHORS or i == len(authors) - 1 or a["membre"] or pmid in TEAM_2_ARCHIVE]
@@ -237,6 +240,8 @@ def parse(article, members, by_name, aliases):
     title = text(art.find("ArticleTitle")) or text(art.find("VernacularTitle"))
     return {
         "pmid": pmid,
+        "pmcid": ids.get("pmc", ""),
+        "orcid_auteurs": verified,
         "titre": display_title(title.rstrip("."), pmid),
         "revue": text(art.find("Journal/Title")),
         "revue_abr": text(art.find("Journal/ISOAbbreviation")),

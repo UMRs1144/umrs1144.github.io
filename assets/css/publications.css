@@ -273,3 +273,8 @@ html[data-theme=dark] .pubx-team[aria-pressed="true"] .pubx-team-sub { color: #6
 .pub-archive a:is(:hover,:focus-visible,[aria-current]) { background: var(--accent); color: var(--bg); }
 .pubx-title { overflow-wrap: anywhere; }
 .pubx:not(.is-ready) .pubx-layout { grid-template-columns: minmax(0, 1fr); }
+
+.pubx-exports { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pubx-exports span { flex-basis: 100%; }
+.pubx-exports .pubx-csv { padding-inline: .5rem; flex: 1; }
+.pubx-item:target { outline: 2px solid currentColor; outline-offset: 3px; }
