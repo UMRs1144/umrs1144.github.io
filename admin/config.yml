@@ -145,8 +145,9 @@ collections:
         widget: list
         summary: "{{fields.titre}}"
         fields:
-          - { name: libelle, label: "Libellé (ex. Axe 1, Support 1)", widget: string, required: false, hint: "Vide : numérotation 2.N.x de l'arborescence." }
+          - { name: libelle, label: "Libellé (ex. Axe 1, Support 1)", widget: string, required: false, hint: "Sans libellé, les axes sont numérotés automatiquement." }
           - { name: titre, label: Intitulé de l'axe, widget: string }
+          - { name: question, label: Question de recherche, widget: string, required: false }
           - name: responsables
             label: Responsables scientifiques
             widget: list
@@ -266,6 +267,8 @@ collections:
         options:
           - "Vie de l’unité"
           - "Vie du laboratoire"
+          - "Résultats"
+          - "Offre de stage"
           - "Publications et médias"
           - "Appels d’offres"
           - "Congrès scientifiques"

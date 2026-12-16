@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://umrs1144.fr/soutenir.html">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=d505fce958">
-<link rel="stylesheet" href="assets/css/soutenir.css?v=0fd2ddddb9">
+<link rel="stylesheet" href="assets/css/style.css?v=65f3d8754e">
+<link rel="stylesheet" href="assets/css/soutenir.css?v=f28beee8e6">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -106,13 +106,16 @@
       <div class="don-story">
         <h1>Soutenir nos <em>recherches</em></h1>
         <p>Comment un médicament atteint-il le cerveau&nbsp;? Pourquoi agit-il différemment d’une personne à l’autre&nbsp;? À l’UMR-S 1144, biologistes, pharmaciens et médecins étudient ces questions pour mieux adapter les traitements.</p>
-        <a class="don-jump" href="#preparer"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Préparer mon don <span aria-hidden="true">↓</span></a>
+        <nav class="don-routes" aria-label="Choisir comment donner">
+          <a href="#preparer">Je suis un particulier <span aria-hidden="true">↓</span></a>
+          <a href="#entreprise">Je représente une entreprise <span aria-hidden="true">↓</span></a>
+        </nav>
         <figure>
           <div class="don-lens"><img src="assets/img/equipe3-bhe.webp" width="800" height="432" alt="En microscopie confocale, un vaisseau cérébral de rat bordé de noyaux cyan et de prolongements d’astrocytes jaunes."></div>
           <figcaption><a href="equipe-3.html">La barrière hémato-encéphalique</a><span>Microscopie confocale</span><small>Dr Bruno Saubaméa · UMR-S 1144</small></figcaption>
         </figure>
       </div>
-      <section id="preparer" class="don-card" aria-labelledby="don-titre">
+      <section id="preparer" tabindex="-1" class="don-card" aria-labelledby="don-titre">
         <h2 id="don-titre"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Préparer mon don</h2>
         <fieldset class="don-route">
           <legend class="visually-hidden">Que souhaitez-vous soutenir ?</legend>
@@ -185,7 +188,47 @@
         <button type="button" class="don-copy" hidden><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#copy"/></svg>Copier la mention</button><span class="don-copy-status" role="status"></span>
         <p class="don-contacts"><a id="don-mail" href="mailto:fondation.contact@inserm.fr?subject=Affectation%20d%E2%80%99un%20don%20%C3%A0%20l%E2%80%99UMR-S%201144">fondation.contact@inserm.fr</a><a href="tel:+33764432364">07 64 43 23 64</a></p>
       </section>
-      <section class="don-upc" aria-labelledby="don-contact-upc">
+    </div>
+
+    <section id="entreprise" tabindex="-1" class="don-company" aria-labelledby="don-company-title">
+      <h2 id="don-company-title">Votre entreprise soutient la recherche</h2>
+      <p class="don-company-intro">Comprendre pourquoi un même traitement agit différemment d’un patient à l’autre demande du temps, des équipements et de jeunes chercheurs. Votre entreprise peut y contribuer par le mécénat, avec l’appui de la Fondation Inserm ou de la Fondation Université Paris Cité.</p>
+      <h3>Trois façons de vous engager</h3>
+      <div class="don-uses-grid">
+        <div><h4><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"></use></svg>Accueillir un jeune chercheur</h4><p>Votre don finance un contrat doctoral ou postdoctoral dans l’une de nos cinq équipes.</p></div>
+        <div><h4><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#scope"></use></svg>Équiper un plateau technique</h4><p>En imagerie, en analyse toxicologique ou pour l’étude du comportement, un équipement sert à toute l’unité pendant des années.</p></div>
+        <div><h4><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#chart"></use></svg>Lancer un programme de recherche</h4><p>Vous soutenez une étude pilote, première étape avant un financement national ou européen.</p></div>
+      </div>
+      <div class="don-practical">
+        <section class="don-fiscal" aria-labelledby="don-tax-title">
+          <h3 id="don-tax-title"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#receipt"></use></svg>L’avantage fiscal</h3>
+          <div class="don-rate" aria-hidden="true">60<span> %</span></div>
+          <p>En France, votre entreprise bénéficie d’une réduction d’impôt égale à <strong>60 % du montant du don</strong> pour la fraction des dons éligibles jusqu’à 2 millions d’euros. Au-delà, le taux est en général de 40 %.</p>
+          <p>Les dons sont retenus dans la limite de 20 000 € ou de 0,5 % du chiffre d’affaires hors taxes, selon le plafond le plus élevé. L’excédent se reporte sur les cinq exercices suivants.</p>
+          <p><strong>Un don de 10 000 € revient à 4 000 € après réduction d’impôt.</strong></p>
+          <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F22263" hreflang="fr">Consulter les conditions sur Service Public</a>
+        </section>
+        <section aria-labelledby="don-steps">
+          <h3 id="don-steps">Comment cela se passe</h3>
+          <ol>
+            <li>Vous nous écrivez. Nous vous répondons sous une semaine.</li>
+            <li>Nous définissons le projet ensemble, avec l’équipe concernée et la fondation.</li>
+            <li>Vous signez une convention de mécénat avec la fondation. Elle reçoit le don et le reverse à l’équipe désignée.</li>
+            <li>Vous suivez le projet grâce à un bilan chaque année et une visite du laboratoire.</li>
+          </ol>
+        </section>
+      </div>
+      <h3>Mécénat ou collaboration de recherche ?</h3>
+      <p>Le mécénat est un don, sans contrepartie directe. Les résultats sont publiés et restent libres d’accès. Si vous souhaitez une collaboration avec partage de résultats ou de propriété intellectuelle, un contrat de recherche est plus adapté. Écrivez-nous, nous vous orienterons.</p>
+      <div class="don-company-links">
+        <a class="btn btn-accent" href="mailto:contact@umrs1144.fr">Parler de votre projet →</a>
+        <a class="btn btn-outline" href="https://fondation-inserm.org/nous-soutenir/engager-votre-entreprise-pour-la-recherche/" hreflang="fr">Le mécénat d’entreprise à la Fondation Inserm →</a>
+        <a class="btn btn-outline" href="https://fondation-u-pariscite.org/entreprises/" hreflang="fr">Entreprises : la Fondation Université Paris Cité →</a>
+      </div>
+    </section>
+
+    <div class="don-practical don-project">
+      <section aria-labelledby="don-contact-upc">
         <h2 id="don-contact-upc"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Vous pensez à un projet précis ?</h2>
         <p>Avant de donner, demandez à la Fondation Université Paris Cité si elle peut affecter votre don à ce projet. Précisez le nom du projet et celui de l’unité.</p>
         <p class="don-reference">UMR-S 1144 — Optimisation thérapeutique en neuropharmacologie</p>
@@ -242,7 +285,7 @@
 </footer>
 <script defer src="assets/js/voyage.js?v=ff21f4d266"></script>
 <!-- pied:fin -->
-<script src="assets/js/main.js?v=24f6358bf7"></script>
+<script src="assets/js/main.js?v=e94d56516f"></script>
 <script src="assets/js/soutenir.js?v=4288ed3198"></script>
 </body>
 </html>

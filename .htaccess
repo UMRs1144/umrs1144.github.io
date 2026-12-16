@@ -24,6 +24,8 @@ RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteRule ^ https://umrs1144.fr%{REQUEST_URI} [R=301,L,NE]
 # « /membres/ » est un dossier sans page d'accueil : renvoyer vers l'annuaire.
 RewriteRule ^membres/?$ /membres.html [R=301,L]
+RewriteRule ^membres/karim-farid(?:[.]html)?$ /membres/karim-fard.html [R=301,L]
+RewriteRule ^publications/?$ /publications.html [R=301,L]
 # Adresses sans « .html », comme sur GitHub Pages.
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f

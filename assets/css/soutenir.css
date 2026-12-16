@@ -25,7 +25,6 @@
 .don-story figcaption a:hover { text-decoration: underline; }
 .don-story figcaption span, .don-story figcaption small { display: block; font-size: .77rem; line-height: 1.45; color: #d7cdcf; }
 .don-story figcaption span { margin-top: .5rem; }
-.don-jump { display: none; }
 .don-card {
   color-scheme: light; container-type: inline-size; scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
   padding: clamp(1.35rem, 2.7vw, 2.45rem); background: var(--paper); color: var(--paper-ink);
@@ -134,8 +133,6 @@ a.don-submit { text-decoration: none; }
   .don-cover > .container { padding-bottom: 1.35rem; }
   .don-cover .breadcrumb { margin-bottom: 1.5rem; }
   .don-story > p { margin-top: 1rem; }
-  .don-jump { display: inline-flex; gap: .5rem; align-items: center; margin-top: .75rem; min-height: 40px; color: #f5d6b7; }
-  .don-jump:hover { color: white; }
   .don-story figure { flex-direction: row; align-items: center; gap: 1.25rem; margin: 1.2rem 0 .3rem; }
   .don-lens { width: clamp(98px, 29vw, 145px); }
   .don-story figcaption a { font-size: 1.06rem; }
@@ -152,3 +149,32 @@ a.don-submit { text-decoration: none; }
 .don-fiscal h2 .section-icon { color: #eac7a5; }
 .don-submit { justify-content: flex-start; }
 .don-submit > span { margin-left: auto; }
+
+.don-routes, .don-company-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+.don-routes a {
+  display: inline-flex; gap: .65rem; align-items: center; justify-content: space-between;
+  min-height: 46px; padding: .65rem 1rem; text-decoration: none; font-size: .92rem;
+  color: #ffebd4; border: 1px solid var(--brass); border-radius: 2rem; font-weight: 600;
+}
+.don-routes a:first-child, .don-routes a:hover, .don-routes a:focus-visible { background: #f7debf; color: var(--paper-ink); }
+.don-routes a:first-child:hover { background: white; }
+.don-routes a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+.don-page :is(#preparer, #entreprise) { scroll-margin-block-start: calc(var(--header-h, 80px) + 1rem); }
+.don-company { margin: clamp(2.5rem,5vw,5rem) 0; border-top: 1px solid var(--line); padding-top: clamp(2rem,4vw,4rem); }
+.don-company h2 { font: 500 clamp(2.25rem,4.2vw,3.8rem)/1.07 var(--serif); letter-spacing: -.035em; text-wrap: balance; }
+.don-company > p { max-width: 77ch; line-height: 1.7; color: var(--ink-soft); }
+.don-company-intro { font-size: clamp(1.05rem,1.35vw,1.2rem); }
+.don-company h3 { margin: 0; font: 500 clamp(1.6rem,2.4vw,2.1rem)/1.16 var(--serif); }
+.don-company > h3, .don-company .don-practical { margin-top: 2.3rem; }
+.don-company h4 { font: 550 1.4rem/1.2 var(--serif); margin: 0; }
+.don-company h4 .section-icon { color: var(--accent); }
+.don-fiscal h3 { color: #fff2eb; }
+.don-fiscal h3 .section-icon { color: #eac7a5; }
+.don-company ol { margin: 1rem 0 0; padding-left: 1.5rem; color: var(--ink-soft); }
+.don-company li { padding-left: .5rem; margin-top: .9rem; }
+.don-company li::marker { color: var(--accent); font-weight: 700; }
+.don-company-links .btn { font-size: .93rem; white-space: normal; text-align: center; }
+.don-project, .don-page:has(#don-university:checked) .don-details > .don-practical { grid-template-columns: minmax(0,1fr); }
+@media (max-width: 560px) {
+  .don-routes a, .don-company-links a { width: 100%; }
+}

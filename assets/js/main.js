@@ -333,7 +333,7 @@
         a.classList.toggle("is-hidden", !ok);
         if (ok) { shown++; }
       });
-      if (newsCount) { newsCount.textContent = shown + " actualité" + (shown > 1 ? "s" : "") + " affichée" + (shown > 1 ? "s" : "") + "."; }
+      if (newsCount) { newsCount.textContent = english ? shown + (shown === 1 ? " story" : " stories") : shown + " actualité" + (shown > 1 ? "s" : "") + " affichée" + (shown > 1 ? "s" : "") + "."; }
     }
 
     // Un lien direct doit ouvrir la bonne rubrique, même si elle était masquée.
@@ -430,20 +430,6 @@
       });
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // Bouton « Contacter » des pages membres : l'adresse est écrite à l'envers dans la page
-  // (data-courriel) pour échapper aux robots ; elle n'est reconstituée qu'au clic.
-  // Sans JavaScript, le lien mène à la page Contact de l'unité.
-  // ---------------------------------------------------------------------------
-  document.querySelectorAll("[data-courriel]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      var addr = a.getAttribute("data-courriel").split("").reverse().join("");
-      if (addr.indexOf("@") < 1) { return; }
-      e.preventDefault();
-      window.location.href = "mailto:" + addr;
-    });
-  });
 
   // ---------------------------------------------------------------------------
   // Hauteur de l'en-tête collant : sert à placer les onglets de section juste dessous

@@ -6,7 +6,7 @@
  * "UMR-S 1144 affiliation" switch, CSV export). Above the list, every active filter is a pill that removes it.
  *
  * Data: assets/data/publications.json (scripts/publication_catalog.py, refreshed daily). If that file is missing,
- * the five short team feeds (assets/data/pubmed-equipe-N.json) are merged instead, so the page never stays empty.
+ * the HTML references and yearly archives stay available without the filters.
  * The state lives in the address (?q=...&eq=1,3&de=2020&a=2024&type=synthese&page=2): a filtered view can be shared
  * and the back button works. publications.html#equipe-2 (links from the team pages) opens with team 2 selected.
  * Every text from the data is inserted with textContent, never as HTML.
@@ -507,7 +507,7 @@
     });
     var lastShown = a.auteurs.length ? a.auteurs[a.auteurs.length - 1][2] : -1;
     if (a.n_auteurs > a.auteurs.length && lastShown !== a.n_auteurs - 1) { line.appendChild(document.createTextNode(" et al.")); }
-    if (a.n_auteurs > CONFIG.authorsShown + 1) { line.appendChild(el("span", "pubx-nauthors", " · " + a.n_auteurs + " auteurs")); }
+    if (a.n_auteurs > CONFIG.authorsShown + 1) { line.appendChild(el("span", "pubx-nauthors", " · " + a.n_auteurs + tr(" auteurs", " authors"))); }
     return line;
   }
 
@@ -552,6 +552,14 @@
       doi.setAttribute("aria-label", "DOI " + a.doi);
       links.appendChild(doi);
     }
+    addCopy(links, title);
+    meta.appendChild(links);
+    body.appendChild(meta);
+    li.appendChild(body);
+    return li;
+  }
+
+  function addCopy(links, title) {
     if (navigator.clipboard && navigator.clipboard.writeText && /^https?:/.test(title.href)) {
       var copy = button("pubx-copy", tr("Copier le lien", "Copy link"));
       copy.setAttribute("aria-live", "polite");
@@ -566,10 +574,6 @@
       });
       links.appendChild(copy);
     }
-    meta.appendChild(links);
-    body.appendChild(meta);
-    li.appendChild(body);
-    return li;
   }
 
   function pageButton(label, page, opts) {
@@ -679,7 +683,7 @@
     moreN.hidden = !folded;
   }
 
-  function render(push) {
+  function render(push, initial) {
     var words = queryWords();
     var scope = data.articles.filter(function (a) {
       return !a.profil_uniquement || (state.membre && a.membres.indexOf(state.membre) >= 0);
@@ -690,11 +694,21 @@
     renderCounts(words, scope);
     renderActive();
 
-    list.textContent = "";
     var start = (state.page - 1) * state.n;
-    var frag = document.createDocumentFragment();
-    current.slice(start, start + state.n).forEach(function (a) { frag.appendChild(item(a, words)); });
-    list.appendChild(frag);
+    var pageItems = current.slice(start, start + state.n);
+    // Keep the published list intact on the first, unfiltered visit.
+    if (initial && JSON.stringify(state) === JSON.stringify(defaults()) &&
+        list.children.length === pageItems.length && pageItems.every(function (a, i) {
+          return list.children[i].querySelector(".pubx-title").textContent === a.titre;
+        })) {
+      list.querySelectorAll(".pubx-item").forEach(function (row) {
+        addCopy(row.querySelector(".pubx-links"), row.querySelector(".pubx-title a"));
+      });
+    } else {
+      var frag = document.createDocumentFragment();
+      pageItems.forEach(function (a) { frag.appendChild(item(a, words)); });
+      list.replaceChildren(frag);
+    }
     list.setAttribute("start", String(start + 1));
     if (!current.length) {
       var none = el("li", "pubx-empty");
@@ -772,7 +786,10 @@
   // ---------------------------------------------------------------------------
   status.setAttribute("tabindex", "-1");
   var startHash = location.hash;                 // read now: writeAddress() drops it from the address
-  getJSON(root.getAttribute("data-src")).catch(fromFeeds).then(function (d) {
+  getJSON(root.getAttribute("data-src")).catch(function (error) {
+    if (list.children.length) { throw error; }
+    return fromFeeds();
+  }).then(function (d) {
     data = prepare(d);
     state = readAddress();
     buildControls();
@@ -786,7 +803,7 @@
         tr("Sources : PubMed, ORCID, Europe PMC, Crossref et HAL", "PubMed, ORCID, Europe PMC, Crossref and HAL")) +
         tr(", mis à jour le ", ", updated ") + frDate((data.mis_a_jour || "").slice(0, 10)) + ".");
     root.querySelector(".pubx-main").insertBefore(updated, root.querySelector(".pubx-method"));
-    render(false);
+    render(false, true);
     root.classList.add("is-ready");
     followRail();
     if (/^#equipe-[1-5]$/.test(startHash)) {     // a team page link: show its list, not the archives below
@@ -794,6 +811,6 @@
     }
     window.addEventListener("popstate", function () { state = readAddress(); syncControls(); render(false); });
   }).catch(function () {
-    status.textContent = tr("Les publications n'ont pas pu être chargées. Les flux et archives de chaque équipe restent disponibles ci-dessous.", "The catalogue is unavailable. Recent publications are listed below.");
+    status.textContent = tr("Les filtres sont indisponibles. Retrouvez les publications par année ci-dessous.", "Filters are unavailable. Browse the publications by year below.");
   });
 })();

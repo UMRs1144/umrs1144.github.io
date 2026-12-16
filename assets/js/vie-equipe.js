@@ -80,7 +80,8 @@
       if (prochains[i]) fil.push(prochains[i]);
       if (recentes[i]) fil.push(recentes[i]);
     }
-    const sujets = unique(fil);
+    // Les cartes fixes de l’accueil restent consultables par date, sans repasser dans le défilement.
+    const sujets = unique(fil).filter(a => !a.carteAccueil);
     const complement = sujets.length < 2 ? publications.filter(a => a.jour <= jour) : [];
     const calendrier = unique([...actualites.filter(a => a.une), ...ponctuels, ...seances, ...nouvelles, ...recentes, ...complement]).sort(parDate);
     // Rafraîchit les dates locales même si le visiteur laisse la page ouverte.
@@ -109,6 +110,10 @@
         [...racine.querySelectorAll(selecteur)].map(article => lireArticle(article, type, english));
       const source = this.querySelector('[data-actualites]');
       const actualites = agenda ? [] : articles(source?.content || source || this, 'article', 'Actualité');
+      if (this.dataset.limit) {
+        const liens = new Set([...document.querySelectorAll('.news-grid .news-card')].map(a => a.href));
+        actualites.forEach(a => { a.carteAccueil = liens.has(a.url); });
+      }
       let evenements = articles(this, '[data-evenements] article', 'Agenda');
       const confirmations = agenda ? [] : fetch(new URL('assets/data/theses.json', document.baseURI), {signal})
         .then(reponse => reponse.ok ? reponse.json() : {theses: []})

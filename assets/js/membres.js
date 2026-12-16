@@ -578,6 +578,9 @@ function Constellation(ctx, onPick) {
 // THE EXPLORER
 // ---------------------------------------------------------------------------
 function Explorer(ctx) {
+  // Retain the server-rendered contact links when enhancing the directory.
+  const contacts = new Map(Array.from(root.querySelectorAll(".mbx-fallback .member"), row =>
+    [row.id.slice(2), row.querySelector('a[href^="mailto:"]')]));
   const { members, byId, roles, siteNames, nb } = ctx;
   const $ = (s) => root.querySelector(s);
   const top = $(".pubx-top"), q = $("#pubx-q"), sortSel = $("#pubx-tri"), rail = $(".pubx-rail");
@@ -941,6 +944,8 @@ function Explorer(ctx) {
     }
 
     const links = el("p", "mbx-links");
+    const contact = contacts.get(m.id);
+    if (contact) { links.appendChild(contact.cloneNode(true)); }
     if (m.supervised) {
       const x = el("a", "mbx-link");
       x.href = "theses.html?dir=" + encodeURIComponent("m:" + m.id);

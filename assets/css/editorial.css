@@ -399,11 +399,21 @@
 .people-page #explorateur, #programme, #programme li, .past-events { scroll-margin-top: calc(var(--header-h, 90px) + 1rem); }
 #programme li:target, .editorial .news:target { background: var(--bg-soft); }
 .past-events summary { margin-top: 1.5rem; cursor: pointer; color: var(--accent); font-weight: 600; }
-.pubx.is-ready .paper-fallback { display: none; }
 .editorial .page-hero h1 + p { margin-top: .75rem; }
 .editorial .member:target { scroll-margin-top: calc(var(--header-h, 90px) + 1rem); }
 @media (max-width: 760px) {
   .team-intro .container, .team-topics { grid-template-columns: minmax(0,1fr); }
   .people-page .tool-fields label { width: 100%; }
   .team-intro .container > picture { max-width: 28rem; }
+}
+
+#offres.team-topics { margin-bottom: 3rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+#offres.team-topics .note { font-size: 1rem; }
+.news-grid .focus-label {
+  position: absolute; top: .8rem; left: .8rem; padding: .3rem .66rem;
+  color: #72122e; background: #fffaf1; font-size: .73rem; font-weight: 750;
+  letter-spacing: .13em; text-transform: uppercase; border-radius: .24rem;
+}
+@media (max-width: 740px) {
+  .news-grid .focus-label { top: .35rem; left: .35rem; padding: .2rem .4rem; font-size: .64rem; }
 }

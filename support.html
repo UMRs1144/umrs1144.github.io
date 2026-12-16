@@ -13,8 +13,8 @@
 <link rel="canonical" href="https://umrs1144.fr/support.html">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=d505fce958">
-<link rel="stylesheet" href="assets/css/soutenir.css?v=0fd2ddddb9">
+<link rel="stylesheet" href="assets/css/style.css?v=65f3d8754e">
+<link rel="stylesheet" href="assets/css/soutenir.css?v=f28beee8e6">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Skip to content</a>
@@ -106,13 +106,16 @@
       <div class="don-story">
         <h1>Support our <em>research</em></h1>
         <p>How does a medicine reach the brain? Why can the same treatment work differently from one person to the next? Our biologists, pharmacists and clinicians study these questions to help tailor treatment to each patient.</p>
-        <a class="don-jump" href="#preparer"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"></use></svg>Plan my donation <span aria-hidden="true">↓</span></a>
+        <nav class="don-routes" aria-label="Choose how to give">
+          <a href="#preparer">I’m an individual <span aria-hidden="true">↓</span></a>
+          <a href="#entreprise">I represent a company <span aria-hidden="true">↓</span></a>
+        </nav>
         <figure>
           <div class="don-lens"><img src="assets/img/equipe3-bhe.webp" width="800" height="432" alt="Confocal micrograph of a rat brain vessel with cyan nuclei and yellow astrocyte processes."></div>
           <figcaption><a href="team-3.html">The blood–brain barrier</a><span>Confocal microscopy</span><small>Dr Bruno Saubaméa · UMR-S 1144</small></figcaption>
         </figure>
       </div>
-      <section id="preparer" class="don-card" aria-labelledby="don-titre">
+      <section id="preparer" tabindex="-1" class="don-card" aria-labelledby="don-titre">
         <h2 id="don-titre"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"></use></svg>Plan my donation</h2>
         <fieldset class="don-route">
           <legend class="visually-hidden">What would you like to support?</legend>
@@ -185,7 +188,47 @@
         <button type="button" class="don-copy" hidden><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#copy"></use></svg>Copy donation reference</button><span class="don-copy-status" role="status"></span>
         <p class="don-contacts"><a id="don-mail" href="mailto:fondation.contact@inserm.fr?subject=Affectation%20d%E2%80%99un%20don%20%C3%A0%20l%E2%80%99UMR-S%201144">fondation.contact@inserm.fr</a><a href="tel:+33764432364">+33 7 64 43 23 64</a></p>
       </section>
-      <section class="don-upc" aria-labelledby="don-contact-upc">
+    </div>
+
+    <section id="entreprise" tabindex="-1" class="don-company" aria-labelledby="don-company-title">
+      <h2 id="don-company-title">How your company can support research</h2>
+      <p class="don-company-intro">Understanding why the same treatment affects patients differently takes time, equipment and early-career researchers. Your company can help through a philanthropic gift with the support of Fondation Inserm or Fondation Université Paris Cité.</p>
+      <h3>Three ways to get involved</h3>
+      <div class="don-uses-grid">
+        <div><h4><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"></use></svg>Support an early-career researcher</h4><p>Your gift funds a PhD or postdoctoral position in one of our five teams.</p></div>
+        <div><h4><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#scope"></use></svg>Equip a core facility</h4><p>Equipment for imaging, toxicology or behavioural research can serve the entire unit for years.</p></div>
+        <div><h4><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#chart"></use></svg>Launch a research programme</h4><p>Your company supports a pilot study, a first step towards national or European funding.</p></div>
+      </div>
+      <div class="don-practical">
+        <section class="don-fiscal" aria-labelledby="don-tax-title">
+          <h3 id="don-tax-title"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#receipt"></use></svg>Tax relief for companies</h3>
+          <div class="don-rate" aria-hidden="true">60<span> %</span></div>
+          <p>In France, companies can claim a <strong>60% tax reduction</strong> on the first €2 million of eligible donations. The rate is generally 40% above that threshold.</p>
+          <p>Donations are taken into account up to €20,000 or 0.5% of annual turnover excluding tax, whichever is higher. Any excess can be carried forward for the next five financial years.</p>
+          <p><strong>A €10,000 gift costs €4,000 after tax relief.</strong></p>
+          <a href="https://entreprendre.service-public.gouv.fr/vosdroits/F22263" hreflang="fr">Read the French tax rules on Service Public (FR)</a>
+        </section>
+        <section aria-labelledby="don-steps">
+          <h3 id="don-steps">How it works</h3>
+          <ol>
+            <li>Write to us. We will reply within a week.</li>
+            <li>Together with the research team and the foundation, we define the project.</li>
+            <li>Your company signs a donation agreement with the foundation. The foundation receives your gift and transfers it to the designated team.</li>
+            <li>Follow the project through an annual report and a visit to the laboratory.</li>
+          </ol>
+        </section>
+      </div>
+      <h3>A gift or a research partnership?</h3>
+      <p>A philanthropic gift carries no direct benefit in return. Research results are published and remain freely accessible. A research agreement is more suitable if you would like to share results or intellectual property. Contact us for guidance.</p>
+      <div class="don-company-links">
+        <a class="btn btn-accent" href="mailto:contact@umrs1144.fr">Discuss your project →</a>
+        <a class="btn btn-outline" href="https://fondation-inserm.org/nous-soutenir/engager-votre-entreprise-pour-la-recherche/" hreflang="fr">Corporate giving at Fondation Inserm (FR) →</a>
+        <a class="btn btn-outline" href="https://fondation-u-pariscite.org/entreprises/" hreflang="fr">Companies and Fondation Université Paris Cité (FR) →</a>
+      </div>
+    </section>
+
+    <div class="don-practical don-project">
+      <section aria-labelledby="don-contact-upc">
         <h2 id="don-contact-upc"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"></use></svg>Have a specific project in mind?</h2>
         <p>Before donating, ask Fondation Université Paris Cité whether it can direct your gift to that project. Include the project name and the unit’s full name.</p>
         <p class="don-reference">UMR-S 1144 — Optimisation thérapeutique en neuropharmacologie</p>
@@ -246,6 +289,6 @@
 <script defer src="assets/js/voyage.js?v=ff21f4d266"></script>
 <!-- pied:fin -->
 <script src="assets/js/soutenir.js?v=4288ed3198"></script>
-<script src="assets/js/main.js?v=24f6358bf7"></script>
+<script src="assets/js/main.js?v=e94d56516f"></script>
 </body>
 </html>
