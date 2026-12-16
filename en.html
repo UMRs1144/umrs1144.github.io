@@ -20,12 +20,13 @@
 <link rel="canonical" href="https://umrs1144.fr/en.html">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=c813c38b18">
+<link rel="stylesheet" href="assets/css/style.css?v=11cd4b8b74">
 <link rel="stylesheet" href="assets/css/fil-actualites.css?v=7384011a89">
 <link rel="stylesheet" href="assets/css/vie-equipe.css?v=92ccde49a7">
 <script defer src="assets/js/recurrence.js?v=c630d105e0"></script>
 <script defer src="assets/js/fil-actualites.js?v=75da6b98d1"></script>
 <script defer src="assets/js/vie-equipe.js?v=8eb47a87df"></script>
+<link rel="stylesheet" href="assets/css/editorial.css?v=822ffa906e">
 <script src="assets/js/visit-atlas.js" defer></script>
 </head>
 <body>
@@ -34,17 +35,17 @@
 <script>document.documentElement.classList.add("js");</script>
 <div class="utility-bar">
   <div class="container utility-inner">
-    <div class="utility-links">
-    <button class="theme-toggle" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><span>Dark mode</span></button>
-    <a href="recherche.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="ul-label">Search (FR)</span></a>
-    <a href="intranet.html" hreflang="fr"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span class="ul-label">Intranet (FR)</span></a>
-    <a href="#contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Contact</a>
-    <a class="lang" href="index.html" lang="fr" hreflang="fr">FR</a>
-    </div>
     <div class="inst-logos">
       <a class="inst-logo inst-upc" href="https://u-paris.fr/"><img src="assets/img/brand/upc.svg" width="245" height="74" alt="Université Paris Cité"></a>
       <span class="inst-sep" aria-hidden="true"></span>
       <a class="inst-logo inst-inserm" href="https://www.inserm.fr/"><img src="assets/img/brand/inserm.svg" width="185" height="65" alt="Inserm"></a>
+    </div>
+    <div class="utility-links">
+    <button class="theme-toggle" type="button" aria-label="Dark mode" title="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><span>Dark mode</span></button>
+    <a href="recherche.html"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span class="ul-label">Search (FR)</span></a>
+    <a href="intranet.html" hreflang="fr"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span class="ul-label">Intranet (FR)</span></a>
+    <a href="#contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><span class="ul-label">Contact</span></a>
+    <a class="lang" href="index.html" lang="fr" hreflang="fr">FR</a>
     </div>
   </div>
 </div>
@@ -110,18 +111,13 @@
   </div>
 </header>
 <!-- en-tete:fin -->
-<main id="contenu" class="home">
+<main id="contenu" class="home editorial">
 <section class="hero">
   <div class="container hero-grid">
     <div>
       <p class="eyebrow">Inserm · Université Paris Cité</p>
-      <h1>Therapeutic Optimization in Neuropharmacology</h1>
-      <p class="lead">We bring preclinical and clinical research together to personalize treatment for people with disorders of the central nervous system.</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="#teams"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Explore our teams</a>
-        <a class="btn btn-ghost" href="#contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg>Contact us</a>
-      </div>
-      <div class="tutelles"><span>2025–2029 research programme</span><span>5 research teams</span><span>Member of Fondation FondaMental</span></div>
+      <h1>Therapeutic Optimization in <em>Neuropharmacology</em></h1>
+      <p class="lead">Our <a href="#teams">five teams</a> bring preclinical and clinical research together to personalize treatment for people with disorders of the central nervous system.</p>
     </div>
     <div class="hero-figure"><img src="assets/img/brand/hero-planet.svg" width="440" height="400" fetchpriority="high" alt="Unit emblem above the courtyard of the Paris Faculty of Pharmacy"></div>
   </div>
@@ -129,11 +125,13 @@
 
 <div class="home-tools">
   <div class="container">
-    <form class="home-search" action="recherche.html" role="search">
-      <input type="search" name="q" aria-label="Search the French site" placeholder="Name, team or research topic…" required>
-      <button type="submit">Search (FR)</button>
-    </form>
-    <nav aria-label="Quick links"><a href="membres.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg>Directory (FR)</a><a href="#teams"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Teams</a><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a>
+    <div class="lookup">
+      <form class="home-search" action="recherche.html" role="search">
+        <input type="search" name="q" aria-label="Search the French site" placeholder="Name, team, topic…" required>
+        <button type="submit">Search (FR)</button>
+      </form>
+    </div>
+    <nav aria-label="Quick links"><a href="membres.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><span>Directory<span class="ul-label"> (FR)</span></span></a><a href="#teams"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg>Teams</a><a href="#publications"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg>Publications</a>
       <a href="https://intranet.umrs1144.fr/" hreflang="fr"><svg class="section-icon" width="20" height="20" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>Intranet</a></nav>
   </div>
 </div>
@@ -152,7 +150,8 @@
     <div class="statement">
       <p class="eyebrow" id="unite-titre">About the unit</p>
       <p class="statement-text">At UMR-S 1144, researchers and clinicians study why people with nervous system disorders respond differently to treatment. Our five teams bring together laboratory research and clinical studies to improve diagnosis and tailor treatment to each patient.</p>
-      <details><summary class="statement-link">Research objectives and leadership</summary><ul>
+      <details><summary class="statement-link">Research objectives and leadership</summary>
+<p>UMR-S 1144 is a member of Fondation FondaMental. Our 2025–2029 research programme has five objectives.</p><ul>
 <li>Identify molecular signatures predicting treatment failure or relapse in patients with addiction, bipolar disorder and cognitive dysfunction, with a focus on severe mood, opiate and cocaine use disorders and persistent cognitive dysfunction. Lithium, a major mood regulator for which 60% of patients are considered poor responders, is a particular focus.</li>
 <li>Characterize the mechanisms of toxicity of psychotropic drugs, including new psychoactive substances, alone or in combination, and identify factors of individual vulnerability.</li>
 <li>Characterize the structural and molecular changes induced in the blood-brain barrier (BBB) by chronic exposure to psychotropic drugs or by pathological conditions, to uncover new regulatory mechanisms that explain response variability and lead to therapeutic or diagnostic applications.</li>
