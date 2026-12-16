@@ -302,6 +302,8 @@
         a.classList.toggle("is-hidden", !ok);
         if (ok) { shown++; }
       });
+      var archive = document.getElementById("archives");
+      if (archive) archive.hidden = !document.querySelector("#archives ~ article.news:not(.is-hidden)");
       if (newsCount) { newsCount.textContent = english ? shown + (shown === 1 ? " story" : " stories") : shown + " actualité" + (shown > 1 ? "s" : "") + " affichée" + (shown > 1 ? "s" : "") + "."; }
     }
 
