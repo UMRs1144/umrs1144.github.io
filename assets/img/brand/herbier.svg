@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 560">
+  <title>Du jardin de l’Observatoire à la Seine</title>
+  <defs>
+    <linearGradient id="sage" x2=".85" y2=".5">
+      <stop stop-color="#538e83"/><stop offset=".46" stop-color="#79a894"/>
+      <stop offset=".49" stop-color="#bed0a1"/><stop offset="1" stop-color="#75937d"/>
+    </linearGradient>
+    <linearGradient id="iris" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#a96c9b"/><stop offset=".48" stop-color="#c88a9e"/>
+      <stop offset="1" stop-color="#f6ce9e"/>
+    </linearGradient>
+    <linearGradient id="velvet" x2=".38" y2="1">
+      <stop stop-color="#f6d69d"/><stop offset=".48" stop-color="#c76180"/><stop offset="1" stop-color="#832d58"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#ffd783" stop-opacity=".85"/><stop offset="1" stop-color="#ffc262" stop-opacity="0"/>
+    </radialGradient>
+    <path id="ray" d="M0-12Q1-1 7 0Q1 1 0 12Q-1 1-7 0Q-1-1 0-12" fill="#d39342"/>
+    <g id="spark">
+      <circle r="23" fill="url(#sun)"/>
+      <use href="#ray" stroke="#b48146" stroke-width=".8"/>
+      <circle r="2" fill="#fff5c3"/>
+    </g>
+    <g id="dust" fill="#cc9451">
+      <use href="#ray" transform="translate(24 84) scale(.6)"/>
+      <use href="#ray" transform="translate(73 128) scale(.36)"/>
+      <use href="#ray" transform="translate(48 183) scale(.52)"/>
+      <circle cx="22" cy="127" r="1.6"/><circle cx="35" cy="62" r="1.3"/>
+      <circle cx="53" cy="113" r="1.1"/><circle cx="15" cy="167" r="1.4"/>
+      <circle cx="80" cy="159" r="1.7"/><circle cx="61" cy="192" r="1.3"/>
+    </g>
+    <g id="orbit" fill="#c19053">
+      <path d="M-21-66C24-85 69-30 47 16M-36 24C-11 60 39 61 46 15" fill="none" stroke="#c19053" stroke-width=".85"/>
+      <path d="M-38-48C4-110 86-25 43 23Q19 63-14 40" fill="none" stroke="#c19053" stroke-width="1.5" stroke-dasharray=".1 5" stroke-linecap="round"/>
+      <use href="#ray" transform="translate(30 -52) scale(.64)"/>
+      <circle cx="-24" cy="-64" r="2"/><circle cx="-30" cy="-58" r="1.35"/>
+      <circle cx="33" cy="36" r="1.8"/><circle cx="-11" cy="46" r="1.3"/>
+    </g>
+    <g id="leaves" stroke="#4d8476" stroke-width="1.15" stroke-linejoin="round" fill="url(#sage)">
+      <path d="M39 511C50 431 12 390 4 325C4 391 31 416 39 511Z"/>
+      <path d="M38 514C35 435 64 424 103 344C81 420 55 406 38 514Z"/>
+      <path d="M36 514C19 453 24 443-12 409C22 431 42 478 36 514Z"/>
+      <path d="M40 515C44 468 86 441 89 433C85 457 53 478 40 515Z"/>
+      <path d="M38 515C70 438 40 375 77 310C50 385 85 439 38 515Z"/>
+      <path d="M38 496C36 453 22 429 14 381M43 477C68 401 76 412 95 362M38 509C73 433 50 384 68 340" fill="none" stroke="#f8eccb" stroke-width="1"/>
+    </g>
+    <g id="stem" fill="url(#sage)" stroke="#4d8476" stroke-width="1.2">
+      <path d="M36 511C57 409 11 338 42 245L47 245C17 338 62 406 40 511Z"/>
+      <path d="M34 347C25 317 43 306 53 281C36 299 26 309 34 347Z"/>
+      <path d="M35 287C22 264 25 253 20 238C30 247 39 261 35 287Z"/>
+      <path d="M37 273C36 258 48 256 60 231Q61 255 37 273Z"/>
+    </g>
+    <!-- La fleur s'ouvre autour du point d'insertion (0,0). -->
+    <g id="standards" fill="url(#iris)" stroke="#964875" stroke-width="1.25" stroke-linejoin="round">
+      <path d="M1 2C-2-26 8-53 23-58C37-62 29-52 40-51Q45-41 37-34C29-25 16-23 1 2Z"/>
+      <path d="M3 0C14-34-4-60-20-54C-25-47-33-52-33-40C-33-26-12-27 3 0Z"/>
+      <path d="M0 0C-2-20-22-32-14-55C-8-64-5-53 1-65C11-70 11-60 17-57C30-40 8-32 0 0Z"/>
+      <path d="M0-5Q3-29-7-47M1-13Q7-36 13-45M-5-14L-25-37M5-10Q20-37 33-41" stroke="#864168" fill="none" stroke-width=".9"/>
+      <path d="M-1-15Q-2-36 1-55M5-9Q13-30 20-37M-8-19L-19-40" fill="none" stroke="#ffe0bd"/>
+    </g>
+    <g id="falls" fill="url(#velvet)" stroke="#994667" stroke-width="1.1">
+      <path d="M-1-3Q21-33 49-18C69-8 43-9 54-2C42 5 41 11 27 3Q13-5-1-3Z"/>
+      <path d="M0-2Q-22-27-43-5C-51 9-40 5-43 16C-31 18-21 17-17 10Q-13 3 0-2Z"/>
+      <path d="M-2-2C-12 15-26 19-17 30C-10 34-10 27-4 36C7 43 8 29 18 31C32 26 25 9 2-3Z"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M-3 2Q-5 10-13 23M1 2Q-5 18-5 29M2 5Q10 19 6 28M6 4Q20 16 18 24M8-7Q24-16 36-9M9-6Q25-10 40 1M-10-4Q-24-9-33 5M-10-2Q-22-1-28 11" stroke="#ffe4c1"/>
+        <path d="M0-3Q-1 4-2 12M4-5L18-10M-4-4L-16-5" stroke="#f5b143" stroke-width="4"/>
+        <path d="M-2 0L-4 8M3-6L15-9" stroke="#fff1b7" stroke-width="1.5"/>
+      </g>
+    </g>
+    <g id="wing" stroke="#76395a" stroke-linejoin="round" stroke-width="1.2">
+      <path d="M1 2Q12 0 15 7Q17 16 10 14L9 18Q1 15 1 2Z" fill="#be6275"/>
+      <path d="M0 4C-1-11 13-24 23-23C26-7 14 5 0 4Z" fill="#b45965"/>
+      <path d="M1 2Q5-15 20-20L14-10L10-10L12-8L10-4Z" stroke="none" fill="#f3b35f"/>
+      <path d="M2 3L15-13M2 4Q9 5 12 12M1 3L19-5" fill="none" stroke-width=".9"/>
+      <g fill="#fff3cd" stroke="none">
+        <circle cx="19" cy="-9" r="1.4"/><circle cx="16" cy="-5" r="1.1"/>
+        <circle cx="12" cy="-1" r=".95"/><circle cx="10" cy="10" r="1.8"/>
+      </g>
+    </g>
+    <g id="body" fill="#673756">
+      <ellipse rx="1.6" ry="9"/><circle cy="-7" r="2.1"/>
+      <path d="M-1-8Q-4-17-7-17M1-8Q4-17 7-17" stroke="#673756" fill="none"/>
+    </g>
+    <g id="water" fill="none" stroke-width="1.4" stroke-linecap="round">
+      <path d="M-23 0C-45 3 7 7 20 2Q23 0 10 0M-37 9Q-14 16 12 13M21 12L33 10M-10 21L3 22" stroke="#c5854f"/>
+      <path d="M-31 4Q-23 8-9 8M1 9Q22 9 41 4M-25 17Q4 21 21 16" stroke="#528f8a"/>
+    </g>
+  </defs>
+</svg>

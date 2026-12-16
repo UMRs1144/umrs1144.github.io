@@ -1374,31 +1374,43 @@ details.fold { background: var(--surface); }
   .team-title:has(.team-eyebrow.t5) .team-logo { width: 4.25rem; height: auto; }
 }
 
-/* De l’Observatoire à la Seine. Les dessins restent derrière le contenu. */
+.herbier { display: none; }
+/* De l’Observatoire à la Seine. Une scène dans les marges, sans interaction. */
 @media screen and (forced-colors: none) {
-  /* Les dendrites restent dans les marges, avec un léger décalage à la lecture. */
-  body::before, body::after {
-    content: "";
-    pointer-events: none;
+  /* L’iris s'efface à la limite du texte, même au zoom ou sur un petit écran. */
+  .herbier {
+    display: block;
+    --edge: max(var(--gutter), (100vw - var(--wide)) / 2);
+    --drawing: clamp(2.35rem, calc(var(--edge) * 1.28), min(10rem, 15svh));
+    --inset: max(0px, (var(--edge) - var(--drawing)) / 2);
     position: fixed;
-    z-index: -1;
-    width: clamp(9rem, 17vw, 21rem);
-    aspect-ratio: 1 / 2;
-    background: linear-gradient(110deg, var(--accent), transparent 89%);
-    mask: url(../img/brand/arborisation.svg) center / contain no-repeat;
-    opacity: .14;
+    left: var(--inset);
+    bottom: 4%;
+    width: var(--drawing);
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+    opacity: .63;
+    mask-image: linear-gradient(90deg, black calc(var(--edge) * .66),
+      rgba(0,0,0,.07) var(--edge), transparent calc(var(--edge) + .5rem));
   }
-  body::before { left: -1.6vw; top: 43%; }
-  body::after { right: -2vw; top: 18%; rotate: 180deg; }
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      body::before, body::after {
-        animation: drift linear both;
-        animation-timeline: scroll(root);
-      }
-      body::after { animation-direction: reverse; }
-      @keyframes drift { from { translate: 0 7vh; } to { translate: 0 -7vh; } }
-    }
+  .herbier-rive {
+    left: auto;
+    right: var(--inset);
+    bottom: 14%;
+    transform: scaleX(-1);
+  }
+  .herbier > path {
+    stroke: #c39051;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-dasharray: .3 6;
+    fill: none;
+  }
+  @media (max-width: 760px) {
+    .herbier { --edge: 1rem; --drawing: 1.9rem; opacity: .52; }
+    .herbier-rive { bottom: 23%; }
   }
 
   /* Cinq points sur un arc de carte céleste, au-dessus du dessin de la cour. */
@@ -1442,15 +1454,12 @@ details.fold { background: var(--surface); }
   @media (max-width: 1000px) {
     .page-hero::after { width: 28%; opacity: .35; }
     .hero::after { width: 29%; right: 27%; }
-    body::before, body::after { opacity: .09; }
   }
   @media (max-width: 760px) {
     .hero::after { width: min(47%, 14rem); right: 1%; top: auto; bottom: clamp(7rem, 31vw, 9.5rem); }
     .unit-opening::after, .don-cover::after { top: 0; width: 35%; right: 0; }
     .unit-opening::after { width: 29%; }
     .page-hero::after, .team-hero-text::after { right: 0; width: 35%; max-height: 5rem; opacity: .29; }
-    body::after { display: none; }
-    body::before { left: -1rem; opacity: .075; }
   }
 
   /* Les silhouettes des deux rives se rapprochent par recadrage sur petit écran. */

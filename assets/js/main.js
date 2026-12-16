@@ -587,3 +587,121 @@
   var y = document.getElementById("year");
   if (y) { y.textContent = new Date().getFullYear(); }
 })();
+
+// Du ciel de l’Observatoire au jardin puis à la Seine. La lecture commande le dessin.
+(function () {
+  const footer = document.querySelector(".site-footer");
+  if (!footer || !document.currentScript) return;
+  const sprite = new URL("../img/brand/herbier.svg", document.currentScript.src);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), print");
+
+  function add(parent, name, attrs = {}) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return parent.appendChild(node);
+  }
+  const margin = name => add(document.body, "svg", {
+    class: name, viewBox: "0 0 120 560", "aria-hidden": "true", focusable: "false"
+  });
+  const motif = (parent, name) => add(parent, "use", { href: sprite + "#" + name });
+  const left = margin("herbier");
+  const right = margin("herbier herbier-rive");
+  const dust = motif(left, "dust");
+  const fall = add(left, "path", { d: "M43 32C-42 156 120 179 36 311S90 448 38 511" });
+  const star = motif(left, "spark");
+  const plant = add(left, "g");
+  const pool = motif(plant, "water");
+  const orbit = motif(plant, "orbit");
+  const stalk = motif(plant, "stem");
+  const leaves = motif(plant, "leaves");
+  const upper = motif(plant, "standards");
+  const lower = motif(plant, "falls");
+  const pollen = motif(plant, "spark");
+  const flight = add(left, "path", { d: "M42 246C105 196 0 154 31 97S72 146-24 103" });
+  const river = add(right, "path", { d: "M-24 63C75 104 81 140 41 167S3 85 52 172S-10 333 52 413Q77 450 40 488" });
+  const reflection = motif(right, "spark");
+  const ripples = motif(right, "water");
+  const butterfly = add(left, "g");
+  const front = motif(butterfly, "wing");
+  const back = motif(butterfly, "wing");
+  motif(butterfly, "body");
+
+  // Les trois chemins restent fixes. La distance parcourue est réversible.
+  const distances = new Map([fall, flight, river].map(path => [path, path.getTotalLength()]));
+  const point = (path, ratio) => path.getPointAtLength(ratio * distances.get(path));
+  function paint(node, opacity, transform) {
+    if (node.getAttribute("opacity") !== String(opacity)) node.setAttribute("opacity", opacity);
+    if (transform && node.getAttribute("transform") !== transform) node.setAttribute("transform", transform);
+  }
+  let pending = false;
+  function draw() {
+    pending = false;
+    const end = Math.min(document.documentElement.scrollHeight - innerHeight,
+      scrollY + footer.getBoundingClientRect().top - innerHeight * .52);
+    const p = reduced.matches || end < 100 ? .5 : Math.min(1, Math.max(0, scrollY / end));
+    function phase(from, to) {
+      const t = Math.max(0, Math.min(1, (p - from) / (to - from)));
+      return t * t * (3 - 2 * t);
+    }
+    const drop = phase(0, .23);
+    const grow = phase(.22, .45);
+    const bloom = phase(.36, .51);
+    const depart = phase(.52, .69);
+    const returnFlight = phase(.69, .91);
+    const landing = phase(.87, .92);
+    const dusk = phase(.93, 1);
+    const seed = point(fall, drop);
+    const curve = p < .69 ? flight : river;
+    const progress = p < .69 ? depart : returnFlight;
+    const wing = point(curve, progress);
+    const ahead = point(curve, Math.min(1, progress + .015));
+
+    // Au départ, aligner l’étoile sur la bannière, même si la marge est étroite.
+    const lift = Math.max(0, innerHeight * .67 - left.clientHeight);
+    left.style.transform = `translateY(${-lift * (1 - drop)}px)`;
+    paint(dust, .65 * (1 - phase(.15, .26)), `translate(0 ${drop * 52})`);
+    paint(fall, .52 * (1 - phase(.18, .29)));
+    paint(star, 1 - phase(.22, .29), `translate(${seed.x} ${seed.y}) rotate(${360 * drop}) scale(1.55)`);
+
+    // Les feuilles et la tige partent de la graine. Les pétales suivent la tige.
+    paint(plant, 1 - phase(.67, .85));
+    const sprout = phase(.175, .38);
+    paint(pool, phase(.18, .24) * .72, `translate(38 511) scale(${.55 + sprout * .65})`);
+    paint(leaves, sprout, `translate(38 512) scale(${sprout} ${sprout}) translate(-38 -512)`);
+    paint(stalk, grow, `translate(38 512) scale(${grow} ${grow}) translate(-38 -512)`);
+    const tip = `translate(${38 + grow * 5} ${512 - grow * 266})`;
+    paint(orbit, bloom * .76, `${tip} rotate(${phase(.39, .75) * 38 - 20})`);
+    paint(upper, grow, `${tip} scale(${.15 + .70 * bloom} ${grow})`);
+    paint(lower, bloom, `${tip} scale(${bloom * .83} ${bloom})`);
+    paint(pollen, phase(.34, .46) * (1 - phase(.51, .57)), tip);
+
+    // Le papillon s’oriente dans le sens de la courbe, sur les deux rives.
+    const bank = curve.parentNode;
+    if (butterfly.parentNode !== bank) bank.appendChild(butterfly);
+    const flap = Math.sin((depart + returnFlight) * Math.PI * 7);
+    const turn = Math.atan2(ahead.y - wing.y, ahead.x - wing.x) * 180 / Math.PI + 90;
+    paint(flight, .42 * depart * (1 - phase(.68, .77)));
+    paint(river, .42 * phase(.68, .76) * (1 - landing));
+    paint(butterfly, phase(.5, .55) * (1 - landing), `translate(${wing.x} ${wing.y}) rotate(${turn + flap * 15})`);
+    paint(front, 1, `scale(${.78 + .38 * flap} 1)`);
+    paint(back, 1, `scale(${-.78 - .38 * flap} 1)`);
+    paint(reflection, landing * (1 - dusk), "translate(40 488)");
+    paint(ripples, landing * (1 - dusk), `translate(40 490) scale(${phase(.88, .98) * 1.4})`);
+  }
+
+  function schedule() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(draw);
+    }
+  }
+  function follow() {
+    window.removeEventListener("scroll", schedule);
+    if (!reduced.matches) window.addEventListener("scroll", schedule, { passive: true });
+    schedule();
+  }
+  reduced.addEventListener("change", follow);
+  window.addEventListener("resize", schedule);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+  follow();
+})();
