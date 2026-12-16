@@ -113,9 +113,8 @@
   padding: clamp(1.3rem, 2.5vw, 2.2rem) 0;
   background: none;
 }
-.join-offers .badge { display: none; }
+.join-offers .badge { justify-self: start; }
 .join-offers time { color: var(--accent); font-weight: 600; }
-.join-offers time::before { content: "Annonce du "; }
 .join-offers .link-cards strong { font: 400 clamp(1.65rem, 2.1vw, 2.1rem)/1.15 var(--display); text-wrap: pretty; }
 .join-offers .link-cards span:not(.badge) { font-size: 1rem; }
 .join-offers .link-cards a::after {
@@ -236,3 +235,20 @@
 }
 .join-offers section { padding-block-start: 1.5rem; border-top: 2px solid var(--accent); }
 .join .join-offers .note { font-size: 1.05rem; margin-block: 1rem; }
+
+/* Parcours et ressources partagés par les deux pages de recrutement. */
+.career-paths { margin-block: clamp(2.5rem, 5vw, 5rem); }
+.career-paths > p { max-width: 72ch; }
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1.8rem clamp(2rem, 5vw, 5rem);
+  margin-block: 2rem;
+}
+.career-grid section { border-top: 2px solid var(--accent); padding-top: 1.1rem; }
+.career-paths h3 { margin: 0 0 .75rem; }
+.career-paths p { margin: 0; line-height: 1.65; }
+.career-international { background: var(--bg-soft); padding: clamp(1.25rem, 3vw, 2.5rem); }
+.career-paths a { text-decoration: underline; text-underline-offset: .18em; }
+
+#parcours { scroll-margin-block-start: calc(var(--header-h, 73px) + 1.5rem); }

@@ -28,7 +28,8 @@ Vous avez un portrait à ajouter, une actualité à partager ou un axe de recher
 | Présenter un projet ou ajouter une photo au diaporama | **Équipes**. Ouvrez la fiche de l’équipe concernée. |
 | Ajouter un financement à la page d’une équipe | Dans **Mon équipe**, ouvrez **Financements de l’équipe**, puis **Ajouter un financement**. Saisissez le nom de l’organisme et décrivez le projet soutenu. Vous pouvez joindre son logo et une traduction anglaise. La rubrique apparaît une fois le premier financement publié. |
 | Afficher un compte officiel de l’unité en pied de page | Ouvrez **Réseaux sociaux de l’unité** et renseignez le nom et le lien HTTPS du compte. Laissez la liste vide tant que l’unité n’a pas fourni ses liens. |
-| Annoncer un séminaire ou une offre | **Actualités**. La case *Événement* alimente l’agenda et les catégories *Annonce* et *Offre de stage* alimentent les deux listes de la page *Rejoindre l’unité*. Retirez l’annonce une fois le recrutement terminé. |
+| Annoncer un séminaire | Dans **Actualités**, cocher *Événement* pour alimenter l’agenda. |
+| Publier une offre | Dans **Pages et réseaux**, choisir **Offres de recrutement**. Voir le guide ci-dessous. |
 | Changer un lien de la page Intranet du site | **Intranet**. Cette page est publique. Les documents internes se déposent sur l’[intranet](https://intranet.umrs1144.fr/). |
 
 L’enregistrement nécessite un accès en écriture au dépôt. Les contenus sont publics. Pour les portraits, demandez l’accord des personnes photographiées.
@@ -110,3 +111,7 @@ Pour les anciennes fiches sans date de publication connue, seule la date de l’
 ### Pages anglaises
 
 Pour chaque nouvelle page, ajouter sa paire dans ENGLISH_PAGES ou l’enregistrer lors de la génération. Le contrôle de publication exige des liens réciproques et l’indexation anglaise. Seuls la réponse 404, le guide de style interne et la porte d’entrée de l’intranet sont hors du parcours bilingue. Les fiches anglaises sont produites dans people/ à partir de l’annuaire. Saisir une biographie anglaise uniquement après validation par le membre. Les titres de thèse conservent leur langue d’origine.
+
+## Publier une offre en deux minutes
+
+Dans **Pages et réseaux → Offres de recrutement**, ajoutez une fiche. Choisissez un identifiant unique et stable, le type et l’équipe. Saisissez les dates de publication, de clôture et de début, puis vérifiez que le courriel de contact figure dans la liste des adresses de référence. Renseignez l’intitulé, la durée et le financement en français et en anglais. Si vous décrivez la mission, traduisez-la également. Faites relire la fiche, passez de **brouillon** à **publié** et enregistrez. Une fiche publiée incomplète bloque la génération. Les deux pages de recrutement, l’équipe et les flux RSS reprennent l’offre à la date de publication. La date limite est incluse, à l’heure de Paris. La génération quotidienne prévue à 5 h 17 UTC classe l’offre en archive le lendemain, retire son balisage JobPosting et la retire des flux. Conservez la fiche pour maintenir son adresse.

@@ -15,3 +15,7 @@ assets/img/**/*.portrait-mini.webp
 /actualites.xml
 /news.xml
 /people/
+/offres/
+/jobs/
+/offres.xml
+/jobs.xml

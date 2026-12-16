@@ -18,6 +18,7 @@ with an explicit message and a non-zero exit code, so the publication is cancell
 the live site stays as it was. Standard library only.
 """
 import english as en
+import jobs
 import publication_html
 import seo
 from grades import academic_title, public_grade
@@ -164,7 +165,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|voyage|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -194,7 +195,7 @@ def write(rel, text):
         text = re.sub(r'<script (?:defer )?src="([^"]+)"(?: defer)?>', r'<script defer src="\1">', text)
         text = text.replace('https://umrs1144.github.io/', BASE_URL)
         text = METADATA.head(rel, stamp_assets(text))
-    old = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else None
+    old = read(rel) if os.path.exists(path) else None
     if old != text:
         with open(path, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
@@ -713,14 +714,14 @@ def team_tabs(t, page_html):
     if t.get("presentation"):
         tabs.append(("presentation", "Présentation"))
     tabs.append(("axes", "Axes de recherche"))
-    tabs += [("membres", "Membres"), ("vie-equipe", "Actualités de l’équipe"), ("publications", "Publications récentes")]
+    tabs += [("membres", "Membres"), ("vie-equipe", "Actualités de l’équipe"), ("recrutement", "Recrutement"), ("publications", "Publications récentes")]
     if t.get("financements"):
-        tabs.insert(-1, ("financements", "Financements"))
+        tabs.insert(-2, ("financements", "Financements"))
     if 'id="formation"' in page_html:
         tabs.append(("formation", "Formation"))
     if t["publications_phares"]:                   # band placed after the main block (page order = tab order)
         tabs.append(("publications-phares", "Publications phares"))
-    icons = {"vie-equipe": "news", "presentation": "institute", "axes": "network", "membres": "people", "publications": "book",
+    icons = {"recrutement": "join", "vie-equipe": "news", "presentation": "institute", "axes": "network", "membres": "people", "publications": "book",
              "financements": "support", "formation": "degree", "publications-phares": "feature"}
     return ('<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>%s</ul></div></nav>'
             % "".join('<li><a href="#%s">%s%s</a></li>' % (k, section_icon(icons[k]), esc(v)) for k, v in tabs))
@@ -1488,7 +1489,7 @@ def key_figures(teams, members, catalogue, english=False):
             f'<h2 id="figures">{title}</h2><ul>{links}</ul></div></section>')
 
 
-def english_team(team, copy, members, catalogue, stories):
+def english_team(team, copy, members, catalogue, stories, job_rows):
     n = team["num"]
     group = active_members(members, n)
     leads = "".join(f'<a href="{profile_en(m)}">{avatar(m)}{esc(academic_title(m["grade"], True))} {esc(m["nom_complet"])}</a>'
@@ -1516,6 +1517,7 @@ def english_team(team, copy, members, catalogue, stories):
 </div></section>
 {team_sections(team, group, stories)}
 {team_funding(team, english=True)}
+{team_recruitment(job_rows, n, True)}
 <section class="block soft"><div class="container">
   <div class="section-head"><h2>Recent publications</h2><a href="publications-en.html?eq={n}">All Team {n} publications →</a></div>
   {recent_papers(catalogue, english=True, team=n)}
@@ -1769,20 +1771,41 @@ def participation():
             "etudes:contact": general if collecte else attente}
 
 
-def offers(news, internships=False, english=False):
-    category = "Offre de stage" if internships else "Annonce"
-    page = "news" if english else "actualites"
-    off = [n for n in news if n["categorie"] == (NEWS_LABELS[category] if english else category)]
-    if not off:
-        if english:
-            message = "No internships are currently advertised." if internships else "No positions are currently advertised."
-        else:
-            message = "Aucune offre de stage pour le moment." if internships else "Aucune offre d’emploi publiée pour le moment."
-        return f'<p class="note">{message}</p>'
-    return '<ul class="link-cards">%s</ul>' % "".join(
-        '<li><a href="%s.html#%s"><span class="badge">%s</span><time datetime="%s">%s</time><strong>%s</strong><span>%s</span></a></li>'
-        % (page, esc(n["id"]), esc(n["categorie"]), n["date"], n["date"] if english else n["date_fr"], esc(n["titre"]),
-           esc(n["resume_en"] if english else summary(n, 140))) for n in off)
+def team_recruitment(rows, n, english):
+    # Reuse the exact same recipients for the form and for direct contact without JS.
+    form = read("partials/candidature-en.html" if english else "partials/candidature.html")
+    option = re.search(f'<option data-route="{n}"[^>]+>', form)
+    contact = re.search(r'data-to="([^"]+)"', option[0]) if option else None
+    if not contact:
+        raise ContentError(f"Destinataire manquant dans le formulaire pour l’équipe {n}")
+    return jobs.team_block(rows, n, english, contact[1])
+
+
+def build_jobs(rows, header, footer, english, sitemap, index):
+    folder, label = ("jobs", "Job openings") if english else ("offres", "Offres de recrutement")
+    records = []
+    if rows:
+        os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
+    for job in rows:
+        path, other = jobs.path(job, english), jobs.path(job, not english)
+        METADATA.pair(jobs.path(job, False), jobs.path(job, True))
+        METADATA.graph[path] = jobs.graph(job, english)
+        name = jobs.title(job, english)
+        status = ("Closed" if english else "Archivée") if job["archive"] else label
+        desc = f'{status} · {name} · {jobs.summary(job, english)}'
+        title = f'{"Team" if english else "Équipe"} {job["equipe"]} · {name} · {job["date_limite"]}'
+        body = jobs.detail(job, english)
+        rss = f'<link rel="alternate" type="application/rss+xml" href="{folder}.xml" title="{label} · RSS">\n'
+        write(path, document(path, other, title, desc, body, header, footer, english, extra=rss, kind="website"))
+        sitemap.append(path)
+        index.append({"u": path, "lang": "en" if english else "fr", "t": status + " · " + name,
+                      "h": [status, jobs.kind(job, english)], "x": text_of(body)})
+        if not job["archive"]:
+            records.append((path, name, desc, job["date_publication"]))
+    feed(folder + ".xml", label, jobs.page(english), sorted(records, key=lambda x: x[3], reverse=True), english)
+    for old in glob.glob(os.path.join(ROOT, folder, "*.html")):
+        if os.path.relpath(old, ROOT) not in sitemap:
+            os.remove(old)
 
 
 # ------------------------------------------------------------------ intranet
@@ -2474,6 +2497,13 @@ def page_text(s):
 # ------------------------------------------------------------------ main
 def build():
     teams, members, news = load_teams(), load_members(), load_news()
+    try:
+        job_rows = jobs.select(load_json(os.path.join(ROOT, "content/offres.json"))["offres"],
+                               datetime.now(ZoneInfo("Europe/Paris")).date(),
+                               {str(t["num"]) for t in teams},
+                               set(load_json(os.path.join(ROOT, "content/adresses.json"))["adresses"]))
+    except ValueError as exc:
+        raise ContentError(str(exc)) from exc
     # Use the same non-destructive crop on every page, including the directory JSON.
     for member in members:
         photo = member["photo"].lstrip("/")
@@ -2582,16 +2612,19 @@ def build():
         "news:feed:en": "".join(feed_article(n, english=True) for n in translated),
         "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil":
             "".join(feed_article(dict(n, texte=summary(n))) for n in news),
-        "rejoindre:stages": offers(news, internships=True),
-        "join:jobs": offers(translated, english=True),
-        "join:internships": offers(translated, internships=True, english=True),
-        "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
+        "rejoindre:archives": jobs.archive(job_rows, False),
+        "join:archives": jobs.archive(job_rows, True),
+        "rejoindre:stages": jobs.openings(job_rows, internships=True),
+        "join:jobs": jobs.openings(job_rows, english=True),
+        "join:internships": jobs.openings(job_rows, internships=True, english=True),
+        "seminaires:liste": events(news), "rejoindre:offres": jobs.openings(job_rows), "intranet": intranet_block(intranet),
         "theses:registre": en.mark_titles(theses_registry(theses)), "theses:hdr": en.mark_titles(hdr_tree(members, teams, theses, member_notices)),
     }
     feeds = {t["num"]: recent(catalogue, t["num"]) for t in teams}
     for t in teams:
         n = t["num"]
-        blocks[f"team-{n}:en"] = english_team(t, team_copy[str(n)], members, catalogue, translated)
+        blocks[f"team-{n}:en"] = english_team(t, team_copy[str(n)], members, catalogue, translated, job_rows)
+        blocks[f"equipe-{n}:recrutement"] = team_recruitment(job_rows, n, False)
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
@@ -2608,6 +2641,8 @@ def build():
         blocks["equipe-%d:onglets" % n] = team_tabs(t, read("equipe-%d.html" % n))
         blocks["equipe-%d:phares" % n] = featured(t)
     changed, index, sitemap, used = [], [], [], set()
+    build_jobs(job_rows, header, footer, False, sitemap, index)
+    build_jobs(job_rows, english_header, english_footer, True, sitemap, index)
     build_stories(news, header, footer, False, sitemap, index)
     build_stories(translated, english_header, english_footer, True, sitemap, index)
     build_archives(years, header, footer, False, sitemap, changed)

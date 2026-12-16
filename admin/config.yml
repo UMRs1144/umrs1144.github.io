@@ -259,9 +259,8 @@ collections:
     label: Actualités
     label_singular: Actualité
     description: >-
-      Une fiche par actualité. Les trois plus récentes apparaissent sur l'accueil ;
-      « Événement » les ajoute à la page Colloques et séminaires ; la catégorie « Annonce »
-      les ajoute aux offres de la page Rejoindre l'unité.
+      Une fiche par actualité. Pour un recrutement, utiliser « Pages et réseaux » puis
+      « Offres de recrutement ». Les appels à financement restent dans les actualités.
     folder: content/actualites
     extension: json
     format: json
@@ -281,7 +280,7 @@ collections:
       - { name: annee_article, label: Année de l’article scientifique, widget: string, required: false, pattern: ['^[12][0-9]{3}$', 'Année sur quatre chiffres'], hint: "Pour un Focus dans Résultats, indiquez l’année de l’article. La date reste celle du Focus." }
       - { name: titre_en, label: Titre anglais, widget: string, required: false }
       - { name: resume_en, label: Résumé pour l’accueil anglais, widget: text, required: false }
-      - { name: corps_en, label: Article en anglais, widget: markdown, required: false, hint: "Sans ce texte, le résumé anglais est affiché." }
+      - { name: corps_en, label: Article en anglais, widget: markdown, required: false, hint: "Traduire le corps de l’article avant publication. Les appels à financement font exception." }
       - { name: lieu_en, label: Lieu en anglais, widget: string, required: false }
       - { name: alt_en, label: Description anglaise de l’image, widget: string, required: false }
       - { name: image_accueil, label: Illustration spécifique pour l’accueil, widget: image, required: false }
@@ -341,6 +340,33 @@ collections:
   - name: pages
     label: Pages et réseaux
     files:
+      - name: offres
+        label: Offres de recrutement
+        file: content/offres.json
+        fields:
+          - name: offres
+            label: Offres
+            widget: list
+            required: false
+            summary: "{{fields.intitule}} · {{fields.date_limite}} · {{fields.statut}}"
+            hint: "Une fiche par offre. Conserver les offres closes pour que leurs liens restent consultables en archive."
+            fields:
+              - { name: statut, label: Statut, widget: select, options: [brouillon, publié], default: brouillon, hint: "Relire les deux versions avant de passer à publié. Un brouillon reste hors du site." }
+              - { name: id, label: Identifiant permanent, widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Minuscules sans accents, chiffres et tirets'], hint: "Choisir un nom court unique pour le lien. Ne plus le changer après publication." }
+              - { name: intitule, label: Intitulé, widget: string, hint: "Indiquer le poste ou le sujet exact." }
+              - { name: type, label: Type, widget: select, options: [stage M2, thèse, post-doctorat, emploi], hint: "Choisir le parcours de recrutement." }
+              - { name: equipe, label: Équipe, widget: select, options: ["1", "2", "3", "4", "5"], hint: "Numéro de l’équipe qui accueille la personne." }
+              - { name: date_publication, label: Date de publication, widget: datetime, format: "YYYY-MM-DD", time_format: false, default: "", hint: "Premier jour de diffusion, à la date de Paris." }
+              - { name: date_limite, label: Date limite, widget: datetime, format: "YYYY-MM-DD", time_format: false, default: "", hint: "Dernier jour inclus. Archivage automatique lors de la publication du lendemain." }
+              - { name: date_debut, label: Date de début, widget: datetime, format: "YYYY-MM-DD", time_format: false, default: "", hint: "Date de prise de fonction confirmée par l’équipe." }
+              - { name: duree, label: Durée, widget: string, hint: "Préciser la durée ou indiquer que le contrat est à durée indéterminée." }
+              - { name: financement, label: Financement, widget: string, hint: "Recopier les conditions de financement confirmées." }
+              - { name: contact, label: Courriel de contact, widget: string, hint: "Adresse professionnelle figurant dans la liste des adresses de référence." }
+              - { name: mission, label: Mission, widget: text, required: false, hint: "Si le descriptif est fourni, compléter également sa traduction." }
+              - { name: intitule_en, label: Intitulé en anglais, widget: string, hint: "Traduction fidèle du poste ou du sujet." }
+              - { name: duree_en, label: Durée en anglais, widget: string, hint: "Reprendre la même durée et les mêmes unités." }
+              - { name: financement_en, label: Financement en anglais, widget: string, hint: "Reprendre toutes les conditions de financement." }
+              - { name: mission_en, label: Mission en anglais, widget: text, required: false, hint: "Obligatoire si la mission est renseignée en français." }
       - name: publications-controle
         label: Publications et homonymes
         file: content/publications-controle.json

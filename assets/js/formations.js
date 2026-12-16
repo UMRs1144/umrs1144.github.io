@@ -27,11 +27,12 @@ function showContact() {
 
 const applicationParams = new URLSearchParams(location.search);
 const postdocTeam = applicationParams.get("postdoc");
-const stageTeam = postdocTeam || applicationParams.get("stage");
-const stageOption = Array.from(teamSelect.options).find(option => option.dataset.route === stageTeam);
-if (stageOption && stageTeam !== "unite") {
-  teamSelect.selectedIndex = stageOption.index;
-  form.elements.motif.value = postdocTeam ? "Post-doctorat" : "Stage";
+const internshipTeam = applicationParams.get("stage");
+const requestedTeam = postdocTeam || internshipTeam || applicationParams.get("equipe");
+const teamOption = Array.from(teamSelect.options).find(option => option.dataset.route === requestedTeam);
+if (teamOption && requestedTeam !== "unite") {
+  teamSelect.selectedIndex = teamOption.index;
+  if (postdocTeam || internshipTeam) form.elements.motif.value = postdocTeam ? "Post-doctorat" : "Stage";
   if (section) section.open = true;
 }
 

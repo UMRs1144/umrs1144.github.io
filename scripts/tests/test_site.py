@@ -104,5 +104,5 @@ class PublicTest(unittest.TestCase):
             for page in ('index', 'unite', 'equipes', f'equipe-{number}', 'en', 'teams', f'team-{number}', 'unit'):
                 text = site.read(page + '.html')
                 label = (f'{n} member{"s" if n != 1 else ""}, including {d} PhD student{"s" if d != 1 else ""}' if page+'.html' in site.ENGLISH_PAGES
-                         else f'{n} membre{"s" if n != 1 else ""}, dont {d} doctorant{"s" if d != 1 else ""}')
+                         else f'{n} membre{"s" if n != 1 else ""}, dont {d} doctorant{"s" if d > 1 else ""}')
                 self.assertIn(f'data-team-count="{number}">{label}<', text, page)
