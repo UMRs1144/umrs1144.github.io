@@ -194,3 +194,7 @@ html:not([data-theme="dark"]) .actu-unite {
   .actu-ruban { font-size: .82rem; }
   .actu-ruban > b { font-size: .78rem; padding: .65rem .8rem; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.section-tabs) { scroll-behavior: auto; }
+}
