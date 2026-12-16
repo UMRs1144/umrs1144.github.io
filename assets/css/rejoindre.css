@@ -192,9 +192,6 @@
 .join-training nav a + a { border-top: 0; }
 .join-training nav a span { margin-left: auto; font-size: 1.2rem; }
 
-@media (max-width: 1399px) {
-  .join:has(#dossier.in-view) ~ .to-top:not(:focus) { visibility: hidden; opacity: 0; }
-}
 @media (max-width: 1060px) {
   .join { --column-gap: 2.2rem; }
   .join-offers, .join-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }

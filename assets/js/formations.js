@@ -226,10 +226,3 @@ form.addEventListener("submit", async (event) => {
 
 instructions.hidden = false;
 form.hidden = false;
-
-// Sur les écrans étroits, dégager la place du bouton de retour en haut pendant la saisie.
-if (!section && window.IntersectionObserver) {
-  new IntersectionObserver(([entry]) => {
-    form.classList.toggle("in-view", entry.isIntersecting);
-  }).observe(form);
-}

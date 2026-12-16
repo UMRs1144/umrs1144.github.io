@@ -542,37 +542,6 @@
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // Bouton « retour en haut » : seulement sur les pages longues (plus de trois écrans),
-  // visible après un écran et demi de défilement.
-  // ---------------------------------------------------------------------------
-  // Mis en place après le chargement complet : la hauteur de la page n'est lue qu'une fois, hors du démarrage.
-  window.addEventListener("load", function () {
-    if (document.documentElement.scrollHeight < window.innerHeight * 3) { return; }
-    var en = (document.documentElement.lang || "fr").slice(0, 2) === "en";
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "to-top";
-    btn.setAttribute("aria-label", en ? "Back to top" : "Retour en haut de la page");
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    document.body.appendChild(btn);
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var ticking = false;
-    function update() {
-      btn.classList.toggle("is-visible", window.scrollY > window.innerHeight * 1.5);
-      ticking = false;
-    }
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
-    }, { passive: true });
-    btn.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-      var home = document.querySelector(".site-header .brand");    // le focus revient en haut de page
-      if (home) { home.focus({ preventScroll: true }); }
-    });
-    update();
-  });
-
   var y = document.getElementById("year");
   if (y) { y.textContent = new Date().getFullYear(); }
 })();
