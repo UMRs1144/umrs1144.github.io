@@ -17,6 +17,7 @@ Validation: if a content file is invalid (missing title, wrong date...), the scr
 with an explicit message and a non-zero exit code, so the publication is cancelled and
 the live site stays as it was. Standard library only.
 """
+import english as en
 import publication_html
 import seo
 from grades import academic_title, public_grade
@@ -42,7 +43,10 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BASE_URL = seo.BASE
-ENGLISH_PAGES = {"en.html": "index.html", "training.html": "formations.html",
+ENGLISH_PAGES = {"unit.html": "unite.html", "access.html": "acces.html",
+                 "phd.html": "theses.html", "legal.html": "mentions-legales.html",
+                 "team-2-publications.html": "publications-equipe-2.html",
+                 "en.html": "index.html", "training.html": "formations.html",
                  "tutorials.html": "tutoriels.html", "support.html": "soutenir.html",
                  "facilities.html": "plateaux.html", "people.html": "membres.html",
                  "teams.html": "equipes.html", "seminars.html": "seminaires.html",
@@ -386,7 +390,7 @@ def load_members():
         where = os.path.relpath(path, ROOT)
         need(m, "nom", where)
         m["id"] = os.path.splitext(os.path.basename(path))[0]
-        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation", "role_equipe",
+        for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation", "presentation_en", "role_equipe",
                   "direction_these", "these_url"):
             m[k] = str(m.get(k) or "").strip()
         m["grade"] = public_grade(m["grade"])
@@ -695,7 +699,7 @@ def team_funding(t, english=False):
         logo = picture(item["logo"]) if item["logo"] else ""
         description = esc(item["texte_en"] if english else item["texte"])
         if english and not description:
-            description = f'<a href="equipe-{t["num"]}.html#financements" hreflang="fr">Project description (FR) →</a>'
+            description = f'<a href="equipe-{t["num"]}.html#financements" hreflang="fr">Project description in French →</a>'
         rows.append(f'<li>{logo}<div><h3>{esc(item["organisme"])}</h3><p>{description}</p></div></li>')
     title = "Research funding" if english else "Financements de l’équipe"
     css = "team-funding container" if english else "team-funding"
@@ -1484,10 +1488,10 @@ def key_figures(teams, members, catalogue, english=False):
             f'<h2 id="figures">{title}</h2><ul>{links}</ul></div></section>')
 
 
-def english_team(team, copy, members, catalogue):
+def english_team(team, copy, members, catalogue, stories):
     n = team["num"]
-    group = [m for m in members if m["equipe"] == str(n)]
-    leads = "".join(f'<a href="people.html#m-{esc(m["id"])}">{avatar(m)}{esc(academic_title(m["grade"], True))} {esc(m["nom_complet"])}</a>'
+    group = active_members(members, n)
+    leads = "".join(f'<a href="{profile_en(m)}">{avatar(m)}{esc(academic_title(m["grade"], True))} {esc(m["nom_complet"])}</a>'
                     for m in group if team_role(m) == "chef")
     topics = axes_block(copy, english=True)
     return f'''<section class="team-intro t{n}"><div class="container">
@@ -1510,6 +1514,7 @@ def english_team(team, copy, members, catalogue):
     <a href="funding.html">Find a fellowship →</a>
   </aside>
 </div></section>
+{team_sections(team, group, stories)}
 {team_funding(team, english=True)}
 <section class="block soft"><div class="container">
   <div class="section-head"><h2>Recent publications</h2><a href="publications-en.html?eq={n}">All Team {n} publications →</a></div>
@@ -1529,6 +1534,89 @@ ROLE_EN = {
 
 def english_role(m):
     return "postdoc" if m["categorie"] == "postdoc" or m["grade"] == "Postdoc" else team_role(m)
+
+
+def profile_en(m):
+    return "people/" + m["id"] + ".html"
+
+
+def grade_en(m):
+    grade = en.GRADES.get(m["grade"])
+    if grade:
+        return grade + " (" + m["grade"] + ")"
+    return ROLE_EN[english_role(m)]
+
+
+def english_profile(member, copy, works, header, footer):
+    m = member
+    path = profile_en(m)
+    name = esc(m["nom_complet"])
+    grade = grade_en(m)
+    team = m["equipe"]
+    title = m["nom_complet"] + (", " + m["grade"] if m["grade"] else "") + (", Team " + team if team else "") + " | UMR-S 1144 (EN)"
+    desc = m["nom_complet"] + " · " + grade + (" · Team " + team if team else "") + " · UMR-S 1144"
+    METADATA.graph[path] = [seo.person(m, path, grade)]
+    photo = (picture(m["photo"], name, lazy=False) if m["photo"] else
+             f'<span class="member-initials" aria-hidden="true">{esc(initials(m))}</span>')
+    contact = "Email" if m["email"] else "Email via the unit office"
+    buttons = f'<a class="btn btn-accent btn-contact" href="{esc(mailto(m))}">{contact}</a>'
+    if m["orcid"]:
+        buttons += f'<a class="btn btn-outline" href="https://orcid.org/{m["orcid"]}">{ORCID_ICON}ORCID</a>'
+    team_name = (f'<a href="team-{team}.html">Team {team} · {esc(copy[team]["title"])}</a>' if team else 'UMR-S 1144')
+    bio = '<h2>Biography</h2>' + md(m["presentation_en"]) if m.get("presentation_en") else ""
+    if m["fonction"].startswith("Thèse : "):
+        thesis = m["fonction"][8:]
+        bio += f'<h2>PhD thesis</h2><p lang="{en.thesis_lang(thesis)}">{esc(thesis)}</p>'
+        if m["direction_these"]:
+            bio += f'<p>Supervision · {esc(m["direction_these"])}</p>'
+    if m["these_url"]:
+        bio += f'<p><a href="{esc(m["these_url"])}">theses.fr</a></p>'
+    papers = en.labels(bibliography(m, works, english=True), {
+        "Aucune publication identifiée dans les sources consultées.": "No publications identified in the sources consulted.",
+        "Voir dans le catalogue de l’unité": "View in the unit catalogue", "publications.html?": "publications-en.html?",
+        "Rechercher dans les publications": "Search publications", "Titre, auteur, année, DOI, PMID": "Title, author, year, DOI, PMID",
+        "Sans date": "Undated", "Accès ouvert": "Open access", "Article rétracté": "Retracted paper",
+        " référence": " reference", " auteurs": " authors", "n° ": "no. "})
+    body = f'''<section class="page-hero member-hero t{team or "0"}"><div class="container member-hero-grid">
+<div class="member-photo{" has-portrait" if m["photo"] else ""}">{photo}</div>
+<div><nav class="breadcrumb" aria-label="Breadcrumb"><a href="en.html">Home</a> / <a href="people.html">People</a> / {name}</nav>
+<p class="eyebrow">{team_name}</p><h1>{esc(m["prenom"])} <span class="nom">{esc(m["nom"])}</span></h1>
+<p class="member-grade">{esc(grade)}</p><div class="btn-row">{buttons}</div></div></div></section>
+<section class="block t{team or "0"}"><div class="container layout-aside"><div class="prose">{bio}{papers}</div>
+<aside class="aside-card aside-static"><h2>Affiliation</h2><p>{team_name}</p><p>{esc(m["site"])}</p>
+<a href="people.html">All members</a></aside></div></section>'''
+    extra = ('<link rel="stylesheet" href="assets/css/orcid.css">\n'
+             '<script defer src="assets/js/orcid.js"></script>\n') if works else ""
+    return document(path, member_url(m), title, desc, body, header, footer, True, m["photo"], extra, "profile")
+
+
+def team_sections(team, group, stories):
+    number = team["num"]
+    cards = []
+    for m in group:
+        photo = picture(m["photo"]) if m["photo"] else f'<span class="person-initials">{esc(initials(m))}</span>'
+        cards.append(f'<li class="person-card"><a class="person-photo" href="{profile_en(m)}" tabindex="-1" aria-hidden="true">{photo}</a>'
+                     f'<h3 class="person-card-name"><a href="{profile_en(m)}">{esc(m["nom_complet"])}</a></h3>'
+                     f'<p class="person-card-role">{esc(grade_en(m))}</p></li>')
+    papers = [dict(p, description=p.get("description_en", ""), figure_alt=p.get("figure_alt_en", p["titre"]))
+              for p in team["publications_phares"]]
+    highlights = en.labels(featured(dict(team, publications_phares=papers)), en.FEATURED)
+    rows = "".join(f'<li><time datetime="{n["date"]}">{n["date"]}</time><div><strong>'
+                   f'<a href="{news_path(n, True)}">{esc(n["titre"])}</a></strong><p>{esc(n["texte"])}</p></div></li>'
+                   for n in stories if n["equipe"] == str(number))
+    updates = f'<ul class="archive-list">{rows}</ul>' if rows else '<p>No team news published yet.</p>'
+    return (f'<section class="container block t{number}" id="membres"><h2>Team members</h2>'
+            f'<ul class="people-grid">{"".join(cards)}</ul></section>{highlights}'
+            f'<section class="container block t{number}" id="actualites"><h2>Team news</h2>{updates}</section>')
+
+
+def english_register(registry):
+    return en.mark_titles(en.labels(theses_registry(registry), {
+        "D'après": "Source", "le registre national des thèses (ABES), dernière mise à jour du registre :": "the national thesis register (ABES), last updated",
+        "Les soutenances confirmées par l’unité le complètent.": "The unit provides additional confirmed defences.",
+        "Thèses en cours": "Ongoing theses", "Thèses soutenues depuis 2019": "Theses defended since 2019",
+        "Soutenance confirmée par l’unité": "Defence confirmed by the unit", "Depuis ": "Since ",
+        "Direction : ": "Supervision · ", "Équipe ": "Team ", "Registre des thèses indisponible pour le moment.": "The thesis register is currently unavailable."}))
 
 
 def english_people(members, teams, profiles):
@@ -1552,7 +1640,7 @@ def english_people(members, teams, profiles):
             links.append(f'<a href="https://orcid.org/{esc(m["orcid"])}">ORCID</a>')
         if profiles.get(mid):
             links.append(f'<a href="publications-en.html?membre={esc(mid)}">Publications</a>')
-        links.append(f'<a href="{member_url(m)}" hreflang="fr">Profile (FR)</a>')
+        links.append(f'<a href="{profile_en(m)}">Profile</a>')
         rows.append(f'<li class="member" id="m-{esc(mid)}" data-tags="{role}" data-equipe="{num}" data-search="{esc(norm(search))}">'
                     f'{avatar(m)}<div class="member-body"><h2 class="member-name">{esc(m["nom_complet"])}</h2>'
                     f'<p class="member-meta">{esc(job)}</p><p class="member-site">{esc(m["site"])}</p></div>'
@@ -1674,7 +1762,7 @@ def participation():
     write("assets/data/etudes-ouvertes.json", json.dumps(ouvertes, ensure_ascii=False) + "\n")
     contact_en = read("partials/participation-formulaire-en.html").format(
         id="unite", accord="I agree that the unit and its administrative office may use my contact details to contact me about future studies.")
-    return {"studies:list": ('<a href="participer-a-une-etude.html#recrutement" hreflang="fr">View open studies and eligibility criteria (FR) →</a>'
+    return {"studies:list": ('<a href="participer-a-une-etude.html#recrutement" hreflang="fr">View open studies and eligibility criteria →</a>'
                              if cartes else '<p class="etude-vide">No studies are currently recruiting.</p>'),
             "studies:contact": contact_en if collecte else '<p class="etude-vide">The contact form will be available soon.</p>',
             "etudes:annonces": "\n".join(cartes) or '<p class="etude-vide">Aucune annonce de recrutement n’est publiée pour le moment.</p>',
@@ -2053,11 +2141,11 @@ def contact_button(m):
 MONTH_NAMES = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 
 
-def member_citation(a, mid):
+def member_citation(a, mid, english=False):
     date_parts = a["date"].split("-")
     when = date_parts[0]
     if len(date_parts) > 1 and date_parts[1].isdigit() and 1 <= int(date_parts[1]) <= 12:
-        when = MONTH_NAMES[int(date_parts[1]) - 1] + " " + when
+        when = (MONTHS_EN if english else MONTH_NAMES)[int(date_parts[1]) - 1] + " " + when
     aliases = ' data-dois="' + esc(" ".join(a["doi_aliases"])) + '"' if a.get("doi_aliases") else ""
     parts = [f'<li id="{a["ancre"]}"{aliases}><a class="work-title" href="{esc(publication_link(a))}">{esc(a["titre"])}</a>']
     if a["retire"]:
@@ -2095,7 +2183,7 @@ def member_citation(a, mid):
     return "".join(parts) + "</li>"
 
 
-def bibliography(m, works):
+def bibliography(m, works, english=False):
     """Use the same catalogue as the team filter. Year disclosures work without JavaScript."""
     years = {}
     for work in works:
@@ -2116,7 +2204,7 @@ def bibliography(m, works):
         count = len(entries)
         parts.append(f'<details class="works-year"{opened}><summary>{esc(year)}'
                      f'<small>{count} {"référence" if count == 1 else "références"}</small></summary><ul>')
-        parts.extend(member_citation(a, m["id"]) for a in entries)
+        parts.extend(member_citation(a, m["id"], english) for a in entries)
         parts.append("</ul></details>")
     return "".join(parts) + "</section>"
 
@@ -2149,8 +2237,8 @@ def member_main(m, teams, members, works):
     if m["presentation"]:
         body.append('<h2 style="margin-top:0">Présentation</h2>\n%s' % md(m["presentation"]))
     if m["fonction"].startswith("Thèse : "):
-        body.append('<h2%s>Sujet de thèse</h2>\n<p class="lead-p">%s</p>%s' % (
-            "" if body else ' style="margin-top:0"', esc(m["fonction"][8:]),
+        body.append('<h2%s>Sujet de thèse</h2>\n<p class="lead-p" lang="%s">%s</p>%s' % (
+            "" if body else ' style="margin-top:0"', en.thesis_lang(m["fonction"][8:]), esc(m["fonction"][8:]),
             '\n<p>Direction de thèse : %s.%s</p>' % (esc(m["direction_these"]),
                                                     ' Source : <a href="%s">theses.fr</a>, registre national des thèses.' % esc(m["these_url"]) if m["these_url"] else "")
             if m["direction_these"] else ""))
@@ -2245,7 +2333,7 @@ def member_page(m, teams, members, works, header, footer):
             '<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">\n<link rel="stylesheet" href="../assets/css/style.css">\n</head>\n'
             % (esc(title), esc(desc), esc(title), esc(desc), BASE_URL, member_url(m)))
     h = header.replace('<li class="has-sub" data-section="laboratoire">', '<li class="has-sub is-current" data-section="laboratoire">')
-    h = h.replace('href="en.html" lang="en"', f'href="people.html#m-{esc(m["id"])}" lang="en"')
+    h = h.replace('href="en.html" lang="en"', f'href="{profile_en(m)}" lang="en"')
     body = ('<body>\n<a class="skip-link" href="#contenu">Aller au contenu</a>\n%s\n<main id="contenu">\n%s\n</main>\n%s\n'
             '<script src="assets/js/main.js"></script>\n</body>\n</html>\n'
             % (h.rstrip("\n"), member_main(m, teams, members, works), footer.rstrip("\n")))
@@ -2441,7 +2529,16 @@ def build():
     years = publication_html.by_year(articles)
     for page in ("publications.html", "publications-en.html"):
         METADATA.graph[page] = [seo.article(a) for a in articles[:20]]
+    english_teams = [dict(t, titre=team_copy[str(t["num"])]["title"]) for t in teams]
     blocks = {
+        "unit:teams": en.labels(team_features(english_teams, members, questions_en, english=True, link_profiles=True), en.ROLES),
+        "unit:direction": en.labels(organisation_profiles(organisation["direction"], members), en.ROLES),
+        "unit:missions": en.labels(organisation_profiles(organisation["missions"], members), en.ROLES),
+        "sites:en": en.labels(implantations(members), en.SITES),
+        "phd:agenda": seminar_programme(True, True),
+        "phd:list": english_register(theses),
+        "phd:timeline": en.timeline(theses),
+        "phd:hdr": en.mark_titles(en.labels(hdr_tree(members, english_teams, theses, member_notices), en.HDR)),
         **participation(),
         "catalogue:count": f'<strong class="pubx-status-n">{len(articles)}</strong> publications',
         "catalogue:fr": publication_html.references(articles[:20], False),
@@ -2489,12 +2586,12 @@ def build():
         "join:jobs": offers(translated, english=True),
         "join:internships": offers(translated, internships=True, english=True),
         "seminaires:liste": events(news), "rejoindre:offres": offers(news), "intranet": intranet_block(intranet),
-        "theses:registre": theses_registry(theses), "theses:hdr": hdr_tree(members, teams, theses, member_notices),
+        "theses:registre": en.mark_titles(theses_registry(theses)), "theses:hdr": en.mark_titles(hdr_tree(members, teams, theses, member_notices)),
     }
     feeds = {t["num"]: recent(catalogue, t["num"]) for t in teams}
     for t in teams:
         n = t["num"]
-        blocks[f"team-{n}:en"] = english_team(t, team_copy[str(n)], members, catalogue)
+        blocks[f"team-{n}:en"] = english_team(t, team_copy[str(n)], members, catalogue, translated)
         blocks["membres:equipe-%d" % n] = team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
@@ -2515,6 +2612,12 @@ def build():
     build_stories(translated, english_header, english_footer, True, sitemap, index)
     build_archives(years, header, footer, False, sitemap, changed)
     build_archives(years, english_header, english_footer, True, sitemap, changed)
+    for year, papers in years.items():
+        for english in (False, True):
+            label = publication_html.year_label(year, english)
+            index.append({"u": publication_html.archive_path(year, english), "lang": "en" if english else "fr",
+                          "t": ("Research publications" if english else "Publications scientifiques") + " · " + label,
+                          "h": [label], "x": " ".join(p["titre"] for p in papers)[:6000]})
     for old in glob.glob(os.path.join(ROOT, "publications", "*.html")):
         filename = os.path.basename(old)
         if re.fullmatch(r"(?:[0-9]{4}|nd)(?:-en)?[.]html", filename) and "publications/" + filename not in sitemap:
@@ -2524,8 +2627,16 @@ def build():
         if write(path, json.dumps(data, ensure_ascii=False, separators=(",", ":"))):
             changed.append(path)
     os.makedirs(os.path.join(ROOT, "membres"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "people"), exist_ok=True)
+    for old in glob.glob(os.path.join(ROOT, "people", "*.html")):
+        if os.path.basename(old)[:-5] not in by_member:
+            os.remove(old)
     wanted = set()
     for m in members:
+        METADATA.pair(member_url(m), profile_en(m))
+        if write(profile_en(m), english_profile(m, team_copy, profiles[m["id"]], english_header, english_footer)):
+            changed.append(profile_en(m))
+        sitemap.append(profile_en(m))
         wanted.add(m["id"] + ".html")
         if write(member_url(m), member_page(m, teams, members, profiles[m["id"]], header, stops["membres/"])):
             changed.append(member_url(m))
@@ -2571,7 +2682,10 @@ def build():
         heads, text = page_text(s)
         index.append({"u": page, "lang": "en" if page in ENGLISH_PAGES else "fr", "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
     for m in members:
-        index.append({"u": member_url(m), "en": "people.html#m-" + m["id"], "role": ROLE_EN[english_role(m)], "t": m["nom_complet"], "h": ["Membres"],
+        index.append({"u": member_url(m), "en": profile_en(m),
+                      "role": " · ".join(filter(None, [grade_en(m), ROLE_EN[english_role(m)],
+                               "Team " + m["equipe"] if m["equipe"] else "", team_copy.get(m["equipe"], {}).get("title"),
+                               m["site"], m.get("presentation_en")])), "t": m["nom_complet"], "h": ["Membres"],
                       "x": " ".join(filter(None, [m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)

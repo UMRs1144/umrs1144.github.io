@@ -19,6 +19,14 @@ A_RETIRER = ["content", "partials", "scripts", "services", "README.md", "admin/L
              ".github", ".nojekyll", ".gitignore", ".htmlvalidate.json", ".htmlvalidateignore"]
 
 TEXTES = {
+    "GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States (GitHub Pages).":
+        "OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (phone 1007).",
+    "The website provides forms for job applications and requests to take part in studies. It uses no analytics or advertising and sets no cookies.":
+        "The application form emails your name, email address, message and two PDF files to the selected team "
+        "or the unit office. The website keeps no copy. To prevent abuse and duplicate submissions, it temporarily "
+        "stores a fingerprint of the IP address and submission. For questions or deletion requests, email "
+        '<a href="mailto:contact@umrs1144.fr">contact@umrs1144.fr</a>. '
+        "The website uses no analytics or advertising and sets no cookies.",
     "Site provisoire hébergé sur GitHub Pages pendant le déménagement du site de l'unité.":
         "Site hébergé en France par OVHcloud.",
     "Temporary website, hosted on GitHub Pages while the unit's website moves.":

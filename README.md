@@ -106,3 +106,7 @@ Les deux pages de recherche proposent un index HTML généré à partir des entr
 Dans **Actualités**, enregistrer en **brouillon**. Renseigner les textes français et anglais et la date de publication. Pour un événement, indiquer séparément la date de la rencontre. Pour un Focus, vérifier la revue, l’année de l’article et le lien PubMed ou DOI. Demander à l’équipe de relire les deux versions et de valider la référence, puis choisir **publié** et enregistrer. L’article, les listes, le calendrier, le moteur de recherche, le plan du site et les flux [français](https://umrs1144.fr/actualites.xml) et [anglais](https://umrs1144.fr/news.xml) sont régénérés ensemble. Repasser en brouillon retire la fiche du site. Le dépôt GitHub et son historique restent publics, y compris les fichiers sources des brouillons.
 
 Pour les anciennes fiches sans date de publication connue, seule la date de l’événement est affichée. Les archives de 2017 à 2022 reprennent les titres et les crédits disponibles, sans reconstitution des articles.
+
+### Pages anglaises
+
+Pour chaque nouvelle page, ajouter sa paire dans ENGLISH_PAGES ou l’enregistrer lors de la génération. Le contrôle de publication exige des liens réciproques et l’indexation anglaise. Seuls la réponse 404, le guide de style interne et la porte d’entrée de l’intranet sont hors du parcours bilingue. Les fiches anglaises sont produites dans people/ à partir de l’annuaire. Saisir une biographie anglaise uniquement après validation par le membre. Les titres de thèse conservent leur langue d’origine.

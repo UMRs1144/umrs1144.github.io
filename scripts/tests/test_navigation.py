@@ -4,7 +4,7 @@ import unittest
 from urllib.parse import urljoin
 
 from test_site import ROOT, data, public_pages, site
-from seo import url
+from seo import BASE as seo_base, url
 
 
 class NavigationTest(unittest.TestCase):
@@ -35,9 +35,16 @@ class NavigationTest(unittest.TestCase):
         self.assertIn('href="tutoriels.html"', site.read("intranet.html"))
 
     def test_language_switch_matches_metadata_both_ways(self):
-        for path, source in public_pages():
-            if not (path.startswith("publications/") or path in site.ENGLISH_PAGES
-                    or path in site.ENGLISH_PAGES.values()):
+        exceptions = {
+            "404.html": "Réponse technique aux erreurs, hors index",
+            "charte.html": "Guide de style interne, hors index",
+            "intranet.html": "Portail des services internes francophones, hors index",
+        }
+        indexed = {row.get("en", row["u"]) for row in data("assets/data/recherche.json")}
+        pages = {p: s for p, s in public_pages() if '<main' in s and 'http-equiv="refresh"' not in s}
+        for path, source in pages.items():
+            if path in exceptions:
+                self.assertIn('noindex', source)
                 continue
             with self.subTest(page=path):
                 links = dict(re.findall(r'<link rel="alternate" hreflang="(.*?)" href="(.*?)">', source))
@@ -47,6 +54,33 @@ class NavigationTest(unittest.TestCase):
                 target = urljoin(url(path), switch[1]).replace("/index.html", "/")
                 self.assertEqual(links[switch[2]], target)
                 self.assertEqual(links["fr" if switch[2] == "en" else "en"], url(path))
+
+                other = target.removeprefix(seo_base) or "index.html"
+                self.assertIn(other, pages)
+                self.assertIn(f'<html lang="{switch[2]}">', pages[other])
+                self.assertIn(f'hreflang="fr" href="{links["fr"]}"', pages[other])
+                self.assertIn(f'hreflang="en" href="{links["en"]}"', pages[other])
+                if switch[2] == "fr":
+                    if path != "search.html":
+                        self.assertIn(path, indexed)
+                    for link in re.findall(r'<a [^>]+>.*?</a>', source, re.S):
+                        if "(FR)" in link:
+                            self.assertRegex(link, r'href="[^"]+\.(?:pdf|docx?)"')
+
+    def test_english_profiles_and_teams(self):
+        for member in site.load_members():
+            source = site.read(site.profile_en(member))
+            with self.subTest(person=member["id"]):
+                if member["grade"]:
+                    self.assertIn(site.en.GRADES[member["grade"]], source)
+                if member["orcid"]:
+                    self.assertIn("https://orcid.org/" + member["orcid"], source)
+                self.assertEqual("<h2>Biography</h2>" in source, bool(member.get("presentation_en")))
+        for team in site.load_teams():
+            source = site.read(f'team-{team["num"]}.html')
+            self.assertIn("Team members", source)
+            self.assertIn("Team news", source)
+            self.assertEqual(source.count('class="carousel-slide featured-slide"'), len(team["publications_phares"]))
 
     def test_static_index_contains_all_people_and_pages_in_its_language(self):
         entries = data("assets/data/recherche.json")

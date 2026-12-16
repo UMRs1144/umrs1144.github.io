@@ -58,7 +58,7 @@ window.UMRSFilActualites = (() => {
       const source = element('source');
       const destination = new URL(item?.url || site + 'actualites.html', site);
       source.href = ['https:', 'http:'].includes(destination.protocol) ? destination.href : site + 'actualites.html';
-      source.textContent = item?.lien || (english ? 'View news (FR)' : 'Voir les actualités');
+      source.textContent = item?.lien || (english ? 'View news' : 'Voir les actualités');
       const memePage = !destination.hash && destination.origin === location.origin && destination.pathname === location.pathname;
       source.hidden = (item ? !item.url : Boolean(racine.dataset.vide)) || memePage;
     }

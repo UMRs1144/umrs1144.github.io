@@ -44,7 +44,7 @@ def authors(a, english):
             names.append(", …, " if pos > previous + 1 else ", ")
         label = escape(name)
         if mid:
-            href = "people.html#m-" + mid if english else f"membres/{mid}.html"
+            href = f"people/{mid}.html" if english else f"membres/{mid}.html"
             label = f'<a class="pubx-member" href="{escape(href)}">{label}</a>'
         names.append(label)
         previous = pos

@@ -253,7 +253,7 @@ class EditorialTest(unittest.TestCase):
             self.assertEqual(visited + [page], list(pages))
             self.assertEqual(page, end)
             if suffix:
-                self.assertEqual(set(visited), set(ENGLISH_PAGES) - {"search.html", "tutorials.html", end})
+                self.assertEqual(set(visited), set(ENGLISH_PAGES) - {"search.html", "tutorials.html", "legal.html", "team-2-publications.html", end})
                 self.assertEqual(visited[visited.index("team-5.html") + 1], "seminars.html")
             else:
                 self.assertEqual(visited[:3], ["index.html", "unite.html", "membres.html"])

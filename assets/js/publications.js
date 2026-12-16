@@ -501,7 +501,7 @@
       if (k > 0) { line.appendChild(document.createTextNode(x[2] > prev + 1 ? ", …, " : ", ")); }
       if (x[1]) {
         var link = el("a", "pubx-member");
-        link.href = english ? "people.html#m-" + x[1] : "membres/" + x[1] + ".html";
+        link.href = english ? "people/" + x[1] + ".html" : "membres/" + x[1] + ".html";
         highlighted(link, x[0], words);
         line.appendChild(link);
       } else {

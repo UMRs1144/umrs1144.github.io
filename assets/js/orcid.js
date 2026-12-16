@@ -1,6 +1,7 @@
 /* Filter all years locally. Clearing the search restores the reader's open years. */
 const filter = document.querySelector(".works-filter");
 if (filter) {
+  const en = document.documentElement.lang === "en";
   const input = filter.querySelector("input");
   const count = filter.querySelector('[role="status"]');
   const normalise = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -24,11 +25,11 @@ if (filter) {
         if (!row.hidden) hits++;
       }
       total += hits;
-      year.group.querySelector("small").textContent = hits + (hits === 1 ? " référence" : " références");
+      year.group.querySelector("small").textContent = hits + (en ? " reference" : " référence") + (hits === 1 ? "" : "s");
       year.group.hidden = !hits;
       year.group.open = query ? Boolean(hits) : year.wasOpen;
     }
     searching = Boolean(query);
-    count.textContent = !query ? "" : total ? total + (total === 1 ? " résultat" : " résultats") : "Aucun résultat";
+    count.textContent = !query ? "" : total ? total + (en ? " result" : " résultat") + (total === 1 ? "" : "s") : en ? "No results" : "Aucun résultat";
   });
 }
