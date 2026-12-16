@@ -14,7 +14,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=665e7e011c">
-<link rel="stylesheet" href="assets/css/soutenir.css?v=d3164e16a3">
+<link rel="stylesheet" href="assets/css/soutenir.css?v=0fd2ddddb9">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -116,11 +116,13 @@
           <legend class="visually-hidden">Que souhaitez-vous soutenir ?</legend>
           <label>
             <input type="radio" name="destination" id="don-unit" value="inserm" checked>
-            <span>L’UMR-S 1144 ou l’une de ses équipes<small>Fondation Inserm</small></span>
+            <img src="assets/img/brand/inserm.svg" width="185" height="65" alt="">
+            <span>L’UMR-S 1144 ou l’une de ses équipes<small class="visually-hidden">Fondation Inserm</small></span>
           </label>
           <label>
             <input type="radio" name="destination" id="don-university" value="upc">
-            <span>La recherche et la formation à l’université<small>Fondation Université Paris Cité</small></span>
+            <img class="don-logo-upc" src="assets/img/brand/upc.svg" width="245" height="74" alt="">
+            <span>La recherche et la formation à l’université<small class="visually-hidden">Fondation Université Paris Cité</small></span>
           </label>
         </fieldset>
         <form action="https://don.fondation-inserm.org/" method="get" id="don-form" class="don-inserm">
