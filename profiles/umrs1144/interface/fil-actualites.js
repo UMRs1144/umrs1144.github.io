@@ -169,6 +169,8 @@ window.UMRSFilActualites = (() => {
       if (index < 0) index = 0;
       const item = items[index];
       id = item?.id || null;
+      // L’agenda scientifique suit le mois de la séance, sauf en navigation manuelle.
+      if (!filtre && item && racine.hasAttribute('data-suivre-mois')) mois = item.jour.slice(0, 7);
       afficherCalendrier(item?.jour);
       const cle = item ? item.id + '|' + item.type : 'vide|' + filtre;
       if (editionAffichee !== cle) {
