@@ -79,9 +79,10 @@ function umrs1144_theme() {
     'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_reviewhunter' => ['variables' => [], 'path' => $templates],
     'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
-    'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => '', 'conversations' => FALSE], 'path' => $templates],
+    'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => '', 'unite' => FALSE, 'conversations' => FALSE], 'path' => $templates],
     'umrs1144_salons' => ['variables' => $salon, 'path' => $templates],
     'umrs1144_explorer' => ['variables' => ['salons' => []], 'path' => $templates],
+    'umrs1144_unite' => ['variables' => ['pages' => [], 'droits' => FALSE, 'publication' => FALSE], 'path' => $templates],
     'umrs1144_equipe' => ['variables' => ['num' => 0, 'publication' => FALSE, 'delegation' => NULL, 'fiches' => FALSE], 'path' => $templates],
     'umrs1144_equipes' => ['variables' => ['equipes' => []], 'path' => $templates],
   ];
@@ -114,12 +115,13 @@ function umrs1144_preprocess_page(&$variables) {
     'umrs1144.documents' => 'documents',
     'umrs1144.tutoriels' => 'tutoriels',
     'umrs1144.demandes' => 'demandes',
+    'umrs1144.unite', 'umrs1144.unite_droits', 'umrs1144.unite_actualites' => 'unite',
     'umrs1144.equipes', 'umrs1144.equipe' => 'equipe',
     'entity.user.canonical', 'entity.user.edit_form' => 'compte',
     default => str_starts_with($nom, 'entity.webform.') ? 'demandes' : '',
   };
   $variables['rail'] = ['#lazy_builder' => [\Drupal\umrs1144\Controller\Salons::class . '::rail', [$actif]], '#create_placeholder' => TRUE];
-  $variables['application'] = in_array($nom, ['umrs1144.discussion', 'umrs1144.salon', 'umrs1144.equipe'], TRUE);
+  $variables['application'] = in_array($nom, ['umrs1144.discussion', 'umrs1144.salon', 'umrs1144.equipe', 'umrs1144.unite', 'umrs1144.unite_actualites'], TRUE);
 }
 
 /**
@@ -162,7 +164,7 @@ function umrs1144_file_download($uri) {
  */
 function umrs1144_user_delete(\Drupal\user\UserInterface $compte) {
   $base = \Drupal::database();
-  foreach (['umrs1144_chef', 'umrs1144_delegue'] as $table) {
+  foreach (['umrs1144_chef', 'umrs1144_delegue', 'umrs1144_unite'] as $table) {
     if ($base->schema()->tableExists($table)) {
       $base->delete($table)->condition('uid', $compte->id())->execute();
     }

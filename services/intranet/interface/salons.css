@@ -628,6 +628,10 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
   .espace-avis { bottom: calc(var(--barre-outils) + .5rem); }
 }
 
+@media screen and (max-width: 420px) {
+  .rail-outils:has(.rail-unite) .rail-libelle { font-size: min(.68rem, 2.58vw); }
+}
+
 @media screen and (min-width: 761px) {
   .espace--membre { --largeur-compte: 10rem; }
   .espace .rail-outils .rail-outil svg { width: 2rem; height: 2rem; }

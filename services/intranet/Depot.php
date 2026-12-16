@@ -10,7 +10,7 @@ use GuzzleHttp\Psr7\Request as Requete;
  * Accès au dépôt GitHub du site public (https://umrs1144.fr/), dont le contenu est rangé dans content/*.json.
  *
  * Le dépôt reste la seule source du site : l'intranet lit les fiches d'un instantané cohérent (un commit précis de
- * main), puis enregistre les modifications d'un chef d'équipe en UN commit (fiches JSON et images ensemble).
+ * main), puis enregistre les modifications en un commit (pages, fiches JSON et images ensemble).
  * GitHub Actions (« Publier le site ») vérifie, construit et publie ; un contenu invalide n'est jamais mis en ligne.
  *
  * Le jeton GitHub (fine-grained, dépôt UMRs1144/umrs1144.github.io, droits Contents : lecture et écriture,
@@ -74,7 +74,8 @@ final class Depot {
    */
   public static function dossier(string $commit, string $chemin): array {
     $liste = [];
-    foreach (self::api('GET', '/contents/' . $chemin . '?ref=' . $commit) as $entree) {
+    $suffixe = $chemin === '.' ? '' : '/' . $chemin;
+    foreach (self::api('GET', '/contents' . $suffixe . '?ref=' . $commit) as $entree) {
       if (($entree['type'] ?? '') === 'file') {
         $liste[$entree['name']] = $entree['sha'];
       }
@@ -132,11 +133,21 @@ final class Depot {
     return $resultats;
   }
 
+  /** Lecture d’une source éditoriale de moins de 1 Mo, avec son empreinte Git. */
+  public static function source(string $commit, string $chemin): array {
+    $fichier = self::api('GET', '/contents/' . $chemin . '?ref=' . $commit);
+    $texte = base64_decode($fichier['content'] ?? '', TRUE);
+    if (!$texte || ($fichier['encoding'] ?? '') !== 'base64' || !isset($fichier['sha'])) {
+      throw new \RuntimeException('Page illisible dans le dépôt du site.');
+    }
+    return [$texte, $fichier['sha']];
+  }
+
   /**
    * Enregistre en un seul commit sur main.
    *
-   * @param array $ecrire [chemin => contenu texte] (fiches JSON)
-   * @param array $images [chemin => octets] (images JPEG)
+   * @param array $ecrire [chemin => contenu texte] (HTML et JSON)
+   * @param array $images [chemin => octets] (images JPEG et PNG)
    * @param array $supprimer chemins à retirer
    * @param array $attendus [chemin => empreinte vue par l'éditeur, ou '' si le fichier ne doit pas exister] :
    *   si un fichier a changé entre-temps (autre éditeur, /admin, import), rien n'est enregistré.
@@ -155,11 +166,11 @@ final class Depot {
     }
     for ($essai = 1; $essai <= 4; $essai++) {
       $tete = self::tete();
-      // Vérifie que rien n'a bougé depuis la lecture de l'éditeur (dossiers des fiches seulement : 1 appel chacun).
+      // Vérifie que rien n'a bougé depuis la lecture de l'éditeur (un appel par dossier).
       $actuel = [];
       foreach (array_unique(array_map('dirname', array_keys($attendus))) as $dossier) {
         foreach (self::dossier($tete, $dossier) as $nom => $empreinte) {
-          $actuel[$dossier . '/' . $nom] = $empreinte;
+          $actuel[$dossier === '.' ? $nom : $dossier . '/' . $nom] = $empreinte;
         }
       }
       foreach ($attendus as $chemin => $empreinte) {

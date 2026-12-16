@@ -1,11 +1,11 @@
 # Intranet de l'unité (https://intranet.umrs1144.fr/)
 
 Drupal, réservé aux personnes connectées : salons de discussion (façon messagerie d'équipe), documents partagés,
-formulaires de demande et **Mon équipe**, où les chefs d'équipe modifient la page et les actualités de leur équipe sur https://umrs1144.fr/.
+formulaires de demande et deux éditeurs pour https://umrs1144.fr/, **Mon équipe** et **Unité**.
 
 ## Mettre à jour le contenu
 
-Tout se fait sur l'intranet, une fois connecté. Les changements sont visibles tout de suite et rien ne passe par GitHub.
+Les contenus internes restent dans Drupal. Seules les publications destinées au site public passent par GitHub.
 
 | Pour… | Qui | Où |
 | --- | --- | --- |
@@ -49,9 +49,37 @@ Le bandeau présente les articles et distinctions publiés pendant le mois en co
 
 La construction de l’intranet régénère automatiquement `profiles/umrs1144/interface/fil-actualites.json`. Pour vérifier le contenu avant publication, exécuter `php services/intranet/construire-actualites.php fil-actualites.json` depuis la racine du dépôt.
 
+## Unité — modifier le site public
+
+Le bouton **Unité**, tout à droite des outils après **Équipe**, ouvre `/unite`. Il est réservé aux comptes habilités.
+
+1. Choisissez la page et la langue. Pour un élément commun à plusieurs pages, choisissez directement l’en-tête, le pied de page, le bandeau ou le formulaire.
+2. Cliquez sur un texte dans l’aperçu ou recherchez un mot dans la colonne de gauche. Corrigez le champ correspondant. **Ajouter une section** propose un titre, du texte, une image et un lien. Choisissez son emplacement après une section ou en fin de page.
+3. Vérifiez le résultat sur ordinateur ou téléphone. Le brouillon de chaque page reste dans l’onglet du navigateur. **Tout annuler** efface uniquement le brouillon de la page ouverte.
+4. Cliquez sur **Publier** et relisez le récapitulatif avant de confirmer. Les textes et les illustrations choisis deviennent publics dans le dépôt et sur le site. Une version modifiée entre-temps doit être relue. L’éditeur conserve le brouillon pour permettre de recopier le texte.
+
+| Pour modifier | Ouvrir |
+| --- | --- |
+| Direction et missions transversales | **Direction et missions transversales**, puis choisir une fiche publique, préciser la fonction et la qualification. Les boutons **Monter** et **Descendre** règlent l’ordre. |
+| Accueil et questions de recherche | **Accueil · Français** ou **Accueil · Anglais**. Les questions françaises sont aussi reprises sur la page de l’unité. |
+| Logos et liens des tutelles et partenaires | **En-tête et menu** ou **Tutelles, partenaires et pied de page**, dans chaque langue concernée |
+| Écoles doctorales | **Formations et écoles doctorales**, puis **Ajouter une école doctorale** |
+| Tutoriels publics | **Tutoriels**, puis rechercher le passage à corriger. Le retrait d’une section enlève aussi son entrée dans le sommaire. |
+| Équipes et annuaire public | **Équipes et membres** pour les cinq équipes. Pour la codirection et les publications phares, choisir la page de l’équipe dans **Unité**. Pour une fiche sans rattachement, ouvrir **Actualités → Membres hors équipe**. |
+| Annonces et événements | **Actualités** pour l’unité ou **Mon équipe → Actualités** pour une équipe |
+| Appels et recrutements | Choisir **Appels d’offres en cours** ou **Participer à une étude** |
+
+Les données importées automatiquement (bibliographies, registre des thèses), les scripts et le fonctionnement des formulaires restent gérés par leurs sources. Les blocs générés sont protégés. Les images du site sont réencodées sur le serveur avant publication. Aucun document privé de Drupal ne peut être sélectionné comme source par l’éditeur.
+
+### Qui peut publier
+
+- L’administration des comptes désigne les responsables dans **Personnes → Droits de l’unité**. La mise à jour 11014 tente une première attribution aux deux membres de la direction identifiés dans un instantané public fixe. Elle exige un seul compte actif dont l’adresse de création et l’adresse courante correspondent. Vérifiez les deux attributions après mise à jour, notamment si une adresse diffère ou si le dépôt était indisponible.
+- Les responsables ouvrent **Unité → Gérer les droits** pour ajouter un compte actif ou retirer une délégation. Les personnes désignées peuvent publier sur tout le site et modifier les fiches publiques. Seuls les responsables et l’administration peuvent déléguer.
+- Les droits restent dans la table Drupal `umrs1144_unite`. Les fonctions affichées sur le site public et les droits des équipes restent indépendants. Une nouvelle installation commence avec l’administration comme seul accès. Les éditeurs utilisent le même jeton de publication que **Mon équipe**.
+
 ## Mon équipe : les chefs d'équipe modifient leur page du site public
 
-Bouton « Mon équipe » du rail de gauche (visible des seules personnes désignées), adresse `/mon-equipe`.
+Bouton « Équipe » de la barre d’outils (visible des seules personnes désignées), adresse `/mon-equipe`.
 
 - **Page de l'équipe** : nom, présentation, axes de recherche (titre, numéro, responsables, description), bandeau d'images,
   image de la carte, logo, mots-clés, services associés.
@@ -67,11 +95,11 @@ Bouton « Mon équipe » du rail de gauche (visible des seules personnes désign
 - **Actualités** : rédiger, modifier ou retirer les actualités **de l'équipe** (titre, date, rubrique, événement,
   image, résumé, texte, version anglaise facultative). Elles paraissent sur la page Actualités, l'accueil (les trois plus
   récentes) et, pour un événement, l'agenda des séminaires. Une mise en forme HTML déjà posée par l'administrateur
-  (références) peut être gardée ou supprimée, pas ajoutée. Les actualités de l'unité restent à l'administrateur.
+  (références) peut être gardée ou supprimée, pas ajoutée. Les actualités générales se modifient dans **Unité**.
 - **Contacter** : écrire à toute l'équipe ou à un groupe (adresses en copie cachée), ou copier les adresses.
 - **Aperçu** à droite : la vraie page de umrs1144.fr, en version ordinateur ou téléphone, mise à jour à chaque frappe.
   Rien n'est en ligne avant « Publier ». Le brouillon reste sur l'ordinateur tant qu'il n'est pas publié.
-- **Publier** : un seul commit sur `main` (fiches et images ensemble, à votre nom dans le message), puis la
+- **Publier** : un seul commit sur `main` (fiches et images ensemble, auteur enregistré dans le journal privé de Drupal), puis la
   construction habituelle du site. L'éditeur indique le temps écoulé et une estimation (environ une minute). Après fermeture de la
   fenêtre, « Suivre la publication » permet de revenir au suivi dans le même onglet. La confirmation attend
   que la version soit visible sur umrs1144.fr. Les pages sont reconstruites avec les bibliographies déjà
@@ -92,7 +120,7 @@ propriétaire `UMRs1144`, dépôt `umrs1144.github.io` seulement, droits *Conten
 l'hébergement, jamais dans le dépôt ni affiché. On peut aussi l'écrire dans `settings.php` :
 `$settings['umrs1144_github_jeton'] = '…';`. Sans jeton, les chefs d'équipe préparent tout, mais ne publient pas.
 
-**Garde-fous** (vérifiés par le serveur, pas seulement par la page) : une personne ne modifie que les fiches de son équipe ;
+**Garde-fous** (vérifiés par le serveur, pas seulement par la page) : chaque éditeur ne modifie que les fiches de la rubrique ouverte ;
 seuls les champs listés dans `Equipe.php` changent (les autres champs d'une fiche sont conservés) ; ni HTML ni lien
 `javascript:` dans les textes (le site recopierait le HTML) ; images JPEG de 4 Mo au plus, nommées par le serveur ;
 si une fiche a changé entre-temps sur GitHub (autre éditeur, `/admin`, import Excel), rien n'est écrit et l'éditeur
@@ -119,6 +147,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 | `interface/templates/` | Structure des pages : cadre général, rail des salons, accueil, salons |
 | `Accueil.php` | Accueil, liste des documents et liste des demandes |
 | `Salons.php`, `interface/salons.js`, `interface/salons.css` | Salons : annonces, discussion, forum, fichiers, membres |
+| `Unite.php`, `PagePublique.php`, `Rubriques.php`, `DroitsUnite.php`, `interface/unite.js`, `interface/unite.css` | Édition du site public, aperçu et délégations de l’unité |
 | `Equipe.php`, `Depot.php`, `ResponsablesEquipes.php`, `interface/equipe.js`, `interface/equipe.css` | Mon équipe : droits et validation, accès à GitHub, administration, éditeur et aperçu |
 | `umrs1144.links.yml`, `umrs1144.routing.yml` | Menu et adresses des pages |
 | `umrs1144.install` | Champs, formulaires, droits et mises à jour de la base |
@@ -126,7 +155,7 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 À respecter :
 
 - `umrs1144_install()` n'a servi qu'à l'installation. Pour changer un champ, un formulaire, un droit ou un réglage du site
-  en ligne, ajoutez la fonction suivante (`umrs1144_update_11013()`, puis 11014, etc.). Elle s'exécute toute seule,
+  en ligne, ajoutez la fonction suivante (`umrs1144_update_11015()`, puis 11016, etc.). Elle s'exécute toute seule,
   une seule fois. Ne renumérotez jamais une fonction déjà publiée.
 - Un nouveau fichier placé directement dans ce dossier doit aussi être copié par `construire.sh`.
   Ceux du dossier `interface/` le sont déjà.

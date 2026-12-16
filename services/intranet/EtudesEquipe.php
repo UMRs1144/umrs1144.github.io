@@ -96,7 +96,7 @@ final class EtudesEquipe extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state) {
     $chemin = $form_state->getValue('chemin');
     $num = (int) $this->getRouteMatch()->getParameter('num');
-    if (!preg_match("~^content/etudes/e$num-[a-f0-9]{16}\.json$~D", $chemin) || !Equipe::accesDelegation($this->currentUser(), $num)->isAllowed()) {
+    if (!preg_match("~^content/etudes/e$num-[a-f0-9]{16}\.json$~D", $chemin) || !Equipe::accesEtudes($this->currentUser(), $num)->isAllowed()) {
       throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
     }
     $fiche = ['ouverte' => (bool) $form_state->getValue('ouverte')];

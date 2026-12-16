@@ -71,6 +71,12 @@
       <span class="rail-libelle" aria-hidden="true">Équipe</span>
     </a>
     {% endif %}
+    {% if unite %}
+    <a class="rail-bouton rail-outil rail-unite{{ actif == 'unite' ? ' actif' }}" href="{{ path('umrs1144.unite') }}" aria-label="Unité · Modifier le site public"{% if actif == 'unite' %} aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5H3Zm2 3v6m5-6v6m5-6v6m4-6v6M3 20h18"/></svg>
+      <span class="rail-libelle" aria-hidden="true">Unité</span>
+    </a>
+    {% endif %}
   </div>
   <div class="rail-bas">
     <a class="rail-bouton rail-moi{{ actif == 'compte' ? ' actif' }}" href="{{ path('user.page') }}" style="--teinte: {{ moi.couleur }}" aria-label="Mon compte : {{ moi.nom }}">

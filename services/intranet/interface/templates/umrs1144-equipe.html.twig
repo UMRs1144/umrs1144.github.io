@@ -5,15 +5,22 @@
 <div class="eq" data-eq data-num="{{ num }}">
   <header class="eq-barre">
     <div class="eq-titre">
-      <span class="eq-pastille t{{ num }}" aria-hidden="true">{{ num }}</span>
-      <div><p class="eq-surtitre">Mon équipe · site public</p><h1 data-eq-titre>Équipe {{ num }}</h1></div>
+      {% if num %}<span class="eq-pastille t{{ num }}" aria-hidden="true">{{ num }}</span>
+      {% else %}<a class="eq-bouton" href="{{ path('umrs1144.unite') }}">← Unité</a>{% endif %}
+      <div><p class="eq-surtitre">{{ num ? 'Mon équipe' : 'Unité' }} · site public</p><h1 data-eq-titre>{{ num ? 'Équipe ' ~ num : 'Actualités de l’unité' }}</h1></div>
     </div>
-    <nav class="eq-onglets" role="tablist" aria-label="Rubriques">
+    {% if num %}<nav class="eq-onglets" role="tablist" aria-label="Rubriques">
       <button type="button" role="tab" class="actif" aria-selected="true" data-onglet="page">Page<span class="eq-onglet-suite"> de l’équipe</span></button>
       <button type="button" role="tab" aria-selected="false" data-onglet="actualites">Actualités</button>
       {% if fiches %}<button type="button" role="tab" aria-selected="false" data-onglet="membres">Membres <span class="eq-compte" data-eq-compte></span></button>
       <button type="button" role="tab" aria-selected="false" data-onglet="contacter">Contacter</button>{% endif %}
     </nav>
+    {% else %}
+    <nav class="eq-onglets" role="tablist" aria-label="Rubriques">
+      <button type="button" role="tab" class="actif" aria-selected="true" data-onglet="actualites">Actualités</button>
+      <button type="button" role="tab" aria-selected="false" data-onglet="membres">Membres hors équipe <span class="eq-compte" data-eq-compte></span></button>
+    </nav>
+    {% endif %}
     <div class="eq-actions">
       {% if delegation %}<details class="eq-gestion">
         <summary>Gestion de l’équipe</summary>
