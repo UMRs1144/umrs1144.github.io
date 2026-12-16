@@ -106,14 +106,24 @@ jobs:
           php vendor/bin/drush.php php:eval '
             use Drupal\umrs1144\Controller\Unite;
             use Drupal\umrs1144\PagePublique;
-            $compte = \Drupal\user\Entity\User::create(["name" => "Essai unité", "status" => 1]);
-            $compte->save();
-            if (Unite::peutModifier($compte)) { throw new RuntimeException("Édition ouverte à tous"); }
-            \Drupal::database()->insert("umrs1144_unite")->fields(["uid" => $compte->id()])->execute();
-            if (!Unite::peutModifier($compte) || Unite::peutModifier($compte, TRUE)) {
-              throw new RuntimeException("Droits de délégation incorrects");
+            // Annuler les écritures avant que Drush ne ferme la connexion MySQL.
+            $db = \Drupal::database();
+            $essai = $db->startTransaction();
+            try {
+              $compte = \Drupal\user\Entity\User::create(["name" => "Essai unité", "status" => 1]);
+              $compte->save();
+              if (Unite::peutModifier($compte)) { throw new RuntimeException("Édition ouverte à tous"); }
+              $db->insert("umrs1144_unite")->fields(["uid" => $compte->id()])->execute();
+              if (!Unite::peutModifier($compte) || Unite::peutModifier($compte, TRUE)) {
+                throw new RuntimeException("Droits de délégation incorrects");
+              }
+              $db->delete("umrs1144_unite")->condition("uid", $compte->id())->execute();
+              if (Unite::peutModifier($compte)) { throw new RuntimeException("Accès maintenu après retrait"); }
             }
-            $compte->delete();
+            finally {
+              $essai->rollBack();
+              unset($essai);
+            }
             $images = [];
             foreach ((new Unite())->editeur()["#pages"] as $nom => $titre) {
               $source = file_get_contents(getenv("GITHUB_WORKSPACE") . "/" . $nom);
