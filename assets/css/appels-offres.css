@@ -24,6 +24,7 @@
 }
 .appels-reperes span:first-child { font-weight: 700; color: var(--navy); }
 .appel-ligne {
+  scroll-margin-top: var(--header-h, 90px);
   display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(12rem, auto);
   gap: clamp(1rem, 3vw, 2.75rem); align-items: start;
   padding-block: clamp(1.5rem, 4vw, 2.5rem); border-bottom: 1px solid var(--line);
