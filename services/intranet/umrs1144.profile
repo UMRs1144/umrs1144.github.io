@@ -336,6 +336,10 @@ function umrs1144_cron() {
 
 /** Le nom du salon, les auteurs et les messages restent sur l’intranet. */
 function umrs1144_mail($key, &$message, $params) {
+  if ($key === 'demande') {
+    $message['subject'] = 'Intranet UMR-S 1144 · Suivi de votre demande';
+    $message['body'][] = 'Demande n° ' . $params['numero'] . ' · ' . $params['etat'] . ".\nhttps://intranet.umrs1144.fr/mes-demandes";
+  }
   if ($key === 'verification') {
     $message['subject'] = 'Intranet UMR-S 1144 · Code de vérification';
     $message['body'][] = 'Votre code est ' . $params['code'] . '. Il est valable dix minutes. Ne le communiquez à personne.';
@@ -360,4 +364,8 @@ function umrs1144_user_view_alter(array &$build, $compte) {
       '#url' => \Drupal\Core\Url::fromRoute('umrs1144.retablir', ['user' => $compte->id()])];
   }
   $build['#cache']['contexts'][] = 'user';
+}
+
+function umrs1144_webform_submission_delete($demande) {
+  \Drupal::keyValue('umrs1144.demandes')->delete($demande->id());
 }

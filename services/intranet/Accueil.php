@@ -84,13 +84,16 @@ class Accueil extends ControllerBase {
   }
 
   public function demandes() {
-    $liens = [];
+    $liens = [[Url::fromRoute('umrs1144.mes_demandes'), 'Mes demandes', 'Consulter mes envois et leur état d’avancement.']];
+    if (\Drupal\umrs1144\Form\Demandes::acces($this->currentUser())->isAllowed()) {
+      $liens[] = [Url::fromRoute('umrs1144.suivi'), 'Suivi du secrétariat', 'Traiter les demandes des membres.'];
+    }
     foreach ($this->entityTypeManager()->getStorage('webform')->loadMultiple() as $formulaire) {
       if ($formulaire->isOpen() && !$formulaire->isTemplate() && $formulaire->access('submission_create')) {
         $liens[] = [$formulaire->toUrl(), $formulaire->label(), strip_tags((string) $formulaire->getDescription())];
       }
     }
-    return $this->liste($liens) + ['#cache' => ['tags' => ['config:webform_list'], 'contexts' => ['user.roles']]];
+    return $this->liste($liens) + ['#cache' => ['tags' => ['config:webform_list'], 'contexts' => ['user.roles', 'user.permissions']]];
   }
 
   public function documents(Request $requete) {

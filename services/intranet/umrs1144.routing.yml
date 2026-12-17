@@ -344,3 +344,21 @@ umrs1144.evenements:
     numero: '\d+'
   options:
     no_cache: TRUE
+umrs1144.mes_demandes:
+  path: '/mes-demandes'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Demandes'
+    _title: 'Mes demandes'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
+umrs1144.suivi:
+  path: '/suivi-demandes'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Demandes'
+    _title: 'Suivi du secrétariat'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Form\Demandes::acces'
+  options:
+    no_cache: TRUE
