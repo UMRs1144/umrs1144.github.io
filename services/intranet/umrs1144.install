@@ -617,3 +617,12 @@ function umrs1144_update_11014() {
   }
   return "$nombre responsable(s) reconnu(s). Vérifiez les accès dans Personnes → Droits de l’unité.";
 }
+
+/** Lance le délai des comptes habilités, sans écrire dans les comptes ni dans les sessions. */
+function umrs1144_update_11015() {
+  $ids = \Drupal::entityQuery('user')->accessCheck(FALSE)->condition('status', 1)->execute();
+  foreach (\Drupal\user\Entity\User::loadMultiple($ids) as $compte) {
+    \Drupal\umrs1144\DoubleEtape::limite($compte);
+  }
+  return 'Délai de trente jours ouvert pour les comptes habilités.';
+}

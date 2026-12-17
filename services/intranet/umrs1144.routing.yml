@@ -300,3 +300,35 @@ umrs1144.unite_actualites_publier:
   methods: [POST]
   options:
     no_cache: TRUE
+
+umrs1144.verifier:
+  path: '/connexion/verification'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Verification'
+    _title: 'Vérifier ma connexion'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+  options:
+    no_cache: TRUE
+umrs1144.securite:
+  path: '/mon-compte/verification'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Securite'
+    _title: 'Connexion en deux étapes'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
+umrs1144.retablir:
+  path: '/admin/people/{user}/verification'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Retablir'
+    _title: 'Réinitialiser la seconde étape'
+  requirements:
+    _permission: 'administer users'
+    _custom_access: '\Drupal\umrs1144\Form\Retablir::acces'
+  options:
+    no_cache: TRUE
+    parameters:
+      user:
+        type: entity:user

@@ -170,6 +170,11 @@ jobs:
       - name: Vérifier la durée des connexions avec et sans mémorisation
         working-directory: ../essai
         run: python3 "$GITHUB_WORKSPACE/services/intranet/tests/connexion.py"
+      - name: Vérifier les rôles, le délai, les appareils, les codes et les liens de connexion
+        working-directory: ../essai
+        run: |
+          php vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/double-etape.php"
+          python3 "$GITHUB_WORKSPACE/services/intranet/tests/double-etape.py"
       - name: Vérifier les accès aux documents
         working-directory: ../essai
         run: |

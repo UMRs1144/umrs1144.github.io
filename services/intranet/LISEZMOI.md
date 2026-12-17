@@ -229,3 +229,9 @@ Le mode sombre est activé par défaut. Le bouton « Mode sombre » en haut à d
 ### Annonces de recrutement pour les études
 
 Dans **Mon équipe → Études et recrutement**, les responsables désignés et les administrateurs peuvent créer une annonce, la modifier ou décocher **Recrutement ouvert sur le site public** pour la retirer. La publication utilise le même accès GitHub que la page de l’équipe. Le dépôt ne contient que les annonces publiques, dans `content/etudes/`. Les demandes de contact passent par le relais du site public ou par le formulaire institutionnel indiqué pour l’étude.
+
+## Connexion en deux étapes
+
+Le délai des comptes habilités au déploiement commence à la mise à jour 11015. Pour les nouveaux responsables, il commence à la première connexion avec cette habilitation. La connexion par lien à usage unique passe aussi par la vérification. Le code par courriel et le lien dépendent de la même boîte : privilégier l’application pour les administrateurs. Les clés des applications sont chiffrées à partir du secret Drupal de l’hébergement. Le conserver séparément pour la reprise.
+
+Après vérification de l’identité et de l’adresse professionnelle, un autre administrateur peut ouvrir la fiche du membre puis « Réinitialiser la seconde étape ». Aucun administrateur ne peut réinitialiser sa propre protection par cette voie. Si le dernier administrateur perd tous ses moyens de vérification, le responsable de l’hébergement peut générer un seul code de secours depuis un terminal privé à la racine Drupal avec `php vendor/bin/drush.php php:script umrs1144/secours.php`. Ne pas rediriger la sortie et ne jamais exécuter cette opération dans un workflow. Après usage, renouveler les codes dans Mon compte.

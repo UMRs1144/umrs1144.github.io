@@ -18,8 +18,11 @@ final class Connexion extends SessionConfiguration implements EventSubscriberInt
   public const ECHEANCE = 'umrs1144_connexion_echeance';
 
   public static function memorisee(Request $request): bool {
+    if ($request->attributes->has('umrs1144.longue')) {
+      return $request->attributes->get('umrs1144.longue');
+    }
     $form = $request->request->all();
-    return $request->isMethod('POST') && ($form['form_id'] ?? NULL) === 'user_login_form'
+    return $request->isMethod('POST') && in_array($form['form_id'] ?? NULL, ['user_login_form', 'umrs1144_verifier'], TRUE)
       && ($form['rester_connecte'] ?? NULL) === '1';
   }
 
@@ -31,7 +34,15 @@ final class Connexion extends SessionConfiguration implements EventSubscriberInt
 
   public static function getSubscribedEvents(): array {
     // Après l'ouverture de la session, avant l'authentification Drupal (priorité 300).
-    return [KernelEvents::REQUEST => ['verifierEcheance', 310]];
+    return [
+      KernelEvents::REQUEST => ['verifierEcheance', 310],
+      \Drupal\Core\Routing\RoutingEvents::ALTER => 'routes',
+    ];
+  }
+
+  public function routes(\Drupal\Core\Routing\RouteBuildEvent $event): void {
+    $event->getRouteCollection()->get('user.reset.login')?->setDefault('_controller',
+      Controller\Reinitialisation::class . '::resetPassLogin');
   }
 
   public function verifierEcheance(RequestEvent $event): void {
