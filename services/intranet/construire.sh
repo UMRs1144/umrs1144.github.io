@@ -49,3 +49,10 @@ sed -i "s/if (function_exists('opcache_invalidate')) {/if (function_exists('opca
 grep -q "opcache.restrict_api" core/lib/Drupal/Component/Utility/OpCodeCache.php
 # Fichiers propres au serveur : jamais dans la branche, jamais touchés par une mise à jour.
 printf '/sites/default/settings.php\n/sites/default/files/\n' > .gitignore
+
+# Après le scaffold Drupal, préfixer ses règles une seule fois, même en cas de reconstruction.
+if grep -qx '# Fin des règles UMR-S 1144' .htaccess; then
+  sed -i '1,/^# Fin des règles UMR-S 1144$/d' .htaccess
+fi
+{ cat "$source/apache.conf"; echo '# Fin des règles UMR-S 1144'; cat .htaccess; } > .htaccess.neuf
+mv .htaccess.neuf .htaccess

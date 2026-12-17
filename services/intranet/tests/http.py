@@ -1,0 +1,27 @@
+"""Contrôles anonymes après la mise en ligne. Ne suit jamais une redirection."""
+from http.client import HTTPConnection, HTTPSConnection
+from time import time_ns
+
+HOST = 'intranet.umrs1144.fr'
+
+
+def lire(chemin, tls=True):
+    connexion = (HTTPSConnection if tls else HTTPConnection)(HOST, timeout=30)
+    try:
+        connexion.request('GET', chemin, headers={'Cache-Control': 'no-cache'})
+        reponse = connexion.getresponse()
+        print(chemin.split('?')[0], reponse.status)
+        return reponse.status, reponse.headers, reponse.read()
+    finally:
+        connexion.close()
+
+
+for chemin in ('/user/login', '/documents', '/robots.txt'):
+    cible = chemin + '?controle=' + str(time_ns())
+    statut, entetes, contenu = lire(cible, False)
+    assert statut == 308 and entetes['Location'] == 'https://' + HOST + cible
+    statut, entetes, contenu = lire(cible)
+    assert statut == (403 if chemin == '/documents' else 200)
+    assert entetes['Strict-Transport-Security'] == 'max-age=31536000'
+    if chemin == '/user/login':
+        assert 'Content-Length' not in entetes
