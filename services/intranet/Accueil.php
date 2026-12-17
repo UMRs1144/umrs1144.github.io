@@ -12,6 +12,15 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class Accueil extends ControllerBase {
 
+  public function confidentialite() {
+    $journal = $this->config('dblog.settings');
+    return [
+      '#theme' => 'umrs1144_confidentialite',
+      '#limite' => (int) $journal->get('row_limit'),
+      '#cache' => ['tags' => $journal->getCacheTags()],
+    ];
+  }
+
   public function accueil() {
     // La liste d'accueil utilise seulement les salons du membre et leur état de lecture.
     // Les conversations privées restent dans le rail : l'accueil ne montre que les salons.

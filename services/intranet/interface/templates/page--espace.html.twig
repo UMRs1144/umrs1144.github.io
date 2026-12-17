@@ -16,7 +16,8 @@
           </div>
         </main>
         <footer class="espace-pied"><div class="espace-limite"><span>UMR-S 1144 <b> / </b> Intranet</span>
-          <a href="https://umrs1144.fr/">Site public de l’unité <span aria-hidden="true">↗</span></a></div>
+          <a href="{{ path('umrs1144.confidentialite') }}">Données personnelles</a>
+    <a href="https://umrs1144.fr/">Site public de l’unité <span aria-hidden="true">↗</span></a></div>
           {{ page.social }}{{ page.footer_top }}{{ page.footer_bottom }}
         </footer>
       {% endif %}
@@ -32,6 +33,9 @@
   </header>
   <main id="main-content" tabindex="-1" class="espace-limite espace-main">
     {{ page.hero }}{{ page.highlighted }}{{ page.breadcrumb }}
+    {% if notice %}
+      {{ page.content_above }}{{ page.content }}
+    {% else %}
     <div class="espace-entree">
       <div class="espace-affiche">
         <div><span class="espace-index">UMR-S 1144</span><h2>L’espace des <br><em>membres.</em></h2></div>
@@ -39,9 +43,11 @@
       </div>
       <div class="espace-formulaire">{{ page.content_above }}{{ page.content }}</div>
     </div>
+    {% endif %}
     {{ page.sidebar }}{{ page.content_below }}
   </main>
   <footer class="espace-pied"><div class="espace-limite"><span>UMR-S 1144 <b> / </b> Intranet</span>
+    <a href="{{ path('umrs1144.confidentialite') }}">Données personnelles</a>
     <a href="https://umrs1144.fr/">Site public de l’unité <span aria-hidden="true">↗</span></a></div>
     {{ page.social }}{{ page.footer_top }}{{ page.footer_bottom }}
   </footer>

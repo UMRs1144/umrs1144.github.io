@@ -21,6 +21,8 @@ fichiers|files
 annonces|announcements
 Discussion générale|General discussion
 Accès restreint|Restricted
+Données personnelles|Privacy notice
+Retour à la connexion|Back to sign in
 Accueil|Home
 Accueil de l’intranet|Intranet home
 Mon espace|My workspace

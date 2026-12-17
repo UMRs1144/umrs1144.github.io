@@ -373,3 +373,11 @@ umrs1144.depart:
     numero: '\d+'
   options:
     no_cache: TRUE
+
+umrs1144.confidentialite:
+  path: '/confidentialite'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Accueil::confidentialite'
+    _title: 'Données personnelles'
+  requirements:
+    _access: 'TRUE'
