@@ -51,7 +51,7 @@ class PublicTest(unittest.TestCase):
                 params = parse_qs(url.query)
                 for addresses in [unquote(url.path), *params.get('cc', []), *params.get('bcc', [])]:
                     for address in addresses.split(','):
-                        if address.strip() not in approved:
+                        if address.strip() and address.strip() not in approved:
                             errors.add('Courriel non référencé ' + address)
             elif url.hostname in ('umrs1144.fr', 'www.umrs1144.fr', 'umrs1144.github.io'):
                 target = unquote(url.path).lstrip('/')

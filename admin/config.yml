@@ -275,6 +275,7 @@ collections:
       - { name: statut, label: Statut, widget: select, options: [brouillon, publié], default: brouillon, hint: "Un brouillon reste hors du site et des flux. Faire relire les deux langues avant de publier." }
       - { name: date_publication, label: Date de publication, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false, default: "", hint: "Date de mise en ligne. Laisser vide si elle est inconnue pour une ancienne annonce d’événement." }
       - { name: date_evenement, label: Date de l’événement, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false, default: "", hint: "Pour un événement, indiquer son premier jour et cocher Événement." }
+      - { name: remplace, label: Entrée automatique remplacée, widget: string, required: false, hint: "Pour remplacer une entrée du fil, recopier la fin de son adresse sans .html. Laisser vide sinon." }
       - { name: revue_article, label: Revue du Focus, widget: string, required: false, hint: "Recopier le nom de la revue de l’article cité." }
       - { name: lien_article, label: Référence du Focus, widget: string, required: false, hint: "Lien HTTPS de la notice PubMed ou du DOI vérifié.", pattern: ['^https://.+', 'Adresse HTTPS'] }
       - { name: annee_article, label: Année de l’article scientifique, widget: string, required: false, pattern: ['^[12][0-9]{3}$', 'Année sur quatre chiffres'], hint: "Pour un Focus dans Résultats, indiquez l’année de l’article. La date reste celle du Focus." }

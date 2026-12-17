@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
+<rect width="600" height="360" fill="#432637"/>
+<g fill="none" stroke="#f7debf"><circle cx="300" cy="180" r="127"/><circle cx="300" cy="180" r="157" stroke-dasharray="2 8"/>
+<path d="M0 180h173m254 0h173"/></g>
+<g transform="translate(192 72) scale(9)" fill="none" stroke="#f7debf" color="#f7debf" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.1"><path d="M12 6.1C9.5 4.2 6.2 3.7 2.7 4.5v13c3.5-.8 6.8-.2 9.3 1.7 2.5-1.9 5.8-2.5 9.3-1.7v-13c-3.5-.8-6.8-.3-9.3 1.6Zm0 0v13M6 8.5c1.2-.1 2.1.1 3.2.6M15 9c1.1-.4 2.1-.6 3.1-.5"/></g>
+</svg>

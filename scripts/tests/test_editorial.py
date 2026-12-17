@@ -152,8 +152,8 @@ class EditorialTest(unittest.TestCase):
         items.append(dict(story(15), categorie="Appels d’offres"))
         for today, expected in (("2026-12-13", ["14", "13", "12"]), ("2026-12-15", ["13", "12", "11"])):
             cards = news_cards(items, today=today)
-            self.assertEqual(re.findall(r'actualites.html#(\d+)', cards), expected)
-            self.assertEqual(cards.count("<picture>"), 3)
+            self.assertEqual(re.findall(r'actualites/(\d+)\.html', cards), expected)
+            self.assertEqual(cards.count("assets/actualites/teams.svg"), 3)
 
     def test_illustrated_results_are_updated_by_date(self):
         def result(day):
@@ -161,13 +161,13 @@ class EditorialTest(unittest.TestCase):
                         titre="Focus · Article", categorie="Résultats", image="assets/img/met-vaisseau.jpg")
         news = [result(day) for day in (12, 14, 11, 13, 15)]
         cards = news_cards(news, today="2026-12-14")
-        self.assertEqual(re.findall(r'actualites.html#(\d+)', cards), ["14", "13", "12"])
+        self.assertEqual(re.findall(r'actualites/(\d+)\.html', cards), ["14", "13", "12"])
         self.assertEqual(cards.count('class="focus-label"'), 3)
         for page, category in (("actualites", "Résultats"), ("news", "Results")):
             archive = (ROOT / (page + ".html")).read_text()
-            self.assertIn(f'data-cat="{category}"', archive)
+            self.assertIn(f'value="scope">{category}', archive)
             for team in range(1, 6):
-                self.assertIn(f'data-eq="{team}"', archive)
+                self.assertIn(f'value="{team}">{team}', archive)
 
     def test_profile_contacts_and_directory_are_static(self):
         directory = (ROOT / "membres.html").read_text()

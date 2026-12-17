@@ -20,6 +20,7 @@ the live site stays as it was. Standard library only.
 import english as en
 import jobs
 import giving
+import bulletins
 import publication_html
 import seo
 from grades import academic_title, public_grade
@@ -166,7 +167,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|news|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|news|copy|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -452,7 +453,8 @@ def schedule_label(item, english=False, details=True):
     return " · ".join(esc(part) for part in parts if part)
 
 
-def load_news():
+def load_news(today=None):
+    today = today or datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
     news = []
     for path in glob.glob(os.path.join(ROOT, "content", "actualites", "*.json")):
         n = load_json(path)
@@ -478,6 +480,8 @@ def load_news():
         for day in (d, n.get("date_publication")):
             if day:
                 date.fromisoformat(day)
+        if (n.get("date_publication") or d) > today:
+            continue
         rule = n.get("recurrence") or {}
         if not isinstance(rule, dict):
             raise ContentError("%s : règle de récurrence invalide" % where)
@@ -680,7 +684,7 @@ def feed_article(item, english=False):
             % (recurrence_attrs(item) + featured, news_time(item, english, day, feed=True), esc(item["titre"]), '<small data-heure="%s" data-lieu="%s">%s</small>' % (esc(item.get("heure")), esc(item.get("lieu")), esc(details)) if details else "",
                '<span class="meta">%s</span>' % cadence if cadence else "",
                "<p>%s</p>" % esc(item["texte"]) if item.get("texte") else "",
-               '<a href="%s.html#%s">%s</a>' % ("news" if english else "actualites", esc(item["id"]), "Read more" if english else "Lire l’actualité") if item.get("id") else ""))
+               '<a href="%s">%s</a>' % (news_path(item, english), "Read more" if english else "Lire l’actualité") if item.get("id") else ""))
 
 
 def team_life(t, news):
@@ -1201,10 +1205,8 @@ def funding_calls(english=False):
 def news_figure(n, lazy=True):
     if n.get("image"):
         return "<figure>%s</figure>" % picture(n["image"], n.get("alt", ""), lazy=lazy)
-    if n.get("titre", "").lower().startswith("focus"):
-        return ""
-    return ('<figure><div class="thumb placeholder" style="aspect-ratio:16/10;display:grid;place-items:center;'
-            'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">%s</div></figure>' % esc(n["categorie"]))
+    src = n["category_image"]
+    return f'<figure><img src="{src}" width="600" height="360" alt="" loading="lazy"></figure>'
 
 
 def document(path, other, title, description, main, header, footer, english, image="", extra="", kind="article"):
@@ -1297,60 +1299,115 @@ def build_stories(items, header, footer, english, sitemap, index):
     page = folder + ".html"
     os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
     records, graph = [], []
-    for n in items:
+    for i, n in enumerate(items):
         path, other = news_path(n, english), news_path(n, not english)
         if n.get("titre_en") and n.get("resume_en"):
             METADATA.pair(news_path(n, False), news_path(n, True))
         desc = (n.get("texte") or summary(n)) or n["titre"]
         desc = ("News · " if english else "Actualités · ") + desc
-        node = seo.story(n, path, desc)
+        image = n.get("image") or n["category_image"]
+        node = seo.story(dict(n, image=image), path, desc)
         graph.append(node)
         METADATA.graph[path] = [node]
         title = esc(n["titre"])
         credit = f'<p class="meta">{esc(n["auteurs"])}</p>' if n.get("auteurs") else ""
-        photo = news_figure(n, lazy=False) if n.get("image") else ""
-        if n.get("credit_image") and photo and not n.get("image_accueil"):
+        photo = news_figure(n, lazy=False)
+        if n.get("credit_image") and n.get("image") and not n.get("image_accueil"):
             photo = photo.replace('</figure>', f'<figcaption>{esc(n["credit_image"])}</figcaption></figure>')
         main = f'''<section class="page-hero"><div class="container">
 <nav class="breadcrumb" aria-label="{"Breadcrumb" if english else "Fil d’Ariane"}"><a href="{home}">{"Home" if english else "Accueil"}</a> / <a href="{page}">{label}</a> / {title}</nav>
 <p class="eyebrow">{esc(n["categorie"])}</p><h1>{title}</h1>
-<p>{story_dates(n, english)}</p>{credit}</div></section>
+<p>{story_dates(n, english)} {bulletins.badge(n, english)}</p>{credit}</div></section>
 <article class="container block story-body">
 {photo}
 {n["corps_html"]}
 {focus_reference(n, english)}
 {giving.support(n.get("equipe"), english) if n["titre"].lower().startswith("focus") else ""}
+{news_navigation(items, i, english)}
 <p><a href="{page}#{esc(n["id"])}">← {label}</a></p>
 </article>'''
         rss = f'<link rel="alternate" type="application/rss+xml" href="{folder}.xml" title="{label} · RSS">\n'
-        write(path, document(path, other, ("News · " if english else "Actualités · ") + n["titre"], desc, main, header, footer, english, n.get("image"), rss))
+        write(path, document(path, other, ("News · " if english else "Actualités · ") + n["titre"], desc, main, header, footer, english, image, rss +
+                             '<link rel="stylesheet" href="assets/css/news.css">\n<script defer src="assets/js/copy.js"></script>\n'))
         sitemap.append(path)
         index.append({"u": path, "lang": "en" if english else "fr", "t": n["titre"],
                       "h": [label, n["categorie"]], "x": text_of(n["corps_html"])})
         records.append((path, n["titre"], desc, n.get("date_publication", n["date"])))
     METADATA.graph[page] = graph
-    feed(folder + ".xml", label, page, sorted(records, key=lambda row: row[3] or "", reverse=True), english)
+    feed(folder + ".xml", label, page, records, english)
     for old in glob.glob(os.path.join(ROOT, folder, "*.html")):
         if os.path.relpath(old, ROOT) not in sitemap:
             os.remove(old)
 
 
+def news_navigation(items, i, en):
+    story = items[i]
+    path = news_path(story, en)
+    groups = set(bulletins.groups(story))
+    related = [n for n in items if n != story and groups.intersection(bulletins.groups(n))]
+    related.sort(key=lambda n: bool(n.get("auto")))
+    rows = "".join(f'<li><a href="{news_path(n, en)}">{esc(n["titre"])}</a></li>' for n in related[:3])
+    previous, following = ("Previous", "Next") if en else ("Précédente", "Suivante")
+    links = []
+    for pos, rel, label in ((i+1, "prev", previous), (i-1, "next", following)):
+        if 0 <= pos < len(items):
+            other = items[pos]
+            links.append(f'<a rel="{rel}" href="{news_path(other, en)}">{label} · {esc(other["titre"])}</a>')
+    related_title = "Related team news" if en else "Sur les mêmes équipes"
+    related_block = f'<h2>{related_title}</h2><ul>{rows}</ul>' if rows else ""
+    copy, email = ("Copy link", "Email this story") if en else ("Copier le lien", "Envoyer par e-mail")
+    mail = "mailto:?subject=" + quote(story["titre"], safe="") + "&amp;body=" + quote(seo.url(path), safe="")
+    return (f'<div class="story-share"><button hidden type="button" class="btn btn-outline" data-copy="{seo.url(path)}">{copy}</button>'
+            f'<a href="{mail}">{email}</a><span role="status"></span></div>{related_block}'
+            f'<nav class="story-nav" aria-label="{"News" if en else "Actualités"}">{"".join(links)}</nav>')
+
+
+def news_filters(news, english=False):
+    sections = []
+    for param, label, values in [
+        ("categorie", "Category" if english else "Catégorie",
+         {n["category_key"]: n["categorie"] for n in news}),
+        ("equipe", "Team" if english else "Équipe", {str(i): str(i) for i in range(1, 6)}),
+        ("annee", "Year" if english else "Année", {n["date"][:4]: n["date"][:4] for n in news}),
+    ]:
+        options = '<option value="">' + ("All" if english else "Toutes") + '</option>'
+        for key, value in values.items():
+            options += f'<option value="{esc(key)}">{esc(value)}</option>'
+        sections.append(f'<label>{label}<select name="{param}">{options}</select></label>')
+    return ('<div class="story-filters" hidden id="news-filters">' + "".join(sections)
+            + f'<button type="button" class="btn btn-outline">{"Reset" if english else "Réinitialiser"}</button></div>')
+
+
 def news_list(news, english=False):
-    out = []
-    archive = False
-    for i, n in enumerate(news):
-        if not is_funding(n):
-            if not archive and n["date"] < "2023":
-                out.append('<h2 id="archives">Archives</h2>')
-                archive = True
-            event = " data-event" if n.get("evenement") else ""
+    if news and is_funding(news[0]):
+        return funding_archive(news)
+    years = dict.fromkeys(n["date"][:4] for n in news)
+    year_links = " · ".join(f'<a href="#year-{y}">{y}</a>' for y in years)
+    jump = f'<nav class="year-jump" aria-label="{"By year" if english else "Par année"}">{year_links}</nav>'
+    pager = ('<nav class="story-nav" id="story-pager" hidden aria-label="Pagination">'
+             f'<button type="button" class="btn btn-outline">{"Previous page" if english else "Page précédente"}</button>'
+             f'<span></span><button type="button" class="btn btn-outline">{"Next page" if english else "Page suivante"}</button></nav>')
+    out = [f'<div id="archives">{jump}']
+    for year in years:
+        out.append(f'<section class="news-year" id="year-{year}"><h2>{year}</h2>')
+        for n in news:
+            if not n["date"].startswith(year):
+                continue
             desc = n.get("texte") or summary(n)
             excerpt = n["corps_html"] if desc == n["titre"] else f'<p>{esc(desc)}</p>'
-            out.append(f'<article class="news" id="{esc(n["id"])}" data-categorie="{esc(n["categorie"])}" '
-                       f'data-equipe="{esc(n["equipe"])}"{event}>{news_figure(n)}<div>'
-                       f'<div class="meta"><span class="badge">{esc(n["categorie"])}</span>{story_dates(n, english)}</div>'
-                       f'<h2><a href="{news_path(n, english)}">{esc(n["titre"])}</a></h2>{excerpt}</div></article>')
-            continue
+            groups = " ".join(bulletins.groups(n))
+            out.append(f'<article class="news" id="{esc(n["id"])}" data-categorie="{esc(n["category_key"])}" '
+                       f'data-equipe="{groups}">{news_figure(n)}<div>'
+                       f'<div class="meta"><span class="badge">{esc(n["categorie"])}</span>'
+                       f'{story_dates(n, english)} {bulletins.badge(n, english)}</div>'
+                       f'<h3><a href="{news_path(n, english)}">{esc(n["titre"])}</a></h3>{excerpt}</div></article>')
+        out.append("</section>")
+    return "".join(out) + pager + "</div>"
+
+
+def funding_archive(news, english=False):
+    out = []
+    for n in news:
         schedule = schedule_label(n, english)
         out.append('<article class="news" id="%s" data-categorie="%s" data-equipe="%s"%s>\n  %s\n  <div>\n'
                    '    <div class="meta"><span class="badge">%s</span>%s%s</div>\n'
@@ -1358,25 +1415,6 @@ def news_list(news, english=False):
                    % (esc(n["id"]), esc(n["categorie"]), esc(n["equipe"]), " data-event" if n.get(EVENT_HINT) else "", news_figure(n), esc(n["categorie"]), news_time(n, english, n["date"] if english else n["date_fr"]),
                       " · %s" % esc(n["auteurs"]) if n.get("auteurs") else "", esc(n["titre"]), ('<p class="meta">%s</p>\n' % schedule if schedule else "") + n["corps_html"]))
     return "".join(out)
-
-
-def news_filters(news, english=False):
-    all_label, events, team, label, results = (
-        ("All", "Events", "Team", "Filter news", "Results") if english else
-        ("Toutes", "Événements", "Équipe", "Filtrer les actualités", "Résultats"))
-    chips = [f'<button type="button" class="chip" aria-pressed="true" data-cat="">{section_icon("teams")}{all_label}</button>',
-             f'<button type="button" class="chip" aria-pressed="false" data-events>{section_icon("calendar")}{events}</button>']
-    icons = {"Vie de l’unité": "people", "Congrès scientifiques": "science", "Appels d’offres": "clipboard",
-             "Publications et médias": "book", "Résultats": "science"}
-    if english:
-        icons = {NEWS_LABELS.get(k, k): icon for k, icon in icons.items()}
-    for c in dict.fromkeys([results] + [n["categorie"] for n in news]):
-        chips.append('<button type="button" class="chip" aria-pressed="false" data-cat="%s">%s%s</button>' % (esc(c), section_icon(icons.get(c, "news")), esc(c)))
-    chips.append('<span class="filter-group">')
-    for e in range(1, 6):
-        chips.append(f'<button type="button" class="chip" aria-pressed="false" data-eq="{e}">{section_icon("people")}{team} {e}</button>')
-    chips.append("</span>")
-    return f'<div class="news-filters js-only" role="group" aria-label="{label}">{"".join(chips)}</div>'
 
 
 def summary(n, length=170):
@@ -1387,6 +1425,7 @@ def summary(n, length=170):
 
 
 NEWS_LABELS = {
+    "Soutenance": "PhD defence", "Publications du mois": "Monthly publications",
     "Résultats": "Results", "Offre de stage": "Internships",
     "Vie de l’unité": "Unit life", "Vie du laboratoire": "Unit life",
     "Congrès scientifiques": "Scientific meetings", "Séminaire": "Seminar",
@@ -1404,7 +1443,7 @@ def english_news(news):
         if n.get("titre_en") and n.get("resume_en"):
             yield dict(n, titre=n["titre_en"], texte=n["resume_en"],
                        categorie=NEWS_LABELS.get(n["categorie"], "News"),
-                       corps_html=md(n.get("corps_en") or n["resume_en"]),
+                       corps_html=n.get("html_en") or md(n.get("corps_en") or n["resume_en"]),
                        auteurs=("Team " + n["equipe"]) if n["equipe"] else "", alt=n.get("alt_en", ""), lieu=n.get("lieu_en", n.get("lieu", "")))
 
 
@@ -1425,10 +1464,12 @@ def news_cards(news, count=3, english=False, today=None):
         return focus, bool(not focus and n.get("a_la_une")), n["date"], n["id"]
     selection.sort(key=priority, reverse=True)
     page = "news" if english else "actualites"
-    fallback = ["faculte-pharmacie-paris-500.jpg", "laboratoire-l2.jpg", "astrocytes-gfap.jpg"]
+
     out = ['<div class="news-grid">']
     for i, n in enumerate(selection[:count]):
-        src = n.get("image_accueil") or n.get("image") or "assets/img/" + fallback[i % len(fallback)]
+        src = n.get("image_accueil") or n.get("image")
+        art = (picture(src, n.get("alt", "")) if src else
+               f'<img src="{n.get("category_image", "assets/actualites/teams.svg")}" width="600" height="360" alt="" loading="lazy">')
         credit = f'<small>{esc(n["credit_image"])}</small>' if n.get("credit_image") else ""
         day = date.fromisoformat(n["date"])
         label = f"{day.day} {MONTHS_EN[day.month - 1]} {day.year}" if english else n["date_fr"]
@@ -1439,8 +1480,8 @@ def news_cards(news, count=3, english=False, today=None):
         if n.get("equipe"):
             category += (" · Team " if english else " · Équipe ") + n["equipe"]
         out.append(
-            f'<a class="news-card" href="{page}.html#{esc(n["id"])}">'
-            f'<div class="thumb">{picture(src, n.get("alt", ""))}{flag}{credit}</div>'
+            f'<a class="news-card" href="{news_path(n, english)}">'
+            f'<div class="thumb">{art}{flag}{credit}</div>'
             f'<div class="meta"><span>{esc(category)}</span>{news_time(n, english, label)}</div>'
             f'<h3>{esc(title)}</h3><span class="story-arrow" aria-hidden="true">→</span></a>')
     return "\n".join(out + ["</div>"])
@@ -2555,11 +2596,23 @@ def build():
                      direction_these=", ".join(d[0] for d in t["directeurs"]))
     funding_news = [item for item in news if is_funding(item)]
     news = [item for item in news if not is_funding(item)]
-    translated = list(english_news(news))
     team_copy = load_json(os.path.join(ROOT, "content/teams-en.json"))
     catalogue, profiles = load_catalogue(members)
     articles = publication_html.public_articles(catalogue)
     years = publication_html.by_year(articles)
+    today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
+    briefs = bulletins.automatic(news, articles, theses, agenda_sessions(), today)
+    stream = sorted(news + briefs, key=lambda n: (n["date"], n["id"]), reverse=True)
+    os.makedirs(os.path.join(ROOT, "assets/actualites"), exist_ok=True)
+    sprite = read("assets/img/navigation.svg")
+    for category in {n["categorie"] for n in stream + funding_news}:
+        path, svg = bulletins.visual(category, sprite)
+        write(path, svg)
+        for n in stream + funding_news:
+            if n["categorie"] == category:
+                n.update(category_image=path, category_key=path.split("/")[-1][:-4])
+    translated = list(english_news(news))
+    stream_en = list(english_news(stream))
     for page in ("publications.html", "publications-en.html"):
         METADATA.graph[page] = [seo.article(a) for a in articles[:20]]
     english_teams = [dict(t, titre=team_copy[str(t["num"])]["title"]) for t in teams]
@@ -2610,10 +2663,10 @@ def build():
         "next:en": next_event(english=True),
         "news:fr": news_cards(news),
         "news:en": news_cards(translated, english=True),
-        "news:filters:en": news_filters(translated, english=True),
-        "news:archive:en": news_list(translated, english=True),
+        "news:filters:en": news_filters(stream_en, english=True),
+        "news:archive:en": news_list(stream_en, english=True),
         "news:feed:en": "".join(feed_article(n, english=True) for n in translated),
-        "actualites:liste": news_list(news), "actualites:filtres": news_filters(news), "actualites:accueil":
+        "actualites:liste": news_list(stream), "actualites:filtres": news_filters(stream), "actualites:accueil":
             "".join(feed_article(dict(n, texte=summary(n))) for n in news),
         "rejoindre:archives": jobs.archive(job_rows, False),
         "join:archives": jobs.archive(job_rows, True),
@@ -2656,8 +2709,8 @@ def build():
     changed, index, sitemap, used = [], [], [], set()
     build_jobs(job_rows, header, footer, False, sitemap, index)
     build_jobs(job_rows, english_header, english_footer, True, sitemap, index)
-    build_stories(news, header, footer, False, sitemap, index)
-    build_stories(translated, english_header, english_footer, True, sitemap, index)
+    build_stories(stream, header, footer, False, sitemap, index)
+    build_stories(stream_en, english_header, english_footer, True, sitemap, index)
     build_archives(years, header, footer, False, sitemap, changed)
     build_archives(years, english_header, english_footer, True, sitemap, changed)
     for year, papers in years.items():
