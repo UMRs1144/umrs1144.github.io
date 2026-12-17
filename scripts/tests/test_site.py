@@ -94,6 +94,16 @@ class PublicTest(unittest.TestCase):
         for paper in papers:
             self.assertRegex(paper['titre'], r'^(?!Ψ)[^\W_]|^[“"‘«\[(]', paper['titre'])
 
+    def test_research_questions_include_official_team_names(self):
+        teams = site.load_teams()
+        translations = data('content/teams-en.json')
+        for page in ('index.html', 'unite.html', 'en.html', 'unit.html', 'teams.html'):
+            titles = [translations[str(t['num'])]['title'] if page in site.ENGLISH_PAGES else t['titre']
+                      for t in teams]
+            names = re.findall(r'<span class="question-team">([^<]+)</span>', site.read(page))
+            self.assertEqual([unescape(name).split() for name in names],
+                             [title.split() for title in titles], page)
+
     def test_counts(self):
         members = data('assets/data/membres.json')['membres']
         for number in range(1, 6):

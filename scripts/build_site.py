@@ -594,20 +594,15 @@ def headcount(members, number, english=False):
 
 
 def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None):
-    """Public research questions on the home page and full affiliations on the unit page."""
+    """Pair each team's official name with its research question on both pages."""
     rows = []
     for t in teams:
         num = t["num"]
-        question = esc(questions.get(str(num), t["titre"])).replace(" ?", " ?")
-        nickname = re.search("« (.+?) »", t["titre"])
+        question = esc(questions.get(str(num))).replace(" ?", " ?")
         team = f"Team {num}" if english else f"Équipe {num}"
-        label = team
-        if nickname:
-            label += " · " + esc(nickname.group(1))
-        label += " · " + headcount(members, num, english)
+        label = team + " · " + headcount(members, num, english)
         if link_profiles:
-            text = (f'<p class="question-subject">{esc(t["titre"])}</p>'
-                    f'<div class="question-leads">{lead_profiles(leader_names(t, members), members)}</div>')
+            text = f'<div class="question-leads">{lead_profiles(leader_names(t, members), members)}</div>'
             media = ""
         else:
             names = [name.partition(" (")[0] for name in leader_names(t, members, english)]
@@ -617,10 +612,12 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
                 text = f'<p class="question-summary">{esc(summary)}</p>' + text
             media = picture(illu(t), "", "question-illustration")
         destination = "team" if english else "equipe"
+        link = question or ("Meet the team" if english else "Découvrir l’équipe")
         rows.append(
             f'<article class="question-row t{num}">{media}<div>'
             f'<p class="eyebrow">{label}</p>'
-            f'<h3><a href="{destination}-{num}.html" aria-label="{team} — {question}">{question}</a></h3>'
+            f'<h3><span class="question-team">{esc(t["titre"])}</span> '
+            f'<a href="{destination}-{num}.html" aria-label="{team} — {link}">{link}</a></h3>'
             f'{text}</div><span class="question-arrow" aria-hidden="true">→</span></article>')
     return '<div class="questions">' + "\n".join(rows) + '</div>'
 
@@ -2704,7 +2701,7 @@ def build():
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
         "equipes:accueil": team_features(teams, members, questions),
-        "equipes:accueil:en": team_features(teams, members, questions_en, english=True, summaries_en=team_copy),
+        "equipes:accueil:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy),
         "equipes:unite": team_features(teams, members, questions, link_profiles=True),
         "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
