@@ -22,6 +22,7 @@ use Drupal\webform\Entity\Webform;
  * Implements hook_install().
  */
 function umrs1144_install() {
+  \Drupal::state()->set('umrs1144.debut_mesure', time());
   $config = \Drupal::configFactory();
 
   // Site : rien n'est visible sans connexion, seuls les administrateurs créent les comptes.
@@ -224,6 +225,7 @@ function umrs1144_demande($id, $titre, $description, array $champs, bool $brouil
  */
 function umrs1144_schema(): array {
   $tables = [
+    'umrs1144_frequentation' => umrs1144_schema_frequentation(),
     'umrs1144_evenement' => umrs1144_schema_evenement(),
     'umrs1144_message' => [
       'fields' => [
@@ -708,5 +710,24 @@ function umrs1144_update_11018() {
   umrs1144_partage_equipe();
   foreach (\Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['status' => 1]) as $compte) {
     \Drupal\umrs1144\Controller\Annuaire::identifier($compte);
+  }
+}
+
+/** Le seul historique de fréquentation est un nombre par semaine. */
+function umrs1144_schema_frequentation(): array {
+  return ['fields' => [
+    'semaine' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+    'actifs' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE, 'default' => 0],
+  ], 'primary key' => ['semaine']];
+}
+
+/** Démarrer les totaux hebdomadaires sans reconstituer de parcours antérieurs. */
+function umrs1144_update_11019() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('umrs1144_frequentation')) {
+    $schema->createTable('umrs1144_frequentation', umrs1144_schema_frequentation());
+  }
+  if (!\Drupal::state()->get('umrs1144.debut_mesure')) {
+    \Drupal::state()->set('umrs1144.debut_mesure', time());
   }
 }

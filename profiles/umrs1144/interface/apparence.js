@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const cle = 'umrs1144-apparence';
+  const systeme = window.matchMedia('(prefers-color-scheme: dark)');
   let choix, bouton;
 
   function lire() {
@@ -9,12 +10,13 @@
   }
 
   function afficher() {
-    const sombre = choix !== 'clair';
+    const sombre = choix === 'sombre' || (choix !== 'clair' && systeme.matches);
     document.documentElement.dataset.apparence = sombre ? 'sombre' : 'clair';
     if (bouton) bouton.setAttribute('aria-pressed', String(sombre));
   }
 
   lire();
+  systeme.addEventListener?.('change', afficher);
   afficher();
   window.addEventListener('storage', evenement => {
     if (evenement.key === cle || evenement.key === null) { lire(); afficher(); }

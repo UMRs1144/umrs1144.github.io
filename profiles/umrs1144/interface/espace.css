@@ -324,3 +324,7 @@
   .accueil-resume section { padding: .75rem; }
   .accueil-trouver button { font-size: .8rem; padding-inline: .5rem; }
 }
+
+.espace-notice { max-width: 74ch; margin-inline: auto; line-height: 1.65; color: var(--encre); }
+.espace-notice h2 { font-size: 1.3rem; line-height: 1.3; margin: 1.7em 0 .5em; color: var(--encre); }
+.espace-notice p { margin: 0 0 .9rem; }

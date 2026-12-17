@@ -12,6 +12,15 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class Accueil extends ControllerBase {
 
+  public function confidentialite() {
+    $journal = $this->config('dblog.settings');
+    return [
+      '#theme' => 'umrs1144_confidentialite',
+      '#limite' => (int) $journal->get('row_limit'),
+      '#cache' => ['tags' => $journal->getCacheTags()],
+    ];
+  }
+
   public function accueil() {
     // La liste d'accueil utilise seulement les salons du membre et leur état de lecture.
     // Les conversations privées restent dans le rail : l'accueil ne montre que les salons.
@@ -36,6 +45,7 @@ class Accueil extends ControllerBase {
         // Les rendez-vous internes sont transmis avec l’accueil authentifié.
         'drupalSettings' => ['umrsVieUnite' => array_values(\Drupal\umrs1144\Form\Evenements::liste())],
       ],
+      '#frequentation' => \Drupal\umrs1144\Form\Demandes::acces($this->currentUser())->isAllowed(),
       '#gerer' => Salons::moderateur($this->currentUser()),
       '#salons' => $salons,
       '#perso' => ['q' => $q, 'resultats' => $res, 'demandes' => $ouverts, 'documents' => $this->selection(''),
@@ -50,7 +60,7 @@ class Accueil extends ControllerBase {
         ['icone' => 'guide', 'url' => Url::fromRoute('umrs1144.tutoriels')->toString(), 'titre' => 'Tutoriels', 'texte' => 'Prendre en main l’intranet et consulter les guides de l’équipe.'],
         ['icone' => 'calendrier', 'url' => 'https://umr1144.mygrr.net/', 'titre' => 'Réservations', 'texte' => 'Réserver une salle ou un appareil dans GRR.'],
         ['icone' => 'envoi', 'url' => 'https://filesender.renater.fr/', 'titre' => 'FileSender RENATER', 'usage' => 'Fichiers volumineux', 'texte' => 'Envoyer des fichiers volumineux avec RENATER.'],
-        ['icone' => 'administration', 'url' => 'https://francetransfert.numerique.gouv.fr/', 'titre' => 'Fichier', 'usage' => 'Échanges avec l’État', 'texte' => 'Échanger des fichiers volumineux avec les services de l’État.'],
+        ['icone' => 'administration', 'url' => 'https://francetransfert.numerique.gouv.fr/', 'titre' => 'France Transfert', 'usage' => 'Échanges avec l’État', 'texte' => 'Échanger des fichiers volumineux avec les services de l’État.'],
         // L’entrée du portail initialise la session avant de rediriger vers /my.policy.
         ['icone' => 'assistants', 'url' => 'https://portail.nhds.inserm.fr/', 'titre' => 'Assistants IA Inserm', 'texte' => 'Accéder aux assistants IA du cloud Inserm.'],
         // Portail documentaire de l'Inserm : revues et bases réservées, connexion avec le compte Inserm.

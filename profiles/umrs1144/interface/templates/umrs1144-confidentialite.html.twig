@@ -1,0 +1,37 @@
+<article class="espace-notice" lang="fr">
+  <p>L’intranet de l’UMR-S 1144 sert à travailler ensemble, à partager des documents et à transmettre des demandes au secrétariat. Cette page décrit le fonctionnement de ce service.</p>
+
+  <h2>Compte et annuaire</h2>
+  <p>Le compte contient votre nom, votre adresse professionnelle, une empreinte de votre mot de passe, vos habilitations et les dates de connexion et d’activité. Les administrateurs gèrent ces données. Les membres voient les noms des comptes actifs et, lorsqu’une correspondance unique existe, les informations de la fiche publique. Une empreinte du nom validé sert à confirmer l’équipe pour le partage. L’index public peut être conservé en cache pendant une heure.</p>
+  <p>Le compte reste enregistré jusqu’à sa suppression. Un départ confirmé bloque le compte et retire ses adhésions aux salons. Il ne supprime ni le compte, ni ses contributions, ni la fiche publique. Les réservations et le site public sont gérés séparément.</p>
+
+  <h2>Connexion et appareil</h2>
+  <p>Le cookie de session expire à la fermeture du navigateur, avec une limite de 30 jours côté serveur. Si vous choisissez « Rester connecté sur cet appareil », la session et, après vérification, la reconnaissance de l’appareil durent au maximum 90 jours. La déconnexion ferme la session. La reconnaissance de l’appareil peut rester valable jusqu’à son échéance. Pour la retirer sur cet appareil, effacez les cookies de l’intranet.</p>
+  <p>La vérification en deux étapes est facultative pour les membres et obligatoire après 30 jours pour les personnes qui administrent, gèrent ou publient. Les codes par courriel sont valables dix minutes. L’intranet garde une empreinte des codes de secours à usage unique et chiffre la clé de l’application. La méthode et la clé sont remplacées lors d’une nouvelle configuration ou d’une réinitialisation. La suppression du compte retire ces réglages. Les contrôles contre les tentatives répétées utilisent des traces temporaires.</p>
+  <p>Le navigateur conserve la langue, l’apparence, les émojis récents et les brouillons de « Mon équipe » jusqu’à leur remplacement ou leur effacement. Les brouillons de « Unité » restent dans la session de l’onglet. Sur un appareil partagé, fermez la session et effacez les données du site.</p>
+
+  <h2>Documents et événements</h2>
+  <p>Un document comprend son contenu, les fichiers, l’auteur, les dates, les versions et le choix de diffusion. Toute l’unité, l’équipe indiquée ou les membres choisis peuvent le consulter, ainsi que l’auteur. Les gestionnaires doivent aussi faire partie du public autorisé pour un document restreint. Les administrateurs disposant du droit de contourner les restrictions de Drupal peuvent consulter tous les documents.</p>
+  <p>Les événements internes sont visibles des membres. Les gestionnaires et les administrateurs les modifient. Les documents, leurs versions et les événements n’ont pas de date de suppression automatique.</p>
+
+  <h2>Salons et conversations</h2>
+  <p>Les salons ouverts et celui de l’unité sont lisibles par tous les membres. Les salons privés et les conversations sont réservés à leurs participants. Les fonctions de gestion ou d’administration ne donnent pas accès à ces échanges dans l’interface. Les pièces jointes suivent l’accès au message. La recherche de l’accueil ne parcourt que vos salons et exclut les conversations.</p>
+  <p>L’intranet garde les adhésions, les rôles dans les salons, les messages, leurs dates, les fichiers, les réactions, les préférences de notification et les repères de lecture. Une activité datant de moins de dix minutes peut être signalée aux autres participants. Les rappels et les mentions envoient un lien par courriel sans le texte du message.</p>
+  <p>Ces échanges ne sont pas effacés à échéance fixe. Fermer une conversation la masque. Effacer votre historique le masque de votre côté uniquement. Supprimer un message retire aussi sa pièce jointe. Supprimer un compte laisse ses messages sous la mention « Ancien membre » et retire ses réactions et adhésions.</p>
+
+  <h2>Demandes au secrétariat</h2>
+  <p>Le formulaire enregistre le compte, les réponses, les dates et l’état de traitement. Le secrétariat reçoit les réponses et votre identité par courriel. Vous retrouvez vos demandes dans « Mes demandes ». Les gestionnaires et administrateurs habilités consultent les envois. Seuls les administrateurs traitent la liste de départ. Un changement d’état vous est signalé par courriel.</p>
+  <p>La tâche d’entretien supprime par lots les demandes après 365 jours à compter de l’envoi, ou de la création pour un brouillon de réponse. Le suivi et la liste de départ sont supprimés avec la demande. Les copies reçues par courriel dépendent des règles des messageries.</p>
+
+  <h2>Fréquentation de l’intranet</h2>
+  <p>Les gestionnaires et administrateurs habilités voient des totaux pour l’ensemble de l’unité. Une consultation de page après connexion compte une seule fois par membre et par semaine. Pour éviter les doublons, une empreinte propre à la semaine expire le lundi suivant à minuit, heure de Paris. Elle est ensuite purgée par l’entretien. Le compteur ne conserve ni page consultée, ni profil individuel.</p>
+  <p>Les douze dernières semaines de fréquentation sont conservées jusqu’au passage de la tâche d’entretien. Les nombres de messages par semaine et de demandes par mois sont calculés à partir des enregistrements encore présents. Aucun message d’un salon privé ou d’une conversation ne contribue à ces chiffres.</p>
+
+  <h2>Hébergement, journaux et sauvegardes</h2>
+  <p>Les personnes habilitées à administrer techniquement l’hébergement, la base ou les sauvegardes peuvent accéder aux données qui y sont conservées. Les journaux techniques peuvent contenir un identifiant, une adresse IP, une date et l’adresse demandée, y compris les termes de recherche. {% if limite %}Lors de l’entretien, Drupal limite son journal aux {{ limite }} dernières entrées.{% else %}Drupal ne fixe pas de limite au nombre d’entrées de son journal.{% endif %} Les durées propres aux journaux de l’hébergeur sont gérées en dehors de l’intranet.</p>
+  <p>La sauvegarde nocturne de la base et des fichiers privés conserve les sept dernières copies quotidiennes et les quatre dernières copies hebdomadaires, hors de l’espace web. Une donnée supprimée peut donc rester dans ces archives jusqu’à leur remplacement. Les contenus publiés volontairement sur le site public et l’historique de leurs modifications restent dans le dépôt public, sans effacement automatique par l’intranet.</p>
+
+  <h2>Contact pour la protection des données</h2>
+  <p>Coordonnées à compléter par l’unité.</p>
+  {% if not logged_in %}<a href="{{ path('user.login') }}">Retour à la connexion</a>{% endif %}
+</article>

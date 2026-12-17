@@ -68,6 +68,7 @@
       </div>
     </section>
     <a class="actu-repli" href="https://umrs1144.fr/actualites.html">Consulter les actualités et l’agenda de l’unité</a>
+    {% if frequentation %}<a href="{{ path('umrs1144.frequentation') }}">Fréquentation de l’intranet</a>{% endif %}
     {% if gerer %}<a href="{{ path('umrs1144.evenements') }}">Gérer les événements internes</a>{% endif %}
     {% if pret %}
     <section class="accueil-salons" aria-labelledby="titre-salons">
