@@ -146,6 +146,8 @@ function umrs1144_install() {
     'urgence' => $urgence,
   ]);
 
+  umrs1144_brouillons();
+
   // Droits.
   Role::load('anonymous')?->set('permissions', [])->save();
   user_role_grant_permissions('authenticated', ['access content', 'create document content', 'edit own document content']);
@@ -159,6 +161,7 @@ function umrs1144_install() {
   Role::create(['id' => 'administrator', 'label' => 'Administrateur', 'weight' => 3, 'is_admin' => TRUE])->save();
 
   umrs1144_installer_partage();
+  umrs1144_partage_equipe();
 
   // Salons : celui de toute l'unité existe dès le départ.
   umrs1144_salons_initialiser();
@@ -175,9 +178,9 @@ function umrs1144_champ($entite, $type, $nom, $titre, $genre, array $stockage = 
 /**
  * Crée un formulaire de demande réservé aux personnes connectées.
  */
-function umrs1144_demande($id, $titre, $description, array $champs) {
+function umrs1144_demande($id, $titre, $description, array $champs, bool $brouillon = FALSE) {
   $champs['actions'] = ['#type' => 'webform_actions', '#title' => 'Envoi', '#submit__label' => 'Envoyer la demande'];
-  $formulaire = Webform::create(['id' => $id, 'title' => $titre, 'description' => $description, 'langcode' => 'fr', 'status' => 'open']);
+  $formulaire = Webform::create(['id' => $id, 'title' => $titre, 'description' => $description, 'langcode' => 'fr', 'status' => $brouillon ? 'closed' : 'open']);
   $formulaire->setElements($champs);
   $formulaire->setSettings([
     'confirmation_type' => 'page',
@@ -221,6 +224,7 @@ function umrs1144_demande($id, $titre, $description, array $champs) {
  */
 function umrs1144_schema(): array {
   $tables = [
+    'umrs1144_evenement' => umrs1144_schema_evenement(),
     'umrs1144_message' => [
       'fields' => [
         'id' => ['type' => 'serial', 'not null' => TRUE],
@@ -625,4 +629,84 @@ function umrs1144_update_11015() {
     \Drupal\umrs1144\DoubleEtape::limite($compte);
   }
   return 'Délai de trente jours ouvert pour les comptes habilités.';
+}
+
+function umrs1144_schema_evenement(): array {
+  return ['fields' => [
+    'id' => ['type' => 'serial', 'not null' => TRUE],
+    'date' => ['type' => 'varchar', 'length' => 10, 'not null' => TRUE],
+    'titre' => ['type' => 'varchar', 'length' => 160, 'not null' => TRUE],
+    'texte' => ['type' => 'text', 'not null' => TRUE],
+    'url' => ['type' => 'varchar', 'length' => 512, 'not null' => TRUE, 'default' => ''],
+    'lien' => ['type' => 'varchar', 'length' => 60, 'not null' => TRUE, 'default' => ''],
+  ], 'primary key' => ['id']];
+}
+
+/** Migrer le rendez-vous déjà annoncé, en conservant son lien existant. */
+function umrs1144_update_11016() {
+  $db = \Drupal::database();
+  if (!$db->schema()->tableExists('umrs1144_evenement')) {
+    $db->schema()->createTable('umrs1144_evenement', umrs1144_schema_evenement());
+    $db->insert('umrs1144_evenement')->fields([
+      'date' => '2026-12-17', 'titre' => 'Fête de Noël de l’unité', 'texte' => 'Consultez le programme de la journée.',
+      'url' => 'https://intranet.umrs1144.fr/noel-unite-2026', 'lien' => 'Voir le programme',
+    ])->execute();
+  }
+}
+
+/** Préparer des Webforms fermés, sans toucher à un formulaire existant. */
+function umrs1144_brouillons() {
+  $modeles = [
+    'mission' => ['Demander une mission', 'Voyage professionnel et prise en charge.',
+      ['objet' => 'Objet de la mission', 'destination' => 'Destination', 'debut' => 'Date de départ', 'fin' => 'Date de retour', 'transport' => 'Transport et hébergement', 'budget' => 'Financement envisagé']],
+    'achat' => ['Demander un achat', 'Fournitures, matériel ou prestation.',
+      ['objet' => 'Achat et justification', 'fournisseur' => 'Fournisseur ou référence', 'quantite' => 'Quantité', 'montant' => 'Montant estimé en euros', 'budget' => 'Financement envisagé']],
+    'informatique' => ['Signaler un problème informatique', 'Ne communiquez jamais de mot de passe.',
+      ['objet' => 'Matériel ou logiciel', 'lieu' => 'Localisation', 'precisions' => 'Que se passe-t-il ? Ne saisissez aucun mot de passe.', 'impact' => 'Impact sur votre travail']],
+    'badge' => ['Demander un badge ou un accès', 'Précisez les locaux concernés.',
+      ['objet' => 'Accès souhaité', 'lieu' => 'Site et locaux', 'debut' => 'Date de début', 'fin' => 'Fin de validité', 'precisions' => 'Motif de la demande']],
+    'depart' => ['Signaler mon départ', 'Cette demande concerne uniquement votre propre compte.',
+      ['debut' => 'Date prévue du départ', 'equipe' => 'Équipe ou service', 'precisions' => 'Éléments à transmettre et matériel à restituer']],
+  ];
+  foreach ($modeles as $id => [$titre, $description, $modele]) {
+    if (Webform::load($id)) {
+      continue;
+    }
+    $champs = [];
+    foreach ($modele as $cle => $libelle) {
+      $type = match ($cle) {
+        'debut', 'fin' => 'date',
+        'precisions', 'transport' => 'textarea',
+        'quantite', 'montant' => 'number',
+        default => 'textfield',
+      };
+      $champs[$cle] = ['#type' => $type, '#title' => $libelle, '#required' => in_array($cle, ['objet', 'debut', 'destination', 'quantite', 'lieu'], TRUE)];
+      if ($type === 'number') {
+        $champs[$cle] += ['#min' => $cle === 'montant' ? 0 : 1, '#step' => $cle === 'montant' ? 0.01 : 1];
+      }
+    }
+    umrs1144_demande($id, $titre, $description, $champs, TRUE);
+  }
+}
+
+/** Créer les cinq formulaires fermés pour relecture. */
+function umrs1144_update_11017() {
+  umrs1144_brouillons();
+}
+
+function umrs1144_partage_equipe() {
+  $diffusion = FieldStorageConfig::loadByName('node', 'field_diffusion');
+  $diffusion->setSetting('allowed_values', $diffusion->getSetting('allowed_values') + ['equipe' => 'Mon équipe'])->save();
+  if (!FieldStorageConfig::loadByName('node', 'field_partage_equipe')) {
+    umrs1144_champ('node', 'document', 'field_partage_equipe', 'Équipe de destination', 'integer');
+    EntityViewDisplay::load('node.document.default')?->removeComponent('field_partage_equipe')->save();
+  }
+}
+
+/** Ajouter la diffusion par équipe sans réenregistrer les documents existants. */
+function umrs1144_update_11018() {
+  umrs1144_partage_equipe();
+  foreach (\Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['status' => 1]) as $compte) {
+    \Drupal\umrs1144\Controller\Annuaire::identifier($compte);
+  }
 }

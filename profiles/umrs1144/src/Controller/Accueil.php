@@ -22,16 +22,9 @@ class Accueil extends ControllerBase {
       '#attached' => [
         'library' => ['umrs1144/actualites_unite'],
         // Les rendez-vous internes sont transmis avec l’accueil authentifié.
-        'drupalSettings' => ['umrsVieUnite' => [
-          [
-            'date' => '2026-12-17',
-            'titre' => 'Fête de Noël de l’unité',
-            'texte' => 'Rendez-vous à 9 h en salle QUININE pour les présentations des doctorants, puis à 13 h 15 pour le repas de Noël et le concours de tenues. Escape game à 14 h 30. Repas et jeu sur inscription.',
-            'url' => Url::fromRoute('umrs1144.noel_2026')->setAbsolute()->toString(),
-            'lien' => 'Voir le programme',
-          ],
-        ]],
+        'drupalSettings' => ['umrsVieUnite' => array_values(\Drupal\umrs1144\Form\Evenements::liste())],
       ],
+      '#gerer' => Salons::moderateur($this->currentUser()),
       '#salons' => $salons,
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),
@@ -91,13 +84,16 @@ class Accueil extends ControllerBase {
   }
 
   public function demandes() {
-    $liens = [];
+    $liens = [[Url::fromRoute('umrs1144.mes_demandes'), 'Mes demandes', 'Consulter mes envois et leur état d’avancement.']];
+    if (\Drupal\umrs1144\Form\Demandes::acces($this->currentUser())->isAllowed()) {
+      $liens[] = [Url::fromRoute('umrs1144.suivi'), 'Suivi du secrétariat', 'Traiter les demandes des membres.'];
+    }
     foreach ($this->entityTypeManager()->getStorage('webform')->loadMultiple() as $formulaire) {
       if ($formulaire->isOpen() && !$formulaire->isTemplate() && $formulaire->access('submission_create')) {
         $liens[] = [$formulaire->toUrl(), $formulaire->label(), strip_tags((string) $formulaire->getDescription())];
       }
     }
-    return $this->liste($liens) + ['#cache' => ['tags' => ['config:webform_list'], 'contexts' => ['user.roles']]];
+    return $this->liste($liens) + ['#cache' => ['tags' => ['config:webform_list'], 'contexts' => ['user.roles', 'user.permissions']]];
   }
 
   public function documents(Request $requete) {

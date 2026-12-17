@@ -332,3 +332,44 @@ umrs1144.retablir:
     parameters:
       user:
         type: entity:user
+
+umrs1144.evenements:
+  path: '/evenements/{numero}'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Evenements'
+    _title: 'Événements internes'
+    numero: 0
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Form\Evenements::acces'
+    numero: '\d+'
+  options:
+    no_cache: TRUE
+umrs1144.mes_demandes:
+  path: '/mes-demandes'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Demandes'
+    _title: 'Mes demandes'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  options:
+    no_cache: TRUE
+umrs1144.suivi:
+  path: '/suivi-demandes'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Demandes'
+    _title: 'Suivi du secrétariat'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Form\Demandes::acces'
+  options:
+    no_cache: TRUE
+umrs1144.depart:
+  path: '/suivi-demandes/depart/{numero}'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Depart'
+    _title: 'Liste de départ'
+  requirements:
+    _permission: 'administer users'
+    _custom_access: '\Drupal\umrs1144\Form\Depart::acces'
+    numero: '\d+'
+  options:
+    no_cache: TRUE

@@ -7,6 +7,7 @@
 
 use Drupal\umrs1144\Connexion;
 use Drupal\umrs1144\DoubleEtape;
+use Drupal\umrs1144\Controller\Annuaire;
 use Drupal\user\Entity\User;
 
 /**
@@ -103,7 +104,7 @@ function umrs1144_theme() {
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
     'umrs1144_annuaire' => ['variables' => ['detail' => FALSE, 'ecrire_en_prive' => FALSE, 'membres' => [], 'recherche' => '', 'total' => 0, 'commun' => [], 'pager' => NULL], 'path' => $templates],
-    'umrs1144_accueil' => ['variables' => ['fil_actualites' => '', 'outils' => [], 'salons' => [], 'pret' => FALSE], 'path' => $templates],
+    'umrs1144_accueil' => ['variables' => ['gerer' => FALSE, 'fil_actualites' => '', 'outils' => [], 'salons' => [], 'pret' => FALSE], 'path' => $templates],
     'umrs1144_noel_2026' => ['variables' => [], 'path' => $templates],
     'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_reviewhunter' => ['variables' => [], 'path' => $templates],
@@ -192,6 +193,7 @@ function umrs1144_file_download($uri) {
  * Les messages restent (signés « Ancien membre ») ; les adhésions et réactions de la personne disparaissent.
  */
 function umrs1144_user_delete(\Drupal\user\UserInterface $compte) {
+  \Drupal::keyValue('umrs1144.identites')->delete($compte->id());
   DoubleEtape::oublier((int) $compte->id());
   DoubleEtape::regler()->delete($compte->id());
   DoubleEtape::regler()->delete('delai.' . $compte->id());
@@ -211,11 +213,11 @@ function umrs1144_user_delete(\Drupal\user\UserInterface $compte) {
  * Les anciens documents n'ont pas de champ de diffusion renseigné.
  */
 function umrs1144_document_restreint($node): bool {
-  return $node->bundle() === 'document' && $node->hasField('field_diffusion') && $node->field_diffusion->value === 'choix';
+  return $node->bundle() === 'document' && $node->hasField('field_diffusion') && in_array($node->field_diffusion->value, ['choix', 'equipe'], TRUE);
 }
 
 function umrs1144_lecteurs_document($node): array {
-  $ids = array_column($node->field_destinataires->getValue(), 'target_id');
+  $ids = $node->field_diffusion->value === 'choix' ? array_column($node->field_destinataires->getValue(), 'target_id') : [];
   $ids[] = $node->getOwnerId();
   return array_unique(array_filter(array_map('intval', $ids)));
 }
@@ -225,7 +227,14 @@ function umrs1144_lecteurs_document($node): array {
  * Drupal applique ces droits aux requêtes, aux pages et aux fichiers privés référencés.
  */
 function umrs1144_node_grants($account, $op) {
-  return $account->isAuthenticated() && $op === 'view' ? ['umrs1144_membre' => [(int) $account->id()], 'umrs1144_unite' => [1]] : [];
+  if (!$account->isAuthenticated() || $op !== 'view') {
+    return [];
+  }
+  $droits = ['umrs1144_membre' => [(int) $account->id()], 'umrs1144_unite' => [1]];
+  if ($equipe = Annuaire::equipe((int) $account->id())) {
+    $droits['umrs1144_equipe'] = [$equipe];
+  }
+  return $droits;
 }
 
 function umrs1144_node_access_records($node) {
@@ -236,6 +245,9 @@ function umrs1144_node_access_records($node) {
     return [['realm' => 'umrs1144_unite', 'gid' => 1, 'grant_view' => 1, 'grant_update' => 0, 'grant_delete' => 0]];
   }
   $records = [];
+  if ($equipe = umrs1144_equipe_document($node)) {
+    $records[] = ['realm' => 'umrs1144_equipe', 'gid' => $equipe, 'grant_view' => 1, 'grant_update' => 0, 'grant_delete' => 0];
+  }
   // Un document orphelin sans destinataire doit également écarter le droit global par défaut.
   foreach (umrs1144_lecteurs_document($node) ?: [0] as $id) {
     $records[] = ['realm' => 'umrs1144_membre', 'gid' => $id, 'grant_view' => 1, 'grant_update' => 0, 'grant_delete' => 0];
@@ -255,7 +267,11 @@ function umrs1144_node_access($node, $operation, $account) {
     $courant = \Drupal::entityTypeManager()->getStorage('node')->load($node->id());
   }
   foreach (array_filter([$node, $courant ?? NULL]) as $version) {
-    if (umrs1144_document_restreint($version) && !in_array((int) $account->id(), umrs1144_lecteurs_document($version), TRUE)
+    $equipe = umrs1144_equipe_document($version);
+    if ($equipe) {
+      $result->setCacheMaxAge(0);
+    }
+    if (umrs1144_document_restreint($version) && !($equipe && $equipe === Annuaire::equipe((int) $account->id())) && !in_array((int) $account->id(), umrs1144_lecteurs_document($version), TRUE)
         && !$account->hasPermission('bypass node access')) {
       return \Drupal\Core\Access\AccessResult::forbidden()->cachePerUser()->cachePerPermissions()->addCacheableDependency($version);
     }
@@ -265,7 +281,18 @@ function umrs1144_node_access($node, $operation, $account) {
 }
 
 function umrs1144_node_presave($node) {
-  if ($node->bundle() === 'document' && $node->hasField('field_destinataires') && !umrs1144_document_restreint($node)) {
+  if ($node->bundle() !== 'document' || !$node->hasField('field_destinataires')) {
+    return;
+  }
+  if ($node->hasField('field_partage_equipe')) {
+    $equipe = NULL;
+    if ($node->field_diffusion->value === 'equipe') {
+      $original = $node->getOriginal();
+      $equipe = ($original ? umrs1144_equipe_document($original) : 0) ?: Annuaire::equipe((int) $node->getOwnerId());
+    }
+    $node->set('field_partage_equipe', $equipe);
+  }
+  if ($node->field_diffusion->value !== 'choix') {
     $node->set('field_destinataires', []);
   }
 }
@@ -283,6 +310,14 @@ function umrs1144_form_node_form_alter(&$form, $form_state) {
     $form['field_diffusion']['widget']['#default_value'] = 'unite';
   }
   $form['field_diffusion']['widget']['#description'] = 'Les administrateurs du site conservent leur accès.';
+  $equipe = umrs1144_equipe_document($node) ?: Annuaire::equipe((int) $node->getOwnerId());
+  if (!$equipe && $node->field_diffusion->value !== 'equipe') {
+    unset($form['field_diffusion']['widget']['#options']['equipe']);
+    $form['field_diffusion']['widget']['#description'] .= ' Le partage par équipe nécessite une correspondance unique dans l’annuaire.';
+  }
+  elseif ($equipe) {
+    $form['field_diffusion']['widget']['#options']['equipe'] = 'Mon équipe (équipe ' . $equipe . ')';
+  }
   $dest = &$form['field_destinataires'];
   $dest['#states']['visible'] = [':input[name="field_diffusion"]' => ['value' => 'choix']];
   $dest['widget']['#description'] = 'Cochez les personnes qui pourront lire et télécharger le document. Sans destinataire, il reste réservé à son auteur et aux administrateurs.';
@@ -336,6 +371,10 @@ function umrs1144_cron() {
 
 /** Le nom du salon, les auteurs et les messages restent sur l’intranet. */
 function umrs1144_mail($key, &$message, $params) {
+  if ($key === 'demande') {
+    $message['subject'] = 'Intranet UMR-S 1144 · Suivi de votre demande';
+    $message['body'][] = 'Demande n° ' . $params['numero'] . ' · ' . $params['etat'] . ".\nhttps://intranet.umrs1144.fr/mes-demandes";
+  }
   if ($key === 'verification') {
     $message['subject'] = 'Intranet UMR-S 1144 · Code de vérification';
     $message['body'][] = 'Votre code est ' . $params['code'] . '. Il est valable dix minutes. Ne le communiquez à personne.';
@@ -360,4 +399,26 @@ function umrs1144_user_view_alter(array &$build, $compte) {
       '#url' => \Drupal\Core\Url::fromRoute('umrs1144.retablir', ['user' => $compte->id()])];
   }
   $build['#cache']['contexts'][] = 'user';
+}
+
+function umrs1144_webform_submission_delete($demande) {
+  \Drupal::keyValue('umrs1144.departs')->delete($demande->id());
+  \Drupal::keyValue('umrs1144.demandes')->delete($demande->id());
+}
+
+function umrs1144_equipe_document($node): int {
+  return $node->bundle() === 'document' && $node->hasField('field_partage_equipe') && $node->field_diffusion->value === 'equipe'
+    ? (int) $node->field_partage_equipe->value : 0;
+}
+
+function umrs1144_user_insert($compte) {
+  if ($compte->id()) {
+    Annuaire::identifier($compte);
+  }
+}
+
+function umrs1144_user_update($compte) {
+  if (\Drupal::currentUser()->hasPermission('administer users')) {
+    Annuaire::identifier($compte);
+  }
 }
