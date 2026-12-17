@@ -6,6 +6,8 @@
  */
 
 use Drupal\umrs1144\Connexion;
+use Drupal\umrs1144\DoubleEtape;
+use Drupal\user\Entity\User;
 
 /**
  * L'identifiant de connexion est l'adresse électronique ; on affiche le nom de la personne.
@@ -24,6 +26,7 @@ function umrs1144_user_format_name_alter(&$name, $account) {
  * Page de connexion : préciser l'identifiant.
  */
 function umrs1144_form_user_login_form_alter(&$form) {
+  array_unshift($form['#submit'], 'umrs1144_avant_connexion');
   $form['actions']['#weight'] = 10;
   $form['aide'] = [
     '#type' => 'link',
@@ -42,11 +45,36 @@ function umrs1144_form_user_login_form_alter(&$form) {
   $form['name']['#description'] = 'Les comptes sont créés par l’unité. Première connexion : utilisez le lien reçu par courriel.';
 }
 
+function umrs1144_avant_connexion(&$form, $state) {
+  $u = User::load($state->get('uid'));
+  $r = \Drupal::request();
+  if ($u && DoubleEtape::necessaire($u, $r)) {
+    $cible = $r->query->get('destination', '');
+    $locale = str_starts_with($cible, '/') && !\Drupal\Component\Utility\UrlHelper::isExternal($cible);
+    DoubleEtape::commencer($u, $r, ['destination' => $locale ? $cible : '']);
+    // Le gestionnaire standard n’ouvre pas de session sans cet identifiant.
+    $state->set('uid', NULL)->setIgnoreDestination(TRUE)->setRedirect('umrs1144.verifier');
+  }
+}
+
 /**
  * Fixe l’échéance une seule fois, après une authentification réussie.
  */
 function umrs1144_user_login($account) {
   $request = \Drupal::request();
+  $session = $request->getSession();
+  $session->remove(DoubleEtape::ATTENTE);
+  if ($request->attributes->get('umrs1144.verifie') !== $account->id() && DoubleEtape::necessaire($account, $request)) {
+    // Aucun autre mécanisme de connexion, y compris JSON, ne peut sauter le contrôle.
+    $session->invalidate();
+    \Drupal::currentUser()->setAccount(new \Drupal\Core\Session\AnonymousUserSession());
+    throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
+  }
+  $fin = DoubleEtape::limite($account);
+  if ($fin && !DoubleEtape::methode($account)) {
+    \Drupal::messenger()->addWarning(\Drupal\Core\Render\Markup::create(
+      'À partir du ' . date('d/m/Y', $fin) . ', un code sera demandé à la connexion. <a href="/mon-compte/verification">Choisir ma méthode</a>.'));
+  }
   $duree = Connexion::memorisee($request) ? Connexion::DUREE : Connexion::DUREE_ORDINAIRE;
   $request->getSession()->set(Connexion::ECHEANCE, \Drupal::time()->getRequestTime() + $duree);
 }
@@ -164,6 +192,9 @@ function umrs1144_file_download($uri) {
  * Les messages restent (signés « Ancien membre ») ; les adhésions et réactions de la personne disparaissent.
  */
 function umrs1144_user_delete(\Drupal\user\UserInterface $compte) {
+  DoubleEtape::oublier((int) $compte->id());
+  DoubleEtape::regler()->delete($compte->id());
+  DoubleEtape::regler()->delete('delai.' . $compte->id());
   $base = \Drupal::database();
   foreach (['umrs1144_chef', 'umrs1144_delegue', 'umrs1144_unite'] as $table) {
     if ($base->schema()->tableExists($table)) {
@@ -305,10 +336,28 @@ function umrs1144_cron() {
 
 /** Le nom du salon, les auteurs et les messages restent sur l’intranet. */
 function umrs1144_mail($key, &$message, $params) {
+  if ($key === 'verification') {
+    $message['subject'] = 'Intranet UMR-S 1144 · Code de vérification';
+    $message['body'][] = 'Votre code est ' . $params['code'] . '. Il est valable dix minutes. Ne le communiquez à personne.';
+  }
   if ($key === 'discussion') {
     $message['subject'] = 'Intranet UMR-S 1144 — nouveaux messages';
     $chemin = \Drupal\Core\Url::fromRoute('umrs1144.salon', ['salon' => $params['salon']])->toString();
     $message['body'][] = "De nouveaux messages vous attendent sur l’intranet.\n\nOuvrir le salon : https://intranet.umrs1144.fr" . $chemin;
     $message['body'][] = 'Vous recevez ce courriel car vous avez activé les notifications de ce salon. Vous pouvez les désactiver dans le salon.';
   }
+}
+
+/** Accès direct depuis Mon compte, et depuis la fiche d’un membre pour un administrateur. */
+function umrs1144_user_view_alter(array &$build, $compte) {
+  $moi = \Drupal::currentUser();
+  if ($compte->id() == $moi->id() && $moi->isAuthenticated()) {
+    $build['verification'] = ['#type' => 'link', '#title' => 'Connexion en deux étapes',
+      '#url' => \Drupal\Core\Url::fromRoute('umrs1144.securite'), '#weight' => -20];
+  }
+  elseif (\Drupal\umrs1144\Form\Retablir::acces($moi, $compte)->isAllowed()) {
+    $build['verification'] = ['#type' => 'link', '#title' => 'Réinitialiser la seconde étape',
+      '#url' => \Drupal\Core\Url::fromRoute('umrs1144.retablir', ['user' => $compte->id()])];
+  }
+  $build['#cache']['contexts'][] = 'user';
 }
