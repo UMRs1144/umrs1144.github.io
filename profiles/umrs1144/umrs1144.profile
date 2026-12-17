@@ -44,7 +44,7 @@ function umrs1144_form_user_login_form_alter(&$form) {
     '#weight' => 5,
   ];
   $form['name']['#title'] = 'Adresse électronique professionnelle';
-  $form['name']['#description'] = 'Pour votre première connexion, cliquez sur « Réinitialiser votre mot de passe » et indiquez votre adresse électronique professionnelle.';
+  $form['name']['#description'] = 'Première connexion : cliquez sur « Réinitialiser votre mot de passe » et indiquez votre adresse professionnelle.';
 }
 
 function umrs1144_form_user_pass_alter(&$form) {
