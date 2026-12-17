@@ -32,7 +32,7 @@ function umrs1144_form_user_login_form_alter(&$form) {
   $form['actions']['submit']['#button_type'] = 'primary';
   $form['aide'] = [
     '#type' => 'link',
-    '#title' => 'Mot de passe oublié ?',
+    '#title' => 'Réinitialiser votre mot de passe',
     '#url' => \Drupal\Core\Url::fromRoute('user.pass'),
     '#weight' => 20,
   ];
@@ -44,7 +44,7 @@ function umrs1144_form_user_login_form_alter(&$form) {
     '#weight' => 5,
   ];
   $form['name']['#title'] = 'Adresse électronique professionnelle';
-  $form['name']['#description'] = 'Les comptes sont créés par l’unité. Première connexion : utilisez le lien reçu par courriel.';
+  $form['name']['#description'] = 'Pour votre première connexion, cliquez sur « Réinitialiser votre mot de passe » et indiquez votre adresse électronique professionnelle.';
 }
 
 function umrs1144_form_user_pass_alter(&$form) {

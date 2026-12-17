@@ -34,7 +34,7 @@ Compte|Account
 Adresse électronique professionnelle|Work email
 Adresse électronique|Email
 Mot de passe|Password
-Mot de passe oublié ?|Forgot your password?
+Pour votre première connexion, cliquez sur « Réinitialiser votre mot de passe » et indiquez votre adresse électronique professionnelle.|To sign in for the first time, select “Reset your password” and enter your work email.
 Réinitialiser votre mot de passe|Reset your password
 Réinitialiser le mot de passe|Reset password
 Envoyer le lien de réinitialisation|Send password reset link

@@ -30,11 +30,22 @@ class Formulaire(HTMLParser):
 
 subprocess.run(DRUSH + ['user:create', nom, '--mail=connexion@example.org',
                         '--password=' + mot_de_passe], check=True, stdout=subprocess.DEVNULL)
+from pathlib import Path
+from html import unescape
+
+consigne = 'Pour votre première connexion, cliquez sur « Réinitialiser votre mot de passe » et indiquez votre adresse électronique professionnelle.'
+racine = Path(__file__).resolve().parents[3]
+for source in ('content/intranet.json', 'intranet.html'):
+    texte = unescape((racine / source).read_text())
+    assert ' '.join(consigne.split()) in ' '.join(texte.split())
+
 for chemin in ('/user/login', '/user/password'):
     with build_opener().open(BASE + chemin) as reponse:
         page = reponse.read().decode()
         assert 'Adresse électronique professionnelle' in page
         assert 'button--primary' in page
+        if chemin == '/user/login':
+            assert consigne in unescape(page) and '/user/password' in page
 
 for memoriser in (False, True):
     cookies = CookieJar()
