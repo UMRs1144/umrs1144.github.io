@@ -1,6 +1,6 @@
 {
  "source": "theses.fr (ABES)",
- "mis_a_jour": "2026-12-12T07:54Z",
+ "mis_a_jour": "2026-12-17T08:15Z",
  "theses": [
   {
    "id": "s449417",
@@ -433,27 +433,6 @@
    ],
    "etablissement": "Université Paris Cité",
    "url": "https://theses.fr/2025UNIP5016"
-  },
-  {
-   "id": "s410770",
-   "prenom": "Sebastien",
-   "nom": "Da cunha",
-   "statut": "en cours",
-   "inscription": "2025-01-24",
-   "soutenance": "",
-   "titre": "Implémentation et évaluation multidimensionnelle de l’impact des robots Mirokaï en milieu hospitalier : impacts cliniques et enjeux éthiques",
-   "directeurs": [
-    {
-     "prenom": "Maribel",
-     "nom": "Pino"
-    },
-    {
-     "prenom": "Anne-sophie",
-     "nom": "Rigaud"
-    }
-   ],
-   "etablissement": "Université Paris Cité",
-   "url": "https://theses.fr/s410770"
   },
   {
    "id": "s410264",
