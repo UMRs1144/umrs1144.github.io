@@ -146,8 +146,17 @@ collections:
         required: false
         field: { name: personne, label: Personne, widget: string }
         hint: "Une ligne par personne, ex. « Pr Bruno Mégarbane (PU-PH) »."
-      - { name: resume, label: "Résumé (accueil et page Nos équipes)", widget: text, required: false }
+      - { name: resume, label: "Résumé (page Nos équipes)", widget: text, required: false }
       - { name: presentation, label: "Présentation (haut de la page d'équipe)", widget: markdown, required: false }
+      - name: illustrations
+        label: Illustrations dans le texte
+        widget: list
+        required: false
+        fields:
+          - { name: image, label: Image, widget: image }
+          - { name: alt, label: Description de l’image, widget: string }
+          - { name: legende, label: Légende et crédit, widget: string, required: false }
+          - { name: apres, label: "Après le paragraphe (0 pour le début)", widget: number, value_type: int, min: 0, default: 1 }
       - name: axes
         label: Axes de recherche
         label_singular: Axe
@@ -164,6 +173,15 @@ collections:
             field: { name: personne, label: Personne, widget: string }
             hint: "Ex. « L. Chevillard ». Le nom devient un lien vers la page du membre s'il correspond à un seul membre."
           - { name: texte, label: Description, widget: markdown, required: false }
+          - name: illustrations
+            label: Illustrations dans le texte
+            widget: list
+            required: false
+            fields:
+              - { name: image, label: Image, widget: image }
+              - { name: alt, label: Description de l’image, widget: string }
+              - { name: legende, label: Légende et crédit, widget: string, required: false }
+              - { name: apres, label: "Après le paragraphe (0 pour le début)", widget: number, value_type: int, min: 0, default: 1 }
       - name: financements
         label: Financements de l’équipe
         label_singular: Financement

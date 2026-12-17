@@ -330,6 +330,32 @@ figure.fig figcaption { font-size: .86rem; color: var(--muted); margin-top: .55r
 
 .notice { border: 1px solid #f0d9a8; background: #fff8e8; border-radius: 12px; padding: 1rem 1.2rem; font-size: .93rem; color: #6b4e12; }
 
+/* Images insérées entre les paragraphes. Garder les figures scientifiques entières. */
+main figure.text-figure {
+  width: min(100%, 46rem);
+  margin: clamp(1.25rem, 3vw, 2rem) auto;
+  padding: 0;
+  break-inside: avoid;
+}
+main .text-figure img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(70svh, 42rem);
+  margin-inline: auto;
+  object-fit: contain;
+  border-radius: .3rem;
+}
+main .text-figure figcaption {
+  font: 400 .9rem/1.5 var(--font);
+  color: inherit;
+  opacity: .85;
+  text-align: center;
+  overflow-wrap: anywhere;
+  margin-top: .65rem;
+}
+.text-figure figcaption:empty { display: none; }
+
 /* Pied de page */
 .site-footer { background: var(--brand-night); color: #e6d3d9; padding: 0 0 1.5rem; margin-top: 0; font-size: .92rem; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; }
