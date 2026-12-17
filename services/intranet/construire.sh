@@ -10,6 +10,7 @@ mkdir -p "$cible/umrs1144" "$cible/profiles/umrs1144/src/Controller" "$cible/pro
 cp "$source/composer.json" "$cible/composer.json"
 cp "$source/reglages.php" "$cible/umrs1144/reglages.php"
 cp "$source/tache.php" "$cible/umrs1144/tache.php"
+cp "$source/sauvegarde.php" "$cible/umrs1144/sauvegarde.php"
 cp "$source/secours.php" "$cible/umrs1144/secours.php"
 cp "$source/actualiser.php" "$cible/actualiser.php"
 printf 'Require all denied\n' > "$cible/umrs1144/.htaccess"

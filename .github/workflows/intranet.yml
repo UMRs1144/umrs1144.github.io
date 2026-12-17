@@ -194,6 +194,15 @@ jobs:
               }
             }'
           php umrs1144/tache.php deploiement
+      - name: Restaurer une sauvegarde dans une base MySQL d’essai indépendante
+        working-directory: ../essai
+        run: |
+          php "$GITHUB_WORKSPACE/services/intranet/tests/sauvegarde.php"
+          mysql -uroot -proot -e "CREATE DATABASE restauration CHARACTER SET utf8mb4"
+          mysql -uroot -proot restauration < ../intranet-prive/restauration/base.sql
+          for table in users_field_data umrs1144_salon key_value; do
+            test "$(mysql -N -uroot -proot essai -e "SELECT COUNT(*) FROM $table")" = "$(mysql -N -uroot -proot restauration -e "SELECT COUNT(*) FROM $table")"
+          done
       - name: Enregistrer sur la branche intranet
         run: |
           cd ../intranet
