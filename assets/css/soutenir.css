@@ -178,3 +178,25 @@ a.don-submit { text-decoration: none; }
 @media (max-width: 560px) {
   .don-routes a, .don-company-links a { width: 100%; }
 }
+.gift-path, .don-faq, .gift-legacy, #mecenes { margin-block: clamp(2.4rem,5vw,4.2rem); }
+.gift-path ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2rem; padding: 0; list-style: none; counter-reset: stage; }
+.gift-path li { position: relative; border-top: 2px solid var(--accent); padding-top: 1rem; counter-increment: stage; }
+.gift-path li::before { content: "0" counter(stage); font-weight: 650; color: var(--accent); }
+.gift-path strong { font: 550 1.65rem/1.2 var(--serif); display: block; margin-block: .4rem; }
+.gift-path li + li::after { content: ""; position: absolute; top: 50%; left: -1.65rem; width: .55rem; height: .55rem; border: solid var(--accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.gift-calc { margin-block: 2rem; padding: clamp(1.2rem,3vw,2.4rem); border: 1px solid var(--line); border-radius: 14px; }
+.gift-calc p { max-width: 75ch; }
+#gift-fields:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.gift-calc label { font-weight: 600; min-width: 0; }
+.gift-calc input { display: block; width: 100%; padding: .8rem; font: inherit; margin-top: .5rem; border-radius: .45rem; border: 1px solid currentColor; background: var(--bg); color: var(--ink); }
+#gift-result { grid-column: 1 / -1; color: var(--accent); padding: 1rem; background: var(--bg-soft); font-weight: 650; border-radius: .5rem; }
+.gift-table { overflow-x: auto; }
+.gift-table table { width: 100%; text-align: left; }
+.gift-table th, .gift-table td { border-bottom: 1px solid var(--line); white-space: nowrap; padding: .7rem; }
+.don-faq details { border-top: 1px solid var(--line); padding-block: 1rem; }
+.don-faq summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.don-faq p { max-width: 75ch; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .gift-path ol, #gift-fields:not([hidden]) { grid-template-columns: minmax(0,1fr); }
+  .gift-path li + li::after { top: -1.5rem; left: .25rem; transform: rotate(135deg); }
+}
