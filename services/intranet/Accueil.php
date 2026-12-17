@@ -169,8 +169,15 @@ class Accueil extends ControllerBase {
         ->condition('field_description', $cherche, 'CONTAINS')
         ->condition('field_fichiers.entity.filename', $cherche, 'CONTAINS'));
     }
+    $tri = $requete->query->get('tri') === 'date' ? 'date' : 'titre';
+    if ($tri === 'date') {
+      $ids->sort('changed', 'DESC');
+    }
     $groupes = [];
     foreach ($stockage->loadMultiple($ids->sort('title')->execute()) as $document) {
+      if (!$document->access('view')) {
+        continue;
+      }
       $categorie = $document->get('field_categorie')->entity;
       $fichiers = [];
       foreach ($document->get('field_fichiers') as $element) {
@@ -178,8 +185,10 @@ class Accueil extends ControllerBase {
           $fichiers[] = ['nom' => $element->description ?: $fichier->getFilename(), 'url' => $fichier->createFileUrl()];
         }
       }
-      $groupes[$categorie ? $categorie->label() : 'Sans catégorie'][] = [
+      $groupes[$tri === 'date' ? 'Dernières mises à jour' : ($categorie ? $categorie->label() : 'Sans catégorie')][] = [
         'titre' => $document->label(), 'url' => $document->toUrl()->toString(),
+        'auteur' => $document->getOwner()?->getDisplayName() ?: 'Ancien membre',
+        'equipe' => umrs1144_equipe_document($document),
         'modifier' => $document->access('update') && $document->hasField('field_diffusion') && $document->field_diffusion->access('edit')
           ? $document->toUrl('edit-form', ['fragment' => 'document-partage'])->toString() : '',
         'description' => mb_strimwidth((string) $document->get('field_description')->value, 0, 160, '…'),
@@ -189,12 +198,12 @@ class Accueil extends ControllerBase {
     }
     ksort($groupes, SORT_LOCALE_STRING);
     return [
-      '#theme' => 'umrs1144_documents', '#groupes' => $groupes, '#recherche' => $cherche,
+      '#theme' => 'umrs1144_documents', '#tri' => $tri, '#groupes' => $groupes, '#recherche' => $cherche,
       '#nombre' => array_sum(array_map('count', $groupes)),
       '#partage' => $this->entityTypeManager()->getAccessControlHandler('node')->createAccess('document'),
       '#cache' => [
-        'tags' => ['node_list:document', 'taxonomy_term_list:categorie', 'file_list'],
-        'contexts' => ['url.query_args:q', 'user.permissions', 'user.node_grants:view'],
+        'tags' => ['node_list:document', 'taxonomy_term_list:categorie', 'file_list', 'user_list'],
+        'contexts' => ['url.query_args:q', 'url.query_args:tri', 'user.permissions', 'user.node_grants:view'],
       ],
     ];
   }

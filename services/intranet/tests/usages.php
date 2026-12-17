@@ -57,6 +57,16 @@ try {
   $mails = \Drupal::state()->get('system.test_mail_collector', []);
   verifierUsages(count($mails) === $avant + 1 && end($mails)['to'] === $autre->getEmail(), 'Mention limitée aux participants');
   $basculer->switchBack();
+  $basculer->switchTo($gestion);
+  $titre = 'Diffusion-' . bin2hex(random_bytes(5));
+  foreach (['choix', 'unite'] as $diffusion) {
+    $doc = \Drupal\node\Entity\Node::create(['type' => 'document', 'title' => $titre . $diffusion, 'uid' => $membre->id(),
+      'field_diffusion' => $diffusion, 'field_destinataires' => [$autre->id()], 'status' => 1]);
+    $doc->save();
+  }
+  $docs = (new Accueil())->documents(Request::create('/documents', 'GET', ['tri' => 'date', 'q' => $titre]));
+  verifierUsages($docs['#nombre'] === 1 && $docs['#groupes']['Dernières mises à jour'][0]['auteur'] === $membre->getDisplayName(), 'Tri et auteur des seuls documents accessibles');
+  $basculer->switchBack();
 }
 finally {
   $tx->rollBack();
