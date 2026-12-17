@@ -29,6 +29,7 @@ function umrs1144_user_format_name_alter(&$name, $account) {
 function umrs1144_form_user_login_form_alter(&$form) {
   array_unshift($form['#submit'], 'umrs1144_avant_connexion');
   $form['actions']['#weight'] = 10;
+  $form['actions']['submit']['#button_type'] = 'primary';
   $form['aide'] = [
     '#type' => 'link',
     '#title' => 'Mot de passe oublié ?',
@@ -44,6 +45,12 @@ function umrs1144_form_user_login_form_alter(&$form) {
   ];
   $form['name']['#title'] = 'Adresse électronique professionnelle';
   $form['name']['#description'] = 'Les comptes sont créés par l’unité. Première connexion : utilisez le lien reçu par courriel.';
+}
+
+function umrs1144_form_user_pass_alter(&$form) {
+  $form['name']['#title'] = 'Adresse électronique professionnelle';
+  $form['actions']['submit']['#value'] = 'Envoyer le lien de réinitialisation';
+  $form['actions']['submit']['#button_type'] = 'primary';
 }
 
 function umrs1144_avant_connexion(&$form, $state) {

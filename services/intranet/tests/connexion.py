@@ -30,6 +30,12 @@ class Formulaire(HTMLParser):
 
 subprocess.run(DRUSH + ['user:create', nom, '--mail=connexion@example.org',
                         '--password=' + mot_de_passe], check=True, stdout=subprocess.DEVNULL)
+for chemin in ('/user/login', '/user/password'):
+    with build_opener().open(BASE + chemin) as reponse:
+        page = reponse.read().decode()
+        assert 'Adresse électronique professionnelle' in page
+        assert 'button--primary' in page
+
 for memoriser in (False, True):
     cookies = CookieJar()
     client = build_opener(HTTPCookieProcessor(cookies))

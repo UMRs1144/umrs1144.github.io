@@ -37,6 +37,7 @@ Mot de passe|Password
 Mot de passe oublié ?|Forgot your password?
 Réinitialiser votre mot de passe|Reset your password
 Réinitialiser le mot de passe|Reset password
+Envoyer le lien de réinitialisation|Send password reset link
 Envoyer|Send
 Rester connecté sur cet appareil|Stay signed in on this device
 L’espace des|The members’
