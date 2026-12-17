@@ -47,3 +47,19 @@ foreach ($commandes as $commande) {
     file_put_contents("$prive/version-appliquee.txt", $version);
   }
 }
+
+// L’heure locale est explicite, y compris au changement d’heure. Réessai jusqu’à 6 h.
+$maintenant = new DateTimeImmutable('now', new DateTimeZone('Europe/Paris'));
+if (($argv[1] ?? '') !== 'deploiement' && ((int) $maintenant->format('G') < 6 || ($argv[1] ?? '') === 'sauvegarde')) {
+  umask(0077);
+  require_once __DIR__ . '/sauvegarde.php';
+  try {
+    sauvegarder($racine, $maintenant);
+    file_put_contents("$prive/sauvegarde.log", $maintenant->format(DATE_ATOM) . " Succès\n");
+  }
+  catch (Throwable $erreur) {
+    file_put_contents("$prive/sauvegarde.log", $maintenant->format(DATE_ATOM) . ' ' . $erreur->getMessage() . "\n");
+    fwrite(STDERR, "Échec de la sauvegarde. Consultez le journal privé.\n");
+    exit(1);
+  }
+}
