@@ -157,7 +157,6 @@ body:has(.micrograph[open]) { overflow: hidden; }
 .story-steps.is-interactive figure.is-current { opacity: 1; pointer-events: auto; }
 .unit-teams, #direction { padding-block: var(--space); }
 .unit .question-row { grid-template-columns: minmax(0, 1fr) 2rem; padding: 2.4rem 0; }
-.unit .question-row h3 { max-width: 43ch; }
 .question-leads { display: flex; gap: .25rem 1.8rem; flex-wrap: wrap; margin-top: .55rem; }
 .question-leads .profile-link { position: relative; font-size: .95rem; padding: .5rem 0; }
 .question-leads .profile-name { font-family: var(--font); font-size: 1rem; font-weight: 600; }
