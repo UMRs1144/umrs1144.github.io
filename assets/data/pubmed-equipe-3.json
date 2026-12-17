@@ -1,8 +1,25 @@
 {
  "equipe": 3,
  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/143rKCPgMwb9sogu9f_9bOsbs7igVr5IkXoVEMqWZEzXbc7Qtx/?limit=15&utm_campaign=pubmed-2&fc=20261101110136",
- "mis_a_jour": "2026-12-17T16:32Z",
+ "mis_a_jour": "2026-12-17T16:38Z",
  "articles": [
+  {
+   "pmid": "43202895",
+   "titre": "Applied Terminology for Intracranial Meningioma Location: Harmonizing Real-World Use of Anatomic Nomenclature, Comparing Existing Classifications, and Recurrence Prediction",
+   "revue": "Neurosurgery",
+   "date": "2026-12-17",
+   "auteurs": [
+    "Christian Mirian",
+    "Lasse Rehné Jensen",
+    "Anders Broechner",
+    "Andrea Daniela Maier",
+    "Tareq A Juratli",
+    "Sverre H Torp"
+   ],
+   "et_al": true,
+   "doi": "10.1227/neu.0000000000004313",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43202895/"
+  },
   {
    "pmid": "43099891",
    "titre": "Evaluation of the M444/Solanidine Metabolic Ratio for CYP2D6 Activity Assessment: Comparison With Dextromethorphan Phenotyping",
@@ -238,23 +255,6 @@
    "et_al": true,
    "doi": "10.1038/s41467-025-62487-2",
    "lien": "https://pubmed.ncbi.nlm.nih.gov/40783397/"
-  },
-  {
-   "pmid": "40760312",
-   "titre": "The concept, intention, and evaluation of the term treatment-refractory meningioma",
-   "revue": "Journal of neuro-oncology",
-   "date": "2025-08-05",
-   "auteurs": [
-    "Lasse Rehné Jensen",
-    "Andrea Daniela Maier",
-    "Tareq A Juratli",
-    "Stéphane Goutagny",
-    "Luca Bertero",
-    "Thomas Graillon"
-   ],
-   "et_al": true,
-   "doi": "10.1007/s11060-025-05154-2",
-   "lien": "https://pubmed.ncbi.nlm.nih.gov/40760312/"
   }
  ]
 }
