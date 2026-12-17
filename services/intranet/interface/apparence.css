@@ -103,3 +103,8 @@ html[data-apparence="sombre"] {
 [data-apparence="sombre"] .espace .olivero-details__summary:is(:hover, :focus-visible) {
   background-color: var(--relief);
 }
+
+.preferences-intranet { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: .4rem; }
+.espace .langue-bouton { font: inherit; font-size: .8rem; font-weight: 600; background: transparent; padding: 0 .45rem; height: 32px; border: 0; color: var(--secondaire); cursor: pointer; }
+.espace .langue-bouton:is(:hover, :focus-visible) { color: var(--accent); background: var(--papier); }
+html[lang="en"] [data-guide="fr"], html:not([lang="en"]) [data-guide="en"] { display: none; }

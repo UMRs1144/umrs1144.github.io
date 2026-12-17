@@ -2,6 +2,7 @@ espace:
   header: true
   js:
     interface/apparence.js: {}
+    interface/langue.js: {}
   css:
     theme:
       interface/espace.css: { weight: 50 }
