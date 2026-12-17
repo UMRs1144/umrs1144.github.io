@@ -292,7 +292,7 @@ final class Depot {
     try {
       $reponse = \Drupal::httpClient()->get(self::SITE . $chemin, ['timeout' => 20, 'headers' => ['User-Agent' => 'intranet-umrs1144']]);
     }
-    catch (RequestException $e) {
+    catch (\GuzzleHttp\Exception\GuzzleException $e) {
       return '';
     }
     $html = (string) $reponse->getBody();

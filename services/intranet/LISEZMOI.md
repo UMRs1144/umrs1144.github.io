@@ -54,15 +54,15 @@ La construction de l’intranet régénère automatiquement `profiles/umrs1144/i
 Le bouton **Unité**, tout à droite des outils après **Équipe**, ouvre `/unite`. Il est réservé aux comptes habilités.
 
 1. Choisissez la page et la langue. Pour un élément commun à plusieurs pages, choisissez directement l’en-tête, le pied de page, le bandeau ou le formulaire.
-2. Cliquez sur un texte dans l’aperçu ou recherchez un mot dans la colonne de gauche. Corrigez le champ correspondant. **Ajouter une section** propose un titre, du texte, une image et un lien. Choisissez son emplacement après une section ou en fin de page.
+2. Cliquez sur un texte dans l’aperçu ou recherchez un mot dans la colonne de gauche. Corrigez le champ correspondant. Pour illustrer un passage, choisissez **Image après ce paragraphe** ou **Insérer une image dans le texte**. **Ajouter une section** propose un titre, du texte, des images et un lien. Choisissez son emplacement après une section ou en fin de page.
 3. Vérifiez le résultat sur ordinateur ou téléphone. Le brouillon de chaque page reste dans l’onglet du navigateur. **Tout annuler** efface uniquement le brouillon de la page ouverte.
 4. Cliquez sur **Publier** et relisez le récapitulatif avant de confirmer. Les textes et les illustrations choisis deviennent publics dans le dépôt et sur le site. Une version modifiée entre-temps doit être relue. L’éditeur conserve le brouillon pour permettre de recopier le texte.
 
 | Pour modifier | Ouvrir |
 | --- | --- |
-| Direction et missions transversales | **Direction et missions transversales**, puis choisir une fiche publique, préciser la fonction et la qualification. Les boutons **Monter** et **Descendre** règlent l’ordre. |
+| Direction et missions transversales | **L’unité · Recherches, historique, direction et missions**, puis choisir une fiche publique, préciser la fonction et la qualification. Les boutons **Monter** et **Descendre** règlent l’ordre. |
 | Accueil et questions de recherche | **Accueil · Français** ou **Accueil · Anglais**. Les questions françaises sont aussi reprises sur la page de l’unité. |
-| Logos et liens des tutelles et partenaires | **En-tête et menu** ou **Tutelles, partenaires et pied de page**, dans chaque langue concernée |
+| Logos et liens des tutelles et partenaires | **En-tête et menu** ou **Tutelles, partenaires et pied de page**, puis **Ajouter un logo à une rubrique** dans la langue concernée |
 | Écoles doctorales | **Formations et écoles doctorales**, puis **Ajouter une école doctorale** |
 | Tutoriels publics | **Tutoriels**, puis rechercher le passage à corriger. Le retrait d’une section enlève aussi son entrée dans le sommaire. |
 | Équipes et annuaire public | **Équipes et membres** pour les cinq équipes. Pour la codirection et les publications phares, choisir la page de l’équipe dans **Unité**. Pour une fiche sans rattachement, ouvrir **Actualités → Membres hors équipe**. |
@@ -70,6 +70,17 @@ Le bouton **Unité**, tout à droite des outils après **Équipe**, ouvre `/unit
 | Appels et recrutements | Choisir **Appels d’offres en cours** ou **Participer à une étude** |
 
 Les données importées automatiquement (bibliographies, registre des thèses), les scripts et le fonctionnement des formulaires restent gérés par leurs sources. Les blocs générés sont protégés. Les images du site sont réencodées sur le serveur avant publication. Aucun document privé de Drupal ne peut être sélectionné comme source par l’éditeur.
+
+### Illustrer une section
+
+Dans **Mon équipe**, ouvrez la présentation ou la description d’un axe. Dans **Unité**, vous pouvez aussi illustrer le texte d’une nouvelle section. Une ligne vide sépare deux paragraphes.
+
+1. Placez le curseur dans un paragraphe et cliquez sur **Image**. Sélectionnez un fichier JPEG, PNG ou WebP que vous pouvez publier.
+2. Vérifiez **Emplacement**. Vous pouvez choisir le début du texte ou la fin d’un paragraphe. Une liste ou un intertitre forme un bloc entier.
+3. Décrivez ce que montre l’image pour les personnes qui ne la voient pas. Ajoutez si besoin une légende et le crédit photographique. Le site conserve les proportions du visuel.
+4. Vérifiez l’aperçu sur les deux largeurs avant de publier. Vous pouvez remplacer ou retirer une image indépendamment du texte. Dans **Unité**, cliquez sur une image publiée pour retrouver ses champs.
+
+Les illustrations de **Mon équipe** accompagnent la version française du texte. Les pages de l’unité en français et en anglais s’éditent séparément.
 
 ### Qui peut publier
 

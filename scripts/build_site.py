@@ -240,7 +240,7 @@ def md_inline(t):
     return t
 
 
-def md(text, first_class=""):
+def md(text, first_class="", illustrations=()):
     """Blocks separated by blank lines: paragraphs, '- ' lists, '## ' / '### ' headings, raw HTML blocks."""
     out = []
     for i, block in enumerate(re.split(r"\n\s*\n", (text or "").replace("\r\n", "\n").strip())):
@@ -258,6 +258,12 @@ def md(text, first_class=""):
         else:
             cls = ' class="%s"' % first_class if first_class and not out else ""
             out.append("<p%s>%s</p>" % (cls, md_inline(" ".join(l.strip() for l in lines))))
+    # An illustration belongs to a gap between complete Markdown blocks. Never
+    # split a list, a heading, or the markup of the introductory paragraph.
+    total = len(out)
+    for item in reversed(sorted(illustrations, key=lambda x: x["apres"])):
+        caption = f'<figcaption>{esc(item["legende"])}</figcaption>' if item.get("legende") else ""
+        out.insert(min(item["apres"], total), '<figure class="text-figure">' + picture(item["image"], item["alt"]) + caption + '</figure>')
     return "\n".join(out)
 
 
@@ -378,6 +384,13 @@ def load_teams():
             a["responsables"] = [r for r in (a.get("responsables") or []) if str(r).strip()]
             axes.append(a)
         t["axes"] = axes
+        for section in [t, *axes]:
+            for item in section.get("illustrations", []):
+                if (not isinstance(item, dict) or type(item.get("apres")) is not int or item["apres"] < 0
+                        or not str(item.get("alt") or "").strip()
+                        or not re.fullmatch(r"/?assets/img/[\w./-]+\.(?:jpg|jpeg|png|webp)", item.get("image", ""))
+                        or ".." in item["image"]):
+                    raise ContentError("Illustration de texte invalide : " + where)
         t["financements"] = funding_entries(t.get("financements"), where)
         for k in ("codirection", "services", "mots_cles", "publications", "diaporama", "publications_phares"):
             t[k] = t.get(k) or []
@@ -719,7 +732,7 @@ def team_funding(t, english=False):
 def team_tabs(t, page_html):
     """In-page links to the sections that exist on this team page."""
     tabs = []
-    if t.get("presentation"):
+    if t.get("presentation") or t.get("illustrations"):
         tabs.append(("presentation", "Présentation"))
     tabs.append(("axes", "Axes de recherche"))
     tabs += [("membres", "Membres"), ("vie-equipe", "Actualités de l’équipe"), ("recrutement", "Recrutement"), ("publications", "Publications récentes")]
@@ -912,8 +925,8 @@ def axes_block(t, members=(), english=False):
         out.append(f'  <h3 id="titre-axe-{i}"><span class="axe-num">{esc(labels[i-1])}</span>{esc(a["titre"])}</h3>')
         if a.get("question"):
             out.append(f'  <p class="axe-question">{esc(a["question"])}</p>')
-        if a.get("texte"):
-            out.append('  <div class="axe-text">' + md(a["texte"]) + '</div>')
+        if a.get("texte") or a.get("illustrations"):
+            out.append('  <div class="axe-text">' + md(a.get("texte"), illustrations=a.get("illustrations", [])) + '</div>')
         if people:
             role = "Responsables scientifiques" if len(people) > 1 else "Responsable scientifique"
             names = ", ".join(person_link(r, members) for r in people)
@@ -2769,7 +2782,7 @@ def build():
                    for article in articles if re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", ""))]
         blocks["equipe-%d:fil-publications" % n] = '<template id="fil-publications">%s</template>' % "".join(reperes[:3])
         blocks["equipe-%d:entete" % n] = team_hero(t, members)
-        blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
+        blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p", t.get("illustrations", []))
         blocks["equipe-%d:encart" % n] = team_aside(t, members)
         blocks["equipe-%d:onglets" % n] = team_tabs(t, read("equipe-%d.html" % n))
         blocks["equipe-%d:phares" % n] = featured(t)

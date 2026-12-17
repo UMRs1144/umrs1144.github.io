@@ -92,8 +92,10 @@
     return parent.appendChild(node);
   }
   const svg = (parent, name) => add(parent, "svg", { class: name, "aria-hidden": "true", focusable: "false" });
+  // Seul le cadre isolé de l’éditeur embarque les planches SVG.
+  const embedded = document.querySelector("[data-planches-apercu]");
   const use = (parent, id, file = "herbier") =>
-    add(parent, "use", { href: images + file + ".svg" + revision + "#" + id });
+    add(parent, "use", { href: embedded ? "#apercu-" + file + "-" + id : images + file + ".svg" + revision + "#" + id });
   function margin(name) {
     const el = svg(document.body, name);
     attr(el, "viewBox", "-16 0 120 560");

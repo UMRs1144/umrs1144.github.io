@@ -25,6 +25,15 @@ for fiche in sorted((racine / "content/equipes").glob("equipe-*.json")):
     catalogue[numero] = entree
 (sortie / "catalogue.json").write_text(json.dumps(catalogue, ensure_ascii=False), encoding="utf-8")
 
+# Les <use> externes sont bloqués dans le cadre isolé. Embarquer les planches
+# avec des identifiants distincts pour les motifs et les dégradés homonymes.
+planches = []
+for nom in ("herbier", "estampes", "escale"):
+    svg = (racine / f"assets/img/brand/{nom}.svg").read_text(encoding="utf-8")
+    svg = re.sub(r'(id="|href="#|url\(#)', rf"\g<1>apercu-{nom}-", svg)
+    planches.append(svg)
+(sortie / "planches.svg.html").write_text("".join(planches), encoding="utf-8")
+
 # Liste fermée des pages réellement publiées, hors redirections et pages techniques.
 pages = {}
 for fichier in sorted(racine.glob("*.html")):

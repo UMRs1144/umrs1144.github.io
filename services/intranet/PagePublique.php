@@ -85,6 +85,12 @@ REGEX;
     foreach ($this->morceaux as $i => $texte) {
       if ($i % 2 === 0) {
         $valeur = trim($texte);
+        if ($actif && (end($pile)['nom'] ?? '') === 'figcaption'
+            && in_array('text-figure', $pile[count($pile) - 2]['classe'] ?? [], TRUE)) {
+          $this->champ($i, $groupe, 'texte', 'Légende et crédit', $valeur);
+          $this->champs['texte' . $i]['legende'] = TRUE;
+          continue;
+        }
         if (!$actif || $valeur === '' || $valeur === '{accord}' || !preg_match('/[\p{L}\p{N}]/u', $valeur)) {
           continue;
         }
@@ -122,13 +128,28 @@ REGEX;
         $element = array_pop($pile);
         $debut = $element['index'];
         $classe = $element['classe'];
-        if ($nom === 'section') {
+        // Une figure est insérée après la balise fermante, jamais dans un lien,
+        // un formulaire, un texte généré ni le paragraphe lui-même.
+        if (!$partiel && $nom === 'p' && $debut > $protege
+            && !array_intersect($classe, ['eyebrow', 'meta', 'visually-hidden', 'leads'])
+            && !array_intersect(array_column($pile, 'nom'), ['a', 'form', 'button', 'dialog', 'nav', 'figure', 'template'])
+            && in_array(end($pile)['nom'] ?? '', ['section', 'div', 'article', 'li', 'aside'], TRUE)) {
+          $extrait = trim(strip_tags(implode('', array_slice($this->morceaux, $debut + 1, $i - $debut - 1))));
+          if ($extrait !== '') {
+            $this->emplacement($i + 1, 'illustration', $element['titre'] . ' · ' . mb_strimwidth(html_entity_decode($extrait), 0, 60, '…'));
+            $this->ajouts['illustration' . ($i + 1)]['paragraphe'] = 'retrait' . $debut;
+          }
+        }
+        if ($nom === 'section' && !$partiel && !$pile) {
           $this->emplacement($i + 1, 'section', 'Après « ' . $element['titre'] . ' »');
         }
         if (in_array('ed-list', $classe, TRUE)) {
           $this->emplacement($i, 'ecole', 'Écoles doctorales');
         }
-        elseif (in_array('partners-inner', $classe, TRUE) || in_array('inst-logos', $classe, TRUE)) {
+        elseif ($nom === 'ul' && in_array('partner-list', end($pile)['classe'] ?? [], TRUE)) {
+          $this->emplacement($i, 'partenaire', $element['titre']);
+        }
+        elseif (in_array('inst-logos', $classe, TRUE)) {
           $this->emplacement($i, 'logo', 'Tutelle ou partenaire');
         }
         elseif (in_array($nom, ['ul', 'ol'], TRUE) && !str_contains($this->morceaux[$debut], 'data-')) {
@@ -139,7 +160,7 @@ REGEX;
         }
         // Un retrait ne doit jamais emporter un bloc généré ni un formulaire.
         $logo = $nom === 'a' && array_intersect(end($pile)['classe'] ?? [], ['partners-inner', 'inst-logos']);
-        if (($logo || in_array($nom, ['li', 'section', 'article', 'p'], TRUE)) && $debut > $protege) {
+        if (($logo || in_array('text-figure', $classe, TRUE) || in_array($nom, ['li', 'section', 'article', 'p'], TRUE)) && $debut > $protege) {
           $id = 'retrait' . $debut;
           $this->retraits[$id] = $i;
           $this->marques[$debut][] = $id;
@@ -176,6 +197,9 @@ REGEX;
         $this->variantes[$i] = $sources;
         if (preg_match('/\salt="([^"]*)"/', $texte, $alt)) {
           $this->champ($i, $groupe, 'alt', 'Description de l’image', $alt[1]);
+          if (in_array('text-figure', end($pile)['classe'] ?? [], TRUE)) {
+            $this->champs['alt' . $i]['obligatoire'] = TRUE;
+          }
         }
       }
       if (!in_array($nom, ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'], TRUE) && !str_ends_with($texte, '/>')) {
@@ -185,8 +209,23 @@ REGEX;
   }
 
   /** Les commentaires de repérage appartiennent uniquement à l'aperçu isolé. */
-  public function decrire(): array {
+  public function decrire(string $publique = ''): array {
     $apercu = $this->morceaux;
+    // Le dépôt contient des instantanés plus anciens que le site. Actualiser
+    // uniquement les blocs protégés de l’aperçu, jamais la source à écrire.
+    if ($publique !== '') {
+      foreach ($apercu as $i => $bloc) {
+        if ($i % 2 && preg_match('~^<!-- ([a-z0-9:-]+):debut[^>]*-->~i', $bloc, $m)) {
+          $nom = $m[1];
+          $debut = strpos($publique, "<!-- $nom:debut");
+          $fin = "<!-- $nom:fin -->";
+          $position = $debut === FALSE ? FALSE : strpos($publique, $fin, $debut);
+          if ($position !== FALSE) {
+            $apercu[$i] = substr($publique, $debut, $position + strlen($fin) - $debut);
+          }
+        }
+      }
+    }
     foreach ($this->marques as $i => $ids) {
       $apercu[$i] = '<!--unite:' . implode(',', $ids) . '-->' . $apercu[$i];
     }
@@ -212,24 +251,31 @@ REGEX;
     $octets = base64_decode(substr($valeur, strlen($prefixe[0])), TRUE);
     $taille = $octets ? @getimagesizefromstring($octets) : FALSE;
     if (!$taille || !in_array($taille[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], TRUE)
-        || strlen($octets) > Equipe::IMAGE_MAX || max($taille[0], $taille[1]) > 4096 || $taille[0] * $taille[1] > 6000000
-        || !($image = @imagecreatefromstring($octets))) {
-      throw new \InvalidArgumentException('Image illisible ou trop grande (4 Mo et 6 millions de pixels au maximum).');
+        || strlen($octets) > Equipe::IMAGE_MAX || max($taille[0], $taille[1]) > 4096) {
+      throw new \InvalidArgumentException('Image illisible ou trop grande (4 Mo au maximum).');
     }
-    imagesavealpha($image, TRUE);
-    ob_start();
     $png = $taille[2] !== IMAGETYPE_JPEG;
-    $png ? imagepng($image) : imagejpeg($image, NULL, 90);
-    $contenu = ob_get_clean();
-    if (!$contenu || strlen($contenu) > Equipe::IMAGE_MAX) {
-      throw new \InvalidArgumentException('Réduisez les dimensions de l’image avant de la publier.');
-    }
+    $contenu = Equipe::pixels($octets, $png);
     $chemin = 'assets/img/unite/' . hash('sha256', $contenu) . ($png ? '.png' : '.jpg');
     $images[$chemin] = $contenu;
     return $chemin;
   }
 
+  private static function figure(array $item, array $images): string {
+    $src = $item['image'];
+    [$w, $h] = getimagesizefromstring($images[$src]);
+    return '<figure class="text-figure"><img loading="lazy" src="' . $src . '" width="' . $w . '" height="' . $h
+      . '" alt="' . htmlspecialchars($item['alt']) . '"><figcaption>' . htmlspecialchars($item['legende']) . '</figcaption></figure>';
+  }
+
   private static function ajout(string $type, array $valeurs, array &$images): string {
+    $resoudre = static function ($valeur) use (&$images) {
+      return self::image($valeur, $images);
+    };
+    if ($type === 'illustration') {
+      $item = Equipe::illustrations([['apres' => 0] + $valeurs], $resoudre)[0];
+      return self::figure($item, $images);
+    }
     $titre = htmlspecialchars(Equipe::texte($valeurs['titre'] ?? '', 240, 'Titre', TRUE));
     if ($titre === '') {
       throw new \InvalidArgumentException('Donnez un titre ou un nom à chaque ajout.');
@@ -237,14 +283,16 @@ REGEX;
     $texte = htmlspecialchars(Equipe::texte($valeurs['texte'] ?? '', 12000, 'Texte'));
     $url = $type === 'section' && empty($valeurs['url']) ? '' : htmlspecialchars(self::lien($valeurs['url'] ?? ''));
     $illustration = '';
-    if ($type === 'logo' || ($type === 'section' && !empty($valeurs['image']))) {
+    $logo = in_array($type, ['logo', 'partenaire'], TRUE);
+    if ($logo || ($type === 'section' && !empty($valeurs['image']))) {
       $src = self::image($valeurs['image'] ?? NULL, $images);
       $alt = htmlspecialchars(Equipe::texte($valeurs['alt'] ?? '', 300, 'Description', TRUE)) ?: $titre;
-      $taille = $type === 'logo' ? 'max-height:48px;max-width:160px;width:auto;height:auto' : 'max-width:100%;height:auto';
+      $taille = $logo ? 'max-height:48px;max-width:160px;width:auto;height:auto' : 'max-width:100%;height:auto';
       $illustration = '<img src="' . $src . '" alt="' . $alt . '" style="' . $taille . '">';
     }
-    if ($type === 'logo') {
-      return '<a href="' . $url . '">' . $illustration . '</a>';
+    if ($logo) {
+      $lien = '<a href="' . $url . '">' . $illustration . '</a>';
+      return $type === 'partenaire' ? '<li>' . $lien . '</li>' : $lien;
     }
     if ($type === 'ecole') {
       $numero = htmlspecialchars(Equipe::texte($valeurs['numero'] ?? '', 32, 'Numéro', TRUE));
@@ -253,9 +301,14 @@ REGEX;
     if ($type === 'lien') {
       return '<li><a href="' . $url . '">' . $titre . '</a></li>';
     }
-    $corps = '';
-    foreach (preg_split('/\n\s*\n/', $texte, -1, PREG_SPLIT_NO_EMPTY) as $p) {
-      $corps .= '<p>' . nl2br($p, FALSE) . '</p>';
+    $paragraphes = preg_split('/\n\s*\n/', $texte, -1, PREG_SPLIT_NO_EMPTY);
+    $figures = [];
+    foreach (Equipe::illustrations($valeurs['illustrations'] ?? [], $resoudre) as $item) {
+      $figures[min($item['apres'], count($paragraphes))][] = self::figure($item, $images);
+    }
+    $corps = implode('', $figures[0] ?? []);
+    foreach ($paragraphes as $index => $p) {
+      $corps .= '<p>' . nl2br($p, FALSE) . '</p>' . implode('', $figures[$index + 1] ?? []);
     }
     if ($url !== '') {
       $libelle = htmlspecialchars(Equipe::texte($valeurs['libelle'] ?? '', 160, 'Libellé', TRUE)) ?: $titre;
@@ -273,6 +326,10 @@ REGEX;
       $type = $this->champs[$id]['type'];
       $i = (int) substr($id, strlen($type));
       if ($type === 'texte') {
+        if (!empty($this->champs[$id]['legende'])) {
+          $sortie[$i] = htmlspecialchars(Equipe::texte($valeur, 400, 'Légende', TRUE));
+          continue;
+        }
         $texte = htmlspecialchars(Equipe::texte($valeur, 20000, 'Texte'));
         $sortie[$i] = preg_replace_callback('/\S(?:.*\S)?/s', fn() => $texte, $sortie[$i], 1);
         continue;
@@ -282,12 +339,17 @@ REGEX;
         foreach ($this->variantes[$i] as $source) {
           $sortie[$source] = '';
         }
+        [$w, $h] = getimagesizefromstring($images[$src]);
         $sortie[$i] = preg_replace('/\s(?:srcset|sizes|width|height)="[^"]*"/', '', $sortie[$i]);
+        $sortie[$i] = str_replace('<img ', '<img width="' . $w . '" height="' . $h . '" ', $sortie[$i]);
         $sortie[$i] = preg_replace('/\ssrc="[^"]*"/', ' src="' . $src . '"', $sortie[$i], 1);
         continue;
       }
       $attribut = $type === 'url' ? 'href' : 'alt';
       $texte = $type === 'url' ? self::lien($valeur) : Equipe::texte($valeur, 500, 'Description', TRUE);
+      if (!empty($this->champs[$id]['obligatoire']) && ($texte === '' || mb_strlen($texte) > 300)) {
+        throw new \InvalidArgumentException('Décrivez chaque illustration en 300 caractères au maximum.');
+      }
       $sortie[$i] = preg_replace_callback('/\s' . $attribut . '="[^"]*"/', fn() => ' ' . $attribut . '="' . htmlspecialchars($texte) . '"', $sortie[$i], 1);
     }
     if (count($ajouts) > 60) {

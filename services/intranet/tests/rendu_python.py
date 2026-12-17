@@ -29,18 +29,21 @@ CAS = [
 
 equipes, membres = b.load_teams(), b.load_members()
 sortie = {"equipes": {}, "membres": {}, "cas": [[c, b.md(c)] for c in CAS]}
-news = b.load_news()
+news = [n for n in b.load_news() if not b.is_funding(n)]
+sprite = b.read("assets/img/navigation.svg")
+for item in news:
+    path, _ = b.bulletins.visual(item["categorie"], sprite)
+    item.update(category_image=path, category_key=path.split("/")[-1][:-4])
 for t in equipes:
     n = t["num"]
     sortie["equipes"][str(n)] = {
         "vie": b.team_life(t, news),
         "entete": b.team_hero(t, membres),
         "onglets": b.team_tabs(t, b.read("equipe-%d.html" % n)),
-        "presentation": b.md(t.get("presentation", ""), "lead-p"),
+        "presentation": b.md(t.get("presentation", ""), "lead-p", t.get("illustrations", [])),
         "axes": b.axes_block(t, membres),
         "membres": b.team_members(membres, n),
         "encart": b.team_aside(t, membres),
-        "portraits": b.THEME_PORTRAITS.get(str(n), []),
         "formation": 'id="formation"' in b.read("equipe-%d.html" % n),
     }
 for m in membres:
@@ -52,9 +55,16 @@ exemple = {"num": 2, "publications_phares": [], "financements": b.funding_entrie
 sortie["financement"] = {"fiches": financements, "section": b.team_funding(exemple), "onglets": b.team_tabs(exemple, "")}
 sortie["actualites"] = {"liste": b.news_list(news), "filtres": b.news_filters(news)}
 # Aucune réunion de démonstration n’est ajoutée aux contenus publiés.
-serie = {"id": "reunion-test", "titre": "Réunion", "date": "2027-01-12", "date_fr": "12/01/2027",
+serie = {"category_key": "calendar", "category_image": "assets/actualites/calendar.svg",
+         "date_evenement": "2027-01-12", "date_publication": "", "id": "reunion-test", "titre": "Réunion", "date": "2027-01-12", "date_fr": "12/01/2027",
          "categorie": "Séminaire", "equipe": "1", "evenement": True, "heure": "14:30",
          "lieu": "Salle A & B", "recurrence": {"frequence": "quinzaine", "fin": "2027-06-29"},
          "resume": "Réunion de test", "corps_html": ""}
 sortie["serie"] = {"fiche": serie, "vie": b.team_life({"num": 1}, [serie]), "liste": b.news_list([serie])}
+figures = [{"image": "assets/img/equipes/equipe-5-logo.png", "apres": i, "alt": "Logo du groupe",
+            "legende": "Illustration %d & crédit" % k} for k, i in enumerate([1, 0, 1, 3, 4])]
+texte = "Début **gras**.\n\n- A\n- B\n\nFin."
+axe = {"num": 4, "axes": [{"titre": "Biologie", "texte": texte, "illustrations": figures}]}
+sortie["images"] = {"texte": texte, "figures": figures, "fiche": axe, "axes": b.axes_block(axe),
+                    "presentation": b.md(texte, "lead-p", figures)}
 json.dump(sortie, sys.stdout, ensure_ascii=True)

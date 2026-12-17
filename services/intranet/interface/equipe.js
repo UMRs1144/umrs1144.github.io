@@ -36,7 +36,7 @@ const RenduSite = (function () {
   }
 
   /** md() : paragraphes, listes « - », titres ## et ###, blocs HTML bruts (refusés à la publication). */
-  function md(text, firstClass) {
+  function md(text, firstClass, illustrations = [], source = s => s) {
     const out = [];
     const blocs = String(text || '').replace(/\r\n/g, '\n').trim().split(/\n\s*\n/);
     for (const block of blocs) {
@@ -58,6 +58,12 @@ const RenduSite = (function () {
         const cls = firstClass && !out.length ? ' class="' + firstClass + '"' : '';
         out.push('<p' + cls + '>' + mdInline(lines.map((l) => l.trim()).join(' ')) + '</p>');
       }
+    }
+    const longueur = out.length;
+    for (const item of [...illustrations].sort((a, b) => a.apres - b.apres).reverse()) {
+      const legende = item.legende ? '<figcaption>' + esc(item.legende) + '</figcaption>' : '';
+      out.splice(Math.min(item.apres, longueur), 0, '<figure class="text-figure"><picture><img src="'
+        + esc(source(item.image)) + '" loading="lazy" alt="' + esc(item.alt) + '"></picture>' + legende + '</figure>');
     }
     return out.join('\n');
   }
@@ -103,6 +109,12 @@ const RenduSite = (function () {
     for (const k of ['prenom', 'nom', 'grade', 'equipe', 'categorie', 'fonction', 'orcid', 'site', 'email', 'photo', 'presentation', 'role_equipe', 'direction_these', 'these_url', 'libelle_grade']) {
       m[k] = String(fiche[k] ?? '').trim();
     }
+    const affiche = fiche.nom_affiche?.trim();
+    if (affiche && norm(affiche) === norm((m.prenom + ' ' + m.nom).trim())) {
+      m.nom = affiche.slice(m.prenom.length).trim();
+      m.prenom = affiche.slice(0, m.prenom.length);
+    }
+    m.nom = m.nom.toUpperCase();
     if (/^(tech|tch)$/i.test(m.grade)) m.grade = 'TCH';
     m.nom_complet = (m.prenom + ' ' + m.nom).trim();
     return m;
@@ -139,25 +151,15 @@ const RenduSite = (function () {
 
   /** Fabrique les fonctions de rendu pour un contexte : portraits de l'équipe, résolution des images. */
   function contexte(opts) {
-    const pool = opts.portraits || [];
+    const actifs = rows => rows.filter(m => !['these-soutenue', 'doctorat-annonce'].includes(m.categorie));
     const source = opts.source || ((s) => s);
     const flous = opts.flous || new Set();     // images qui ont une variante floutée (-flou.jpg) sur le site
     const pic = (src, alt, lazy = true) => '<picture><img src="' + esc(source(src)) + '"' + (lazy ? ' loading="lazy"' : '') + ' alt="' + esc(alt || '') + '"></picture>';
 
-    function portraitSrc(m) {
-      if (m.photo) return [m.photo, false];
-      if (pool.length) {
-        let s = 0;
-        for (let i = 0; i < m.id.length; i++) s += m.id.charCodeAt(i) * (i + 1);
-        return [pool[s % pool.length], true];
-      }
-      return ['', false];
-    }
-
     function avatar(m, size) {
       const cls = 'avatar' + (size ? ' avatar-' + size : '') + ' t' + (m.equipe || '0');
-      const [src, theme] = portraitSrc(m);
-      if (src) return '<span class="' + cls + ' has-photo' + (theme ? ' is-theme' : '') + '" aria-hidden="true">' + pic(src) + '</span>';
+      const src = m.photo;
+      if (src) return '<span class="' + cls + ' has-photo" aria-hidden="true">' + pic(src) + '</span>';
       return '<span class="' + cls + '" aria-hidden="true">' + esc(initials(m)) + '</span>';
     }
 
@@ -223,12 +225,12 @@ const RenduSite = (function () {
 
     function teamTabs(t, avecFormation) {
       const tabs = [];
-      if (t.presentation) tabs.push(['presentation', 'Présentation']);
-      tabs.push(['axes', 'Axes de recherche'], ['membres', 'Membres'], ['vie-equipe', 'Actualités de l’équipe'], ['publications', 'Publications récentes']);
-      if (t.financements?.length) tabs.splice(-1, 0, ['financements', 'Financements']);
+      if (t.presentation || t.illustrations?.length) tabs.push(['presentation', 'Présentation']);
+      tabs.push(['axes', 'Axes de recherche'], ['membres', 'Membres'], ['vie-equipe', 'Actualités de l’équipe'], ['recrutement', 'Recrutement'], ['publications', 'Publications récentes']);
+      if (t.financements?.length) tabs.splice(-2, 0, ['financements', 'Financements']);
       if (avecFormation) tabs.push(['formation', 'Formation']);
       if (t.publications_phares.length) tabs.push(['publications-phares', 'Publications phares']);
-      const icons = {'vie-equipe': 'news', presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', financements: 'support', formation: 'degree', 'publications-phares': 'feature'};
+      const icons = {recrutement: 'join', 'vie-equipe': 'news', presentation: 'institute', axes: 'network', membres: 'people', publications: 'book', financements: 'support', formation: 'degree', 'publications-phares': 'feature'};
       return '<nav class="section-tabs" aria-label="Sections de la page"><div class="container"><ul>'
         + tabs.map(([k, v]) => '<li><a href="#' + k + '"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false">'
           + '<use href="assets/img/navigation.svg#' + icons[k] + '"/></svg>' + esc(v) + '</a></li>').join('') + '</ul></div></nav>';
@@ -258,7 +260,7 @@ const RenduSite = (function () {
         out.push('<section class="axe" id="axe-' + n + '" aria-labelledby="titre-axe-' + n + '">');
         out.push('  <h3 id="titre-axe-' + n + '"><span class="axe-num">' + esc(labels[i]) + '</span>' + esc(a.titre) + '</h3>');
         if (a.question) out.push('  <p class="axe-question">' + esc(a.question) + '</p>');
-        if (a.texte) out.push('  <div class="axe-text">' + md(a.texte) + '</div>');
+        if (a.texte || a.illustrations?.length) out.push('  <div class="axe-text">' + md(a.texte, '', a.illustrations, source) + '</div>');
         if (resp.length) {
           const role = resp.length > 1 ? 'Responsables scientifiques' : 'Responsable scientifique';
           out.push('  <p class="axe-leads"><span>' + role + '</span> ' + resp.map((r) => personLink(r, annuaire)).join(', ') + '</p>');
@@ -270,17 +272,19 @@ const RenduSite = (function () {
     }
 
     function teamMembers(rows, num) {
+      rows = actifs(rows);
       const card = (m) => {
-        const [src, theme] = portraitSrc(m);
+        const src = m.photo;
         const image = src ? pic(src) : '<span class="person-initials">' + esc(initials(m)) + '</span>';
         const extra = m.categorie === 'doctorant' && m.fonction.startsWith('Thèse : ') ? '<p class="person-card-topic">' + esc(m.fonction.slice(8)) + '</p>' : '';
         const role = teamRole(m) === 'doctorant' ? '' : m.grade;
-        return '<li class="person-card">\n  <a class="person-photo' + (theme ? ' is-theme' : '') + '" href="' + memberUrl(m) + '" tabindex="-1" aria-hidden="true">' + image + '</a>\n'
+        return '<li class="person-card">\n  <a class="person-photo" href="' + memberUrl(m) + '" tabindex="-1" aria-hidden="true">' + image + '</a>\n'
           + '  <h4 class="person-card-name"><a href="' + memberUrl(m) + '">' + esc(m.prenom) + ' <span class="nom">' + esc(m.nom) + '</span></a></h4>\n'
           + '  ' + (role ? '<p class="person-card-role">' + esc(role) + '</p>\n  ' : '') + extra + '<p class="person-card-links">' + mailLink(m) + orcidLink(m) + '</p>\n</li>';
       };
-      const nDoc = rows.filter((m) => teamRole(m) === 'doctorant').length;
-      const out = ['<p class="count-line">' + rows.length + ' membres' + (nDoc ? ', dont ' + nDoc + ' doctorants' : '') + '</p>'];
+      const nDoc = rows.filter(m => m.categorie === 'doctorant').length;
+      const out = ['<p class="count-line"><span data-team-count="' + esc(num) + '">' + rows.length + ' membre' + (rows.length === 1 ? '' : 's')
+        + ', dont ' + nDoc + ' doctorant' + (nDoc > 1 ? 's' : '') + '</span></p>'];
       for (const [key, one, many] of TEAM_ROLES) {
         const group = rows.filter((m) => teamRole(m) === key);
         if (!group.length && key !== 'stagiaire') continue;
@@ -303,7 +307,9 @@ const RenduSite = (function () {
     }
 
     function teamAside(t, rows) {
-      const parts = [];
+      rows = actifs(rows);
+      const parts = ['<a class="support-team" href="soutenir.html?equipe=' + esc(t.num) + '#preparer">Soutenir cette équipe →</a>',
+        '<p><a href="publications/equipe-' + esc(t.num) + '.html">Publications de l’équipe →</a></p>'];
       if (t.codirection.length) parts.push('  <h3>Co-direction</h3>\n  <p>' + t.codirection.map(esc).join('<br>') + '</p>');
       if (rows.length) {
         const groups = [];
@@ -332,7 +338,7 @@ const RenduSite = (function () {
       const gradeLine = (gradeTitle ? gradeTitle + ' (' + m.grade + ')' : m.grade) || CATEGORIES[m.categorie] || '';
       let eyebrow = t ? 'Équipe ' + m.equipe : 'UMR-S 1144';
       if (m.grade && CATEGORIES[m.categorie]) eyebrow += ' · ' + CATEGORIES[m.categorie];
-      const [src] = portraitSrc(m);
+      const src = m.photo;
       const photo = m.photo ? pic(m.photo, 'Photo de ' + m.nom_complet, false) : src ? pic(src, '', false) : '<span class="member-initials" aria-hidden="true">' + esc(initials(m)) + '</span>';
       const email = m.email || 'secretariat.u1144@inserm.fr?subject=' + encodeURIComponent('À l’attention de ' + m.nom_complet).replace(/'/g, '%27');
       const buttons = ['<a class="btn btn-accent btn-contact" href="mailto:' + esc(email) + '">' + SVG(COURRIER)
@@ -357,51 +363,77 @@ const RenduSite = (function () {
         + (m.site ? '<dt>Lieu de travail</dt><dd>' + m.site.split(' / ').map((x) => esc(x.trim())).join('<br>') + '</dd>' : '') + '</dl>';
     }
 
-    /** news_figure() : image de l'actualité, ou bandeau bordeaux portant la rubrique. */
-    function newsFigure(n, lazy = true) {
-      if (n.image) return '<figure>' + pic(n.image, n.alt || '', lazy) + '</figure>';
-      return '<figure><div class="thumb placeholder" style="aspect-ratio:16/10;display:grid;place-items:center;'
-        + 'background:linear-gradient(135deg,#5e0f27,#8a1538);color:#fff;font-weight:700">' + esc(n.categorie) + '</div></figure>';
+    function newsFigure(n) {
+      if (n.image) return '<figure>' + pic(n.image, n.alt || '') + '</figure>';
+      return '<figure><img src="assets/actualites/' + n.category_key + '.svg" width="600" height="360" alt="" loading="lazy"></figure>';
     }
 
-    /** news_list() : toutes les actualités de la page Actualités, préparées par actualite() et triées. */
+    function datesActu(n) {
+      const date = (jour, prefixe) => jour ? prefixe + ' <time datetime="' + esc(jour) + '">' + esc(jour.split('-').reverse().join('/')) + '</time>' : '';
+      return [date(n.date_publication, 'Publié le'), date(n.date_evenement, 'Événement le'), horaireActu(n)].filter(Boolean).join(' · ');
+    }
+
+    function extraitActu(n) {
+      const texte = n.corps_html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+        .replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&');
+      const extrait = n.texte || n.resume || (texte.length <= 170 ? texte : texte.slice(0, 170).replace(/ [^ ]*$/, '') + '…');
+      return extrait === n.titre ? n.corps_html : '<p>' + esc(extrait) + '</p>';
+    }
+
     function newsList(news) {
-      return news.map((n, i) => '<article class="news" id="' + esc(n.id) + '" data-categorie="' + esc(n.categorie) + '" data-equipe="' + esc(n.equipe) + '"'
-        + (n.evenement ? ' data-event' : '') + '>\n  ' + newsFigure(n, i > 0) + '\n  <div>\n'
-        + '    <div class="meta"><span class="badge">' + esc(n.categorie) + '</span>' + dateActu(n)
-        + (n.auteurs ? ' · ' + esc(n.auteurs) : '') + '</div>\n'
-        + '    <h2>' + esc(n.titre) + '</h2>\n' + (horaireActu(n) ? '<p class="meta">' + horaireActu(n) + '</p>\n' : '') + n.corps_html + '\n  </div>\n</article>').join('');
+      const annees = [...new Set(news.map(n => n.date.slice(0, 4)))];
+      const liens = annees.map(a => '<a href="#year-' + esc(a) + '">' + esc(a) + '</a>').join(' · ');
+      let html = '<div id="archives"><nav class="year-jump" aria-label="Par année">' + liens + '</nav>';
+      for (const annee of annees) {
+        html += '<section class="news-year" id="year-' + esc(annee) + '"><h2>' + esc(annee) + '</h2>';
+        for (const n of news) {
+          if (!n.date.startsWith(annee)) continue;
+          const groupes = n.groupes?.length ? n.groupes.join(' ') : n.equipe;
+          html += '<article class="news" id="' + esc(n.id) + '" data-categorie="' + n.category_key + '" data-equipe="' + esc(groupes) + '">'
+            + newsFigure(n) + '<div><div class="meta"><span class="badge">' + esc(n.categorie) + '</span>' + datesActu(n) + ' </div>'
+            + '<h3><a href="actualites/' + esc(n.id) + '.html">' + esc(n.titre) + '</a></h3>' + extraitActu(n) + '</div></article>';
+        }
+        html += '</section>';
+      }
+      return html + '<nav class="story-nav" id="story-pager" hidden aria-label="Pagination"><button type="button" class="btn btn-outline">Page précédente</button>'
+        + '<span></span><button type="button" class="btn btn-outline">Page suivante</button></nav></div>';
     }
 
-    /** news_filters() : pastilles de filtre (rubriques dans l'ordre d'apparition, équipes triées). */
     function newsFilters(news) {
-      const chips = ['<button type="button" class="chip" aria-pressed="true" data-cat="">' + sectionIcon('teams') + 'Toutes</button>',
-        '<button type="button" class="chip" aria-pressed="false" data-events>' + sectionIcon('calendar') + 'Événements</button>'];
-      const icones = {'Résultats': 'science', 'Vie de l’unité': 'people', 'Congrès scientifiques': 'science', 'Appels d’offres': 'clipboard', 'Publications et médias': 'book'};
-      for (const c of new Set(['Résultats', ...news.map((n) => n.categorie)])) {
-        chips.push('<button type="button" class="chip" aria-pressed="false" data-cat="' + esc(c) + '">' + sectionIcon(icones[c] || 'news') + esc(c) + '</button>');
-      }
-      chips.push('<span class="filter-group">');
-      for (const e of [1, 2, 3, 4, 5]) {
-        chips.push('<button type="button" class="chip" aria-pressed="false" data-eq="' + e + '">' + sectionIcon('people') + 'Équipe ' + e + '</button>');
-      }
-      chips.push('</span>');
-      return '<div class="news-filters js-only" role="group" aria-label="Filtrer les actualités">' + chips.join('') + '</div>';
+      const filtre = (nom, label, options) => '<label>' + label + '<select name="' + nom + '"><option value="">Toutes</option>'
+        + [...new Map(options)].map(([k, v]) => '<option value="' + esc(k) + '">' + esc(v) + '</option>').join('') + '</select></label>';
+      return '<div class="story-filters" hidden id="news-filters">'
+        + filtre('categorie', 'Catégorie', news.map(n => [n.category_key, n.categorie]))
+        + filtre('equipe', 'Équipe', [1, 2, 3, 4, 5].map(n => [n, n]))
+        + filtre('annee', 'Année', news.map(n => [n.date.slice(0, 4), n.date.slice(0, 4)]))
+        + '<button type="button" class="btn btn-outline">Réinitialiser</button></div>';
     }
 
-    return {portraitSrc, avatar, carousel, teamHero, teamTabs, teamFunding, axesBlock, personLink, teamMembers, teamAside, memberHero, memberFacts, newsFigure, newsList, newsFilters};
+    return {avatar, carousel, teamHero, teamTabs, teamFunding, axesBlock, personLink, teamMembers, teamAside, memberHero, memberFacts, newsFigure, newsList, newsFilters};
   }
 
-  const sectionIcon = (nom) => '<svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#' + nom + '"/></svg>';
+  // Clés des illustrations de rubrique dans scripts/bulletins.py.
+  const RUBRIQUES = {'Résultats': 'scope', 'Publications et médias': 'book', 'Vie de l’unité': 'teams',
+    'Vie du laboratoire': 'lab', 'Séminaire': 'calendar', 'Soutenance': 'degree', 'Congrès scientifiques': 'network',
+    'Prix et distinctions': 'diploma', 'Hommage': 'garden', 'Appels d’offres': 'clipboard', 'Publications du mois': 'chart',
+    'Offre de stage': 'join', 'Annonce': 'news'};
 
   /** Actualité préparée comme load_news(). */
   function actualite(id, fiche) {
     const n = Object.assign({}, fiche, {id});
     n.date = String(n.date || '').slice(0, 10);
+    n.category_key = RUBRIQUES[n.categorie] || 'news';
+    if (n.evenement) n.date = n.date_evenement = n.date_evenement || n.date;
+    else n.date = n.date_publication = n.date_publication || n.date;
     n.date_fr = n.date.slice(8, 10) + '/' + n.date.slice(5, 7) + '/' + n.date.slice(0, 4);
     n.equipe = String(n.equipe || '');
     n.corps_html = md(n.corps || '');
     return n;
+  }
+
+  function actusPubliees(liste) {
+    const jour = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Paris'}).format(new Date());
+    return liste.filter(n => n.statut !== 'brouillon' && n.category_key !== 'clipboard' && (n.date_publication || n.date) <= jour);
   }
 
   /** Ordre de la page : (date, identifiant) décroissants. */
@@ -451,11 +483,11 @@ const RenduSite = (function () {
   }
 
   function vieEquipe(t, news) {
-    const article = (item) => '<article' + attributsRecurrence(item) + '>' + dateActu(item, true) + '<h3>' + esc(item.titre || '') + '</h3>'
+    const article = (item) => '<article' + attributsRecurrence(item) + (item.a_la_une && item.evenement ? ' data-une' : '') + '>' + dateActu(item, true) + '<h3>' + esc(item.titre || '') + '</h3>'
       + (item.heure || item.lieu ? '<small data-heure="' + esc(item.heure) + '" data-lieu="' + esc(item.lieu) + '">' + esc([item.heure, item.lieu].filter(Boolean).join(' · ')) + '</small>' : '')
       + (horaireActu(item, false) ? '<span class="meta">' + horaireActu(item, false) + '</span>' : '')
       + (item.texte ? '<p>' + esc(item.texte) + '</p>' : '')
-      + (item.id ? '<a href="actualites.html#' + esc(item.id) + '">Lire l’actualité</a>' : '') + '</article>';
+      + (item.id ? '<a href="actualites/' + esc(item.id) + '.html">Lire l’actualité</a>' : '') + '</article>';
     const actualites = news.filter(n => n.equipe === String(t.num)).map(n => ({...n, texte: n.resume}));
     const agenda = [...(t.calendrier || []), ...actualites.filter(n => n.evenement)]
       .sort((a, b) => ((a.date || '') + (a.heure || '')).localeCompare((b.date || '') + (b.heure || '')));
@@ -464,7 +496,7 @@ const RenduSite = (function () {
       + '</div></section></umrs-vie-equipe>';
   }
 
-  return {vieEquipe, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
+  return {vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -477,7 +509,7 @@ if (typeof module !== 'undefined') {
   if (typeof Drupal === 'undefined' || typeof document === 'undefined') return;
 
   const R = () => drupalSettings.umrsEquipe;
-  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements'];
+  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'illustrations', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
   const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
   const FREQUENCES = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
@@ -487,7 +519,7 @@ if (typeof module !== 'undefined') {
   /** État : ce qui est en ligne (origine) et le brouillon. */
   const S = {
     commit: '', origEquipe: null, origMembres: new Map(), equipe: null, membres: new Map(), nouveaux: [],
-    retires: new Set(), images: {}, photos: new Set(), annuaire: [], portraits: [], flous: new Set(), onglet: 'page', ouvert: null, pages: {}, apercu: 'equipe',
+    retires: new Set(), images: {}, photos: new Set(), annuaire: [], flous: new Set(), onglet: 'page', ouvert: null, pages: {}, apercu: 'equipe',
     blocsVus: {}, cadrePret: false, publication: null,
     // Actualités : toutes celles du site (aperçu) ; seules celles de l'équipe (modifiables) entrent dans le brouillon.
     origActus: new Map(), actus: new Map(), actusNouvelles: [], actusRetirees: new Set(), actuOuverte: null,
@@ -554,7 +586,6 @@ if (typeof module !== 'undefined') {
       S.origEquipe = d.equipe;
       S.origMembres = new Map(d.membres.map((m) => [m.id, m]));
       S.annuaire = d.annuaire;
-      S.portraits = d.portraits;
       S.equipe = copie(d.equipe.fiche);
       S.membres = new Map(d.membres.map((m) => [m.id, copie(m.fiche)]));
       S.nouveaux = [];
@@ -585,8 +616,8 @@ if (typeof module !== 'undefined') {
   function normaliser(f) {
     f = copie(f);
     f.axes = (f.axes || []).map((a) => (typeof a === 'string' ? {titre: a, texte: ''} : a));
-    f.axes.forEach((a) => { a.texte = a.texte || ''; a.responsables = a.responsables || []; });
-    for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier', 'financements']) f[k] = f[k] || [];
+    f.axes.forEach((a) => { a.texte = a.texte || ''; a.responsables = a.responsables || []; a.illustrations = a.illustrations || []; });
+    for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier', 'financements', 'illustrations']) f[k] = f[k] || [];
     return f;
   }
 
@@ -631,8 +662,10 @@ if (typeof module !== 'undefined') {
 
   const cleBrouillon = () => R().num ? 'umrs-equipe-' + R().num : 'umrs-hors-equipe-' + R().uid;
 
+  let stockageLimite = false;
   function sauver() {
     if (S.bloque || !S.origEquipe) return;
+    stockageLimite = false;
     const d = differences();
     if (!nombreModifs(d)) {
       localStorage.removeItem(cleBrouillon());
@@ -646,6 +679,7 @@ if (typeof module !== 'undefined') {
       localStorage.setItem(cleBrouillon(), JSON.stringify({d, images, quand: Date.now()}));
     }
     catch (e) {
+      stockageLimite = true;
       try { localStorage.setItem(cleBrouillon(), JSON.stringify({d, images: {}, quand: Date.now()})); } catch (e2) { /* stockage plein */ }
     }
   }
@@ -685,6 +719,9 @@ if (typeof module !== 'undefined') {
       const libelle = {echec: 'Échec de publication', long: 'Vérifier la publication'}[suivi.etape] || 'Suivre la publication';
       etat.replaceChildren(h('button.eq-suivi', {type: 'button', onclick: () => afficherSuivi(suivi)}, libelle));
       if (n) etat.append(' · ' + n + ' modif. en cours');
+    }
+    else if (stockageLimite && n) {
+      etat.textContent = 'Stockage plein · gardez cet onglet ouvert pour conserver vos images';
     }
     else {
       etat.textContent = n ? n + ' modification' + (n > 1 ? 's' : '') + ' · brouillon gardé sur cet ordinateur' : 'À jour avec le site';
@@ -802,7 +839,8 @@ if (typeof module !== 'undefined') {
     S.blocsVus = {};
     // Le cadre isolé ne peut pas lire le jeu d'icônes d'un autre site : il est intégré à la page.
     if (S.sprite === undefined) S.sprite = (await pagePublique('assets/img/navigation.svg')).replace(/<\?xml[^>]*>/, '');
-    html = icones(html).replace(/<body([^>]*)>/i, '<body$1><div hidden>' + S.sprite + '</div>');
+    const planches = R().planches ? '<div data-planches-apercu>' + R().planches + '</div>' : '';
+    html = icones(html).replace(/<body([^>]*)>/i, '<body$1><div hidden>' + S.sprite + planches + '</div>');
     html = html.replace(/<head([^>]*)>/i, '<head$1><base href="' + R().site + '">');
     S.htmlApercu = html;
     html = html.replace(/<\/body>/i, '<script>' + SCRIPT_APERCU + '<\/script></body>');
@@ -843,10 +881,15 @@ if (typeof module !== 'undefined') {
 
   /** Blocs de la page affichée, rendus à partir du brouillon. */
   function blocs() {
-    const ctx = RenduSite.contexte({portraits: S.portraits, source: sourceImage, flous: S.flous});
+    const ctx = RenduSite.contexte({source: sourceImage, flous: S.flous});
     const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
     if (S.apercu === 'actualites') {
+      // Garder les brèves automatiques du site tant qu’aucune actualité n’est en cours de rédaction.
+      const d = differences();
+      if (!S.actuOuverte && !Object.keys(d.actus).length && !d.actusNouvelles.length && !d.actusRetirees.length) {
+        return Object.fromEntries(['actualites:filtres', 'actualites:liste'].map(k => [k, blocEnLigne(S.htmlApercu, k) || '']));
+      }
       const news = actusVisibles();
       return {'actualites:filtres': ctx.newsFilters(news), 'actualites:liste': ctx.newsList(news)};
     }
@@ -857,11 +900,11 @@ if (typeof module !== 'undefined') {
       return {
         ['equipe-' + n + ':entete']: ctx.teamHero(t, rows),
         ['equipe-' + n + ':onglets']: ctx.teamTabs(t, page.includes('id="formation"')),
-        ['equipe-' + n + ':presentation']: RenduSite.md(t.presentation || '', 'lead-p'),
+        ['equipe-' + n + ':presentation']: RenduSite.md(t.presentation || '', 'lead-p', t.illustrations, sourceImage),
         ['axes:equipe-' + n]: ctx.axesBlock(t, annuaire()),
         ['membres:equipe-' + n]: ctx.teamMembers(rows, n),
         ['equipe-' + n + ':encart']: ctx.teamAside(t, rows),
-        ['equipe-' + n + ':vie']: RenduSite.vieEquipe(t, actusVisibles()),
+        ['equipe-' + n + ':vie']: RenduSite.vieEquipe(t, RenduSite.actusPubliees(actusVisibles())),
         ['equipe-' + n + ':financements']: ctx.teamFunding(t),
       };
     }
@@ -894,7 +937,7 @@ if (typeof module !== 'undefined') {
   }
 
   /** Forme comparable d'un bloc : images ramenées à leur adresse (le site ajoute variantes WebP et tailles). */
-  const comparable = (html) => String(html || '').replace(/<picture>[\s\S]*?<\/picture>/g, (p) => 'IMG(' + ((p.match(/<img[^>]*?\ssrc="([^"]+)"/) || [])[1] || '') + ')').trim();
+  const comparable = (html) => String(html || '').replace(/<picture>[\s\S]*?<\/picture>/g, (p) => 'IMG(' + ((p.match(/<img[^>]*?\ssrc="([^"]+)"/) || [])[1] || '') + ',' + (p.match(/\salt="([^"]*)"/)?.[1] || '') + ')').trim();
 
   /** Contenu d'un bloc <!-- nom:debut --> … <!-- nom:fin --> de la page chargée dans l'aperçu. */
   function blocEnLigne(html, nom) {
@@ -958,10 +1001,20 @@ if (typeof module !== 'undefined') {
       oninput: (e) => { obj[cle] = e.target.value; if (opts.apres) opts.apres(e.target.value); change(opts.cible); }};
     const saisie = opts.lignes ? h('textarea', Object.assign(attrs, {rows: opts.lignes})) : h('input', attrs);
     const outils = opts.lignes && opts.markdown ? barreMarkdown(saisie) : null;
+    const figures = opts.illustrer ? UmrsIllustrations.editer(saisie, outils, obj, {
+      preparer: fichier => preparerImage(fichier, 'texte'),
+      source: cle => cle.startsWith('nouvelle:') ? sourceImage(cle) : R().site + cle.replace(/^\/+/, ''),
+      changer: item => {
+        if (!item) return change(opts.cible);
+        const ordre = [...obj.illustrations].sort((a, b) => a.apres - b.apres);
+        const parent = cle === 'presentation' ? '#presentation' : opts.cible + ' .axe-text';
+        change(parent + ' > .text-figure:nth-of-type(' + (ordre.indexOf(item) + 1) + ')');
+      },
+    }) : null;
     const compte = opts.max && opts.lignes ? h('span.eq-compteur', {}, (obj[cle] || '').length + ' / ' + opts.max) : null;
     if (compte) saisie.addEventListener('input', () => { compte.textContent = saisie.value.length + ' / ' + opts.max; });
     return h('div.eq-champ' + (opts.large ? '.eq-champ--large' : ''), {}, h('label', {for: id}, label, opts.facultatif ? h('small', {}, ' facultatif') : null),
-      outils, saisie, h('div.eq-champ-pied', {}, opts.aide ? h('small.eq-aide', {}, opts.aide) : h('span'), compte));
+      outils, saisie, figures, h('div.eq-champ-pied', {}, opts.aide ? h('small.eq-aide', {}, opts.aide) : h('span'), compte));
   }
 
   /** Mise en forme sans HTML : gras, italique, lien, liste, intertitre. */
@@ -1173,15 +1226,15 @@ if (typeof module !== 'undefined') {
       }
       else {
         const max = {bandeau: 1920, carte: 1440, logo: 600}[forme] || 1600;
-        const k = Math.min(1, max / Math.max(w, forme === 'logo' ? hh : 0, 1));
-        toile.width = Math.round(w * k); toile.height = Math.round(hh * k);
+        const k = Math.min(1, max / Math.max(w, forme === 'logo' || forme === 'texte' ? hh : 0, 1));
+        toile.width = Math.max(1, Math.round(w * k)); toile.height = Math.max(1, Math.round(hh * k));
         const c = toile.getContext('2d');
         c.fillStyle = '#ffffff';
         c.fillRect(0, 0, toile.width, toile.height);
         c.imageSmoothingQuality = 'high';
         c.drawImage(bitmap, 0, 0, toile.width, toile.height);
       }
-      let qualite = cadrage ? .92 : .86;
+      let qualite = cadrage || forme === 'texte' ? .92 : .86;
       let url = toile.toDataURL('image/jpeg', qualite);
       while (url.length > 4.5e6 && qualite > 0.5) { qualite -= 0.1; url = toile.toDataURL('image/jpeg', qualite); }
       const cle = nouvelleCle();
@@ -1266,7 +1319,7 @@ if (typeof module !== 'undefined') {
           champ('Numéro affiché', a, 'libelle', {max: 30, cible: '#axes', facultatif: true, placeholder: 'Axe ' + (i + 1), aide: 'Par exemple « Axe 1 ». Vide : numérotation automatique.'})),
         champ('Question de recherche', a, 'question', {max: 260, cible: '#axes', facultatif: true}),
         pastilles('Responsables scientifiques', a.responsables, {cible: '#axes', liste: 'eq-noms', placeholder: 'C. Paquet, puis Entrée', aide: 'Le nom devient un lien vers la fiche quand il désigne un seul membre de l’unité.'}),
-        champ('Description', a, 'texte', {lignes: 6, max: 8000, cible: '#axes', markdown: true, facultatif: true}));
+        champ('Description', a, 'texte', {lignes: 6, max: 8000, cible: '#axe-' + (i + 1), markdown: true, illustrer: true, facultatif: true}));
       return details;
     });
 
@@ -1300,15 +1353,15 @@ if (typeof module !== 'undefined') {
       noms,
       carte('Titre et présentation', null, '.team-hero',
         champ('Nom de l’équipe', e, 'titre', {max: 220, cible: '.team-hero', large: true}),
-        champ('Présentation', e, 'presentation', {lignes: 7, max: 10000, cible: '#presentation', markdown: true, aide: 'Le premier paragraphe est mis en valeur en haut de la page.'}),
-        champ('Résumé pour la carte de l’équipe', e, 'resume', {lignes: 3, max: 700, facultatif: true, aide: 'Affiché sur l’accueil et la page « Nos équipes ».'})),
+        champ('Présentation', e, 'presentation', {lignes: 7, max: 10000, cible: '#presentation', markdown: true, illustrer: true, aide: 'Le premier paragraphe est mis en valeur en haut de la page.'}),
+        champ('Résumé pour la carte de l’équipe', e, 'resume', {lignes: 3, max: 700, facultatif: true, aide: 'Affiché sur la page « Nos équipes ».'})),
       calendrierEquipe(e.calendrier),
       financementsEquipe(e.financements),
       carte('Axes de recherche', 'Ouvrez un axe pour le modifier ; les flèches changent l’ordre.', '#axes', ...axes,
         h('button.eq-bouton.eq-bouton--ajout', {type: 'button', onclick: () => { const axe = {titre: '', texte: '', responsables: []}; e.axes.push(axe); AXES_OUVERTS.add(axe); dessinerGarde(); change('#axes'); }}, icone('plus', 16), 'Ajouter un axe')),
-      carte('Bandeau d’images', 'Les images défilent en haut de la page de l’équipe.', '.team-hero', ...diapos, depot, erreurDiapo, ajoutDiapo),
+      carte('Bandeau d’images', R().num === 5 && e.diaporama.length === 1 ? 'Cette image illustre la présentation de Transand.' : 'Les images défilent en haut de la page de l’équipe.', '.team-hero', ...diapos, depot, erreurDiapo, ajoutDiapo),
       carte('Illustrations de l’équipe', null, null, h('div.eq-ligne.eq-ligne--images', {},
-        zoneImage('Image de la carte (accueil, Nos équipes)', e, 'illustration', 'carte', {aide: 'Paysage, 1200 px de large au moins.'}),
+        zoneImage('Image de la carte « Nos équipes »', e, 'illustration', 'carte', {aide: 'Paysage, 1200 px de large au moins.'}),
         zoneImage('Logo', e, 'logo', 'logo', {retirable: true, cible: '.team-hero', vide: 'Pas de logo', aide: 'Affiché à côté du nom de l’équipe.'}))),
       carte('Mots-clés et services', null, '.aside-card',
         pastilles('Mots-clés', e.mots_cles, {cible: '.aside-card'}),
@@ -1407,10 +1460,8 @@ if (typeof module !== 'undefined') {
   function carteMembre(m) {
     const orig = S.origMembres.get(m.id);
     const modifie = orig && CHAMPS_MEMBRE.some((k) => !pareil(S.membres.get(m.id)[k], orig.fiche[k]));
-    const ctx = RenduSite.contexte({portraits: S.portraits, source: sourceImage});
-    const [chemin, theme] = ctx.portraitSrc(m);
-    const src = sourceImage(chemin);
-    const visuel = src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: '', loading: 'lazy', class: theme ? 'est-theme' : ''}) : h('span', {}, RenduSite.initials(m));
+    const src = sourceImage(m.photo);
+    const visuel = src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: '', loading: 'lazy'}) : h('span', {}, RenduSite.initials(m));
     return h('button.eq-membre', {type: 'button', 'data-cherche': RenduSite.norm(m.prenom + ' ' + m.nom + ' ' + m.grade + ' ' + m.fonction), onclick: () => ouvrirFiche(m.id)},
       h('span.eq-membre-photo.t' + R().num, {}, visuel),
       h('span.eq-membre-texte', {}, h('strong', {}, m.prenom + ' ', h('span.eq-nom', {}, m.nom)), h('small', {}, [m.grade, m.fonction].filter(Boolean).join(' · ') || RenduSite.CATEGORIES[m.categorie] || '')),
@@ -1606,7 +1657,7 @@ if (typeof module !== 'undefined') {
         champ('Auteurs ou contact', f, 'auteurs', {max: 300, cible, facultatif: true, placeholder: R().num ? 'Équipe ' + R().num + ', Prénom Nom…' : 'UMR-S 1144…'})),
       carte('Image', null, cible,
         h('div.eq-ligne.eq-ligne--images', {},
-          zoneImage('Image de l’actualité', f, 'image', 'carte', {retirable: true, cible, vide: 'Sans image : bandeau bordeaux avec la rubrique',
+          zoneImage('Image de l’actualité', f, 'image', 'carte', {retirable: true, cible, vide: 'Sans image, le site affiche le pictogramme de la rubrique.',
             aide: 'Paysage conseillé. Vérifiez que vous avez le droit de la publier.'}),
           champ('Description de l’image', f, 'alt', {max: 200, cible, facultatif: true, aide: 'Lue aux personnes malvoyantes. Vide : le titre.'}))),
       carte('Texte', null, cible,
@@ -1672,7 +1723,7 @@ if (typeof module !== 'undefined') {
   function resumeModifs() {
     const d = differences();
     const lignes = [];
-    const noms = {titre: 'nom de l’équipe', resume: 'résumé', presentation: 'présentation', axes: 'axes de recherche', mots_cles: 'mots-clés',
+    const noms = {titre: 'nom de l’équipe', resume: 'résumé', presentation: 'présentation', illustrations: 'images dans la présentation', axes: 'axes de recherche', mots_cles: 'mots-clés',
       calendrier: 'calendrier', financements: 'financements', services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo'};
     const nomsM = {prenom: 'prénom', nom: 'nom', grade: 'grade', categorie: 'catégorie', role_equipe: 'groupe', fonction: 'fonction', site: 'lieu',
       email: 'adresse', orcid: 'ORCID', presentation: 'biographie', photo: 'photo'};
@@ -1693,6 +1744,19 @@ if (typeof module !== 'undefined') {
     if (!R().publication) {
       dialogue('Publication pas encore activée', [h('p', {}, 'L’administrateur de l’intranet doit enregistrer l’accès au site (jeton GitHub). Votre brouillon est conservé sur cet ordinateur.')], [['Compris', null]]);
       return;
+    }
+    for (const [i, bloc] of [S.equipe, ...S.equipe.axes].entries()) {
+      if (bloc.illustrations?.some(item => !item.alt.trim())) {
+        const nom = i ? 'Axe ' + i : 'Présentation';
+        dialogue('Décrivez l’image', [h('p', {}, nom + ' · Ajoutez une description pour les lecteurs qui ne voient pas l’image.')],
+          [['Revenir à l’image', () => {
+            S.onglet = 'page'; activerOnglet(); dessiner(); ouvrirApercu('equipe');
+            const zone = i ? document.querySelectorAll('.eq-axe')[i - 1] : $('[data-eq-panneau]');
+            if (i) zone.open = true;
+            [...zone.querySelectorAll('.eq-figure input[required]')].find(input => !input.value.trim())?.focus();
+          }]]);
+        return;
+      }
     }
     const sansNom = S.nouveaux.find((n) => !(n.fiche.nom || '').trim());
     if (sansNom) {
@@ -1726,7 +1790,7 @@ if (typeof module !== 'undefined') {
     const ret = (f) => Object.fromEntries(CHAMPS_MEMBRE.filter((k) => k in f).map((k) => [k, f[k] ?? '']));
     const corps = {
       commit: S.commit,
-      equipe: Object.keys(d.equipe).length ? {sha: S.origEquipe.sha, fiche: Object.fromEntries(CHAMPS_EQUIPE.filter((k) => k in S.equipe).map((k) => [k, S.equipe[k]]))} : null,
+      equipe: Object.keys(d.equipe).length ? {sha: S.origEquipe.sha, fiche: d.equipe} : null,
       membres: Object.keys(d.membres).map((id) => ({id, sha: S.origMembres.get(id).sha, fiche: d.membres[id]}))
         .concat(S.nouveaux.map((n) => ({id: '', sha: '', fiche: ret(n.fiche)}))),
       retirer: d.retires.map((id) => ({id, sha: S.origMembres.get(id).sha})),

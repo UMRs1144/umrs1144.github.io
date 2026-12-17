@@ -141,7 +141,7 @@ body:has(.micrograph[open]) { overflow: hidden; }
   min-height: min(82svh, 820px);
   align-content: center;
 }
-.story-steps.is-interactive figure {
+.story-steps.is-interactive > figure {
   grid-area: 1 / 1 / -1 / 2;
   align-self: start;
   position: sticky;
@@ -154,7 +154,7 @@ body:has(.micrograph[open]) { overflow: hidden; }
   pointer-events: none;
   transition: opacity .42s ease;
 }
-.story-steps.is-interactive figure.is-current { opacity: 1; pointer-events: auto; }
+.story-steps.is-interactive > figure.is-current { opacity: 1; pointer-events: auto; }
 .unit-teams, #direction { padding-block: var(--space); }
 .unit .question-row { grid-template-columns: minmax(0, 1fr) 2rem; padding: 2.4rem 0; }
 .question-leads { display: flex; gap: .25rem 1.8rem; flex-wrap: wrap; margin-top: .55rem; }

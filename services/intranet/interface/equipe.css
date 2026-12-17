@@ -420,3 +420,27 @@ details.eq-plie > summary small { color: var(--secondaire); font-size: .78rem; }
 .eq-cadrage-zoom span { min-width: 5ch; text-align: right; font-variant-numeric: tabular-nums; }
 .eq-cadrage-outils { display: flex; flex-wrap: wrap; gap: 8px; }
 .eq-cadrage footer { padding-top: 14px; border-top: 1px solid var(--filet); }
+
+/* Images au fil du texte, dans les deux éditeurs. */
+.eq-illustrations { min-width: 0; }
+.eq-illustrations > .eq-erreur-ligne:empty { display: none; }
+.eq .eq-figure {
+  margin: .55rem 0 0;
+  padding: .8rem;
+  min-width: 0;
+  border: 1px solid var(--filet);
+  border-radius: .65rem;
+  color: var(--encre);
+}
+.eq-figure legend { padding-inline: .35rem; font-weight: 650; }
+.eq-figure .eq-champ { font-size: .82rem; font-weight: 600; }
+.eq-figure .eq-champ:last-child { margin-bottom: 0; }
+.eq-figure-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .85rem; }
+.eq .eq-figure-actions img { width: 5rem; height: 4rem; object-fit: contain; margin-right: auto; }
+.eq .eq-figure :is(input, select) { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.eq .eq-inserer-image { display: inline-flex; gap: .35rem; align-items: center; color: var(--accent); }
+.eq-inserer-image::before {
+  content: "";
+  width: 1rem; height: 1rem; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Ccircle cx='8' cy='10' r='2'/%3E%3Cpath d='m3 18 5-4 3 2 6-6 5 5'/%3E%3C/svg%3E") center/contain no-repeat;
+}

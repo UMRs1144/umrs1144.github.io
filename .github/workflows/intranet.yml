@@ -23,6 +23,10 @@ on:
       - "content/equipes/**"
       - "assets/img/illu-equipe-*"
       - "assets/img/equipes/**"
+      - "assets/img/navigation.svg"
+      - "assets/img/brand/herbier.svg"
+      - "assets/img/brand/estampes.svg"
+      - "assets/img/brand/escale.svg"
   schedule:
     - cron: "41 2 * * *"
   workflow_dispatch:
@@ -98,6 +102,7 @@ jobs:
         working-directory: ../essai
         run: |
           node --check profiles/umrs1144/interface/unite.js
+          node --check profiles/umrs1144/interface/illustrations.js
           for chemin in unite unite/droits 'unite/donnees?page=index.html' unite/actualites unite/actualites/donnees; do
             test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8090/$chemin")" = 403
           done
@@ -141,6 +146,9 @@ jobs:
                 }
               }
             }'
+      - name: Vérifier les illustrations des pages publiques
+        working-directory: ../essai
+        run: php vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/illustrations.php"
       - name: Vérifier le sélecteur d’équipes dans Drupal
         working-directory: ../essai
         run: |

@@ -25,18 +25,18 @@ function egal(nom, a, b) {
   while (i < a.length && a[i] === b[i]) i++;
   console.log('ÉCART ' + nom + '\n  js : ' + JSON.stringify(a.slice(Math.max(0, i - 60), i + 80)) + '\n  py : ' + JSON.stringify(b.slice(Math.max(0, i - 60), i + 80)));
 }
-const news = R.trierActus(fs.readdirSync(path.join(racine, 'content/actualites')).filter((f) => f.endsWith('.json'))
-  .map((f) => R.actualite(f.slice(0, -5), lire('content/actualites/' + f))));
+const news = R.actusPubliees(R.trierActus(fs.readdirSync(path.join(racine, 'content/actualites')).filter((f) => f.endsWith('.json'))
+  .map((f) => R.actualite(f.slice(0, -5), lire('content/actualites/' + f)))));
 for (const [num, py] of Object.entries(attendu.equipes)) {
   const t = R.equipe(lire('content/equipes/equipe-' + num + '.json'));
   const flous = new Set([...py.entete.matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
-  const ctx = R.contexte({portraits: py.portraits, flous});
+  const ctx = R.contexte({flous});
   const rows = R.trier(fiches.filter((m) => m.equipe === num));
   egal('équipe ' + num + ' vie', R.vieEquipe(t, news), py.vie);
   egal('équipe ' + num + ' entête', images(ctx.teamHero(t, rows)), images(py.entete));
   egal('équipe ' + num + ' onglets', ctx.teamTabs(t, py.formation), py.onglets);
-  egal('équipe ' + num + ' présentation', R.md(t.presentation || '', 'lead-p'), py.presentation);
-  egal('équipe ' + num + ' axes', ctx.axesBlock(t, fiches), py.axes);
+  egal('équipe ' + num + ' présentation', images(R.md(t.presentation || '', 'lead-p', t.illustrations)), images(py.presentation));
+  egal('équipe ' + num + ' axes', images(ctx.axesBlock(t, fiches)), images(py.axes));
   egal('équipe ' + num + ' membres', images(ctx.teamMembers(rows, num)), images(py.membres));
   egal('équipe ' + num + ' encart', images(ctx.teamAside(t, rows)), images(py.encart));
 }
@@ -51,6 +51,9 @@ egal('stagiaire par grade', R.teamRole({...etudiant, categorie: '', grade: 'Stag
 const ordre = R.TEAM_ROLES.map(([cle]) => cle);
 egal('place des techniciens', String(ordre.indexOf('ingenieur-technicien') < ordre.indexOf('doctorant')), 'true');
 const essai = R.contexte({});
+const cas = attendu.images;
+egal('illustrations de présentation', images(R.md(cas.texte, 'lead-p', cas.figures)), images(cas.presentation));
+egal('illustrations des axes', images(essai.axesBlock(R.equipe(cas.fiche), [])), images(cas.axes));
 const avecStage = essai.teamMembers([stagiaire, etudiant], 2);
 egal('une fiche stagiaire', String(avecStage.includes('Stagiaire <span class="count">(1)</span>')), 'true');
 egal('lien de stage sans fiche', String(essai.teamMembers([], 2).includes('formations.html?stage=2#candidature')), 'true');
