@@ -362,3 +362,14 @@ umrs1144.suivi:
     _custom_access: '\Drupal\umrs1144\Form\Demandes::acces'
   options:
     no_cache: TRUE
+umrs1144.depart:
+  path: '/suivi-demandes/depart/{numero}'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Depart'
+    _title: 'Liste de départ'
+  requirements:
+    _permission: 'administer users'
+    _custom_access: '\Drupal\umrs1144\Form\Depart::acces'
+    numero: '\d+'
+  options:
+    no_cache: TRUE

@@ -367,5 +367,6 @@ function umrs1144_user_view_alter(array &$build, $compte) {
 }
 
 function umrs1144_webform_submission_delete($demande) {
+  \Drupal::keyValue('umrs1144.departs')->delete($demande->id());
   \Drupal::keyValue('umrs1144.demandes')->delete($demande->id());
 }

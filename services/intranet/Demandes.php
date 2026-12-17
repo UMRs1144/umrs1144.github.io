@@ -119,6 +119,10 @@ final class Demandes extends FormBase {
       $ligne = ['#type' => 'details', '#title' => $r['titre'] . ' · ' . $r['date'] . ' · ' . $r['etat'] . ' (n° ' . $id . ')'];
       if ($gestion) {
         $ligne['fiche'] = $d->toLink('Consulter la demande')->toRenderable();
+        if ($r['type'] === 'depart' && Depart::acces($this->currentUser(), $id)->isAllowed()) {
+          $ligne['depart'] = ['#type' => 'link', '#title' => 'Liste de départ', '#prefix' => '<p>', '#suffix' => '</p>',
+            '#url' => Url::fromRoute('umrs1144.depart', ['numero' => $id])];
+        }
         $ligne['etat'] = ['#type' => 'select', '#title' => 'État', '#options' => self::ETATS, '#default_value' => self::etat($id)];
         $ligne['valider'] = ['#type' => 'submit', '#name' => 'changer' . $id, '#numero' => $id, '#value' => 'Mettre à jour'];
       }

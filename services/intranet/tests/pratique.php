@@ -2,6 +2,7 @@
 
 use Drupal\umrs1144\Form\Evenements;
 use Drupal\umrs1144\Form\Demandes;
+use Drupal\umrs1144\Form\Depart;
 use Drupal\webform\Entity\WebformSubmission;
 use Drupal\user\Entity\User;
 
@@ -44,6 +45,20 @@ try {
     $brouillon = \Drupal\webform\Entity\Webform::load($nom);
     controlePratique($brouillon && !$brouillon->isOpen() && $brouillon->getSetting('purge_days') == 365, 'Brouillon fermé ' . $nom);
   }
+  $admin = User::load(1);
+  $depart = WebformSubmission::create(['webform_id' => 'depart', 'uid' => $autre->id(), 'in_draft' => FALSE,
+    'data' => ['debut' => '2030-01-01']]);
+  $depart->save();
+  $num = $depart->id();
+  controlePratique(!Depart::acces($gestion, $num)->isAllowed() && !Depart::acces($membre, $num)->isAllowed()
+    && !Depart::acces($admin, $sid)->isAllowed() && Depart::acces($admin, $num)->isAllowed(), 'Liste réservée aux administrateurs');
+  \Drupal\umrs1144\Controller\Salons::mesSalons($autre->id());
+  $message = $db->insert('umrs1144_message')->fields(['uid' => $autre->id(), 'body' => 'Témoin', 'created' => time()])->execute();
+  Depart::appliquer($admin, $num, $autre->id(), TRUE, FALSE, FALSE);
+  Depart::appliquer($admin, $num, $autre->id(), FALSE, TRUE, TRUE);
+  controlePratique(User::load($autre->id())->isBlocked() && User::load($membre->id())->isActive()
+    && !$db->select('umrs1144_membre', 'm')->condition('uid', $autre->id())->countQuery()->execute()->fetchField()
+    && $db->select('umrs1144_message', 'm')->condition('id', $message)->countQuery()->execute()->fetchField(), 'Départ sans perte de message');
 }
 finally {
   $transaction->rollBack();
