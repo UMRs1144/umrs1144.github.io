@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "lang": "fr",
+  "name": "Intranet de l’UMR-S 1144",
+  "short_name": "UMR-S 1144",
+  "description": "L’espace réservé aux membres de l’unité.",
+  "start_url": "/user/login?destination=/accueil",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf6ef",
+  "theme_color": "#591335",
+  "icons": [
+    {"src": "embleme-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "embleme-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

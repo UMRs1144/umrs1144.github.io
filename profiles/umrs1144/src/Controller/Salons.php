@@ -429,10 +429,17 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   }
 
   /** Messages d'un fil : un canal (sujet 0 ; voir cleCanal()) ou un sujet de forum et ses réponses. */
-  private function fil(object $salon, int $sujet, string $canal = ''): array {
+  private function fil(object $salon, int $sujet, string $canal = '', int $avant = 0, string $q = ''): array {
     $requete = self::base()->select('umrs1144_message', 'm')->fields('m')->condition('salon', $salon->id);
     $requete->condition('m.id', self::limiteHistorique($salon, $this->currentUser()), '>');
-    if ($sujet) {
+    if ($avant > 0) {
+      $requete->condition('m.id', $avant, '<');
+    }
+    if ($q !== '') {
+      $mot = '%' . self::base()->escapeLike($q) . '%';
+      $requete->condition($requete->orConditionGroup()->condition('body', $mot, 'LIKE')->condition('titre', $mot, 'LIKE'));
+    }
+    elseif ($sujet) {
       $requete->condition($requete->orConditionGroup()->condition('id', $sujet)->condition('parent', $sujet));
     }
     else {
@@ -691,6 +698,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
         'canal' => $cle,
         'sujet' => $sujet ? (int) $sujet->id : 0,
         'flux' => Url::fromRoute('umrs1144.messages')->toString(),
+        'mentions' => $membre ? array_values(array_map(fn($m) => $m['nom'], array_filter($membres, fn($m) => $m['uid'] !== (int) $compte->id()))) : [],
         'messages' => $messages,
         'sig' => md5(json_encode($messages)),
       ];
@@ -803,9 +811,14 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     if ($canal === NULL) {
       return new JsonResponse(['erreur' => 'Discussion introuvable.'], 404, $entetes);
     }
-    $messages = $this->fil($salon, (int) $requete->query->get('sujet'), $canal);
+    $q = mb_substr(trim((string) $requete->query->get('q', '')), 0, 100);
+    $avant = max(0, (int) $requete->query->get('avant', 0));
+    if ($q !== '' && !self::membre($salon, $this->currentUser())) {
+      return new JsonResponse(['erreur' => 'Recherche réservée aux membres.'], 403, $entetes);
+    }
+    $messages = $this->fil($salon, (int) $requete->query->get('sujet'), $canal, $avant, $q);
     $sig = md5(json_encode($messages));
-    if (self::membre($salon, $this->currentUser())) {
+    if (!$avant && $q === '' && self::membre($salon, $this->currentUser())) {
       $this->marquerLu($salon);
     }
     $reponse = ['sig' => $sig, 'nonlus' => (object) self::salonsNonLus((int) $this->currentUser()->id())];
@@ -961,10 +974,40 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       \Drupal::service('file.usage')->add($fichier, 'umrs1144', 'umrs1144_message', $id);
     }
     $this->marquerLu($salon);
+    if (str_contains($texte, '@')) {
+      $this->notifierMentions($salon, $texte);
+    }
     return [
       'id' => (int) $id,
       'url' => $titre !== '' ? Url::fromRoute('umrs1144.salon', ['salon' => $salon->id], ['query' => ['sujet' => $id]])->toString() : NULL,
     ];
+  }
+
+  /** Une notification par personne, sans transmettre le texte ou le nom du salon. */
+  private function notifierMentions(object $salon, string $texte): void {
+    $noms = [];
+    foreach ($this->membres($salon) as $m) {
+      $noms[mb_strtolower($m['nom'])][] = $m['uid'];
+    }
+    uksort($noms, fn($a, $b) => strlen($b) <=> strlen($a));
+    $texte = mb_strtolower($texte);
+    foreach ($noms as $nom => $ids) {
+      $motif = '/(?<![\pL\pN._-])@' . preg_quote((string) $nom, '/') . '(?=$|[\s,;:!?.)])/u';
+      $texte = preg_replace($motif, ' ', $texte, -1, $nombre);
+      if (!$nombre || count($ids) !== 1 || $ids[0] === (int) $this->currentUser()->id()) {
+        continue;
+      }
+      $u = User::load($ids[0]);
+      if (!$u?->isActive() || !$u->getEmail() || !self::membre($salon, $u) || !self::peutLire($salon, $u)) {
+        continue;
+      }
+      $cle = $this->currentUser()->id() . ':' . $u->id();
+      if (\Drupal::flood()->isAllowed('umrs1144.mention', 10, 600, $cle)) {
+        \Drupal::flood()->register('umrs1144.mention', 600, $cle);
+        \Drupal::service('plugin.manager.mail')->mail('umrs1144', 'mention', $u->getEmail(),
+          $u->getPreferredLangcode(), ['salon' => (int) $salon->id]);
+      }
+    }
   }
 
   /** Range une pièce jointe dans le stockage privé et la rend permanente. */

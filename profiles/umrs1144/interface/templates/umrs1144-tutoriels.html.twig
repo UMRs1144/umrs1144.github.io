@@ -1,5 +1,5 @@
 <div class="tutoriels">
-  <section aria-labelledby="tutoriels-intranet">
+  <section data-guide="fr" lang="fr" aria-labelledby="tutoriels-intranet">
     <h2 id="tutoriels-intranet" class="espace-section">Utiliser l’intranet</h2>
     <details>
       <summary>Protéger mon compte en deux étapes</summary>
@@ -39,6 +39,46 @@
       <a href="{{ path('umrs1144.demandes') }}">Voir les formulaires</a>
     </details>
   </section>
+  <section data-guide="en" lang="en" aria-labelledby="guides-intranet">
+    <h2 id="guides-intranet" class="espace-section">Using the intranet</h2>
+    <details>
+      <summary>Protecting your account with two-step login</summary>
+      <ol>
+        <li>Open <strong>My account</strong> and select <strong>Two-step login</strong>. Members can opt in. Administrators, managers and public site editors have 30 days to set it up.</li>
+        <li>By default, a six-digit code is sent to your work email. It expires in ten minutes. You can also enter the setup key in an authenticator app.</li>
+        <li>Save your recovery codes and keep them away from this device. Each code works once. Ask an administrator to reset your method if you lose them.</li>
+        <li>On a personal device, <strong>Stay signed in on this device</strong> remembers both steps for 90 days.</li>
+      </ol>
+      <a href="{{ path('umrs1144.securite') }}">Choose my method</a>
+    </details>
+    <details open>
+      <summary>Posting in a room</summary>
+      <ol>
+        <li>Choose <strong>Unit discussion</strong> on the home page to reach everyone or select a group in <strong>Your rooms</strong>.</li>
+        <li>In <strong>discussion</strong>, type your message below the thread. If visiting an open room, select <strong>Join to post</strong> first.</li>
+        <li>Select <strong>Send</strong>. Your message appears in that room.</li>
+      </ol>
+      <a href="{{ path('umrs1144.discussion') }}">Open unit discussion</a>
+    </details>
+    <details>
+      <summary>Choosing who can read a document</summary>
+      <ol>
+        <li>Open <strong>Shared documents</strong> and select <strong>Share a document</strong>.</li>
+        <li>Enter a title, select a category and attach the file.</li>
+        <li>Choose <strong>Entire unit</strong>, <strong>My team</strong> (from the directory) or <strong>Selected members</strong>. For selected members, tick the recipients and save. You can change them later.</li>
+      </ol>
+      <a href="{{ path('umrs1144.documents') }}">Open shared documents</a>
+    </details>
+    <details>
+      <summary>Sending a request to the secretariat</summary>
+      <ol>
+        <li>Open <strong>Submit a request</strong> and select the form you need.</li>
+        <li>Fill in the required fields and select <strong>Send request</strong>.</li>
+        <li>Check for the confirmation message.</li>
+      </ol>
+      <a href="{{ path('umrs1144.demandes') }}">View forms</a>
+    </details>
+  </section>
   <section class="tutoriels-equipe" aria-labelledby="tutoriels-equipe">
     <h2 id="tutoriels-equipe" class="espace-section">Guides de l’équipe</h2>
     {% if documents %}
@@ -47,7 +87,8 @@
       <p>Aucun guide partagé pour le moment.</p>
     {% endif %}
     {% if partage %}
-      <p>Pour ajouter un guide, joignez votre fichier à un document et choisissez la catégorie <strong>{{ categorie }}</strong>.</p>
+      <p data-guide="en" lang="en">To add a guide, attach a file to a document and choose the <strong>{{ categorie }}</strong> category.</p>
+      <p data-guide="fr" lang="fr">Pour ajouter un guide, joignez votre fichier à un document et choisissez la catégorie <strong>{{ categorie }}</strong>.</p>
       <a class="button" href="{{ path('node.add', {node_type: 'document'}) }}">Partager un tutoriel</a>
     {% endif %}
   </section>

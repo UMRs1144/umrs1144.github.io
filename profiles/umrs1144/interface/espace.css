@@ -307,3 +307,20 @@
 .tutoriels-equipe { padding: clamp(1.1rem, 2.5vw, 2rem); background: #fff; border-top: .25rem solid var(--accent); border-radius: .5rem; overflow-wrap: anywhere; }
 .tutoriels-equipe p { margin: .7rem 0; }
 @media (max-width: 800px) { .tutoriels { grid-template-columns: minmax(0, 1fr); } }
+
+.accueil-perso { margin-block: 1.15rem; }
+.accueil-trouver { display: flex; gap: .55rem; margin-bottom: .85rem; }
+.accueil-trouver input, .accueil-trouver button { padding: .65rem .85rem; border-radius: .75rem; border: 1px solid var(--filet); }
+.accueil-trouver input { min-width: 0; flex: 1; background: var(--surface, white); color: var(--encre); font-size: 1rem; }
+.accueil-trouver button { background: var(--accent); color: var(--papier); font-weight: 650; cursor: pointer; }
+.accueil-resume { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; }
+.accueil-resume section { border: 1px solid var(--filet); border-radius: 1rem; padding: 1rem; background: var(--surface,white); overflow-wrap: anywhere; max-height: 15rem; overflow: auto; }
+.espace .espace-main .block-system-main-block .accueil-resume h2 { margin: 0 0 .45rem; font-size: 1.2rem; }
+.accueil-resume section > a, .accueil-resume small { display: block; font-size: .88rem; line-height: 1.5; }
+.accueil-resume small { color: var(--secondaire); }
+.accueil-resume section > a + a { border-top: 1px solid var(--filet); margin-top: .55rem; padding-top: .55rem; }
+@media (max-width: 760px) {
+  .accueil-resume { grid-template-columns: 1fr; gap: .45rem; }
+  .accueil-resume section { padding: .75rem; }
+  .accueil-trouver button { font-size: .8rem; padding-inline: .5rem; }
+}

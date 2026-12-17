@@ -657,3 +657,9 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
   display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0;
 }
 .salons-actions-privees svg { width: 20px; height: 20px; }
+
+.salons-recherche, .salons-mentions:not([hidden]) { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; padding: .5rem .85rem; }
+.salons-recherche input { flex: 1; min-width: 8rem; font-size: 1rem; color: var(--encre); border: 1px solid var(--filet); border-radius: .6rem; padding: .4rem .7rem; background: var(--surface, white); }
+.salons-recherche button[hidden] { display: none; }
+.salons-mentions { max-height: 9rem; overflow: auto; }
+.salons-saisie [data-mention] { font-size: 1.15rem; align-self: center; padding: .15rem; }

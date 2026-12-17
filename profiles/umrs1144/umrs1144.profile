@@ -104,9 +104,9 @@ function umrs1144_theme() {
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
     'umrs1144_annuaire' => ['variables' => ['detail' => FALSE, 'ecrire_en_prive' => FALSE, 'membres' => [], 'recherche' => '', 'total' => 0, 'commun' => [], 'pager' => NULL], 'path' => $templates],
-    'umrs1144_accueil' => ['variables' => ['gerer' => FALSE, 'fil_actualites' => '', 'outils' => [], 'salons' => [], 'pret' => FALSE], 'path' => $templates],
+    'umrs1144_accueil' => ['variables' => ['perso' => [], 'gerer' => FALSE, 'fil_actualites' => '', 'outils' => [], 'salons' => [], 'pret' => FALSE], 'path' => $templates],
     'umrs1144_noel_2026' => ['variables' => [], 'path' => $templates],
-    'umrs1144_documents' => ['variables' => ['groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
+    'umrs1144_documents' => ['variables' => ['tri' => 'titre', 'groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
     'umrs1144_reviewhunter' => ['variables' => [], 'path' => $templates],
     'umrs1144_tutoriels' => ['variables' => ['documents' => [], 'categorie' => '', 'partage' => FALSE], 'path' => $templates],
     'umrs1144_rail' => ['variables' => ['salons' => [], 'actif' => '', 'moi' => [], 'logo' => '', 'icones' => [], 'couleurs' => [], 'equipe' => '', 'unite' => FALSE, 'conversations' => FALSE], 'path' => $templates],
@@ -379,6 +379,10 @@ function umrs1144_mail($key, &$message, $params) {
     $message['subject'] = 'Intranet UMR-S 1144 · Code de vérification';
     $message['body'][] = 'Votre code est ' . $params['code'] . '. Il est valable dix minutes. Ne le communiquez à personne.';
   }
+  if ($key === 'mention') {
+    $message['subject'] = 'Intranet UMR-S 1144 · Vous avez été mentionné';
+    $message['body'][] = 'Une personne vous a mentionné dans une discussion. Ouvrir la discussion sur https://intranet.umrs1144.fr/discussion/' . (int) $params['salon'];
+  }
   if ($key === 'discussion') {
     $message['subject'] = 'Intranet UMR-S 1144 — nouveaux messages';
     $chemin = \Drupal\Core\Url::fromRoute('umrs1144.salon', ['salon' => $params['salon']])->toString();
@@ -421,4 +425,36 @@ function umrs1144_user_update($compte) {
   if (\Drupal::currentUser()->hasPermission('administer users')) {
     Annuaire::identifier($compte);
   }
+}
+
+/** Un changement de texte seul ne vaut pas nouveau partage. */
+function umrs1144_node_update($node) {
+  if ($node->bundle() !== 'document' || !($avant = $node->getOriginal())) {
+    return;
+  }
+  $stock = \Drupal::keyValue('umrs1144.partages');
+  $dates = $stock->get($node->id(), []);
+  if ($avant->field_diffusion->value !== $node->field_diffusion->value || !$avant->isPublished()) {
+    $dates = ['groupe' => time()];
+  }
+  elseif ($node->field_diffusion->value === 'choix') {
+    $ids = umrs1144_lecteurs_document($node);
+    $dates = array_intersect_key($dates, array_flip([...$ids, 'groupe']));
+    foreach (array_diff($ids, umrs1144_lecteurs_document($avant)) as $id) {
+      $dates[$id] = time();
+    }
+  }
+  $stock->set($node->id(), $dates);
+}
+
+function umrs1144_node_delete($node) {
+  \Drupal::keyValue('umrs1144.partages')->delete($node->id());
+}
+
+/** Pictogrammes d’installation, sans mise en cache hors ligne des pages privées. */
+function umrs1144_page_attachments(array &$attachments) {
+  $chemin = base_path() . 'profiles/umrs1144/interface/';
+  $attachments['#attached']['html_head_link'][] = [['rel' => 'manifest', 'href' => $chemin . 'intranet.webmanifest']];
+  $attachments['#attached']['html_head_link'][] = [['rel' => 'apple-touch-icon', 'sizes' => '180x180', 'href' => $chemin . 'embleme-180.png']];
+  $attachments['#attached']['html_head'][] = [['#tag' => 'meta', '#attributes' => ['name' => 'theme-color', 'content' => '#591335']], 'umrs1144_theme'];
 }

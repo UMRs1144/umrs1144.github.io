@@ -16,6 +16,18 @@ class Accueil extends ControllerBase {
     // La liste d'accueil utilise seulement les salons du membre et leur état de lecture.
     // Les conversations privées restent dans le rail : l'accueil ne montre que les salons.
     $salons = array_values(array_filter(Salons::mesSalons((int) $this->currentUser()->id()), fn($s) => $s['conversation'] === ''));
+    $q = mb_substr(trim((string) \Drupal::request()->query->get('q', '')), 0, 100);
+    $res = ['salons' => [], 'personnes' => [], 'documents' => []];
+    if ($q !== '') {
+      $recherche = Request::create('/annuaire', 'GET', ['q' => $q]);
+      $res['personnes'] = (new Annuaire())->page($recherche)['#membres'];
+      $res['salons'] = self::chercherSalons($q, $this->currentUser());
+      $res['documents'] = $this->selection($q);
+    }
+    $ouverts = [];
+    foreach (\Drupal\umrs1144\Form\Demandes::liste($this->currentUser(), FALSE, TRUE) as $ligne) {
+      $ouverts[] = ['titre' => $ligne['titre'], 'etat' => $ligne['etat'], 'date' => $ligne['date']];
+    }
     return [
       '#theme' => 'umrs1144_accueil',
       '#fil_actualites' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/fil-actualites.json',
@@ -26,6 +38,8 @@ class Accueil extends ControllerBase {
       ],
       '#gerer' => Salons::moderateur($this->currentUser()),
       '#salons' => $salons,
+      '#perso' => ['q' => $q, 'resultats' => $res, 'demandes' => $ouverts, 'documents' => $this->selection(''),
+        'nonlus' => array_values(array_filter($salons, fn($s) => $s['nonlus']))],
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),
       '#cache' => ['max-age' => 0],
@@ -44,6 +58,55 @@ class Accueil extends ControllerBase {
         ['icone' => 'biblio', 'url' => Url::fromRoute('umrs1144.reviewhunter')->toString(), 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie · Windows', 'texte' => 'Découvrir ReviewHunter et télécharger la dernière version pour Windows.'],
       ],
     ];
+  }
+
+  /** Une adhésion effective est exigée, même pour les gestionnaires. Aucune conversation. */
+  public static function chercherSalons(string $q, \Drupal\Core\Session\AccountInterface $compte): array {
+    if (!$compte->isAuthenticated() || !$q || !Salons::conversationsPretes()) {
+      return [];
+    }
+    $db = \Drupal::database();
+    $mot = '%' . $db->escapeLike($q) . '%';
+    $req = $db->select('umrs1144_salon', 's');
+    $req->innerJoin('umrs1144_membre', 'a', 's.id = a.salon AND a.uid = :moi', [':moi' => $compte->id()]);
+    $messages = $db->select('umrs1144_message', 'm')->fields('m', ['id'])->where('m.salon = s.id');
+    $messages->condition($messages->orConditionGroup()->condition('m.body', $mot, 'LIKE')->condition('m.titre', $mot, 'LIKE'));
+    $req->fields('s')->isNull('s.conversation')->condition($req->orConditionGroup()->condition('s.nom', $mot, 'LIKE')->exists($messages));
+    $liste = [];
+    foreach ($req->orderBy('s.nom')->execute() as $s) {
+      if (Salons::peutLire($s, $compte)) {
+        $liste[] = ['nom' => $s->nom, 'id' => $s->id];
+      }
+    }
+    return $liste;
+  }
+
+  private function selection(string $q): array {
+    $stock = $this->entityTypeManager()->getStorage('node');
+    $req = $stock->getQuery()->accessCheck(TRUE)->condition('type', 'document')->condition('status', 1);
+    $limite = time() - 7 * 86400;
+    if ($q !== '') {
+      $req->condition($req->orConditionGroup()->condition('title', $q, 'CONTAINS')
+        ->condition('field_description', $q, 'CONTAINS')->condition('field_fichiers.entity.filename', $q, 'CONTAINS'));
+    }
+    else {
+      $req->condition('changed', $limite, '>=')->condition('uid', $this->currentUser()->id(), '<>');
+    }
+    $liste = [];
+    foreach ($stock->loadMultiple($req->sort('changed', 'DESC')->execute()) as $doc) {
+      if (!$doc->access('view')) {
+        continue;
+      }
+      $partage = \Drupal::keyValue('umrs1144.partages')->get($doc->id(), []);
+      $date = $partage[$this->currentUser()->id()] ?? $partage['groupe'] ?? $doc->getCreatedTime();
+      if ($q === '' && ($date < $limite || ($doc->field_diffusion->value === 'choix'
+          && !in_array((int) $this->currentUser()->id(), umrs1144_lecteurs_document($doc), TRUE))
+          || (umrs1144_equipe_document($doc) && umrs1144_equipe_document($doc) !== Annuaire::equipe((int) $this->currentUser()->id())))) {
+        continue;
+      }
+      $liste[] = ['titre' => $doc->label(), 'url' => $doc->toUrl()->toString()];
+    }
+    return $liste;
   }
 
   public function noel2026(): array {
@@ -106,8 +169,15 @@ class Accueil extends ControllerBase {
         ->condition('field_description', $cherche, 'CONTAINS')
         ->condition('field_fichiers.entity.filename', $cherche, 'CONTAINS'));
     }
+    $tri = $requete->query->get('tri') === 'date' ? 'date' : 'titre';
+    if ($tri === 'date') {
+      $ids->sort('changed', 'DESC');
+    }
     $groupes = [];
     foreach ($stockage->loadMultiple($ids->sort('title')->execute()) as $document) {
+      if (!$document->access('view')) {
+        continue;
+      }
       $categorie = $document->get('field_categorie')->entity;
       $fichiers = [];
       foreach ($document->get('field_fichiers') as $element) {
@@ -115,8 +185,10 @@ class Accueil extends ControllerBase {
           $fichiers[] = ['nom' => $element->description ?: $fichier->getFilename(), 'url' => $fichier->createFileUrl()];
         }
       }
-      $groupes[$categorie ? $categorie->label() : 'Sans catégorie'][] = [
+      $groupes[$tri === 'date' ? 'Dernières mises à jour' : ($categorie ? $categorie->label() : 'Sans catégorie')][] = [
         'titre' => $document->label(), 'url' => $document->toUrl()->toString(),
+        'auteur' => $document->getOwner()?->getDisplayName() ?: 'Ancien membre',
+        'equipe' => umrs1144_equipe_document($document),
         'modifier' => $document->access('update') && $document->hasField('field_diffusion') && $document->field_diffusion->access('edit')
           ? $document->toUrl('edit-form', ['fragment' => 'document-partage'])->toString() : '',
         'description' => mb_strimwidth((string) $document->get('field_description')->value, 0, 160, '…'),
@@ -126,12 +198,12 @@ class Accueil extends ControllerBase {
     }
     ksort($groupes, SORT_LOCALE_STRING);
     return [
-      '#theme' => 'umrs1144_documents', '#groupes' => $groupes, '#recherche' => $cherche,
+      '#theme' => 'umrs1144_documents', '#tri' => $tri, '#groupes' => $groupes, '#recherche' => $cherche,
       '#nombre' => array_sum(array_map('count', $groupes)),
       '#partage' => $this->entityTypeManager()->getAccessControlHandler('node')->createAccess('document'),
       '#cache' => [
-        'tags' => ['node_list:document', 'taxonomy_term_list:categorie', 'file_list'],
-        'contexts' => ['url.query_args:q', 'user.permissions', 'user.node_grants:view'],
+        'tags' => ['node_list:document', 'taxonomy_term_list:categorie', 'file_list', 'user_list'],
+        'contexts' => ['url.query_args:q', 'url.query_args:tri', 'user.permissions', 'user.node_grants:view'],
       ],
     ];
   }
