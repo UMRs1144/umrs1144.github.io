@@ -123,6 +123,11 @@
     </header>
 
     {% if vue == 'discussion' or vue == 'annonces' or sujet %}
+      <div class="salons-recherche">
+        {% if not peut.rejoindre %}<input type="search" data-chercher maxlength="100" placeholder="Rechercher dans ce salon" aria-label="Rechercher dans ce salon">{% endif %}
+        <button type="button" class="salons-lien" data-avant hidden>Afficher les messages précédents</button>
+        <button type="button" class="salons-lien" data-recent hidden>Revenir au fil</button>
+      </div>
       <div class="salons-fil" data-fil role="log" aria-label="Messages" tabindex="0"></div>
       {% if vue == 'annonces' ? peut.annoncer : peut.ecrire %}
         <form class="salons-composer" data-composer>
@@ -130,7 +135,9 @@
           <input type="hidden" name="parent" value="{{ sujet ? sujet.id : 0 }}">
           <input type="hidden" name="canal" value="{{ vue == 'annonces' ? 'annonces' : (canal ? canal.id : '') }}">
           <ul class="salons-pieces" data-pieces hidden aria-label="Fichiers à envoyer"></ul>
+          <div class="salons-mentions" data-mentions hidden></div>
           <div class="salons-saisie">
+            <button type="button" class="salons-lien" data-mention aria-label="Mentionner un membre">@</button>
             <label class="salons-joindre" title="Joindre des fichiers">
               {{ icone_fichier }}
               <input type="file" multiple class="salons-fichier-natif" aria-label="Joindre des fichiers" data-joindre accept="{{ accepte }}">

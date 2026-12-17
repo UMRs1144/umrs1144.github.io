@@ -32,6 +32,31 @@ try {
   $db->update('umrs1144_salon')->fields(['conversation' => 'p:10-11'])->condition('id', $id)->execute();
   verifierUsages(!Accueil::chercherSalons('confidentiel', $membre), 'Conversation exclue de l’accueil');
   $db->update('umrs1144_salon')->fields(['conversation' => NULL])->condition('id', $id)->execute();
+  $salons = new Salons();
+  $basculer = \Drupal::service('account_switcher');
+  $basculer->switchTo($gestion);
+  $lire = fn(array $params) => $salons->flux(Request::create('/', 'GET', ['salon' => $id] + $params));
+  verifierUsages($lire(['q' => 'confidentiel'])->getStatusCode() === 404 && $lire(['avant' => 999])->getStatusCode() === 404, 'Salon privé fermé au gestionnaire');
+  $basculer->switchBack();
+  $basculer->switchTo($membre);
+  $ajouts = $db->insert('umrs1144_message')->fields(['salon', 'created', 'uid', 'body']);
+  for ($i = 1; $i <= 85; $i++) {
+    $ajouts->values([$id, time(), $membre->id(), 'Message ' . $i]);
+  }
+  $ajouts->execute();
+  $fil = fn(array $p) => json_decode($lire($p)->getContent(), TRUE)['messages'];
+  $recents = $fil([]);
+  verifierUsages(count($recents) === 80 && count($fil(['avant' => $recents[0]['id']])) === 6 && count($fil(['q' => 'confidentiel'])) === 1, 'Pagination et recherche');
+  $db->update('umrs1144_salon')->fields(['conversation' => 'p:10-11'])->condition('id', $id)->execute();
+  $db->update('umrs1144_membre')->fields(['efface_jusque' => $recents[0]['id']])->condition('uid', $membre->id())->condition('salon', $id)->execute();
+  verifierUsages(!$fil(['q' => 'confidentiel']) && !$fil(['avant' => $recents[0]['id']]), 'Historique effacé invisible');
+  verifierUsages(\Drupal::config('system.mail')->get('interface.default') === 'test_mail_collector', 'Collecteur indispensable');
+  $avant = count(\Drupal::state()->get('system.test_mail_collector', []));
+  $texte = '@' . $autre->getDisplayName() . ' @' . $gestion->getDisplayName() . ' @' . $autre->getDisplayName();
+  $salons->action(Request::create('/', 'POST', ['salon' => $id, 'texte' => $texte]), 'envoyer');
+  $mails = \Drupal::state()->get('system.test_mail_collector', []);
+  verifierUsages(count($mails) === $avant + 1 && end($mails)['to'] === $autre->getEmail(), 'Mention limitée aux participants');
+  $basculer->switchBack();
 }
 finally {
   $tx->rollBack();

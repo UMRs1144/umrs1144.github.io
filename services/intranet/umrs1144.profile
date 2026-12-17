@@ -379,6 +379,10 @@ function umrs1144_mail($key, &$message, $params) {
     $message['subject'] = 'Intranet UMR-S 1144 · Code de vérification';
     $message['body'][] = 'Votre code est ' . $params['code'] . '. Il est valable dix minutes. Ne le communiquez à personne.';
   }
+  if ($key === 'mention') {
+    $message['subject'] = 'Intranet UMR-S 1144 · Vous avez été mentionné';
+    $message['body'][] = 'Une personne vous a mentionné dans une discussion. Ouvrir la discussion sur https://intranet.umrs1144.fr/discussion/' . (int) $params['salon'];
+  }
   if ($key === 'discussion') {
     $message['subject'] = 'Intranet UMR-S 1144 — nouveaux messages';
     $chemin = \Drupal\Core\Url::fromRoute('umrs1144.salon', ['salon' => $params['salon']])->toString();

@@ -398,7 +398,10 @@
     const fragment = document.createDocumentFragment();
     if (!messages.length) {
       const vide = el('div', 'salons-accueil-vide');
-      if (reglages().canal === 'annonces') {
+      if (etat.q) {
+        vide.textContent = 'Aucun message trouvé.';
+      }
+      else if (reglages().canal === 'annonces') {
         vide.append(el('span', null, '📣'), el('h3', null, 'Pas encore d’annonce'),
           el('p', null, 'Les informations importantes pour toute l’unité apparaîtront ici.'));
       }
@@ -534,7 +537,8 @@
     programmer();
   }
 
-  async function actualiser(etat, force) {
+  async function actualiser(etat, force, avant = 0) {
+    if (!force && (etat.historique || etat.q)) return;
     if (document.hidden && !force) return;
     const r = reglages();
     const requete = ++etat.sequence;
@@ -542,6 +546,8 @@
     url.searchParams.set('salon', r.salon);
     url.searchParams.set('sujet', r.sujet || 0);
     if (r.canal) url.searchParams.set('canal', r.canal);
+    if (etat.q) url.searchParams.set('q', etat.q);
+    if (avant) url.searchParams.set('avant', avant);
     url.searchParams.set('sig', force ? '' : etat.sig);
     try {
       const reponse = await fetch(url, {cache: 'no-store', credentials: 'same-origin'});
@@ -550,7 +556,13 @@
       if (requete !== etat.sequence) return;
       if (donnees.messages) {
         etat.sig = donnees.sig;
-        dessiner(etat, donnees.messages);
+        const hauteur = etat.fil.scrollHeight;
+        const haut = etat.fil.scrollTop;
+        etat.messages = avant ? donnees.messages.concat(etat.messages) : donnees.messages;
+        etat.avant.hidden = donnees.messages.length < 80;
+        etat.recent.hidden = !(etat.q || avant);
+        dessiner(etat, etat.messages);
+        if (avant) etat.fil.scrollTop = haut + etat.fil.scrollHeight - hauteur;
       }
       pastilles(donnees.nonlus || {});
       etat.etat.textContent = '';
@@ -559,6 +571,73 @@
       if (requete !== etat.sequence) return;
       etat.etat.textContent = 'Connexion interrompue : nouvelle tentative automatique.';
     }
+  }
+
+  function explorerFil(etat, r) {
+    const champ = document.querySelector('[data-chercher]');
+    etat.avant = document.querySelector('[data-avant]');
+    etat.recent = document.querySelector('[data-recent]');
+    etat.messages = r.messages || [];
+    etat.avant.hidden = etat.messages.length < 80;
+    const ouvrir = () => {
+      etat.historique = false;
+      etat.q = champ?.value.trim() || '';
+      etat.premier = true;
+      actualiser(etat, true);
+    };
+    etat.retour = () => {
+      if (champ) champ.value = '';
+      etat.q = '';
+      etat.historique = false;
+    };
+    etat.avant.addEventListener('click', async () => {
+      etat.historique = true;
+      etat.avant.disabled = true;
+      etat.recent.hidden = false;
+      try { await actualiser(etat, true, etat.messages[0]?.id || 0); }
+      finally { etat.avant.disabled = false; }
+    });
+    let delai;
+    etat.recent.addEventListener('click', () => { clearTimeout(delai); etat.retour(); ouvrir(); });
+    if (!champ) return;
+    champ.addEventListener('input', () => {
+      clearTimeout(delai);
+      delai = setTimeout(ouvrir, 350);
+    });
+    champ.value = new URLSearchParams(location.search).get('recherche') || '';
+    if (champ.value) ouvrir();
+  }
+
+  function proposerMentions(form, zone) {
+    const liste = form.querySelector('[data-mentions]');
+    const bouton = form.querySelector('[data-mention]');
+    if (!liste || !bouton) return;
+    bouton.addEventListener('click', () => {
+      const prefixe = zone.value.slice(0, zone.selectionStart);
+      zone.setRangeText(prefixe && !/\s$/.test(prefixe) ? ' @' : '@', zone.selectionStart, zone.selectionEnd, 'end');
+      zone.focus();
+      zone.dispatchEvent(new Event('input'));
+    });
+    zone.addEventListener('input', () => {
+      const saisie = zone.value.slice(0, zone.selectionStart).match(/(?:^|\s)@([^@\n]{0,60})$/);
+      liste.replaceChildren();
+      if (saisie) {
+        const fin = zone.selectionStart;
+        const noms = (reglages().mentions || []).filter(n => n.toLowerCase().includes(saisie[1].toLowerCase()));
+        for (const nom of noms.slice(0, 7)) {
+          const choix = el('button', 'salons-bouton', '@' + nom);
+          choix.type = 'button';
+          choix.addEventListener('click', () => {
+            zone.setRangeText('@' + nom + ' ', fin - saisie[1].length - 1, fin, 'end');
+            liste.hidden = true;
+            zone.focus();
+          });
+          liste.append(choix);
+        }
+      }
+      liste.hidden = !liste.childElementCount;
+    });
+    zone.addEventListener('keydown', e => { if (e.key === 'Escape') liste.hidden = true; });
   }
 
   async function reagir(id, rang, etat) {
@@ -576,6 +655,7 @@
    */
   function brancherComposer(form, etat) {
     const zone = form.querySelector('textarea');
+    proposerMentions(form, zone);
     const choix = form.querySelector('[data-joindre]');
     const liste = form.querySelector('[data-pieces]');
     const progres = form.querySelector('[data-envoi]');
@@ -664,6 +744,8 @@
           n++;
           if (n === 1) {
             zone.value = '';
+            form.querySelector('[data-mentions]').hidden = true;
+            etat.retour();
             grandir();
           }
           if (courant) {
@@ -697,6 +779,7 @@
         const form = document.querySelector('[data-composer]');
         const etat = {fil, sequence: 0, sig: r.sig, premier: true, colle: true, etat: statut, erreur: form ? form.querySelector('[data-erreur]') : null};
         dessiner(etat, r.messages || []);
+        explorerFil(etat, r);
         // Le fil reste collé en bas tant que la personne n'est pas remontée lire l'historique.
         fil.addEventListener('scroll', () => { etat.colle = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 80; }, {passive: true});
         // Écrans tactiles (pas de survol) : toucher un message affiche ses outils (réagir, supprimer).
