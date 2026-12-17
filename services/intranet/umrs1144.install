@@ -221,6 +221,7 @@ function umrs1144_demande($id, $titre, $description, array $champs) {
  */
 function umrs1144_schema(): array {
   $tables = [
+    'umrs1144_evenement' => umrs1144_schema_evenement(),
     'umrs1144_message' => [
       'fields' => [
         'id' => ['type' => 'serial', 'not null' => TRUE],
@@ -625,4 +626,27 @@ function umrs1144_update_11015() {
     \Drupal\umrs1144\DoubleEtape::limite($compte);
   }
   return 'Délai de trente jours ouvert pour les comptes habilités.';
+}
+
+function umrs1144_schema_evenement(): array {
+  return ['fields' => [
+    'id' => ['type' => 'serial', 'not null' => TRUE],
+    'date' => ['type' => 'varchar', 'length' => 10, 'not null' => TRUE],
+    'titre' => ['type' => 'varchar', 'length' => 160, 'not null' => TRUE],
+    'texte' => ['type' => 'text', 'not null' => TRUE],
+    'url' => ['type' => 'varchar', 'length' => 512, 'not null' => TRUE, 'default' => ''],
+    'lien' => ['type' => 'varchar', 'length' => 60, 'not null' => TRUE, 'default' => ''],
+  ], 'primary key' => ['id']];
+}
+
+/** Migrer le rendez-vous déjà annoncé, en conservant son lien existant. */
+function umrs1144_update_11016() {
+  $db = \Drupal::database();
+  if (!$db->schema()->tableExists('umrs1144_evenement')) {
+    $db->schema()->createTable('umrs1144_evenement', umrs1144_schema_evenement());
+    $db->insert('umrs1144_evenement')->fields([
+      'date' => '2026-12-17', 'titre' => 'Fête de Noël de l’unité', 'texte' => 'Consultez le programme de la journée.',
+      'url' => 'https://intranet.umrs1144.fr/noel-unite-2026', 'lien' => 'Voir le programme',
+    ])->execute();
+  }
 }

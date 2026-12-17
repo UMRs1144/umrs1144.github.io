@@ -22,16 +22,9 @@ class Accueil extends ControllerBase {
       '#attached' => [
         'library' => ['umrs1144/actualites_unite'],
         // Les rendez-vous internes sont transmis avec l’accueil authentifié.
-        'drupalSettings' => ['umrsVieUnite' => [
-          [
-            'date' => '2026-12-17',
-            'titre' => 'Fête de Noël de l’unité',
-            'texte' => 'Rendez-vous à 9 h en salle QUININE pour les présentations des doctorants, puis à 13 h 15 pour le repas de Noël et le concours de tenues. Escape game à 14 h 30. Repas et jeu sur inscription.',
-            'url' => Url::fromRoute('umrs1144.noel_2026')->setAbsolute()->toString(),
-            'lien' => 'Voir le programme',
-          ],
-        ]],
+        'drupalSettings' => ['umrsVieUnite' => array_values(\Drupal\umrs1144\Form\Evenements::liste())],
       ],
+      '#gerer' => Salons::moderateur($this->currentUser()),
       '#salons' => $salons,
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),

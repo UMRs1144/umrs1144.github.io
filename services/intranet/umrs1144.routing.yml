@@ -332,3 +332,15 @@ umrs1144.retablir:
     parameters:
       user:
         type: entity:user
+
+umrs1144.evenements:
+  path: '/evenements/{numero}'
+  defaults:
+    _form: '\Drupal\umrs1144\Form\Evenements'
+    _title: 'Événements internes'
+    numero: 0
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Form\Evenements::acces'
+    numero: '\d+'
+  options:
+    no_cache: TRUE
