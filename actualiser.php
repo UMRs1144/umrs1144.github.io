@@ -13,7 +13,7 @@
 header_remove('X-Powered-By');
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
-header('X-Robots-Tag: noindex');
+header('X-Robots-Tag: noindex, nofollow');
 
 $prive = dirname(__DIR__) . '/intranet-prive';
 $lire = static fn(string $fichier): string => is_file($fichier) ? trim((string) file_get_contents($fichier)) : '';
