@@ -24,6 +24,30 @@
     "resume_en": "France-based leads of PRCI or FRAL projects ending within two years or completed less than a year ago can request €36,000 over two years. The target call must close at least three months after the application."
   },
   {
+    "id": "cure-epilepsy-taking-flight-2027",
+    "titre": "Taking Flight · Prévenir l’épilepsie après un AVC",
+    "financeur": "CURE Epilepsy",
+    "resume": "Parmi les priorités de cet appel international figure la prévention de l’épilepsie après un AVC, un sujet pour l’équipe 4. Jusqu’à 125 000 USD sur 18 mois. Les candidats en France peuvent notamment être postdoctorants avec au moins deux ans d’expérience postdoctorale au dépôt. Les conditions d’ancienneté varient pour les jeunes enseignants-chercheurs et cliniciens. Aucun financement indépendant antérieur de 125 000 USD ou plus n’est admis.",
+    "etape": "Lettre d’intention en anglais sur ProposalCentral",
+    "echeance": "2027-01-07T03:00:00+01:00",
+    "url": "https://www.cureepilepsy.org/wp-content/uploads/2026/11/2027-Taking-Flight-Guidelines.pdf",
+    "titre_en": "Taking Flight · Preventing epilepsy after stroke",
+    "etape_en": "Letter of intent in English via ProposalCentral",
+    "resume_en": "Preventing epilepsy after stroke is one priority relevant to Team 4. Applicants based in France may request up to USD 125,000 over 18 months. Postdoctoral fellows need at least two years of postdoctoral experience at submission. Separate appointment limits apply to junior faculty and clinicians. Applicants must not have previously secured independent funding of USD 125,000 or more."
+  },
+  {
+    "id": "cure-epilepsy-catalyst-2027",
+    "titre": "Catalyst · Préparer les essais cliniques de nouveaux traitements de l’épilepsie",
+    "financeur": "CURE Epilepsy",
+    "resume": "Jusqu’à 250 000 USD sur deux ans pour rapprocher une intervention des essais cliniques, par exemple en optimisant la pharmacocinétique d’un candidat médicament ou en validant un biomarqueur. Une preuve de concept dans un modèle d’épilepsie est indispensable. Les chercheurs indépendants en France de niveau équivalent à assistant professor ou supérieur peuvent porter le projet. Les postdoctorants sont exclus.",
+    "etape": "Lettre d’intention en anglais sur ProposalCentral",
+    "echeance": "2027-01-07T03:00:00+01:00",
+    "url": "https://www.cureepilepsy.org/wp-content/uploads/2026/11/2027-Catalyst-Guidelines.pdf",
+    "titre_en": "Catalyst · Preparing new epilepsy treatments for clinical trials",
+    "etape_en": "Letter of intent in English via ProposalCentral",
+    "resume_en": "Independent investigators in France at assistant professor level or above can request up to USD 250,000 over two years. Projects must demonstrate proof of concept in an epilepsy model. Eligible work includes optimising a drug candidate’s pharmacokinetics or validating a biomarker to prepare for clinical trials. Postdoctoral fellows cannot apply."
+  },
+  {
     "id": "autoimmunite-insight-2027",
     "titre": "Mécanismes communs de l’auto-immunité",
     "financeur": "Breakthrough T1D · Lupus Research Alliance · National MS Society",

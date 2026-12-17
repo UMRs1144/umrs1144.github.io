@@ -91,5 +91,9 @@
   "EP BrainHealth": {
     "logo": "ep-brainhealth.png",
     "source": "https://www.brainhealth-partnership.eu/wp-content/uploads/Outstanding-Paper-Brain-Health-Award-2026-call-text.pdf"
+  },
+  "CURE Epilepsy": {
+    "logo": "cure-epilepsy.jpg",
+    "source": "https://www.cureepilepsy.org/wp-content/uploads/2026/11/2027-Taking-Flight-Guidelines.pdf"
   }
 }
