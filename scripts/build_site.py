@@ -168,7 +168,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|news|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|news|copy|exports|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|news|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|news|copy|exports|sommaire|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -735,8 +735,27 @@ def team_tabs(t, page_html):
             % "".join('<li><a href="#%s">%s%s</a></li>' % (k, section_icon(icons[k]), esc(v)) for k, v in tabs))
 
 
-def team_hero(t):
+def team_hero(t, members):
     """Team page header: full-width banner slideshow, then breadcrumb, logo, team name and co-direction."""
+    # Single scientific plate with a short team name. Keep the existing slideshow
+    # if the team later adds slides or replaces its title in the editor.
+    title = re.fullmatch(r"(.+?)\s*«\s*(Transand)\s*»", t["titre"])
+    if t["num"] == 5 and title and len(t["diaporama"]) == 1:
+        slide = t["diaporama"][0]
+        names = []
+        for label in t["codirection"]:
+            plain = re.sub(r"^(Pr|Dr) ", "", label.partition(" (")[0])
+            matches = [m for m in members if m["equipe"] == "5" and norm(m["nom_complet"]) == norm(plain)]
+            names.append(f'<a href="{member_url(matches[0])}">{esc(label)}</a>' if len(matches) == 1 else esc(label))
+        caption = esc(slide.get("legende", ""))
+        logo = picture(t["logo"], "Logo de l’équipe 5", lazy=False) if t.get("logo") else ""
+        return (f'<section class="team-hero team-plate"><div class="container team-hero-text"><div>'
+                '<a class="plate-back" href="equipes.html"><span aria-hidden="true">←</span> Les cinq équipes</a>'
+                '<p class="eyebrow team-eyebrow t5">Équipe 5 · UMR-S 1144</p>'
+                f'<h1>{esc(title[2])}</h1><p class="plate-subtitle">{esc(title[1])}</p>'
+                + ('<p class="leads"><span>Codirection</span>' + ' et '.join(names) + '</p>' if names else '')
+                + '</div><figure>' + picture(slide["image"], "", lazy=False, mobile=True)
+                + f'{logo}<figcaption>{caption}</figcaption></figure></div></section>')
     banner = carousel(t["diaporama"], "Images de l'équipe %d" % t["num"]) if t["diaporama"] else ""
     return ('<section class="team-hero">%s<div class="container team-hero-text">'
             '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Recherche / '
@@ -2749,7 +2768,7 @@ def build():
                    % (esc(article["date"]), esc(article["titre"]), esc(article.get("revue")), esc(article["lien"]))
                    for article in articles if re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", ""))]
         blocks["equipe-%d:fil-publications" % n] = '<template id="fil-publications">%s</template>' % "".join(reperes[:3])
-        blocks["equipe-%d:entete" % n] = team_hero(t)
+        blocks["equipe-%d:entete" % n] = team_hero(t, members)
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p")
         blocks["equipe-%d:encart" % n] = team_aside(t, members)
         blocks["equipe-%d:onglets" % n] = team_tabs(t, read("equipe-%d.html" % n))

@@ -129,11 +129,15 @@ class EditorialTest(unittest.TestCase):
             self.assertIn(f'href="{calls}"', menu)
             self.assertNotIn('<umrs-fil-public', html)
             self.assertNotIn('fil-actualites.js', html)
-            self.assertIn('class="audience-links"', html)
+            section = "teams" if page == "en.html" else "equipes"
+            self.assertIn(f'class="hero-teams" href="#{section}"', html)
+            self.assertIn(f'id="{section}"', html)
+            self.assertIn('assets/img/brand/hero-planet.svg', html)
+            self.assertLess(html.index('class="home-tools"'), html.index('class="audience-links"'))
+            self.assertLess(html.index('class="audience-links"'), html.index('class="inside container"'))
             self.assertLess(html.index('class="inside container"'), html.index('class="unit-figures"'))
             self.assertLess(html.index('class="unit-figures"'), html.index('class="questions"'))
-            self.assertLess(html.index('class="questions"'), html.index('class="audience-links"'))
-            self.assertLess(html.index('class="audience-links"'), html.index('class="news-grid"'))
+            self.assertLess(html.index('class="questions"'), html.index('class="news-grid"'))
             self.assertLess(html.index('class="news-grid"'), html.index('class="pub-title"'))
             self.assertEqual(html.count('class="focus-label"'), 3)
             archive_news = "news.html" if page == "en.html" else "actualites.html"
@@ -234,6 +238,8 @@ class EditorialTest(unittest.TestCase):
                     html = stamp_assets(prefix_paths(footer) if prefix else footer)
                     scripts = re.findall(r'<script defer src="([^"]+voyage\.js)\?v=[0-9a-f]+">', html)
                     self.assertEqual(scripts, [prefix + "assets/js/voyage.js"])
+                    self.assertIn(prefix + "assets/js/sommaire.js?v=", html)
+                    self.assertLess(html.index("sommaire.js"), html.index("voyage.js"))
 
     def test_reading_route_visits_each_menu_page_once_and_ends_at_support(self):
         for suffix, home, end in (("", "index.html", "soutenir.html"), ("-en", "en.html", "support.html")):

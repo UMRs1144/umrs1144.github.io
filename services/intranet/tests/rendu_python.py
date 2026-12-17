@@ -34,7 +34,7 @@ for t in equipes:
     n = t["num"]
     sortie["equipes"][str(n)] = {
         "vie": b.team_life(t, news),
-        "entete": b.team_hero(t),
+        "entete": b.team_hero(t, membres),
         "onglets": b.team_tabs(t, b.read("equipe-%d.html" % n)),
         "presentation": b.md(t.get("presentation", ""), "lead-p"),
         "axes": b.axes_block(t, membres),

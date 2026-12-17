@@ -1215,12 +1215,13 @@ function Explorer(theses, defences, now, updated) {
   // ---- the ribbon follows the page (same behaviour as publications.html) ----
   function followRail() {
     const GAP = 16;
+    const tabs = document.querySelector(".section-tabs");
     let topNow = null, lastY = window.scrollY, queued = false;
     const update = () => {
       queued = false;
       if (getComputedStyle(rail).position !== "sticky") { rail.style.removeProperty("--rail-top"); topNow = null; return; }
       const header = document.querySelector(".site-header");
-      const high = (header ? header.offsetHeight : 73) + GAP;
+      const high = (header ? header.offsetHeight : 73) + (tabs?.offsetHeight || 0) + GAP;
       const low = Math.min(high, window.innerHeight - rail.offsetHeight - GAP);
       const y = window.scrollY;
       topNow = topNow === null ? high : topNow - (y - lastY);

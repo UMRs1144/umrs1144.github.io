@@ -33,7 +33,7 @@ for (const [num, py] of Object.entries(attendu.equipes)) {
   const ctx = R.contexte({portraits: py.portraits, flous});
   const rows = R.trier(fiches.filter((m) => m.equipe === num));
   egal('équipe ' + num + ' vie', R.vieEquipe(t, news), py.vie);
-  egal('équipe ' + num + ' entête', images(ctx.teamHero(t)), images(py.entete));
+  egal('équipe ' + num + ' entête', images(ctx.teamHero(t, rows)), images(py.entete));
   egal('équipe ' + num + ' onglets', ctx.teamTabs(t, py.formation), py.onglets);
   egal('équipe ' + num + ' présentation', R.md(t.presentation || '', 'lead-p'), py.presentation);
   egal('équipe ' + num + ' axes', ctx.axesBlock(t, fiches), py.axes);

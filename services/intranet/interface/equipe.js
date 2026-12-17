@@ -186,7 +186,24 @@ const RenduSite = (function () {
         + '  <p class="visually-hidden carousel-status" aria-live="polite"></p>\n</section>';
     }
 
-    function teamHero(t) {
+    function teamHero(t, members) {
+      // Même planche, légende et liens de codirection que sur la page publique.
+      const title = t.titre.match(/^(.+?)\s*«\s*(Transand)\s*»$/);
+      if (t.num === 5 && title && t.diaporama.length === 1) {
+        const slide = t.diaporama[0];
+        const names = t.codirection.map(label => {
+          const plain = label.split(' (')[0].replace(/^(Pr|Dr) /, '');
+          const matches = members.filter(m => m.equipe === '5' && norm(m.nom_complet) === norm(plain));
+          return matches.length === 1 ? '<a href="' + memberUrl(matches[0]) + '">' + esc(label) + '</a>' : esc(label);
+        });
+        return '<section class="team-hero team-plate"><div class="container team-hero-text"><div>'
+          + '<a class="plate-back" href="equipes.html"><span aria-hidden="true">←</span> Les cinq équipes</a>'
+          + '<p class="eyebrow team-eyebrow t5">Équipe 5 · UMR-S 1144</p>'
+          + '<h1>' + esc(title[2]) + '</h1><p class="plate-subtitle">' + esc(title[1]) + '</p>'
+          + (names.length ? '<p class="leads"><span>Codirection</span>' + names.join(' et ') + '</p>' : '')
+          + '</div><figure>' + pic(slide.image, '', false) + (t.logo ? pic(t.logo, 'Logo de l’équipe 5', false) : '')
+          + '<figcaption>' + esc(slide.legende || '') + '</figcaption></figure></div></section>';
+      }
       const banner = t.diaporama.length ? carousel(t.diaporama, "Images de l'équipe " + t.num) : '';
       return '<section class="team-hero">' + (banner ? '<div class="team-banner">' + banner + '</div>' : '') + '<div class="container team-hero-text">'
         + '<nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Recherche / '
@@ -838,7 +855,7 @@ if (typeof module !== 'undefined') {
       const rows = membresVisibles();
       const page = S.pages['equipe-' + n + '.html'] || '';
       return {
-        ['equipe-' + n + ':entete']: ctx.teamHero(t),
+        ['equipe-' + n + ':entete']: ctx.teamHero(t, rows),
         ['equipe-' + n + ':onglets']: ctx.teamTabs(t, page.includes('id="formation"')),
         ['equipe-' + n + ':presentation']: RenduSite.md(t.presentation || '', 'lead-p'),
         ['axes:equipe-' + n]: ctx.axesBlock(t, annuaire()),

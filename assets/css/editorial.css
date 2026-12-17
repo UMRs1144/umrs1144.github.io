@@ -23,11 +23,25 @@
 }
 .editorial .hero-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2vw; }
 .editorial .hero h1 {
-  font-size: clamp(2.75rem, 4.95vw, 5.85rem);
+  font-size: clamp(2.75rem, 4.35vw, 5.25rem);
   line-height: 1.01;
   letter-spacing: -.043em;
   color: white;
-  margin: 1.4rem 0 1.3rem;
+  max-width: 21ch;
+  text-wrap: balance;
+  margin: 1rem 0 1.25rem;
+}
+.editorial .hero .eyebrow { color: #f4cba9; margin: 0; }
+.hero-teams {
+  display: inline-flex; align-items: center; gap: .7rem; min-height: 44px;
+  margin-top: .75rem; color: white; font-weight: 650; text-decoration: none;
+}
+.hero-teams span { font-size: 1.3em; }
+.hero-teams:is(:hover,:focus-visible) { color: #ffddd2; text-decoration: underline; text-underline-offset: .3em; }
+@media (min-width: 761px) {
+  .editorial.home .hero::before {
+    mask-image: linear-gradient(to top,#000,transparent 58%),linear-gradient(to right,transparent 30%,#000 85%);
+  }
 }
 .editorial .hero h1 em { color: #ffddd2; }
 .editorial .hero .lead { max-width: 49ch; font-size: clamp(1.05rem, 1.35vw, 1.35rem); line-height: 1.55; color: #fff2ef; text-wrap: pretty; margin-bottom: 0; }
@@ -39,8 +53,9 @@
 }
 .editorial .home-tools > .container { flex-wrap: nowrap; gap: clamp(.85rem, 3vw, 3rem); }
 .lookup { position: relative; flex: 1; min-width: 0; max-width: 42rem; }
-.editorial .home-search { max-width: none; }
-.editorial .home-search button { white-space: nowrap; }
+.editorial .home-search { max-width: none; align-items: center; padding-left: .85rem; }
+.editorial .home-search .icon { flex: none; color: var(--navy); }
+.editorial .home-search button { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.4rem; line-height: 1; }
 .lookup-matches {
   position: absolute;
   z-index: 8;
@@ -255,15 +270,17 @@
   .question-row { grid-template-columns: 9.5rem minmax(0,1fr) 2rem; }
 }
 @media(max-width: 760px) {
-  .editorial.home .hero { padding: 2rem 0 1.5rem; }
+  .editorial.home .hero { padding: 1.6rem 0 1rem; }
   .editorial .hero-grid { grid-template-columns: 1fr; gap: .5rem; }
-  .editorial .hero h1 { font-size: min(9.2vw, 3.1rem); margin: .95rem 0; line-height: 1.02; }
-  .editorial .hero .lead { font-size: 1rem; margin-bottom: .85rem; }
-  .editorial .hero-figure { width: clamp(10rem, 44vw, 13rem); }
+  .editorial .hero h1 { font-size: min(9.12vw, 3.4rem); margin: .8rem 0; line-height: 1.055; }
+  .editorial .hero .lead { font-size: 1rem; line-height: 1.43; margin: 0; }
+  .editorial .hero-figure { width: clamp(8.125rem, 37vw, 12rem); }
+  .hero-teams { font-size: .92rem; margin-top: .25rem; }
+  .editorial .hero .ciel-voyage { bottom: clamp(5.4rem, 26vw, 8.5rem); width: min(41%,14rem); }
+  .editorial .home-tools > .container { padding-block: .85rem .55rem; gap: .6rem; }
   .editorial .home-tools nav { gap: 0; display: grid; grid-template-columns: repeat(4,1fr); }
   .editorial .home-tools nav a { flex-direction: column; justify-content: center; font-size: clamp(.76rem, 3.2vw, .9rem); gap: .27rem; padding: .3rem 0; }
   .editorial .home-tools nav .section-icon { margin: 0; width: 1.3rem; height: 1.3rem; }
-  .editorial .home-search button { font-size: .85rem; padding-inline: .75rem; }
   .editorial .home-search input { font-size: 1rem; padding-inline: .5rem; }
   .editorial .section-head { margin: 0 0 1.1rem; gap: .5rem; }
   .editorial h1, .editorial .section-head h2, .editorial .inside h2, .unit h2 { font-size: clamp(2.18rem, 8.6vw, 3rem); }
@@ -416,21 +433,17 @@
 .unit-overview + .unit-overview summary { margin-top: 0; }
 .unit-overview p { font-size: .95rem; line-height: 1.6; }
 
-/* Quatre parcours, avec les mêmes pictogrammes que la navigation. */
-.audience { padding: clamp(2.5rem,5vw,4.5rem) 0 0; }
-.audience h2 { margin: 0 0 1.65rem; font-size: clamp(2.15rem,4vw,4rem); line-height: 1.07; }
-.audience-links { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: clamp(.85rem,1.4vw,1.6rem); }
+/* Accès directs, immédiatement après la recherche. */
+.audience { padding: clamp(1.5rem,3.8vw,4rem) 0 0; }
+.audience h2 { font-style: italic; margin: 0 0 1rem; font-size: clamp(1.85rem,3.1vw,3rem); line-height: 1.07; }
+.audience-links { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); column-gap: clamp(1rem,3vw,3rem); }
 .audience-links a {
-  display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: .9rem;
-  padding: clamp(1.15rem,1.85vw,2.1rem); color: var(--navy); text-decoration: none;
-  border: 1px solid var(--line); border-radius: .85rem;
-  background: linear-gradient(145deg, var(--bg-soft), var(--bg) 75%);
+  display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+  padding: .8rem 0; min-height: 3.25rem; border-top: 1px solid var(--line);
+  font-size: clamp(.9rem,1.22vw,1.22rem); line-height: 1.3; font-weight: 600; color: var(--navy); text-decoration: none;
 }
-.audience-links .section-icon { width: 2rem; height: 2rem; margin-bottom: .85rem; color: var(--accent); }
-.audience-links strong { font: 400 clamp(1.6rem,2.2vw,2.25rem)/1.08 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
-.audience-links a > span { font-size: .94rem; font-weight: 600; color: var(--accent); }
-.audience-links a:is(:hover,:focus-visible) { border-color: var(--accent); background: var(--bg-soft); }
-.audience-links a:is(:hover,:focus-visible) > span, .next-event:is(:hover,:focus-visible) span:first-of-type {
+.audience-links a span { color: var(--accent); font-weight: 400; font-size: 1.35em; }
+.audience-links a:is(:hover,:focus-visible), .next-event:is(:hover,:focus-visible) span:first-of-type {
   text-decoration: underline; text-underline-offset: .25em;
 }
 .home :is(#actualites,#news) { padding-top: clamp(3.75rem,6.5vw,6.4rem); }
@@ -451,11 +464,7 @@
   .next-event span:last-child { grid-column: 3; grid-row: 1 / 4; }
 }
 @media (max-width: 600px) {
-  .audience-links { grid-template-columns: minmax(0,1fr); gap: .6rem; }
-  .audience-links a { grid-template-columns: 2.2rem 1fr; grid-template-rows: auto auto; gap: .25rem .95rem; padding: 1.05rem; }
-  .audience-links .section-icon { grid-row: 1 / 3; align-self: center; margin: 0; width: 1.7rem; height: 1.7rem; }
-  .audience-links strong { font-size: 1.45rem; }
-  .audience-links a > span { font-size: .875rem; }
+  .audience-links a { font-size: clamp(.86rem,3.8vw,1rem); padding: .65rem 0; }
   .next-event { padding: 1rem .85rem; gap: .35rem .65rem; line-height: 1.4; }
   .next-event time { font-size: .875rem; }
 }
