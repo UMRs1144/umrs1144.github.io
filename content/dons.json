@@ -1,0 +1,40 @@
+{
+  "faq": [
+    {
+      "question": "Comment soutenir l’unité ou une équipe ?",
+      "reponse": "Choisissez l’unité ou une équipe, puis vérifiez l’affectation à « U 1144 » sur le formulaire de la Fondation Inserm. Pour une équipe, vérifiez aussi la « Thématique de recherche ».",
+      "question_en": "How do I support the unit or a team?",
+      "reponse_en": "Choose the unit or a team, then check the allocation to “U 1144” on the Fondation Inserm form. For a team, also check the “Thématique de recherche” field."
+    },
+    {
+      "question": "Qui gère le paiement ?",
+      "reponse": "Pour un don à l’unité ou à une équipe, la Fondation Inserm gère le paiement sur son formulaire.",
+      "question_en": "Who handles the payment?",
+      "reponse_en": "For gifts to the unit or a team, Fondation Inserm handles the payment on its own form."
+    },
+    {
+      "question": "Quand recevrai-je mon reçu fiscal ?",
+      "reponse": "La Fondation Inserm indique qu’elle envoie le reçu quelques jours après le don. Pour les prélèvements automatiques, elle adresse un reçu récapitulatif en février de l’année suivante.",
+      "question_en": "When will I get my tax receipt?",
+      "reponse_en": "Fondation Inserm says it sends the receipt a few days after the gift. For direct debits, it sends an annual receipt in February of the following year."
+    },
+    {
+      "question": "Puis-je donner chaque mois ?",
+      "reponse": "La Fondation Inserm et la Fondation Université Paris Cité proposent le don ponctuel ou mensuel.",
+      "question_en": "Can I give monthly?",
+      "reponse_en": "Both Fondation Inserm and Fondation Université Paris Cité offer one-off and monthly donations."
+    },
+    {
+      "question": "Comment donner depuis l’étranger ?",
+      "reponse": "Pour connaître les modalités depuis votre pays, contactez la fondation choisie avant de donner. Les réductions d’impôt présentées ici concernent les contribuables imposables en France.",
+      "question_en": "How can I give from abroad?",
+      "reponse_en": "Contact your chosen foundation before donating to check the arrangements for your country. The tax reductions shown here apply to French taxpayers."
+    },
+    {
+      "question": "Qui peut confirmer la destination du don ?",
+      "reponse": "Pour l’unité ou une équipe, écrivez à fondation.contact@inserm.fr. Pour un projet de la Fondation Université Paris Cité, écrivez à contact@fondation-u-pariscite.org.",
+      "question_en": "Who can confirm where my gift will go?",
+      "reponse_en": "For the unit or a team, email fondation.contact@inserm.fr. For a Fondation Université Paris Cité project, email contact@fondation-u-pariscite.org."
+    }
+  ]
+}

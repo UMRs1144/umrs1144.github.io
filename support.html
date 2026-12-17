@@ -17,12 +17,12 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=e7d8ca2ae4">
-<link rel="stylesheet" href="assets/css/soutenir.css?v=f28beee8e6">
+<link rel="stylesheet" href="assets/css/soutenir.css?v=172fd4b193">
 <!-- seo:debut -->
 <link rel="alternate" hreflang="fr" href="https://umrs1144.fr/soutenir.html">
 <link rel="alternate" hreflang="en" href="https://umrs1144.fr/support.html">
 <link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/soutenir.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://umrs1144.fr/en.html"},{"@type":"ListItem","position":2,"name":"Support our research"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I support the unit or a team?","acceptedAnswer":{"@type":"Answer","text":"Choose the unit or a team, then check the allocation to “U 1144” on the Fondation Inserm form. For a team, also check the “Thématique de recherche” field."}},{"@type":"Question","name":"Who handles the payment?","acceptedAnswer":{"@type":"Answer","text":"For gifts to the unit or a team, Fondation Inserm handles the payment on its own form."}},{"@type":"Question","name":"When will I get my tax receipt?","acceptedAnswer":{"@type":"Answer","text":"Fondation Inserm says it sends the receipt a few days after the gift. For direct debits, it sends an annual receipt in February of the following year."}},{"@type":"Question","name":"Can I give monthly?","acceptedAnswer":{"@type":"Answer","text":"Both Fondation Inserm and Fondation Université Paris Cité offer one-off and monthly donations."}},{"@type":"Question","name":"How can I give from abroad?","acceptedAnswer":{"@type":"Answer","text":"Contact your chosen foundation before donating to check the arrangements for your country. The tax reductions shown here apply to French taxpayers."}},{"@type":"Question","name":"Who can confirm where my gift will go?","acceptedAnswer":{"@type":"Answer","text":"For the unit or a team, email fondation.contact@inserm.fr. For a Fondation Université Paris Cité project, email contact@fondation-u-pariscite.org."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://umrs1144.fr/en.html"},{"@type":"ListItem","position":2,"name":"Support our research"}]}]}</script>
 <!-- seo:fin -->
 </head>
 <body>
@@ -159,15 +159,18 @@
           <select id="don-team" name="thematique" aria-describedby="don-team-help">
             <option value="">The whole unit</option>
 
-<option value="Équipe 1 — Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques">Team 1 — Biomarkers of treatment response and relapse in neuropsychiatric disorders</option>
-<option value="Équipe 2 — Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »">Team 2 — Toxicity, substance use disorders and therapeutic optimisation</option>
-<option value="Équipe 3 — Barrières hémato-encéphaliques : physiopathologie et thérapie">Team 3 — Blood–brain barriers in disease and therapy</option>
-<option value="Équipe 4 — Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques">Team 4 — Diagnostic and therapeutic innovation in cerebrovascular and thrombotic diseases</option>
-<option value="Équipe 5 — Approche translationnelle des maladies neurodégénératives « Transand »">Team 5 — Translational approaches on neurodegenerative disorders (Transand)</option>
+<!-- don:equipes:en:debut -->
+<option value="Équipe 1 — Biomarqueurs de la réponse thérapeutique et de la rechute dans les troubles neuropsychiatriques">Team 1 — Treatment response and relapse in neuropsychiatric disorders</option>
+<option value="Équipe 2 — Mécanismes de toxicité, troubles de l’usage et optimisation thérapeutique « MDOT »">Team 2 — Drug toxicity and substance use disorders</option>
+<option value="Équipe 3 — Barrières hémato-encéphaliques : physiopathologie et thérapie">Team 3 — The blood–brain barrier in health and disease</option>
+<option value="Équipe 4 — Innovation diagnostique et thérapeutique dans les maladies cérébrovasculaires et thrombotiques">Team 4 — Stroke, thrombosis and vascular inflammation</option>
+<option value="Équipe 5 — Approche translationnelle des maladies neurodégénératives « Transand »">Team 5 — Translational research in neurodegenerative diseases</option>
+<!-- don:equipes:en:fin -->
 
           </select>
           <p id="don-team-help">On the Foundation’s French form, check that “Oui” is selected for allocation and “U 1144” under “Unité Inserm”. Your chosen team appears under “Thématique de recherche”.</p>
-          <button type="submit" class="don-submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"></use></svg>Continue to Fondation Inserm <span aria-hidden="true">→</span></button>
+          <a id="don-continue" class="don-submit" href="https://don.fondation-inserm.org/?affectation=UMR&amp;unite_deroulant=U+1144" hreflang="fr"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"></use></svg>Continue to Fondation Inserm <span aria-hidden="true">→</span></a>
+          <noscript><button type="submit">Include the amount and my choice</button><p>The Foundation’s online payment form requires JavaScript.</p></noscript>
         </form>
         <p class="don-private don-inserm">Fondation Inserm processes your payment and issues your tax receipt.</p>
         <div class="don-upc">
@@ -181,6 +184,7 @@
     </div>
   </div></div>
   <div class="container don-details">
+    <section class="gift-path"><h2>How your gift reaches the team</h2><ol><li><strong>You</strong><span>Choose the unit or a team.</span></li><li><strong>Fondation Inserm</strong><span>Check the allocation on its form before paying.</span></li><li><strong>Unit or team</strong><span>Your gift supports the research you designate.</span></li></ol></section>
     <section class="don-uses" aria-labelledby="don-usages">
       <h2 id="don-usages"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#lab"></use></svg>What your donation can fund</h2>
       <div class="don-uses-grid">
@@ -232,6 +236,16 @@
           </ol>
         </section>
       </div>
+      <section class="gift-calc" aria-labelledby="gift-calc-title">
+        <h3 id="gift-calc-title">Estimated cost to your company</h3>
+        <p>For French taxpayers, assuming a single donation and full use of the tax reduction this financial year. Without turnover, the estimate uses a €20,000 ceiling.</p>
+        <div id="gift-fields" hidden>
+          <label>Gift (€)<input type="number" step="0.01" min="0.01" required value="10000" inputmode="decimal" id="gift-value"></label>
+          <label>Turnover excl. tax (€) · optional<input type="number" step="0.01" min="0" inputmode="decimal" id="gift-turnover"></label>
+          <output for="gift-value gift-turnover" id="gift-result" aria-live="polite"></output>
+        </div>
+        <noscript><section class="gift-table" aria-label="Examples for one financial year" tabindex="0"><table><caption>Examples for one financial year</caption><thead><tr><th scope="col">Gift</th><th scope="col">Turnover excl. tax</th><th scope="col">Tax relief</th><th scope="col">Cost</th><th scope="col">Carryover</th></tr></thead><tbody><tr><td>€10,000</td><td>€1,000,000</td><td>€6,000</td><td>€4,000</td><td>€0</td></tr><tr><td>€30,000</td><td>€1,000,000</td><td>€12,000</td><td>€18,000</td><td>€10,000</td></tr><tr><td>€3,000,000</td><td>€600,000,000</td><td>€1,600,000</td><td>€1,400,000</td><td>€0</td></tr></tbody></table></section></noscript>
+      </section>
       <h3>A gift or a research partnership?</h3>
       <p>A philanthropic gift carries no direct benefit in return. Research results are published and remain freely accessible. A research agreement is more suitable if you would like to share results or intellectual property. Contact us for guidance.</p>
       <div class="don-company-links">
@@ -249,6 +263,16 @@
         <a href="mailto:contact@fondation-u-pariscite.org">Contact Fondation Université Paris Cité</a>
       </section>
     </div>
+    <section class="gift-legacy">
+      <h2>Bequests, lifetime gifts and life insurance</h2>
+      <a href="https://fondation-inserm.org/nous-soutenir/transmettre-un-patrimoine/" hreflang="fr">Read Fondation Inserm’s guidance on legacy giving (in French) →</a>
+    </section>
+<!-- faq:en:debut -->
+<section class="don-faq" id="faq"><h2>Frequently asked questions</h2><details><summary>How do I support the unit or a team?</summary><p>Choose the unit or a team, then check the allocation to “U 1144” on the Fondation Inserm form. For a team, also check the “Thématique de recherche” field.</p></details><details><summary>Who handles the payment?</summary><p>For gifts to the unit or a team, Fondation Inserm handles the payment on its own form.</p></details><details><summary>When will I get my tax receipt?</summary><p>Fondation Inserm says it sends the receipt a few days after the gift. For direct debits, it sends an annual receipt in February of the following year.</p></details><details><summary>Can I give monthly?</summary><p>Both Fondation Inserm and Fondation Université Paris Cité offer one-off and monthly donations.</p></details><details><summary>How can I give from abroad?</summary><p>Contact your chosen foundation before donating to check the arrangements for your country. The tax reductions shown here apply to French taxpayers.</p></details><details><summary>Who can confirm where my gift will go?</summary><p>For the unit or a team, email <a href="mailto:fondation.contact@inserm.fr">fondation.contact@inserm.fr</a>. For a Fondation Université Paris Cité project, email <a href="mailto:contact@fondation-u-pariscite.org">contact@fondation-u-pariscite.org</a>.</p></details></section>
+<!-- faq:en:fin -->
+<!-- mecenes:en:debut -->
+
+<!-- mecenes:en:fin -->
   </div>
 </main>
 <!-- pied:debut -->
@@ -304,7 +328,7 @@
 </footer>
 <script defer src="assets/js/voyage.js?v=ff21f4d266"></script>
 <!-- pied:fin -->
-<script defer src="assets/js/soutenir.js?v=4288ed3198"></script>
+<script defer src="assets/js/soutenir.js?v=4205076532"></script>
 <script defer src="assets/js/main.js?v=618b11f391"></script>
 </body>
 </html>

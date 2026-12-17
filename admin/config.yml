@@ -340,6 +340,34 @@ collections:
   - name: pages
     label: Pages et réseaux
     files:
+      - name: mecenes
+        label: Mécènes
+        file: content/mecenes.json
+        fields:
+          - name: mecenes
+            label: Mécènes à afficher
+            widget: list
+            required: false
+            hint: "Ne publier que les soutiens confirmés par la direction. La rubrique disparaît si la liste est vide."
+            fields:
+              - {name: nom, label: Nom officiel, widget: string, hint: "Reprendre la dénomination autorisée."}
+              - {name: nom_en, label: Nom anglais, widget: string, required: false, hint: "Uniquement si une dénomination anglaise officielle existe."}
+              - {name: url, label: Site officiel, widget: string, required: false, hint: "Lien HTTPS vérifié du mécène."}
+      - name: dons
+        label: Questions sur les dons
+        file: content/dons.json
+        fields:
+          - name: faq
+            label: Questions fréquentes
+            widget: list
+            min: 6
+            max: 8
+            hint: "Renseigner les deux langues. Faire confirmer chaque réponse par la fondation concernée."
+            fields:
+              - {name: question, label: Question, widget: string, hint: "Reprendre la question du donateur."}
+              - {name: reponse, label: Réponse, widget: text, hint: "Texte simple fondé sur les indications officielles."}
+              - {name: question_en, label: Question en anglais, widget: string, hint: "Traduction de la question."}
+              - {name: reponse_en, label: Réponse en anglais, widget: text, hint: "Préciser que la fiscalité concerne les contribuables imposables en France."}
       - name: offres
         label: Offres de recrutement
         file: content/offres.json

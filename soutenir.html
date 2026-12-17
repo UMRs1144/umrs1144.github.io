@@ -17,12 +17,12 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=e7d8ca2ae4">
-<link rel="stylesheet" href="assets/css/soutenir.css?v=f28beee8e6">
+<link rel="stylesheet" href="assets/css/soutenir.css?v=172fd4b193">
 <!-- seo:debut -->
 <link rel="alternate" hreflang="fr" href="https://umrs1144.fr/soutenir.html">
 <link rel="alternate" hreflang="en" href="https://umrs1144.fr/support.html">
 <link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/soutenir.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://umrs1144.fr/"},{"@type":"ListItem","position":2,"name":"Soutenir nos recherches"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment soutenir l’unité ou une équipe ?","acceptedAnswer":{"@type":"Answer","text":"Choisissez l’unité ou une équipe, puis vérifiez l’affectation à « U 1144 » sur le formulaire de la Fondation Inserm. Pour une équipe, vérifiez aussi la « Thématique de recherche »."}},{"@type":"Question","name":"Qui gère le paiement ?","acceptedAnswer":{"@type":"Answer","text":"Pour un don à l’unité ou à une équipe, la Fondation Inserm gère le paiement sur son formulaire."}},{"@type":"Question","name":"Quand recevrai-je mon reçu fiscal ?","acceptedAnswer":{"@type":"Answer","text":"La Fondation Inserm indique qu’elle envoie le reçu quelques jours après le don. Pour les prélèvements automatiques, elle adresse un reçu récapitulatif en février de l’année suivante."}},{"@type":"Question","name":"Puis-je donner chaque mois ?","acceptedAnswer":{"@type":"Answer","text":"La Fondation Inserm et la Fondation Université Paris Cité proposent le don ponctuel ou mensuel."}},{"@type":"Question","name":"Comment donner depuis l’étranger ?","acceptedAnswer":{"@type":"Answer","text":"Pour connaître les modalités depuis votre pays, contactez la fondation choisie avant de donner. Les réductions d’impôt présentées ici concernent les contribuables imposables en France."}},{"@type":"Question","name":"Qui peut confirmer la destination du don ?","acceptedAnswer":{"@type":"Answer","text":"Pour l’unité ou une équipe, écrivez à fondation.contact@inserm.fr. Pour un projet de la Fondation Université Paris Cité, écrivez à contact@fondation-u-pariscite.org."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://umrs1144.fr/"},{"@type":"ListItem","position":2,"name":"Soutenir nos recherches"}]}]}</script>
 <!-- seo:fin -->
 </head>
 <body>
@@ -166,7 +166,8 @@
 <!-- don:equipes:fin -->
           </select>
           <p id="don-team-help">Sur le formulaire de la Fondation, vérifiez « Oui » à la demande d’affectation et « U 1144 » dans « Unité Inserm ». L’équipe choisie figure dans « Thématique de recherche ».</p>
-          <button type="submit" class="don-submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Continuer avec la Fondation Inserm <span aria-hidden="true">→</span></button>
+          <a id="don-continue" class="don-submit" href="https://don.fondation-inserm.org/?affectation=UMR&amp;unite_deroulant=U+1144" hreflang="fr"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg>Continuer avec la Fondation Inserm <span aria-hidden="true">→</span></a>
+          <noscript><button type="submit">Transmettre aussi le montant et mon choix</button><p>Le paiement en ligne de la Fondation nécessite JavaScript.</p></noscript>
         </form>
         <p class="don-private don-inserm">La Fondation Inserm gère le paiement et vous adresse votre reçu fiscal.</p>
         <div class="don-upc">
@@ -180,6 +181,7 @@
     </div>
   </div></div>
   <div class="container don-details">
+    <section class="gift-path"><h2>Le parcours de votre don</h2><ol><li><strong>Vous</strong><span>Choisissez l’unité ou une équipe.</span></li><li><strong>Fondation Inserm</strong><span>Vérifiez l’affectation sur son formulaire avant de payer.</span></li><li><strong>Unité ou équipe</strong><span>Votre don soutient les recherches que vous désignez.</span></li></ol></section>
     <section class="don-uses" aria-labelledby="don-usages">
       <h2 id="don-usages"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#lab"/></svg>Ce que votre don peut financer</h2>
       <div class="don-uses-grid">
@@ -231,6 +233,16 @@
           </ol>
         </section>
       </div>
+      <section class="gift-calc" aria-labelledby="gift-calc-title">
+        <h3 id="gift-calc-title">Coût estimé pour votre entreprise</h3>
+        <p>Estimation pour un seul don, si la réduction peut être utilisée intégralement sur cet exercice. Sans chiffre d’affaires, le calcul retient le plafond de 20 000 €.</p>
+        <div id="gift-fields" hidden>
+          <label>Don (€)<input type="number" step="0.01" min="0.01" required value="10000" inputmode="decimal" id="gift-value"></label>
+          <label>Chiffre d’affaires HT (€) · facultatif<input type="number" step="0.01" min="0" inputmode="decimal" id="gift-turnover"></label>
+          <output for="gift-value gift-turnover" id="gift-result" aria-live="polite"></output>
+        </div>
+        <noscript><section class="gift-table" aria-label="Exemples pour un exercice fiscal" tabindex="0"><table><caption>Exemples pour un exercice fiscal</caption><thead><tr><th scope="col">Don</th><th scope="col">Chiffre d’affaires HT</th><th scope="col">Réduction</th><th scope="col">Coût</th><th scope="col">Report</th></tr></thead><tbody><tr><td>10 000 €</td><td>1 000 000 €</td><td>6 000 €</td><td>4 000 €</td><td>0 €</td></tr><tr><td>30 000 €</td><td>1 000 000 €</td><td>12 000 €</td><td>18 000 €</td><td>10 000 €</td></tr><tr><td>3 000 000 €</td><td>600 000 000 €</td><td>1 600 000 €</td><td>1 400 000 €</td><td>0 €</td></tr></tbody></table></section></noscript>
+      </section>
       <h3>Mécénat ou collaboration de recherche ?</h3>
       <p>Le mécénat est un don, sans contrepartie directe. Les résultats sont publiés et restent libres d’accès. Si vous souhaitez une collaboration avec partage de résultats ou de propriété intellectuelle, un contrat de recherche est plus adapté. Écrivez-nous, nous vous orienterons.</p>
       <div class="don-company-links">
@@ -248,6 +260,16 @@
         <a href="mailto:contact@fondation-u-pariscite.org">Contacter la Fondation Université Paris Cité</a>
       </section>
     </div>
+    <section class="gift-legacy">
+      <h2>Legs, donations et assurances-vie</h2>
+      <a href="https://fondation-inserm.org/nous-soutenir/transmettre-un-patrimoine/" hreflang="fr">Consulter les informations de la Fondation Inserm sur la transmission de patrimoine →</a>
+    </section>
+<!-- faq:fr:debut -->
+<section class="don-faq" id="faq"><h2>Questions fréquentes</h2><details><summary>Comment soutenir l’unité ou une équipe ?</summary><p>Choisissez l’unité ou une équipe, puis vérifiez l’affectation à « U 1144 » sur le formulaire de la Fondation Inserm. Pour une équipe, vérifiez aussi la « Thématique de recherche ».</p></details><details><summary>Qui gère le paiement ?</summary><p>Pour un don à l’unité ou à une équipe, la Fondation Inserm gère le paiement sur son formulaire.</p></details><details><summary>Quand recevrai-je mon reçu fiscal ?</summary><p>La Fondation Inserm indique qu’elle envoie le reçu quelques jours après le don. Pour les prélèvements automatiques, elle adresse un reçu récapitulatif en février de l’année suivante.</p></details><details><summary>Puis-je donner chaque mois ?</summary><p>La Fondation Inserm et la Fondation Université Paris Cité proposent le don ponctuel ou mensuel.</p></details><details><summary>Comment donner depuis l’étranger ?</summary><p>Pour connaître les modalités depuis votre pays, contactez la fondation choisie avant de donner. Les réductions d’impôt présentées ici concernent les contribuables imposables en France.</p></details><details><summary>Qui peut confirmer la destination du don ?</summary><p>Pour l’unité ou une équipe, écrivez à <a href="mailto:fondation.contact@inserm.fr">fondation.contact@inserm.fr</a>. Pour un projet de la Fondation Université Paris Cité, écrivez à <a href="mailto:contact@fondation-u-pariscite.org">contact@fondation-u-pariscite.org</a>.</p></details></section>
+<!-- faq:fr:fin -->
+<!-- mecenes:fr:debut -->
+
+<!-- mecenes:fr:fin -->
   </div>
 </main>
 <!-- pied:debut -->
@@ -302,6 +324,6 @@
 <script defer src="assets/js/voyage.js?v=ff21f4d266"></script>
 <!-- pied:fin -->
 <script defer src="assets/js/main.js?v=618b11f391"></script>
-<script defer src="assets/js/soutenir.js?v=4288ed3198"></script>
+<script defer src="assets/js/soutenir.js?v=4205076532"></script>
 </body>
 </html>

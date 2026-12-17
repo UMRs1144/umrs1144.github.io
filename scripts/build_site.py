@@ -19,6 +19,7 @@ the live site stays as it was. Standard library only.
 """
 import english as en
 import jobs
+import giving
 import publication_html
 import seo
 from grades import academic_title, public_grade
@@ -828,7 +829,7 @@ def featured(t):
 
 
 def team_aside(t, members):
-    parts = []
+    parts = [giving.support(t["num"], False)]
     if t["codirection"]:
         parts.append("  <h3>Co-direction</h3>\n  <p>%s</p>" % "<br>".join(esc(c) for c in t["codirection"]))
     rows = active_members(members, t["num"])
@@ -1318,6 +1319,7 @@ def build_stories(items, header, footer, english, sitemap, index):
 {photo}
 {n["corps_html"]}
 {focus_reference(n, english)}
+{giving.support(n.get("equipe"), english) if n["titre"].lower().startswith("focus") else ""}
 <p><a href="{page}#{esc(n["id"])}">← {label}</a></p>
 </article>'''
         rss = f'<link rel="alternate" type="application/rss+xml" href="{folder}.xml" title="{label} · RSS">\n'
@@ -1513,6 +1515,7 @@ def english_team(team, copy, members, catalogue, stories, job_rows):
     <a href="people.html?equipe={n}">Meet the team →</a>
     <a href="facilities.html">Explore our facilities →</a>
     <a href="funding.html">Find a fellowship →</a>
+    {giving.support(n, True)}
   </aside>
 </div></section>
 {team_sections(team, group, stories)}
@@ -2620,6 +2623,16 @@ def build():
         "seminaires:liste": events(news), "rejoindre:offres": jobs.openings(job_rows), "intranet": intranet_block(intranet),
         "theses:registre": en.mark_titles(theses_registry(theses)), "theses:hdr": en.mark_titles(hdr_tree(members, teams, theses, member_notices)),
     }
+    faq = load_json(os.path.join(ROOT, "content/dons.json"))["faq"]
+    sponsors = load_json(os.path.join(ROOT, "content/mecenes.json")).get("mecenes") or []
+    for page, suffix in (("soutenir.html", "fr"), ("support.html", "en")):
+        markup, node = giving.questions(faq, suffix == "en")
+        METADATA.graph[page] = [node]
+        blocks["faq:" + suffix] = markup
+        blocks["mecenes:" + suffix] = giving.patrons(sponsors, suffix == "en")
+    blocks["don:equipes:en"] = "\n".join(
+        f'<option value="Équipe {t["num"]} — {esc(t["titre"])}">Team {t["num"]} — {esc(team_copy[str(t["num"])]["title"])}</option>'
+        for t in teams)
     feeds = {t["num"]: recent(catalogue, t["num"]) for t in teams}
     for t in teams:
         n = t["num"]
