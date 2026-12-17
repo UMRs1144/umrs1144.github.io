@@ -274,56 +274,6 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Actualités : filtre par catégorie ou par équipe
-  // ---------------------------------------------------------------------------
-  var newsChips = document.querySelectorAll(".news-filters .chip");
-  if (newsChips.length) {
-    var articles = document.querySelectorAll("article.news:not(.funding-notes article)");
-    var agenda = document.getElementById("agenda-actualites");
-    var newsCount = document.getElementById("news-count");
-    var unitChip = document.querySelector('.news-filters [data-cat="Vie de l’unité"]');
-    var allChip = document.querySelector('.news-filters [data-cat=""]');
-    var fundingLink = document.querySelector(".appel-entree");
-    var fundingNotes = document.getElementById("dossiers-financements");
-
-    function showNews(c) {
-      newsChips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
-      var cat = c.getAttribute("data-cat"), eq = c.getAttribute("data-eq"), shown = 0;
-      var eventsOnly = c.hasAttribute("data-events");
-      if (agenda) { agenda.hidden = c !== unitChip && Boolean(cat || eq); }
-      if (fundingLink) { fundingLink.hidden = c !== allChip; }
-      if (fundingNotes) { fundingNotes.hidden = c !== allChip; }
-      articles.forEach(function (a) {
-        var ok = eventsOnly ? a.hasAttribute("data-event") : eq ? a.getAttribute("data-equipe") === eq : (!cat || a.getAttribute("data-categorie") === cat);
-        a.classList.toggle("is-hidden", !ok);
-        if (ok) { shown++; }
-      });
-      var archive = document.getElementById("archives");
-      if (archive) archive.hidden = !document.querySelector("#archives ~ article.news:not(.is-hidden)");
-      if (newsCount) { newsCount.textContent = english ? shown + (shown === 1 ? " story" : " stories") : shown + " actualité" + (shown > 1 ? "s" : "") + " affichée" + (shown > 1 ? "s" : "") + "."; }
-    }
-
-    // Un lien direct doit ouvrir la bonne rubrique, même si elle était masquée.
-    function openNewsLink() {
-      var target = document.getElementById(location.hash.slice(1));
-      var story = target && target.closest("article.news");
-      var chip = story && Array.from(newsChips).find(function (c) {
-        return c.dataset.cat === story.dataset.categorie;
-      });
-      showNews(chip || allChip);
-      if (fundingNotes && fundingNotes.contains(target)) {
-        fundingNotes.open = true;
-        target.scrollIntoView({block: "start", behavior: "instant"});
-      } else if (story) { story.scrollIntoView({block: "start", behavior: "instant"}); }
-    }
-    newsChips.forEach(function (c) {
-      c.addEventListener("click", function () { showNews(c); });
-    });
-    openNewsLink();
-    window.addEventListener("hashchange", openNewsLink);
-  }
-
-  // ---------------------------------------------------------------------------
   // Recherche dans le site (index assets/data/recherche.json produit par scripts/build_site.py)
   // ---------------------------------------------------------------------------
   var results = document.getElementById("search-results");
