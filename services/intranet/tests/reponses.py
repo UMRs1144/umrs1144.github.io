@@ -25,3 +25,10 @@ for chemin in ('/user/login', '/documents', '/robots.txt'):
     assert entetes['Strict-Transport-Security'] == 'max-age=31536000'
     if chemin == '/user/login':
         assert 'Content-Length' not in entetes
+    assert entetes['Referrer-Policy'] == 'no-referrer'
+    assert 'camera=()' in entetes['Permissions-Policy']
+    assert "object-src 'none'" in entetes['Content-Security-Policy']
+    assert 'X-Generator' not in entetes
+    if 'X-Powered-By' in entetes:
+        print('::warning::L’hébergeur ajoute encore X-Powered-By.')
+assert lire('/core/install.php')[0] == 403

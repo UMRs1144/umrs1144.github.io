@@ -56,3 +56,10 @@ if grep -qx '# Fin des règles UMR-S 1144' .htaccess; then
 fi
 { cat "$source/apache.conf"; echo '# Fin des règles UMR-S 1144'; cat .htaccess; } > .htaccess.neuf
 mv .htaccess.neuf .htaccess
+# En cas de modification du script intégré, revoir et mettre à jour son empreinte.
+python3 - "$source/interface/equipe.js" <<'PY'
+import base64, hashlib, re, sys
+from pathlib import Path
+script = re.search(r'const SCRIPT_APERCU = `([\s\S]+?)`;', Path(sys.argv[1]).read_text()).group(1)
+assert "sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode() in Path('.htaccess').read_text()
+PY

@@ -15,6 +15,8 @@ final class Umrs1144ServiceProvider extends ServiceProviderBase {
 
     $container->getDefinition('session_configuration')->setClass(Connexion::class)->addTag('event_subscriber');
 
+    $container->removeDefinition('response_generator_subscriber');
+
     // OVHcloud compresse les pages sans corriger la taille annoncée par Drupal (Content-Length) : le navigateur
     // attendait 5 secondes, à chaque page, des octets qui n'arrivent jamais. Sans taille annoncée, il n'attend plus.
     if ($container->hasDefinition('http_middleware.content_length')) {
