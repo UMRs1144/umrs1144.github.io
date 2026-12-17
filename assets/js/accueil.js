@@ -172,6 +172,44 @@
   nav.hidden = false;
 })();
 
+// Chaque chiffre démarre à sa première apparition, y compris sur deux rangées sur mobile.
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches || !('IntersectionObserver' in window)) return;
+
+  const duration = 1350;
+  const observer = new IntersectionObserver(entries => {
+    for (const { target: number, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(number);
+      const finalText = number.textContent;
+      const total = Number(finalText);
+      if (reduced.matches || !Number.isSafeInteger(total) || total <= 0) continue;
+
+      // Garder le nombre définitif dans le nom accessible du lien pendant le décompte.
+      const link = number.closest('a');
+      link.setAttribute('aria-label', finalText + ' ' + link.querySelector('span').textContent);
+      number.setAttribute('aria-hidden', 'true');
+      number.textContent = '0';
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.max(0, (now - start) / duration);
+        if (progress >= 1 || reduced.matches) {
+          number.textContent = finalText;
+          number.removeAttribute('aria-hidden');
+          link.removeAttribute('aria-label');
+          return;
+        }
+        const value = Math.round(total * (1 - (1 - progress) ** 2));
+        if (number.textContent !== String(value)) number.textContent = String(value);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  });
+  document.querySelectorAll('.unit-figures strong').forEach(number => observer.observe(number));
+})();
+
 // Dates absolues du même agenda que le programme des séminaires.
 // Le premier rendez-vous est déjà lisible en HTML, même sans script.
 (() => {
