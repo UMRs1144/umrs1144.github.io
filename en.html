@@ -23,8 +23,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=327b74e542">
-<link rel="stylesheet" href="assets/css/editorial.css?v=560b96c5bb">
+<link rel="stylesheet" href="assets/css/style.css?v=aa367edd9a">
+<link rel="stylesheet" href="assets/css/editorial.css?v=6da52e60f3">
 <script defer src="assets/js/accueil.js?v=df48a776f7"></script>
 <!-- seo:debut -->
 <link rel="alternate" hreflang="fr" href="https://umrs1144.fr/">
@@ -125,8 +125,10 @@
 <section class="hero">
   <div class="container hero-grid">
     <div>
-      <h1>Therapeutic Optimization in <em>Neuropharmacology</em></h1>
-      <p class="lead">Why does the same medicine affect people differently? Our <a href="#teams">five teams</a> study the nervous system to help tailor treatment to each patient.</p>
+      <p class="eyebrow">Inserm · Université Paris Cité</p>
+      <h1>Why does the same medicine affect people <em>differently?</em></h1>
+      <p class="lead">Our five teams study how medicines act on the nervous system to help tailor treatment to each patient.</p>
+      <a class="hero-teams" href="#teams">Meet our five teams <span aria-hidden="true">↓</span></a>
     </div>
     <div class="hero-figure"><img src="assets/img/brand/hero-planet.svg" width="440" height="400" fetchpriority="high" alt="Unit emblem above the courtyard of the Paris Faculty of Pharmacy"></div>
   </div>
@@ -137,8 +139,9 @@
     <div class="lookup">
       <form class="home-search" action="search.html" role="search">
         <noscript><input type="hidden" name="mode" value="html"></noscript>
+        <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <input type="search" name="q" aria-label="Search the site" placeholder="Name, topic, publication…" autocomplete="off" required>
-        <button type="submit">Search</button>
+        <button type="submit" aria-label="Search"><span aria-hidden="true">→</span></button>
       </form>
       <noscript><a class="index-shortcut" href="search.html#site-index">Browse the site index →</a></noscript>
       <div class="lookup-matches" hidden></div>
@@ -148,6 +151,16 @@
       <a href="news.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>News</a></nav>
   </div>
 </div>
+
+<section class="audience" aria-labelledby="audience-title"><div class="container">
+  <h2 id="audience-title">I would like to…</h2>
+  <div class="audience-links">
+      <a href="join.html">Join the unit <span aria-hidden="true">→</span></a>
+      <a href="participate.html">Take part in a study <span aria-hidden="true">→</span></a>
+      <a href="support.html#entreprise">Support a project <span aria-hidden="true">→</span></a>
+      <a href="contact-en.html" id="contact">Contact us <span aria-hidden="true">→</span></a>
+  </div>
+</div></section>
 
 <section class="inside container" id="about" aria-labelledby="unite-titre">
   <div class="campus" role="group" aria-roledescription="slideshow" aria-label="The botanical garden and the Paris Faculty of Pharmacy">
@@ -276,7 +289,7 @@
 <!-- figures:en:debut -->
 <section class="unit-figures" aria-labelledby="figures"><div class="container"><h2 id="figures">The unit in <em>numbers</em></h2><ul><li><a href="teams.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg><strong>5</strong><span>Research teams</span></a></li><li><a href="people.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><strong>135</strong><span>Current members</span></a></li><li><a href="people.html?statut=doctorant#explorateur"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg><strong>36</strong><span>Current PhD students</span></a></li><li><a href="publications-en.html?unite=1"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg><strong>767</strong><span>Publications citing the unit as an affiliation</span></a></li></ul></div></section>
 <!-- figures:en:fin -->
-<section class="block soft" id="teams">
+<section class="block soft" id="teams" tabindex="-1">
   <div class="container">
     <div class="section-head"><div><p class="eyebrow">Research</p><h2>Five teams, <em>five questions</em></h2></div><a href="teams.html">All research areas →</a></div>
 <!-- equipes:accueil:en:debut -->
@@ -288,17 +301,8 @@
 <!-- equipes:accueil:en:fin -->
   </div>
 </section>
-<section class="audience" aria-labelledby="audience-title"><div class="container">
-  <h2 id="audience-title">You are…</h2>
-  <div class="audience-links">
-      <a href="join.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg><strong>Applicant</strong><span>Join the unit <span aria-hidden="true">→</span></span></a>
-      <a href="participate.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><strong>Patient or volunteer</strong><span>Take part in a study <span aria-hidden="true">→</span></span></a>
-      <a href="support.html#entreprise"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg><strong>Company or donor</strong><span>Support a project <span aria-hidden="true">→</span></span></a>
-      <a href="contact-en.html" id="contact"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><strong>Partner or journalist</strong><span>Contact us <span aria-hidden="true">→</span></span></a>
-  </div>
-</div></section>
 <section class="block" id="news"><div class="container">
-  <div class="section-head"><div><p class="eyebrow">From the unit</p><h2>News</h2></div><a href="news.html">All news →</a></div>
+  <div class="section-head"><div><p class="eyebrow">Unit news</p><h2>In the spotlight</h2></div><a href="news.html">All news →</a></div>
   <!-- news:en:debut -->
 <div class="news-grid">
 <a class="news-card" href="news/focus-5-memoire.html"><div class="thumb"><picture><source srcset="assets/img/astrocytes-gfap.webp" type="image/webp"><img src="assets/img/astrocytes-gfap.jpg" width="500" height="500" loading="lazy" alt="Microscopy image of astrocytes in the rat hippocampus from the unit"></picture><span class="focus-label">Focus</span></div><div class="meta"><span>Results · Team 5</span><time datetime="2025">Published in 2025</time></div><h3>An early sign of blood vessel damage in memory disorders</h3><span class="story-arrow" aria-hidden="true">→</span></a>
@@ -388,8 +392,9 @@
     </a>
   </div>
 </footer>
+<script defer src="assets/js/sommaire.js?v=98196bd6ff"></script>
 <script defer src="assets/js/voyage.js?v=ff21f4d266"></script>
 <!-- pied:fin -->
-<script defer src="assets/js/main.js?v=95d43e1c9a"></script>
+<script defer src="assets/js/main.js?v=ecfbe18a74"></script>
 </body>
 </html>

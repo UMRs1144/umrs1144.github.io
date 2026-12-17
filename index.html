@@ -23,8 +23,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
-<link rel="stylesheet" href="assets/css/style.css?v=327b74e542">
-<link rel="stylesheet" href="assets/css/editorial.css?v=560b96c5bb">
+<link rel="stylesheet" href="assets/css/style.css?v=aa367edd9a">
+<link rel="stylesheet" href="assets/css/editorial.css?v=6da52e60f3">
 <script defer src="assets/js/accueil.js?v=df48a776f7"></script>
 <!-- seo:debut -->
 <link rel="alternate" hreflang="fr" href="https://umrs1144.fr/">
@@ -125,8 +125,10 @@
 <section class="hero">
   <div class="container hero-grid">
     <div>
-      <h1>Optimisation thérapeutique en <em>neuropharmacologie</em></h1>
-      <p class="lead">Pourquoi un même médicament agit-il différemment selon les patients ? Nos <a href="#equipes">cinq équipes</a> étudient le système nerveux pour mieux adapter les traitements à chacun.</p>
+      <p class="eyebrow">Inserm · Université Paris Cité</p>
+      <h1>Pourquoi un même médicament agit‑il <em>différemment</em> selon les patients ?</h1>
+      <p class="lead">Nos cinq équipes étudient l’action des médicaments sur le système nerveux pour mieux adapter les traitements à chacun.</p>
+      <a class="hero-teams" href="#equipes">Découvrir nos cinq équipes <span aria-hidden="true">↓</span></a>
     </div>
     <div class="hero-figure"><img src="assets/img/brand/hero-planet.svg" width="440" height="400" fetchpriority="high" alt="Emblème de l’unité en orbite au-dessus de la cour de la Faculté de Pharmacie de Paris"></div>
   </div>
@@ -137,8 +139,9 @@
     <div class="lookup">
       <form class="home-search" action="recherche.html" role="search">
         <noscript><input type="hidden" name="mode" value="html"></noscript>
+        <svg class="icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
         <input type="search" name="q" aria-label="Rechercher sur le site" placeholder="Nom, sujet, publication…" autocomplete="off" required>
-        <button type="submit">Rechercher</button>
+        <button type="submit" aria-label="Lancer la recherche"><span aria-hidden="true">→</span></button>
       </form>
       <noscript><a class="index-shortcut" href="recherche.html#site-index">Parcourir l’index du site →</a></noscript>
       <div class="lookup-matches" hidden></div>
@@ -148,6 +151,16 @@
       <a href="actualites.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#news"/></svg>Actualités</a></nav>
   </div>
 </div>
+
+<section class="audience" aria-labelledby="audience-title"><div class="container">
+  <h2 id="audience-title">Vous souhaitez…</h2>
+  <div class="audience-links">
+      <a href="rejoindre.html">Nous rejoindre <span aria-hidden="true">→</span></a>
+      <a href="participer-a-une-etude.html">Participer à une étude <span aria-hidden="true">→</span></a>
+      <a href="soutenir.html#entreprise">Soutenir un projet <span aria-hidden="true">→</span></a>
+      <a href="contact.html">Nous contacter <span aria-hidden="true">→</span></a>
+  </div>
+</div></section>
 
 <section class="inside container" id="jardin-botanique" aria-labelledby="unite-titre">
   <div class="campus" role="group" aria-roledescription="diaporama" aria-label="Le jardin botanique et la Faculté de pharmacie de Paris">
@@ -249,7 +262,7 @@
 <!-- figures:fr:debut -->
 <section class="unit-figures" aria-labelledby="figures"><div class="container"><h2 id="figures">Chiffres <em>clés</em></h2><ul><li><a href="equipes.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#teams"/></svg><strong>5</strong><span>Équipes de recherche</span></a></li><li><a href="membres.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><strong>135</strong><span>Membres actuels</span></a></li><li><a href="membres.html?statut=doctorant#explorateur"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#degree"/></svg><strong>36</strong><span>Doctorants en cours de thèse</span></a></li><li><a href="publications.html?unite=1"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#book"/></svg><strong>767</strong><span>Publications mentionnant l’unité en affiliation</span></a></li></ul></div></section>
 <!-- figures:fr:fin -->
-<section class="block soft" id="equipes">
+<section class="block soft" id="equipes" tabindex="-1">
   <div class="container">
     <div class="section-head"><div><p class="eyebrow">Recherche</p><h2>Cinq équipes, <em>cinq questions</em></h2></div><a href="equipes.html">Tous les axes de recherche →</a></div>
 <!-- equipes:accueil:debut -->
@@ -262,18 +275,9 @@
   </div>
 </section>
 
-<section class="audience" aria-labelledby="audience-title"><div class="container">
-  <h2 id="audience-title">Vous êtes…</h2>
-  <div class="audience-links">
-      <a href="rejoindre.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#join"/></svg><strong>Candidat</strong><span>Nous rejoindre <span aria-hidden="true">→</span></span></a>
-      <a href="participer-a-une-etude.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#people"/></svg><strong>Patient ou volontaire</strong><span>Participer à une étude <span aria-hidden="true">→</span></span></a>
-      <a href="soutenir.html#entreprise"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#support"/></svg><strong>Entreprise ou mécène</strong><span>Soutenir un projet <span aria-hidden="true">→</span></span></a>
-      <a href="contact.html"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#mail"/></svg><strong>Partenaire ou journaliste</strong><span>Nous contacter <span aria-hidden="true">→</span></span></a>
-  </div>
-</div></section>
 <section class="block" id="actualites">
   <div class="container">
-    <div class="section-head"><div><p class="eyebrow">Vie de l’unité</p><h2>Actualités</h2></div><a href="actualites.html">Toutes les actualités →</a></div>
+    <div class="section-head"><div><p class="eyebrow">Actualités de l’unité</p><h2>À la une</h2></div><a href="actualites.html">Toutes les actualités →</a></div>
 <!-- news:fr:debut -->
 <div class="news-grid">
 <a class="news-card" href="actualites/focus-5-memoire.html"><div class="thumb"><picture><source srcset="assets/img/astrocytes-gfap.webp" type="image/webp"><img src="assets/img/astrocytes-gfap.jpg" width="500" height="500" loading="lazy" alt="Astrocytes dans l’hippocampe de rat, image de microscopie de l’unité"></picture><span class="focus-label">Focus</span></div><div class="meta"><span>Résultats · Équipe 5</span><time datetime="2025">Article de 2025</time></div><h3>Des vaisseaux fragilisés dès les premiers troubles de la mémoire</h3><span class="story-arrow" aria-hidden="true">→</span></a>
@@ -366,8 +370,9 @@
     </a>
   </div>
 </footer>
+<script defer src="assets/js/sommaire.js?v=98196bd6ff"></script>
 <script defer src="assets/js/voyage.js?v=ff21f4d266"></script>
 <!-- pied:fin -->
-<script defer src="assets/js/main.js?v=95d43e1c9a"></script>
+<script defer src="assets/js/main.js?v=ecfbe18a74"></script>
 </body>
 </html>

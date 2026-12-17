@@ -34,6 +34,11 @@
     var toggle = shell.querySelector(".nav-toggle");
     var nav = shell.querySelector(".main-nav");
     var desktop = window.matchMedia("(min-width: 1241px)");
+    // Une seule instance des commandes conserve langue, thème et écouteurs.
+    var utilities = membersMenu.closest(".utility-bar");
+    var search = utilities.querySelector(".utility-links > a");
+    var searchSlot = document.createComment("Recherche");
+    search.before(searchSlot);
     var panels = Array.from(nav.querySelectorAll(".has-sub > details"));
 
     function expanded(panel, open) {
@@ -54,6 +59,15 @@
     }
     function layoutMenu() {
       closeSections();
+      expanded(membersMenu, false);
+      search.classList.toggle("header-search", !desktop.matches);
+      if (desktop.matches) {
+        searchSlot.after(search);
+        shell.closest(".site-header").before(utilities);
+      } else {
+        shell.before(search);
+        nav.append(utilities);
+      }
       expanded(shell, desktop.matches);
       shell.classList.add("ready");
     }
@@ -63,8 +77,11 @@
     [membersMenu, shell].forEach(function (panel) {
       panel.addEventListener("toggle", function () {
         expanded(panel, panel.open);
-        if (panel === membersMenu && panel.open) closeMobile();
-        if (panel === shell && !panel.open) closeSections();
+        if (panel === membersMenu && panel.open) closeSections();
+        if (panel === shell && !panel.open) {
+          closeSections();
+          if (!desktop.matches) expanded(membersMenu, false);
+        }
       });
       function leave(event) {
         var target = event.type === "focusout" ? event.relatedTarget : event.target;
@@ -358,40 +375,6 @@
   }
   setHeaderHeight();
   window.addEventListener("resize", setHeaderHeight);
-
-  // ---------------------------------------------------------------------------
-  // Onglets de section (pages d'équipe) : l'onglet de la section visible est mis en évidence.
-  // Ce sont de simples liens d'ancre ; sans JavaScript ils fonctionnent tels quels.
-  // ---------------------------------------------------------------------------
-  var tabs = document.querySelector(".section-tabs");
-  if (tabs && "IntersectionObserver" in window) {
-    var links = Array.prototype.slice.call(tabs.querySelectorAll("a[href^='#']"));
-    var targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
-    var mark = function (i) {
-      links.forEach(function (a, k) {
-        if (k === i) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); }
-      });
-      var active = links[i];
-      if (active) {                                   // garder l'onglet actif visible sur mobile
-        var ul = active.parentNode.parentNode;
-        var left = active.offsetLeft - ul.offsetLeft;
-        if (left < ul.scrollLeft || left + active.offsetWidth > ul.scrollLeft + ul.clientWidth) {
-          ul.scrollLeft = left - 16;
-        }
-      }
-    };
-    var update = function () {
-      var limit = (header ? header.offsetHeight : 0) + tabs.offsetHeight + 80;
-      var current = 0;
-      targets.forEach(function (t, k) { if (t && t.getBoundingClientRect().top <= limit) { current = k; } });
-      mark(current);
-    };
-    var ticking = false;
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(function () { ticking = false; update(); }); }
-    }, { passive: true });
-    update();
-  }
 
   // ---------------------------------------------------------------------------
   // Diaporamas : piste à défilement natif (scroll-snap) ; ce script ajoute les boutons

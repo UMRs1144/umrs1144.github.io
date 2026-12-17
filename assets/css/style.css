@@ -1802,3 +1802,122 @@ html:not(.js) form[data-static-search], .home-search:not([data-static-search]) +
 .contact-routes a:hover { background:var(--accent-soft); }
 .contact-routes a span { font-size:1.35rem; }
 .footer-bottom [data-lastmod] { white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+/* Sur petit écran, les utilitaires rejoignent le menu principal. */
+@media screen and (max-width: 1240px) {
+  .header-inner:has(.header-search) { min-height: 3.8rem; gap: .25rem; }
+  .header-inner:has(.header-search) .brand-text > span { display: none; }
+  .header-inner:has(.header-search) .brand-mark { width: clamp(2.4rem,10vw,3rem); }
+  .header-search, .nav-shell.ready .nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border: 0; color: var(--navy);
+  }
+  .header-search { margin-left: auto; }
+  .header-search .icon { width: 21px; height: 21px; }
+  .header-search .ul-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nav-shell.ready .main-nav { max-height: calc(100dvh - var(--header-h, 62px)); }
+  .main-nav .utility-bar { position: static; margin-top: .5rem; border-top: 1px solid var(--line); border-bottom: 0; background: none; }
+  .main-nav .utility-inner { width: 100%; flex-direction: column-reverse; gap: 1rem; padding: 1rem 0 .4rem; }
+  .main-nav .utility-links { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; font-size: .9rem; }
+  .main-nav .utility-links :is(.ul-label,.theme-toggle span) {
+    position: static; clip: auto; clip-path: none; width: auto; height: auto; white-space: normal;
+  }
+  .main-nav .utility-links :is(.theme-toggle,summary,a) { min-height: 44px; justify-content: center; margin: 0; }
+  .main-nav .members-links { position: static; min-width: 0; box-shadow: none; margin-block: .25rem; }
+  .main-nav .utility-links:has(.members-menu[open]) { align-items: start; }
+}
+
+/* Une planche de microscopie en entier, avec sa légende et la signature de l’équipe. */
+@media (min-width: 761px) {
+  .team-plate .team-hero-text .ciel-voyage { top: 0; right: 43%; width: min(17%,16rem); }
+}
+.team-plate .team-hero-text {
+  display: grid; grid-template-columns: 1.25fr 1fr; align-items: center;
+  gap: clamp(2rem,6vw,6rem); padding-block: clamp(2rem,4vw,4rem);
+}
+.plate-back { display: inline-flex; gap: .5rem; align-items: center; font-weight: 600; font-size: .94rem; text-decoration: none; }
+.plate-back:hover { text-decoration: underline; }
+.team-plate .team-eyebrow { margin: 2rem 0 .6rem; }
+.team-plate h1 { font: 450 clamp(3.2rem,6.6vw,6rem)/1 var(--serif); letter-spacing: -.045em; margin: 0; }
+.plate-subtitle { font: italic 400 clamp(1.5rem,2.4vw,2.5rem)/1.07 var(--serif); color: var(--accent); margin: .5rem 0 1.5rem; text-wrap: balance; }
+.team-plate .leads span { display: block; font-size: .74rem; margin-bottom: .35rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.team-plate .leads a { display: inline-block; color: inherit; text-decoration-color: var(--line); text-underline-offset: .22em; }
+.team-plate .leads a:hover { color: var(--accent); }
+.team-plate figure { margin: 0; display: grid; grid-template-columns: minmax(0,1fr) 6.5rem; gap: 1rem; }
+.team-plate figure picture:first-child { grid-row: span 2; align-self: center; }
+.team-plate figure img { width: 100%; height: auto; border-radius: .2rem; }
+.team-plate figure picture + picture { align-self: end; width: 5rem; mix-blend-mode: multiply; }
+.team-plate figcaption { border-top: 1px solid var(--line); padding-top: .8rem; font-size: .82rem; color: var(--ink-soft); }
+[data-theme=dark] .team-plate figure picture + picture { mix-blend-mode: normal; background: #fff; padding: .3rem; }
+@media (max-width: 760px) {
+  @media (min-width: 761px) {
+  .team-plate .team-hero-text .ciel-voyage { top: 0; right: 43%; width: min(17%,16rem); }
+}
+.team-plate .team-hero-text { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 1.15rem 1.6rem; }
+  .team-plate .team-eyebrow { margin-top: 1.2rem; }
+  .team-plate .leads { font-size: .95rem; line-height: 1.55; }
+  .team-plate figure { grid-template-columns: min(40%,10rem) 1fr; gap: .6rem 1.2rem; }
+  .team-plate figure picture + picture { width: 4rem; }
+}
+
+/* Sommaire de page : onglets si la ligne tient, volet sinon. */
+.toc-open, .toc-folded .container > :is(ul,a), .section-tabs[hidden], .toc-sheet:not([open]) { display: none; }
+.toc-folded .toc-open {
+  display: flex; align-items: center; gap: .6rem; width: 100%; min-width: 0;
+  min-height: var(--chapter-height, 3.2rem); background: transparent; padding: .55rem 0;
+  border: none; color: var(--accent); font: 650 1rem/1.3 var(--font); cursor: pointer;
+}
+.toc-open svg { flex: none; }
+.toc-position { margin-left: auto; font-size: .92em; font-weight: 550; color: var(--ink); text-align: right; }
+@media (max-width: 430px) {
+  .toc-folded .toc-open { gap: .45rem; font-size: .9rem; }
+  .toc-open svg { width: 18px; }
+}
+.toc-open::after {
+  content: ""; flex: none; width: .43rem; height: .43rem; margin: 0 .25rem .25rem 0;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+html:has(.section-tabs) #contenu .toc-target { scroll-margin-block-start: 0; }
+/* La frise adapte sa hauteur pendant le premier passage vers la liste. */
+html:has(.section-tabs) #contenu .thx.toc-target { scroll-margin-block-start: 1rem; }
+/* Le lancer de la toque se cale sur le décalage réel de #pharmacie. */
+main:has(.section-tabs) .formation-jump { display: none; }
+html:has(.formation-hero + .section-tabs) { scroll-padding-top: 0; }
+html:has(.formation-hero + .section-tabs) #contenu .toc-target { scroll-margin-block-start: calc(var(--header-h, 73px) + 64px); }
+html:has(.toc-sheet[open]) { overflow: hidden; }
+.toc-sheet {
+  position: fixed; inset: auto 0 0; margin: 0 auto; padding: 0 clamp(1.25rem,4vw,2.25rem) calc(1rem + env(safe-area-inset-bottom));
+  width: min(100%,36rem); max-width: 100%; max-height: 85vh; max-height: 85dvh;
+  color: var(--ink); background: var(--bg); border: 0; border-radius: 1.5rem 1.5rem 0 0;
+  overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 -12px 60px #2b0d211f;
+}
+.toc-sheet::backdrop { background: rgb(26 11 22 / 44%); }
+.toc-head {
+  position: sticky; top: 0; padding: 1.15rem 0 .6rem; display: flex; justify-content: space-between;
+  align-items: center; background: inherit; touch-action: none;
+}
+.toc-head::before { content: ""; width: 2rem; height: .2rem; background: var(--line); position: absolute; top: .55rem; left: calc(50% - 1rem); border-radius: 1rem; }
+.toc-head .eyebrow { font-size: .72rem; color: var(--accent); margin: 0 0 .32rem; }
+.toc-head h2 { margin: 0; font-size: 2rem; }
+.toc-head button { border: 0; margin-right: -.55rem; width: 44px; height: 44px; cursor: pointer; color: var(--navy); background: none; font: 400 1.7rem/1 var(--font); }
+.toc-sheet ol { margin: 0; padding: 0; list-style: none; counter-reset: page-section; }
+.toc-sheet li { margin: 0; counter-increment: page-section; border-top: 1px solid var(--line); }
+.toc-sheet a { display: flex; align-items: center; gap: 1rem; min-height: 3.35rem; padding: .65rem 0; font-weight: 550; line-height: 1.3; color: var(--ink); text-decoration: none; }
+.toc-sheet a::before { content: counter(page-section, decimal-leading-zero); font: 400 1rem var(--serif); color: var(--ink-soft); }
+.toc-sheet a:is([aria-current],:hover,:focus-visible) { color: var(--accent); font-weight: 700; }
+.toc-sheet a[aria-current]::after { content: ""; width: .45rem; height: .45rem; flex: none; border-radius: 50%; background: currentColor; margin-left: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .toc-sheet[open] { animation: toc-show .22s ease-out; }
+  @keyframes toc-show { from { opacity: 0; transform: translateY(1.5rem); } }
+}
+@media (min-width: 1001px) {
+  .toc-mobile { display: none; }
+  html:has(.toc-mobile) { scroll-padding-top: calc(var(--header-h, 73px) + 1rem); }
+}
+@media (max-width: 1000px) {
+  main:has(.toc-mobile) .guide-index { display: none; }
+  main:has(.toc-mobile) .guide-layout { grid-template-columns: minmax(0,1fr); }
+}
+@media print {
+  .toc-sheet, .toc-open, .section-tabs { display: none !important; }
+}
