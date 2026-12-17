@@ -93,3 +93,13 @@ html[data-apparence="sombre"] {
   .espace .salons-corps p { font-size: .9rem; }
   .espace .salons-barre h2, .espace .doc-carte h3 { font-size: 1.12rem; }
 }
+
+/* Le fond clair des volets Olivero masquait le texte des demandes en mode sombre. */
+.espace .olivero-details { border-radius: .75rem; overflow: hidden; border-color: var(--filet); }
+.espace .olivero-details__summary { line-height: 1.5; overflow-wrap: anywhere; }
+[data-apparence="sombre"] .espace :is(.olivero-details, .olivero-details__summary, .olivero-details__wrapper) {
+  color: var(--encre); background-color: var(--surface); border-color: var(--filet);
+}
+[data-apparence="sombre"] .espace .olivero-details__summary:is(:hover, :focus-visible) {
+  background-color: var(--relief);
+}

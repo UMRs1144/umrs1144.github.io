@@ -7,6 +7,27 @@
   </header>
 
   <div class="accueil-rubriques">
+    <section class="accueil-perso" aria-label="Mon espace">
+      <form class="accueil-trouver" method="get" action="{{ path('umrs1144.accueil') }}" role="search">
+        <input type="search" name="q" value="{{ perso.q }}" maxlength="100" placeholder="Documents, membres, mes salons" aria-label="Rechercher dans l’intranet">
+        <button type="submit">Rechercher</button>
+      </form>
+      {% if perso.q %}
+        <p>Résultats pour « {{ perso.q }} » · <a href="{{ path('umrs1144.accueil') }}">Effacer la recherche</a></p>
+        <div class="accueil-resume">
+          <section><h2>Documents</h2>{% for d in perso.resultats.documents %}<a href="{{ d.url }}">{{ d.titre }}</a>{% else %}<small>Aucun document</small>{% endfor %}</section>
+          <section><h2>Membres</h2>{% for m in perso.resultats.personnes %}<a href="{{ path('umrs1144.fiche', {uid: m.uid}) }}">{{ m.nom }}</a>{% else %}<small>Aucun membre</small>{% endfor %}
+            <a href="{{ path('umrs1144.annuaire', {}, {query: {q: perso.q}}) }}">Voir dans l’annuaire</a></section>
+          <section><h2>Mes salons</h2>{% for s in perso.resultats.salons %}<a href="{{ path('umrs1144.salon', {salon:s.id}, {query:{recherche:perso.q}}) }}">{{ s.nom }}</a>{% else %}<small>Aucun salon</small>{% endfor %}</section>
+        </div>
+      {% else %}
+        <div class="accueil-resume">
+          <section><h2>Salons non lus</h2>{% for s in perso.nonlus %}<a href="{{ s.url }}">{{ s.nom }}</a>{% else %}<small>Vous êtes à jour.</small>{% endfor %}</section>
+          <section><h2>Partagés avec moi</h2><small>Ces sept derniers jours</small>{% for d in perso.documents %}<a href="{{ d.url }}">{{ d.titre }}</a>{% else %}<small>Aucun nouveau document.</small>{% endfor %}</section>
+          <section><h2><a href="{{ path('umrs1144.mes_demandes') }}">Mes demandes</a></h2>{% for d in perso.demandes %}<a href="{{ path('umrs1144.mes_demandes') }}">{{ d.titre }} <small>{{ d.etat }} · {{ d.date }}</small></a>{% else %}<small>Aucune demande en attente.</small>{% endfor %}</section>
+        </div>
+      {% endif %}
+    </section>
     <section class="actu-unite" data-actualites-unite="{{ fil_actualites }}" aria-labelledby="actu-unite-titre" hidden>
       <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
         <div class="actu-mois">
