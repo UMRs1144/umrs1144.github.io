@@ -35,3 +35,5 @@ for chemin in ('/user/login', '/documents', '/robots.txt'):
     if 'X-Powered-By' in entetes:
         print('::warning::L’hébergeur ajoute encore X-Powered-By.')
 assert lire('/core/install.php')[0] == 403
+assert lire('/mon-compte/verification')[0] == 403
+assert lire('/admin/people/1/verification')[0] == 403
