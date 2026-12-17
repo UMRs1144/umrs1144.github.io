@@ -146,6 +146,8 @@ function umrs1144_install() {
     'urgence' => $urgence,
   ]);
 
+  umrs1144_brouillons();
+
   // Droits.
   Role::load('anonymous')?->set('permissions', [])->save();
   user_role_grant_permissions('authenticated', ['access content', 'create document content', 'edit own document content']);
@@ -175,9 +177,9 @@ function umrs1144_champ($entite, $type, $nom, $titre, $genre, array $stockage = 
 /**
  * Crée un formulaire de demande réservé aux personnes connectées.
  */
-function umrs1144_demande($id, $titre, $description, array $champs) {
+function umrs1144_demande($id, $titre, $description, array $champs, bool $brouillon = FALSE) {
   $champs['actions'] = ['#type' => 'webform_actions', '#title' => 'Envoi', '#submit__label' => 'Envoyer la demande'];
-  $formulaire = Webform::create(['id' => $id, 'title' => $titre, 'description' => $description, 'langcode' => 'fr', 'status' => 'open']);
+  $formulaire = Webform::create(['id' => $id, 'title' => $titre, 'description' => $description, 'langcode' => 'fr', 'status' => $brouillon ? 'closed' : 'open']);
   $formulaire->setElements($champs);
   $formulaire->setSettings([
     'confirmation_type' => 'page',
@@ -649,4 +651,44 @@ function umrs1144_update_11016() {
       'url' => 'https://intranet.umrs1144.fr/noel-unite-2026', 'lien' => 'Voir le programme',
     ])->execute();
   }
+}
+
+/** Préparer des Webforms fermés, sans toucher à un formulaire existant. */
+function umrs1144_brouillons() {
+  $modeles = [
+    'mission' => ['Demander une mission', 'Voyage professionnel et prise en charge.',
+      ['objet' => 'Objet de la mission', 'destination' => 'Destination', 'debut' => 'Date de départ', 'fin' => 'Date de retour', 'transport' => 'Transport et hébergement', 'budget' => 'Financement envisagé']],
+    'achat' => ['Demander un achat', 'Fournitures, matériel ou prestation.',
+      ['objet' => 'Achat et justification', 'fournisseur' => 'Fournisseur ou référence', 'quantite' => 'Quantité', 'montant' => 'Montant estimé en euros', 'budget' => 'Financement envisagé']],
+    'informatique' => ['Signaler un problème informatique', 'Ne communiquez jamais de mot de passe.',
+      ['objet' => 'Matériel ou logiciel', 'lieu' => 'Localisation', 'precisions' => 'Que se passe-t-il ? Ne saisissez aucun mot de passe.', 'impact' => 'Impact sur votre travail']],
+    'badge' => ['Demander un badge ou un accès', 'Précisez les locaux concernés.',
+      ['objet' => 'Accès souhaité', 'lieu' => 'Site et locaux', 'debut' => 'Date de début', 'fin' => 'Fin de validité', 'precisions' => 'Motif de la demande']],
+    'depart' => ['Signaler mon départ', 'Cette demande concerne uniquement votre propre compte.',
+      ['debut' => 'Date prévue du départ', 'equipe' => 'Équipe ou service', 'precisions' => 'Éléments à transmettre et matériel à restituer']],
+  ];
+  foreach ($modeles as $id => [$titre, $description, $modele]) {
+    if (Webform::load($id)) {
+      continue;
+    }
+    $champs = [];
+    foreach ($modele as $cle => $libelle) {
+      $type = match ($cle) {
+        'debut', 'fin' => 'date',
+        'precisions', 'transport' => 'textarea',
+        'quantite', 'montant' => 'number',
+        default => 'textfield',
+      };
+      $champs[$cle] = ['#type' => $type, '#title' => $libelle, '#required' => in_array($cle, ['objet', 'debut', 'destination', 'quantite', 'lieu'], TRUE)];
+      if ($type === 'number') {
+        $champs[$cle] += ['#min' => $cle === 'montant' ? 0 : 1, '#step' => $cle === 'montant' ? 0.01 : 1];
+      }
+    }
+    umrs1144_demande($id, $titre, $description, $champs, TRUE);
+  }
+}
+
+/** Créer les cinq formulaires fermés pour relecture. */
+function umrs1144_update_11017() {
+  umrs1144_brouillons();
 }

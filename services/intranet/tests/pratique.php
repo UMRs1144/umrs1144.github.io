@@ -40,6 +40,10 @@ try {
     controlePratique(Demandes::changer($sid, $etat, $gestion), 'État');
   }
   controlePratique($compter() === $avant + 2 && !Demandes::liste($membre, FALSE, TRUE), 'Un courriel par changement');
+  foreach (Demandes::BROUILLONS as $nom) {
+    $brouillon = \Drupal\webform\Entity\Webform::load($nom);
+    controlePratique($brouillon && !$brouillon->isOpen() && $brouillon->getSetting('purge_days') == 365, 'Brouillon fermé ' . $nom);
+  }
 }
 finally {
   $transaction->rollBack();

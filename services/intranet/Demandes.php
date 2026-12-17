@@ -13,7 +13,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 final class Demandes extends FormBase {
 
-  const TYPES = ['secretariat', 'arrivee', 'equipement'];
+  const BROUILLONS = ['mission', 'achat', 'informatique', 'badge', 'depart'];
+  const TYPES = ['secretariat', 'arrivee', 'equipement', ...self::BROUILLONS];
   const ETATS = ['recue' => 'Reçue', 'encours' => 'En cours', 'traitee' => 'Traitée'];
 
   public static function acces(AccountInterface $account) {
@@ -95,6 +96,22 @@ final class Demandes extends FormBase {
     if (self::acces($this->currentUser())->isAllowed()) {
       $form['liens']['#items'][] = ['#type' => 'link', '#title' => $gestion ? 'Mes demandes' : 'Suivi du secrétariat',
         '#url' => Url::fromRoute($gestion ? 'umrs1144.mes_demandes' : 'umrs1144.suivi')];
+    }
+    if ($gestion) {
+      $form['relecture'] = ['#type' => 'details', '#title' => 'Formulaires fermés à relire', '#access' => FALSE];
+      foreach (\Drupal\webform\Entity\Webform::loadMultiple(self::BROUILLONS) as $id => $modele) {
+        if (!$modele->isClosed()) {
+          continue;
+        }
+        $form['relecture']['#access'] = TRUE;
+        $liste = [];
+        foreach ($modele->getElementsDecodedAndFlattened() as $element) {
+          if (isset($element['#title']) && $element['#type'] !== 'webform_actions') {
+            $liste[] = ['#plain_text' => $element['#title'] . (empty($element['#required']) ? '' : ' (obligatoire)')];
+          }
+        }
+        $form['relecture'][$id] = ['#theme' => 'item_list', '#title' => $modele->label(), '#items' => $liste];
+      }
     }
     $form['lignes'] = ['#tree' => TRUE, '#type' => 'container', '#attributes' => ['class' => ['suivi-demandes']]];
     foreach (self::liste($this->currentUser(), $gestion) as $id => $r) {
