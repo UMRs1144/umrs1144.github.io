@@ -1,6 +1,7 @@
 {
   "prenom": "Bruno",
   "nom": "SAUBAMEA",
+  "nom_affiche": "Bruno SAUBAMÉA",
   "grade": "MCF",
   "equipe": "3",
   "categorie": "permanent",

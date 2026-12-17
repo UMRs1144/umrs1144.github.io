@@ -329,6 +329,8 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
                 mid = ""
             row[1] = mid
             if mid:
+                person = directory[mid]
+                row[0] = (person["prenom"] + " " + person["nom"]).strip()
                 ids.add(mid)
         a["membres"] = sorted(ids)
         unlisted = sorted(ids - {row[1] for row in a["auteurs"]})

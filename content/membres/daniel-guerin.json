@@ -1,6 +1,7 @@
 {
   "prenom": "Daniel",
   "nom": "GUERIN",
+  "nom_affiche": "Daniel GUÉRIN",
   "grade": "TCH",
   "equipe": "4",
   "categorie": "permanent",

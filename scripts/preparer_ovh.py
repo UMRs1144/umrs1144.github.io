@@ -4,7 +4,7 @@
     python scripts/preparer_ovh.py DOSSIER
 
 DOSSIER contient une copie du site déjà construit (voir .github/workflows/ovh.yml).
-Le script remplace l'adresse github.io, adapte les mentions d'hébergement,
+Le script remplace l’adresse github.io, adapte les mentions d'hébergement,
 retire les fichiers de travail, installe les services PHP publics et ajoute le fichier .htaccess.
 """
 import shutil
@@ -27,21 +27,21 @@ TEXTES = {
         "stores a fingerprint of the IP address and submission. For questions or deletion requests, email "
         '<a href="mailto:contact@umrs1144.fr">contact@umrs1144.fr</a>. '
         "The website uses no analytics or advertising and sets no cookies.",
-    "Site provisoire hébergé sur GitHub Pages pendant le déménagement du site de l'unité.":
+    "Site provisoire hébergé sur GitHub Pages pendant le déménagement du site de l’unité.":
         "Site hébergé en France par OVHcloud.",
-    "Temporary website, hosted on GitHub Pages while the unit's website moves.":
+    "Temporary website, hosted on GitHub Pages while the unit’s website moves.":
         "Website hosted in France by OVHcloud.",
     "GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis (service GitHub Pages).":
-        "OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (téléphone : 1007).",
+        "OVH SAS, 2 rue Kellermann, 59100 Roubaix, France (téléphone : 1007).",
     # Le formulaire de candidature est traité sur umrs1144.fr (services/candidatures/candidature.php).
     "https://umrs1144-candidatures.nnjiva.workers.dev/": "/api/candidature.php",
     "Le site propose un formulaire de candidature professionnelle et des demandes de participation aux études. Il n’utilise ni outil de mesure d’audience ni publicité et ne dépose aucun cookie.":
         "Le formulaire de candidature transmet par courriel votre nom, votre adresse, votre message et vos deux PDF "
-        "à l'équipe choisie ou au secrétariat de l'unité. Le site n'en conserve pas de copie ; il garde temporairement "
-        "une empreinte technique de l'adresse IP et de l'envoi pour éviter les abus et les doublons. Pour toute question "
-        "sur ces données ou pour demander leur suppression : "
+        "à l’équipe choisie ou au secrétariat de l’unité. Le site n’en conserve pas de copie ; il garde temporairement "
+        "une empreinte technique de l’adresse IP et de l’envoi pour éviter les abus et les doublons. Pour toute question "
+        "sur ces données ou pour demander leur suppression : "
         "<a href=\"mailto:contact@umrs1144.fr\">contact@umrs1144.fr</a>. "
-        "Le site n'utilise ni outil de mesure d'audience ni publicité, et ne dépose aucun cookie.",
+        "Le site n’utilise ni outil de mesure d’audience ni publicité, et ne dépose aucun cookie.",
 }
 
 HTACCESS = """\

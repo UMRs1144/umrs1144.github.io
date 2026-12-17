@@ -1,6 +1,7 @@
 {
   "prenom": "Bruno",
   "nom": "ETAIN",
+  "nom_affiche": "Bruno ÉTAIN",
   "grade": "PU-PH",
   "equipe": "1",
   "categorie": "permanent",

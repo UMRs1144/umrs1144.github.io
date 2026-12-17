@@ -80,6 +80,10 @@ def session(stamp, title, subject, place):
 class Metadata:
     def __init__(self, translations):
         self.pairs = {}
+        self.dates = {}
+        path = ROOT / "assets/data/lastmod.json"
+        self.previous = json.loads(path.read_text()) if path.exists() else {}
+        self.today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
         for en, fr in translations.items():
             self.pair(fr, en)
         self.graph = {"index.html": [UNIT], "en.html": [UNIT]}
@@ -101,25 +105,27 @@ class Metadata:
         block = "\n".join(["<!-- seo:debut -->", *rows, "<!-- seo:fin -->", ""])
         return source.replace("</head>", block + "</head>", 1)
 
+    def date_footer(self, page, source, english):
+        fingerprint = hashlib.sha256(source.encode()).hexdigest()
+        previous = self.previous.get(page, {})
+        stamp = previous["date"] if previous.get("hash") == fingerprint else self.today
+        self.dates[page] = {"hash": fingerprint, "date": stamp}
+        year, month, day = stamp.split("-")
+        label = stamp if english else f"{day}/{month}/{year}"
+        return source.replace("PAGE_LASTMOD", f'<time data-lastmod datetime="{stamp}">{label}</time>')
+
     def sitemap(self, pages, write):
         # The deployment restores the previous successful snapshot, including untracked archives.
         path = 'assets/data/lastmod.json'
-        previous = json.loads((ROOT/path).read_text()) if (ROOT/path).exists() else {}
-        today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
-        state = {}
         root = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9",
                           **{"xmlns:xhtml": "http://www.w3.org/1999/xhtml"})
         for page in sorted(set(pages)):
-            source = (ROOT/page).read_text()
-            fingerprint = hashlib.sha256(source.encode()).hexdigest()
-            old = previous.get(page, {})
-            date = old["date"] if old.get("hash") == fingerprint else today
-            state[page] = {"hash": fingerprint, "date": date}
+            date = self.dates[page]["date"]
             child = ET.SubElement(root, "url")
             ET.SubElement(child, "loc").text = url(page)
             ET.SubElement(child, "lastmod").text = date
             for lang, target in self.pairs.get(page, {}).items():
                 ET.SubElement(child, "xhtml:link", rel="alternate", hreflang=lang, href=target)
-        write(path, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
+        write(path, json.dumps(self.dates, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
         ET.indent(root)
         return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"

@@ -1,6 +1,7 @@
 {
   "prenom": "Bruno",
   "nom": "MEGARBANE",
+  "nom_affiche": "Bruno MÉGARBANE",
   "grade": "PU-PH",
   "equipe": "2",
   "categorie": "permanent",

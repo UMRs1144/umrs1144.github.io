@@ -1,6 +1,7 @@
 {
   "prenom": "Pascal",
   "nom": "HOUZE",
+  "nom_affiche": "Pascal HOUZÉ",
   "grade": "PU-PH",
   "equipe": "2",
   "categorie": "permanent",

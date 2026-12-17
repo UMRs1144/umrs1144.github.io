@@ -43,7 +43,9 @@ collections:
     sortable_fields: [nom, equipe, grade, categorie]
     fields:
       - { name: prenom, label: Prénom, widget: string }
-      - { name: nom, label: Nom, widget: string, hint: "En majuscules, comme dans la liste de l'unité (ex. DECLEVES)." }
+      - { name: nom_affiche, label: Nom affiché, widget: string, required: false, hint: "Prénom et NOM en entier, avec les accents vérifiés. Garder la même identité et le même ordre. Laisser vide pour utiliser les champs habituels." }
+      - { name: date_annonce, label: Date de l’annonce d’arrivée, widget: datetime, format: "YYYY-MM-DD", time_format: false, required: false, default: "", hint: "Pour une arrivée annoncée, indiquer la date de première annonce sur le site. Une alerte signale les annonces de plus de six mois." }
+      - { name: nom, label: Nom, widget: string, hint: "En majuscules, comme dans la liste de l'unité (ex. DECLÈVES)." }
       - name: equipe
         label: Équipe
         widget: select
@@ -64,6 +66,7 @@ collections:
           - { label: "Personnel non permanent", value: "non-permanent" }
           - { label: "Arrivée en doctorat annoncée", value: "doctorat-annonce" }
           - { label: "Doctorant ou doctorante", value: "doctorant" }
+          - { label: "Thèse soutenue", value: "these-soutenue" }
           - { label: "Post-doctorant ou post-doctorante", value: "postdoc" }
           - { label: "Étudiant ou étudiante (master)", value: "etudiant" }
           - { label: "Stagiaire", value: "stagiaire" }

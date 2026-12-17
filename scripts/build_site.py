@@ -22,6 +22,7 @@ import jobs
 import giving
 import bulletins
 import publication_html
+import quality
 import seo
 from grades import academic_title, public_grade
 from academic_tree import BRANCH, attach_trees
@@ -197,6 +198,10 @@ def write(rel, text):
         text = re.sub(r'<script (?:defer )?src="([^"]+)"(?: defer)?>', r'<script defer src="\1">', text)
         text = text.replace('https://umrs1144.github.io/', BASE_URL)
         text = METADATA.head(rel, stamp_assets(text))
+        if "<main" in text:
+            english = '<html lang="en"' in text
+            text = quality.normalize(text, english)
+            text = METADATA.date_footer(rel, text, english)
     old = read(rel) if os.path.exists(path) else None
     if old != text:
         with open(path, "w", encoding="utf-8", newline="") as fh:
@@ -396,6 +401,7 @@ def load_members():
         for k in ("prenom", "grade", "equipe", "categorie", "fonction", "orcid", "site", "email", "photo", "presentation", "presentation_en", "role_equipe",
                   "direction_these", "these_url"):
             m[k] = str(m.get(k) or "").strip()
+        m["prenom"], m["nom"] = quality.display(m)
         m["grade"] = public_grade(m["grade"])
         m["libelle_grade"] = public_grade(m.get("libelle_grade") or "")
         if m["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", m["email"]):
@@ -1986,7 +1992,8 @@ def theses_data(members, data):
         for d in t["directeurs"]:
             k = key(d)
             directors.append([best[k], k[2:] if k.startswith("m:") else "", k])
-        out.append({"id": t["id"], "prenom": t["prenom"], "nom": t["nom"], "statut": t["statut"],
+        out.append({"id": t["id"], "prenom": m["prenom"] if m else t["prenom"],
+                    "nom": m["nom"] if m else t["nom"], "statut": t["statut"],
                     "inscription": t["inscription"], "soutenance": t["soutenance"], "titre": t["titre"],
                     "etablissement": t["etablissement"], "url": t["url"], "equipe": int(team),
                     "membre": m["id"] if m else "", "directeurs": directors,
@@ -2352,7 +2359,7 @@ def publication_pages(articles, header, footer, english, sitemap, index):
         if num:
             fr, en_path = f"publications/equipe-{num}.html", f"publications/team-{num}.html"
             selected = [a for a in articles if num in a["equipes"]]
-            title = ("Team " + str(num) + " publications" if english else "Publications de l’équipe " + str(num))
+            title = ("Team " + str(num) + " publications" if english else "Catalogue des publications de l’équipe " + str(num))
             desc = (f"All publications associated with Team {num} of UMR-S 1144, with references and export options." if english
                     else f"Travaux rattachés à l’équipe {num} de l’UMR-S 1144, avec références et exports bibliographiques.")
             body = publication_html.team_content(selected, num, english)
@@ -2576,6 +2583,10 @@ def page_text(s):
 # ------------------------------------------------------------------ main
 def build():
     teams, members, news = load_teams(), load_members(), load_news()
+    quality.SPELLINGS = quality.Spellings(members)
+    for member in members:
+        for field in ("direction_these", "presentation", "presentation_en", "fonction"):
+            member[field] = quality.SPELLINGS.normalize(member[field])
     try:
         job_rows = jobs.select(load_json(os.path.join(ROOT, "content/offres.json"))["offres"],
                                datetime.now(ZoneInfo("Europe/Paris")).date(),
@@ -2633,6 +2644,10 @@ def build():
     news = [item for item in news if not is_funding(item)]
     team_copy = load_json(os.path.join(ROOT, "content/teams-en.json"))
     catalogue, profiles = load_catalogue(members)
+    # Display spellings are applied after identity resolution, without linking additional authors.
+    for article in catalogue["articles"]:
+        for byline in article["auteurs"]:
+            byline[0] = quality.SPELLINGS.normalize(byline[0])
     articles = publication_html.public_articles(catalogue)
     unit_papers = [a for a in articles if a["unite"]]
     years = publication_html.by_year(articles)
@@ -2650,7 +2665,7 @@ def build():
     translated = list(english_news(news))
     stream_en = list(english_news(stream))
     for page in ("publications.html", "publications-en.html"):
-        METADATA.graph[page] = [seo.article(a) for a in articles[:20]]
+        METADATA.graph[page] = [seo.article(a) for a in unit_papers[:20]]
     english_teams = [dict(t, titre=team_copy[str(t["num"])]["title"]) for t in teams]
     blocks = {
         "unit:teams": en.labels(team_features(english_teams, members, questions_en, english=True, link_profiles=True), en.ROLES),
@@ -2818,6 +2833,7 @@ def build():
         sitemap.append(page)
         if page in NOT_IN_SEARCH:
             continue
+        s = read(page)
         title = re.search(r"<title>(.*?)</title>", s).group(1)
         heads, text = page_text(s)
         index.append({"u": page, "lang": "en" if page in ENGLISH_PAGES else "fr", "t": html.unescape(title.replace(" | UMR-S 1144", "")), "h": heads[:25], "x": text[:6000]})
@@ -2829,6 +2845,10 @@ def build():
                       "x": " ".join(filter(None, [m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
+    for row in index:
+        for key in ("t", "x", "role"):
+            if row.get(key):
+                row[key] = quality.SPELLINGS.normalize(row[key])
     for page, template in search_templates.items():
         listing = static_search_index(index, page in ENGLISH_PAGES)
         if write(page, fill(page, template, "index-site", listing)):

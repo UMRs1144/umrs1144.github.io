@@ -1,6 +1,7 @@
 {
   "prenom": "Benoit",
   "nom": "HOSTEN",
+  "nom_affiche": "Benoît HOSTEN",
   "grade": "MCU-PH",
   "equipe": "3",
   "categorie": "permanent",

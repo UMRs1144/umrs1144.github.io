@@ -129,3 +129,29 @@ La vue par défaut et le compteur de l’accueil comptent les mêmes notices pub
 Le rapprochement utilise PMID, DOI et, sous conditions, le titre normalisé. Les prépublications identifiées sont regroupées avec leur article en conservant les autres identifiants. Les années manquantes sont recherchées dans les bibliographies et les métadonnées locales. Les travaux ambigus restent distincts. Un test borne le nombre de notices sans date à 25. Vérifier la source avant de modifier ce seuil.
 
 `fetch_citations.py` conserve le dernier relevé Crossref daté dans `assets/data/citations.json`. La reconstruction quotidienne rafraîchit les compteurs par lots à partir de 30 jours. L’absence de relevé laisse le champ masqué. Aucun compteur n’est demandé au navigateur du visiteur.
+
+### Registre des contrôles
+
+| Contrôle | Vérification | Que faire en cas d’échec |
+| --- | --- | --- |
+| Construction, contenus et administration | Sources requises, champs des équipes, dates, types de contenus, repères des blocs et ressources | Corriger la valeur signalée dans le contenu ou le gabarit et reconstruire. |
+| Portraits, tests Node et préparation existante | Cadrages et formats des fichiers existants | Vérifier le fichier signalé et les paramètres de cadrage. |
+| Liens internes, ancres et courriels | Pages FR et EN, cibles et identifiants, destinataires approuvés | Corriger le lien à sa source ou faire confirmer l’adresse avant de la référencer. |
+| Identités et équipes | Nom affiché, adresse de fiche, graphie, grades, responsables d’axe, direction et compteurs | Rapprocher la fiche et ses sources. Réserver **Nom affiché** au prénom et au nom complets dont les accents sont attestés. |
+| Métadonnées et index | Titres et descriptions uniques, données structurées, dates, dimensions, scripts, plan de site, redirections | Corriger le générateur et comparer le HTML produit au plan de site. |
+| Navigation et langues | Menus, équivalents réciproques, moteur de recherche, annuaires et équipes | Ajouter la traduction ou corriger les liens réciproques et l’index. |
+| Publications | Attribution, exclusions, dédoublonnage, titres, plafonnement des sans-date, citations, archives, profils et chiffres | Vérifier DOI, PMID, ORCID, revue, année et alias avant de rapprocher deux travaux. |
+| Publications phares | Un membre en première ou dernière signature | Demander la confirmation de l’équipe pour le signalement connu. Une nouvelle anomalie bloque la publication. |
+| Actualités et flux | Statuts, échéances, doublons, liens, Focus et flux bilingues | Contrôler les dates, le statut, la référence et les traductions. |
+| Agenda, vie de l’unité et appels d’offres | Affichage des événements, récurrences, dates limites, filtres et archives | Contrôler les données de l’agenda et les échéances. |
+| Dons | Liens des équipes, FAQ, visibilité des mécènes et calculs | Revoir les liens et les cas limites des simulateurs avec la fondation. |
+| Recrutement et formation | Offres complètes, archives après échéance, candidatures, parcours en deux langues | Corriger la fiche ou le formulaire commun et ses deux versions. |
+| Réseaux sociaux | Bloc présent si et seulement si des comptes sont renseignés | Retirer les entrées incomplètes ou renseigner un compte officiel validé. |
+| Typographie et accessibilité | Espaces insécables, guillemets, apostrophes, couleurs de texte sur les fonds de la charte à 4,5 pour 1, alternatives d’images et niveaux de titres | Corriger le texte, la palette ou le composant. Une alternative vide est réservée à un décor identifié. |
+| Validation HTML locale | Structure du HTML selon `.htmlvalidate.json` | Corriger le gabarit puis reconstruire toutes les pages avant de relancer la validation. |
+| Fraîcheur, avis non bloquant | Dates des événements annoncés, contradictions entre fiches et soutenances, arrivées annoncées depuis plus de six mois ou sans date | Vérifier le compte rendu de publication. Lever la mise en avant, confirmer la situation avec l’équipe ou compléter la date de première annonce. |
+| Liens externes, chaque semaine | Les liens HTTP du site sont testés hors publication. Le ticket unique distingue les erreurs et les refus ou indisponibilités | Ouvrir le relevé, contrôler la cible manuellement puis remplacer ou supprimer le lien à la source. |
+| Publication Pages et préparation OVHcloud | Construction, tests bloquants, déploiement et adaptation à l’hébergeur | Examiner le premier journal en échec, revenir à la dernière version validée et vérifier la remise en ligne. |
+| Surveillance publique après déploiement et chaque jour | Pages clés, dernière révision de `main` en tête de `version-site.txt`, plan de site et quatre flux RSS | Après les nouvelles tentatives automatiques, comparer la version servie aux deux workflows, examiner les erreurs HTTP et vérifier les flux. |
+
+Les contrôles locaux se lancent après `python3 scripts/build_site.py` avec `python3 -m unittest discover -s scripts/tests` et `node --test scripts/tests/*.test.js`. Le rapport de fraîcheur est accessible par `python3 scripts/freshness.py`. La date de bas de page suit la dernière modification du HTML public, ressources versionnées comprises. Le calcul exclut la date elle-même. La reconstruction quotidienne ne change donc pas la date d’une page identique.

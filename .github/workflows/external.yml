@@ -1,0 +1,44 @@
+name: Vérifier les liens externes
+on:
+  schedule:
+    - cron: "23 2 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: liens-externes
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 scripts/build_site.py
+      - run: python3 scripts/external.py
+      - name: Actualiser le ticket unique
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Contrôle hebdomadaire des liens externes"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=all&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.title=="Contrôle hebdomadaire des liens externes") | .number' > numeros.txt
+          number=$(head -1 numeros.txt)
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          text = Path("liens.md").read_text()
+          url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          Path("ticket.md").write_text(f"[Relevé complet]({url})\n\n" + text[:59000].rsplit("\n", 1)[0])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write(text.encode()[:980000].decode(errors="ignore"))
+          PY
+          # Le journal garde aussi les lignes qui dépassent la taille maximale du résumé.
+          sed 's/^/    /' liens.md
+          if test -z "$number"; then
+            gh issue create --title "$title" --body-file ticket.md
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$number" -f state=open -F body=@ticket.md --silent
+          fi

@@ -1,6 +1,7 @@
 {
   "prenom": "Eric",
   "nom": "PAUTAS",
+  "nom_affiche": "Éric PAUTAS",
   "grade": "PU-PH",
   "equipe": "2",
   "categorie": "permanent",
