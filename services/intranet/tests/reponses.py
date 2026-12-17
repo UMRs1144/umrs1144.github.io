@@ -38,3 +38,4 @@ assert lire('/core/install.php')[0] == 403
 assert lire("/confidentialite")[0] == 200
 assert lire('/mon-compte/verification')[0] == 403
 assert lire('/admin/people/1/verification')[0] == 403
+assert lire('/statistiques')[0] == 403

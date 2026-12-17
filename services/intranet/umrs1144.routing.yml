@@ -381,3 +381,13 @@ umrs1144.confidentialite:
     _title: 'Données personnelles'
   requirements:
     _access: 'TRUE'
+
+umrs1144.frequentation:
+  path: '/statistiques'
+  defaults:
+    _controller: '\Drupal\umrs1144\Controller\Frequentation::page'
+    _title: 'Fréquentation de l’intranet'
+  requirements:
+    _custom_access: '\Drupal\umrs1144\Form\Demandes::acces'
+  options:
+    no_cache: TRUE

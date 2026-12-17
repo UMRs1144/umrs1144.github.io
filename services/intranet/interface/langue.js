@@ -23,6 +23,7 @@ Discussion générale|General discussion
 Accès restreint|Restricted
 Données personnelles|Privacy notice
 Retour à la connexion|Back to sign in
+Fréquentation de l’intranet|Intranet usage
 Accueil|Home
 Accueil de l’intranet|Intranet home
 Mon espace|My workspace

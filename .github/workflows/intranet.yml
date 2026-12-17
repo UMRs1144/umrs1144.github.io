@@ -192,6 +192,8 @@ jobs:
           grep -q "365 jours" "$RUNNER_TEMP/notice.html"
           grep -q "Choosing who can read a document" profiles/umrs1144/interface/templates/umrs1144-tutoriels.html.twig
           php -d sendmail_path=/bin/false vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/usages.php"
+          php -d sendmail_path=/bin/false vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/frequentation.php"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/statistiques)" = 403
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8090/accueil?q=test')" = 403
       - name: Vérifier les accès aux documents
         working-directory: ../essai

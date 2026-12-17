@@ -45,6 +45,7 @@ class Accueil extends ControllerBase {
         // Les rendez-vous internes sont transmis avec l’accueil authentifié.
         'drupalSettings' => ['umrsVieUnite' => array_values(\Drupal\umrs1144\Form\Evenements::liste())],
       ],
+      '#frequentation' => \Drupal\umrs1144\Form\Demandes::acces($this->currentUser())->isAllowed(),
       '#gerer' => Salons::moderateur($this->currentUser()),
       '#salons' => $salons,
       '#perso' => ['q' => $q, 'resultats' => $res, 'demandes' => $ouverts, 'documents' => $this->selection(''),
