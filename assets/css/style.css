@@ -1794,3 +1794,11 @@ html:not(.js) form[data-static-search], .home-search:not([data-static-search]) +
 .article-reference p { margin: 0; }
 .news h2 a { color: inherit; }
 .news h2 a:hover { color: var(--accent); }
+
+.contact-routes { margin:0 0 2rem; }
+.contact-routes h2 { margin-top:0; }
+.contact-routes ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:.65rem; list-style:none; padding:0; }
+.contact-routes a { display:flex; justify-content:space-between; align-items:center; gap:1rem; height:100%; padding:1rem; border:1px solid var(--line); border-radius:var(--radius); background:var(--bg-soft); font-weight:600; text-decoration:none; }
+.contact-routes a:hover { background:var(--accent-soft); }
+.contact-routes a span { font-size:1.35rem; }
+.footer-bottom [data-lastmod] { white-space:nowrap; font-variant-numeric:tabular-nums; }
