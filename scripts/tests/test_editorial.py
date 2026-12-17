@@ -84,6 +84,18 @@ class EditorialTest(unittest.TestCase):
                     self.assertNotIn("<details", main.split(template, 1)[0])
                     self.assertIn("<!-- rejoindre:offres:debut", main)
 
+    def test_home_heading_names_the_unit(self):
+        for page, name in (("index.html", "Optimisation Thérapeutique en Neuropharmacologie"),
+                           ("en.html", "Therapeutic Optimization in Neuropharmacology")):
+            with self.subTest(page=page):
+                html = (ROOT / page).read_text()
+                hero = html.split('<section class="hero">', 1)[1].split('</section>', 1)[0]
+                heading = re.search(r'<h1[^>]*>(.*?)</h1>', hero, re.S)
+                self.assertIsNotNone(heading)
+                plain = re.sub(r"<[^>]*>", "", heading[1])
+                self.assertEqual(" ".join(plain.split()), "UMR-S 1144 " + name)
+                self.assertRegex(hero, r'<p class="lead">[^<]+[?]</p>')
+
     def test_english_home_follows_the_same_directory_and_gallery(self):
         teams, members = load_teams(), load_members()
         questions = json.loads((ROOT / "content/questions-equipes-en.json").read_text())

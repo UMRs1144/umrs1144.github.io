@@ -24,13 +24,13 @@
 .editorial .hero-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2vw; }
 .editorial .hero h1 {
   font-size: clamp(2.75rem, 4.35vw, 5.25rem);
-  line-height: 1.01;
+  line-height: 1.02;
   letter-spacing: -.043em;
   color: white;
-  max-width: 21ch;
   text-wrap: balance;
-  margin: 1rem 0 1.25rem;
+  margin: .6rem 0 1.1rem;
 }
+.editorial .hero h1 span { display: block; font-size: .73em; letter-spacing: -.035em; margin-bottom: .3em; }
 .editorial .hero .eyebrow { color: #f4cba9; margin: 0; }
 .hero-teams {
   display: inline-flex; align-items: center; gap: .7rem; min-height: 44px;
@@ -43,8 +43,8 @@
     mask-image: linear-gradient(to top,#000,transparent 58%),linear-gradient(to right,transparent 30%,#000 85%);
   }
 }
-.editorial .hero h1 em { color: #ffddd2; }
-.editorial .hero .lead { max-width: 49ch; font-size: clamp(1.05rem, 1.35vw, 1.35rem); line-height: 1.55; color: #fff2ef; text-wrap: pretty; margin-bottom: 0; }
+.editorial .hero h1 em { display: block; color: #ffddd2; }
+.editorial .hero .lead { max-width: 45ch; font-size: clamp(1.05rem, 1.35vw, 1.35rem); line-height: 1.55; color: #fff2ef; text-wrap: balance; margin: 0; }
 .editorial .hero-figure {
   align-self: center;
   margin: 0;
@@ -272,7 +272,7 @@
 @media(max-width: 760px) {
   .editorial.home .hero { padding: 1.6rem 0 1rem; }
   .editorial .hero-grid { grid-template-columns: 1fr; gap: .5rem; }
-  .editorial .hero h1 { font-size: min(9.12vw, 3.4rem); margin: .8rem 0; line-height: 1.055; }
+  .editorial .hero h1 { font-size: min(10.2vw, 3.8rem); margin: .8rem 0 1rem; }
   .editorial .hero .lead { font-size: 1rem; line-height: 1.43; margin: 0; }
   .editorial .hero-figure { width: clamp(8.125rem, 37vw, 12rem); }
   .hero-teams { font-size: .92rem; margin-top: .25rem; }
