@@ -450,3 +450,11 @@ function umrs1144_node_update($node) {
 function umrs1144_node_delete($node) {
   \Drupal::keyValue('umrs1144.partages')->delete($node->id());
 }
+
+/** Pictogrammes d’installation, sans mise en cache hors ligne des pages privées. */
+function umrs1144_page_attachments(array &$attachments) {
+  $chemin = base_path() . 'profiles/umrs1144/interface/';
+  $attachments['#attached']['html_head_link'][] = [['rel' => 'manifest', 'href' => $chemin . 'intranet.webmanifest']];
+  $attachments['#attached']['html_head_link'][] = [['rel' => 'apple-touch-icon', 'sizes' => '180x180', 'href' => $chemin . 'embleme-180.png']];
+  $attachments['#attached']['html_head'][] = [['#tag' => 'meta', '#attributes' => ['name' => 'theme-color', 'content' => '#591335']], 'umrs1144_theme'];
+}

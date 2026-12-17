@@ -187,6 +187,7 @@ jobs:
         run: |
           node --check profiles/umrs1144/interface/salons.js
           node --check profiles/umrs1144/interface/langue.js
+          python3 "$GITHUB_WORKSPACE/services/intranet/tests/installation.py" http://127.0.0.1:8090
           grep -q "Choosing who can read a document" profiles/umrs1144/interface/templates/umrs1144-tutoriels.html.twig
           php -d sendmail_path=/bin/false vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/usages.php"
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8090/accueil?q=test')" = 403
