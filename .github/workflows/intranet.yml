@@ -220,4 +220,4 @@ jobs:
           echo "::error::La nouvelle version n'est pas arrivée sur OVHcloud (webhook ?)."
           exit 1
       - name: Vérifier les réponses publiques sur OVHcloud
-        run: python3 services/intranet/tests/http.py
+        run: python3 services/intranet/tests/reponses.py
