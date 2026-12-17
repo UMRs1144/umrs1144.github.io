@@ -278,29 +278,3 @@ html[data-theme=dark] .pubx-team[aria-pressed="true"] .pubx-team-sub { color: #6
 .pubx-exports span { flex-basis: 100%; }
 .pubx-exports .pubx-csv { padding-inline: .5rem; flex: 1; }
 .pubx-item:target { outline: 2px solid currentColor; outline-offset: 3px; }
-
-/* Scope, permanent archives and figures */
-.pub-views, .archive-exports, .pub-views fieldset { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
-.pub-views { justify-content:space-between; }
-.pub-views fieldset { padding:.3rem; margin:0; border:1px solid var(--line); border-radius:1rem; min-width:0; }
-.pub-views label { padding:.7rem 1rem; border-radius:.75rem; font-weight:650; cursor:pointer; }
-.pub-views label:has(:checked) { color:var(--accent); background:var(--accent-soft); }
-.pub-views input { margin:0 .6rem 0 0; accent-color:var(--accent); }
-.pub-views a { font-weight:600; }
-.pub-scope { max-width:80ch; margin:1rem 0 1.6rem; }
-.pubx-links { flex-wrap:wrap; margin:0; padding:0; gap:.35rem 1rem; align-items:center; flex-basis:100%; overflow-wrap:anywhere; }
-.pubx-body, .pubx-links > *, .pubx-title { min-width:0; overflow-wrap:anywhere; }
-.archive-exports { margin:1.2rem 0; }
-.archive-exports button, .pubx-copy { color:var(--accent); background:transparent; font:inherit; font-weight:600; cursor:pointer; border:none; padding:.25rem 0; }
-.archive-exports button { border:1px solid var(--line); border-radius:2rem; padding:.5rem 1rem; }
-.archive-exports button:hover, .pubx-copy:hover { text-decoration:underline; }
-.pub-views [hidden], .archive-exports[hidden], .pubx-copy[hidden] { display:none; }
-.pub-charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap:2.5rem; }
-.pub-stats { padding:1.2rem 0; border-top:1px solid var(--line); }
-.pub-stats svg { width:100%; max-width:34rem; margin:1rem auto; display:block; font-size:17px; fill:var(--ink); }
-.pub-stats rect { fill:var(--accent); }
-.pub-stats summary { color:var(--accent); cursor:pointer; font-weight:600; }
-.pub-stats table { width:100%; text-align:left; font-variant-numeric:tabular-nums; }
-.pub-stats td { text-align:right; }
-.pubx [hidden] { display:none; }
-.pubx-layout:has(.pubx-rail[hidden]) { grid-template-columns:minmax(0,1fr); }

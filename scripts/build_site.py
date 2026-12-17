@@ -167,7 +167,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|news|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|news|copy|exports|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|news|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|news|copy|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -833,8 +833,7 @@ def featured(t):
 
 
 def team_aside(t, members):
-    parts = [giving.support(t["num"], False),
-             f'<p><a href="publications/equipe-{t["num"]}.html">Publications de l’équipe →</a></p>']
+    parts = [giving.support(t["num"], False)]
     if t["codirection"]:
         parts.append("  <h3>Co-direction</h3>\n  <p>%s</p>" % "<br>".join(esc(c) for c in t["codirection"]))
     rows = active_members(members, t["num"])
@@ -1557,7 +1556,6 @@ def english_team(team, copy, members, catalogue, stories, job_rows):
     <a href="people.html?equipe={n}">Meet the team →</a>
     <a href="facilities.html">Explore our facilities →</a>
     <a href="funding.html">Find a fellowship →</a>
-    <a href="publications/team-{n}.html">Team publications →</a>
     {giving.support(n, True)}
   </aside>
 </div></section>
@@ -1634,7 +1632,7 @@ def english_profile(member, copy, works, header, footer):
 <aside class="aside-card aside-static"><h2>Affiliation</h2><p>{team_name}</p><p>{esc(m["site"])}</p>
 <a href="people.html">All members</a></aside></div></section>'''
     extra = ('<link rel="stylesheet" href="assets/css/orcid.css">\n'
-             '<script defer src="assets/js/copy.js"></script><script defer src="assets/js/orcid.js"></script>\n') if works else ""
+             '<script defer src="assets/js/orcid.js"></script>\n') if works else ""
     return document(path, member_url(m), title, desc, body, header, footer, True, m["photo"], extra, "profile")
 
 
@@ -2223,11 +2221,7 @@ def member_citation(a, mid, english=False):
     for name, member_id, pos in a["auteurs"]:
         if pos > prev + 1:
             authors.append("…")
-        label = esc(name)
-        if member_id:
-            folder = "people" if english else "membres"
-            label = f'<a href="{folder}/{member_id}.html">{label}</a>'
-        authors.append(f'<strong>{label}</strong>' if member_id == mid else label)
+        authors.append(f'<strong>{esc(name)}</strong>' if member_id == mid else esc(name))
         prev = pos
     if authors:
         if prev + 1 < a["n_auteurs"]:
@@ -2238,7 +2232,6 @@ def member_citation(a, mid, english=False):
                          + ", ".join(authors) + '</details>')
         else:
             parts.append('<span class="work-authors">' + ", ".join(authors) + '</span>')
-    parts.append(publication_html.associations(a, english))
     journal = a["revue"] or a["revue_abr"]
     info = [f'<cite>{esc(journal)}</cite>' if journal else "", esc(when)]
     for key, label in (("volume", "vol."), ("numero", "n°"), ("pages", "p."), ("numero_article", "art.")):
@@ -2252,7 +2245,6 @@ def member_citation(a, mid, english=False):
         links.append(f'<a href="https://pubmed.ncbi.nlm.nih.gov/{esc(a["pmid"])}/">PMID {esc(a["pmid"])}</a>')
     if a.get("acces_ouvert"):
         links.append(f'<a href="{esc(a["acces_ouvert"])}">Accès ouvert</a>')
-    links.append(publication_html.controls(a, english))
     if links:
         parts.append('<span class="work-links">' + " ".join(links) + '</span>')
     return "".join(parts) + "</li>"
@@ -2344,32 +2336,6 @@ def member_main(m, teams, members, works):
                "".join(buttons), m["equipe"] or "0", "\n".join(body), "\n".join(aside)))
 
 
-def publication_pages(articles, header, footer, english, sitemap, index):
-    assets = ('<link rel="stylesheet" href="assets/css/publications.css">\n'
-              '<script defer src="assets/js/copy.js"></script>\n'
-              '<script defer src="assets/js/exports.js"></script>\n')
-    for num in range(6):
-        if num:
-            fr, en_path = f"publications/equipe-{num}.html", f"publications/team-{num}.html"
-            selected = [a for a in articles if num in a["equipes"]]
-            title = ("Team " + str(num) + " publications" if english else "Publications de l’équipe " + str(num))
-            desc = (f"All publications associated with Team {num} of UMR-S 1144, with references and export options." if english
-                    else f"Travaux rattachés à l’équipe {num} de l’UMR-S 1144, avec références et exports bibliographiques.")
-            body = publication_html.team_content(selected, num, english)
-        else:
-            fr, en_path = "publications/chiffres.html", "publications/figures.html"
-            selected = []
-            title, desc, body = publication_html.stats_content([a for a in articles if a["unite"]], date.today().year, english)
-        path, other = (en_path, fr) if english else (fr, en_path)
-        METADATA.pair(fr, en_path)
-        if selected:
-            METADATA.graph[path] = [seo.article(a) for a in selected]
-        extra = assets if num else assets.split("<script")[0]
-        write(path, document(path, other, title + " | UMR-S 1144", desc, body, header, footer, english, extra=extra, kind="website"))
-        sitemap.append(path)
-        index.append({"u": path, "lang": "en" if english else "fr", "t": title, "h": [title], "x": desc})
-
-
 def build_archives(years, header, footer, english, sitemap, changed):
     """Write the full catalogue in small, crawlable annual pages on every Pages build."""
     os.makedirs(os.path.join(ROOT, "publications"), exist_ok=True)
@@ -2397,8 +2363,6 @@ def build_archives(years, header, footer, english, sitemap, changed):
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
 <link rel="stylesheet" href="../assets/css/publications.css">
-<script defer src="../assets/js/copy.js"></script>
-<script defer src="../assets/js/exports.js"></script>
 </head>"""
         skip = "Skip to content" if english else "Aller au contenu"
         content = publication_html.archive_content(years, year, english)
@@ -2446,7 +2410,7 @@ def member_page(m, teams, members, works, header, footer):
         head = head.replace("</head>", '<script defer src="../assets/js/neurotree.js"></script>\n</head>')
     if works:
         head = head.replace("</head>", '<link rel="stylesheet" href="../assets/css/orcid.css">\n'
-                            '<script defer src="../assets/js/copy.js"></script><script defer src="../assets/js/orcid.js"></script>\n</head>')
+                            '<script defer src="../assets/js/orcid.js"></script>\n</head>')
     return head + prefix_paths(body)
 
 
@@ -2635,7 +2599,6 @@ def build():
     team_copy = load_json(os.path.join(ROOT, "content/teams-en.json"))
     catalogue, profiles = load_catalogue(members)
     articles = publication_html.public_articles(catalogue)
-    unit_papers = [a for a in articles if a["unite"]]
     years = publication_html.by_year(articles)
     today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
     briefs = bulletins.automatic(news, articles, theses, agenda_sessions(), today)
@@ -2663,9 +2626,9 @@ def build():
         "phd:timeline": en.timeline(theses),
         "phd:hdr": en.mark_titles(en.labels(hdr_tree(members, english_teams, theses, member_notices), en.HDR)),
         **participation(),
-        "catalogue:count": f'<strong class="pubx-status-n">{len(unit_papers)}</strong> publications',
-        "catalogue:fr": publication_html.references(unit_papers[:20], False),
-        "catalogue:en": publication_html.references(unit_papers[:20], True),
+        "catalogue:count": f'<strong class="pubx-status-n">{len(articles)}</strong> publications',
+        "catalogue:fr": publication_html.references(articles[:20], False),
+        "catalogue:en": publication_html.references(articles[:20], True),
         "archives:fr": publication_html.year_menu(years, False),
         "archives:en": publication_html.year_menu(years, True),
         "appels:archives": news_list(funding_news),
@@ -2748,8 +2711,6 @@ def build():
     build_jobs(job_rows, english_header, english_footer, True, sitemap, index)
     build_stories(stream, header, footer, False, sitemap, index)
     build_stories(stream_en, english_header, english_footer, True, sitemap, index)
-    publication_pages(publication_html.public_articles(catalogue), header, footer, False, sitemap, index)
-    publication_pages(publication_html.public_articles(catalogue), english_header, english_footer, True, sitemap, index)
     build_archives(years, header, footer, False, sitemap, changed)
     build_archives(years, english_header, english_footer, True, sitemap, changed)
     for year, papers in years.items():

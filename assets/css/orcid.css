@@ -33,6 +33,3 @@
 }
 details.work-authors summary { color: var(--accent); cursor: pointer; }
 details.work-authors[open] summary { margin-bottom: .35rem; }
-.work-links .pubx-copy { color:var(--accent); font:inherit; font-weight:600; background:none; cursor:pointer; border:0; padding:.3rem 0; }
-.work-links .pubx-copy:hover { text-decoration:underline; }
-.work-links, .work-links > * { overflow-wrap:anywhere; min-width:0; }

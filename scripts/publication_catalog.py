@@ -54,82 +54,6 @@ def featured_issues(teams, members):
                 yield team["num"], paper.get("pmid") or paper["lien"], ends
 
 
-def normalized_title(title):
-    # Keep significant characters such as Greek letters (and their spelled-out forms).
-    import unicodedata
-    text = unicodedata.normalize("NFKD", title.casefold().replace("γ", "gamma"))
-    return "".join(c for c in text if c.isalnum())
-
-
-def preprint(article):
-    return article["doi"].startswith(("10.1101/", "10.21203/rs.", "10.2139/ssrn.")) or (
-        fold(article["revue"]) in {"medrxiv", "biorxiv", "research square"})
-
-
-def same_work(a, b):
-    """Only combine exact title matches supported by other evidence."""
-    key = normalized_title(a["titre"])
-    if not key or key != normalized_title(b["titre"]):
-        return False
-    if a["retire"] != b["retire"]:
-        return False
-    if preprint(a) != preprint(b):
-        return len(key) >= 40 and bool((b if preprint(a) else a)["pmid"] or
-                                      (b if preprint(a) else a)["doi"])
-    # Distinct journals, chapters, conference records and corrections can have identical titles.
-    journals = [normalized_title(r["revue"].split(" : ")[0]).removeprefix("the") for r in (a, b)]
-    if (len(key) >= 40 and journals[0] == journals[1] and a.get("pages") and
-            a["pages"] == b.get("pages") and a["date"][:4] == b["date"][:4]):
-        return True
-    if (a["pmid"] and b["pmid"] and a["pmid"] != b["pmid"]) or (
-            a["doi"] and b["doi"] and a["doi"] != b["doi"]):
-        return False
-    if not all(journals):
-        return len(key) >= 40 and (not a["date"] or not b["date"] or a["date"][:4] == b["date"][:4])
-    if journals[0] != journals[1]:
-        return False
-    return len(key) >= 20 and not any(a.get(k) and b.get(k) and a[k] != b[k]
-                                      for k in ("volume", "pages", "numero_article"))
-
-
-def merge_versions(articles, owners, confirmed):
-    """Prefer the published paper. Keep secondary identifiers for search and exclusions."""
-    groups = defaultdict(list)
-    for paper in sorted(articles, key=lambda a: (preprint(a), not a["pmid"], not a["doi"], not a["date"])):
-        group = groups[normalized_title(paper["titre"])]
-        matches = [r for r in group if same_work(r, paper)]
-        if preprint(paper) and len(matches) > 1:
-            indexed = [r for r in matches if r["pmid"]]
-            if len(indexed) == 1:
-                matches = indexed
-        if len(matches) != 1:
-            group.append(paper)
-            continue
-        target = matches[0]
-        owners[id(target)].update(owners[id(paper)])
-        confirmed[id(target)].update(confirmed[id(paper)])
-        target["equipes"] = sorted(set(target["equipes"] + paper["equipes"]))
-        target["unite"] |= paper["unite"]
-        for field in ("doi", "pmid"):
-            aliases = set(target.get(field + "_aliases", []) + paper.get(field + "_aliases", []))
-            if not preprint(paper):
-                target[field] = target[field] or paper[field]
-            aliases.add(paper[field])
-            aliases -= {"", target[field]}
-            if aliases:
-                target[field + "_aliases"] = sorted(aliases)
-        for field in ("acces_ouvert", "hal"):
-            if paper.get(field):
-                target.setdefault(field, paper[field])
-        if not preprint(paper):
-            target["date"] = target["date"] or paper["date"]
-            if not target["auteurs"] and paper["auteurs"]:
-                target["auteurs"], target["n_auteurs"] = paper["auteurs"], paper["n_auteurs"]
-            if "citations" in paper and "citations" not in target:
-                target["citations"] = paper["citations"]
-    return [a for group in groups.values() for a in group]
-
-
 def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), hal=(), exclusions=(), opened=None):
     directory = {m["id"]: m for m in members}
     orcids = {orcid_norm(m["orcid"]): mid for mid, m in directory.items() if m["orcid"]}
@@ -161,11 +85,9 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
         return rows
 
     # A PMID-only ORCID work and a publisher DOI may refer to the same paper.
-    meta, by_title, dated = {}, defaultdict(dict), defaultdict(dict)
+    meta, by_title = {}, defaultdict(dict)
     for row in cache.values():
         key = title_key(row.get("titre", ""), row.get("date", ""))
-        if row.get("titre") and row.get("date") and row.get("pmid"):
-            dated[normalized_title(row["titre"])][row["pmid"]] = row
         if key and row.get("pmid"):
             by_title[key][row["pmid"]] = row
         for key in identifiers(row):
@@ -189,16 +111,6 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
 
         if not (doi or pmid):
             matches = by_title.get(title_key(title, source["date"]), {})
-            if not source["date"]:
-                # No dates inferred from DOI substrings, ORCID record numbers or upload dates.
-                norm = normalized_title(title)
-                candidates = dated[norm]
-                if len(candidates) == 1:
-                    candidate = next(iter(candidates.values()))
-                    venue_match = venue and (normalized_title(venue).removeprefix("the") ==
-                                             normalized_title(candidate.get("revue", "").split(" : ")[0]).removeprefix("the"))
-                    if len(norm) >= 40 or (venue_match and len(norm) >= 24):
-                        matches = candidates
             if len(matches) == 1:
                 candidate = next(iter(matches.values()))
                 if compatible(candidate):
@@ -276,12 +188,6 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
         free = open_link(source) or open_link(extra) or (opened or {}).get(doi) or (opened or {}).get(pmid)
         if free:
             a["acces_ouvert"] = free
-        for location in (source.get("url"), free, (opened or {}).get(doi)):
-            found = re.match(r"https://hal(?:[.][a-z-]+)*[.](?:fr|science)/([a-z-]+-[0-9]+)(?:v[0-9]+)?(?:/|$)", location or "")
-            if found:
-                a["hal"] = found[1]
-        if "citations" in extra:
-            a["citations"] = extra["citations"]
         a["equipes"] = sorted(set(a["equipes"]) | set(source.get("equipes", [])) | ({team} if team else set()))
 
     for row in pubmed["articles"]:
@@ -305,11 +211,10 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
         if not any(identifiers(w)):
             add(w, mid)
 
-    articles = merge_versions(articles, owners, confirmed)
     articles.sort(key=lambda a: a["date"], reverse=True)
     profiles = defaultdict(list)
     for a in articles:
-        keys = {a["pmid"], *a.get("pmid_aliases", []), a["doi"], *a.get("doi_aliases", [])} - {""}
+        keys = {a["pmid"], a["doi"], *a.get("doi_aliases", [])} - {""}
         a["ancre"] = anchor(a)
         blocked = bool(excluded & keys)
         ids = set() if blocked else owners[id(a)].copy()
@@ -331,10 +236,6 @@ def catalogue(members, pubmed, records, cache, feeds, profile_only=frozenset(), 
             if mid:
                 ids.add(mid)
         a["membres"] = sorted(ids)
-        unlisted = sorted(ids - {row[1] for row in a["auteurs"]})
-        if unlisted:
-            a["rattachements"] = {mid: (directory[mid]["prenom"] + " " + directory[mid]["nom"]).strip()
-                                    for mid in unlisted}
         a["equipes"] = sorted(set(a["equipes"]) | {int(directory[mid]["equipe"]) for mid in ids
                                                    if directory[mid]["equipe"]})
         # Apply after all sources and DOI aliases have been merged, before team feeds.

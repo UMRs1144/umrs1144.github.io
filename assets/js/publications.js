@@ -54,7 +54,7 @@
   var current = [];          // filtered and sorted selection (CSV export)
 
   function defaults() {
-    return { q: "", eq: [], de: "", a: "", type: "", membre: "", unite: true, tri: "recent", page: 1, n: CONFIG.perPageDefault };
+    return { q: "", eq: [], de: "", a: "", type: "", membre: "", unite: false, tri: "recent", page: 1, n: CONFIG.perPageDefault };
   }
 
   // ---------------------------------------------------------------------------
@@ -130,7 +130,7 @@
       if (!a.ancre) a.ancre = "pub-" + (a.pmid || i);
       a.annee = (a.date || "").slice(0, 4);
       var names = a.membres.map(function (id) { return memberName(id, d); });
-      a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.pmid_aliases, a.doi, a.hal, a.doi_aliases, a.numero_article, a.pages, a.date].concat(names, a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
+      a._text = fold([a.titre, a.revue, a.revue_abr, a.pmid, a.doi, a.doi_aliases, a.numero_article, a.pages, a.date].concat(names, a.auteurs.map(function (x) { return x[0]; })).join(" \u0001 "));
       a._titre = fold(a.titre);
       a._revue = fold(a.revue);
       if (/^\d{4}$/.test(a.annee)) { seen[a.annee] = true; }
@@ -152,7 +152,7 @@
     s.a = /^\d{4}$/.test(p.get("a")) ? p.get("a") : "";
     s.type = ["article", "synthese", "autre"].indexOf(p.get("type")) >= 0 ? p.get("type") : "";
     s.membre = p.get("membre") || "";
-    s.unite = p.has("unite") ? p.get("unite") !== "0" : !s.membre;
+    s.unite = p.get("unite") === "1";
     s.tri = ["recent", "ancien", "titre", "revue"].indexOf(p.get("tri")) >= 0 ? p.get("tri") : "recent";
     s.n = CONFIG.perPageChoices.indexOf(Number(p.get("n"))) >= 0 ? Number(p.get("n")) : CONFIG.perPageDefault;
     s.page = Math.max(1, parseInt(p.get("page"), 10) || 1);
@@ -168,7 +168,7 @@
     if (state.a) { p.set("a", state.a); }
     if (state.type) { p.set("type", state.type); }
     if (state.membre) { p.set("membre", state.membre); }
-    if (!state.unite || state.membre) { p.set("unite", state.unite ? "1" : "0"); }
+    if (state.unite) { p.set("unite", "1"); }
     if (state.tri !== d.tri) { p.set("tri", state.tri); }
     if (state.n !== d.n) { p.set("n", String(state.n)); }
     if (state.page > 1) { p.set("page", String(state.page)); }
@@ -414,12 +414,12 @@
     });
     top.addEventListener("submit", function (e) { e.preventDefault(); state.q = q.value.trim(); changed(); });
     sortSel.addEventListener("change", function () { state.tri = sortSel.value; changed(); });
-    $(".pub-views fieldset").addEventListener("change", function () { state.unite = unitBox.checked; changed(); });
+    unitBox.addEventListener("change", function () { state.unite = unitBox.checked; changed(); });
     perPageSel.addEventListener("change", function () { state.n = Number(perPageSel.value); changed(); });
     $(".pubx-reset").addEventListener("click", function () { state = defaults(); changed(); });
-    $(".pubx-csv").addEventListener("click", () => window.exportPublications(current, "csv"));
+    $(".pubx-csv").addEventListener("click", exportCSV);
     root.querySelectorAll("[data-format]").forEach(function (b) {
-      b.addEventListener("click", function () { window.exportPublications(current, b.dataset.format); });
+      b.addEventListener("click", function () { bibliographicFile(b.dataset.format); });
     });
     // narrow screens: the ribbon is folded above the list behind "Filtres" (the CSS opens it on wide screens)
     moreBtn.addEventListener("click", function () {
@@ -434,7 +434,8 @@
       if (what === "q") { state.q = ""; }
       else if (what === "annees") { state.de = state.a = ""; }
       else if (what.indexOf("eq") === 0) { var n = Number(what.slice(2)); state.eq = state.eq.filter(function (x) { return x !== n; }); }
-        else { state[what] = ""; }
+      else if (what === "unite") { state.unite = false; }
+      else { state[what] = ""; }
       changed();
     });
     pager.addEventListener("click", function (e) {
@@ -456,7 +457,6 @@
     memberSel.value = state.membre;
     if (memberSel.value !== state.membre) { state.membre = ""; memberSel.value = ""; }
     unitBox.checked = state.unite;
-    $("#pubx-all").checked = !state.unite;
     perPageSel.value = String(state.n);
   }
 
@@ -534,16 +534,6 @@
     body.appendChild(h);
     if (a.auteurs.length) { body.appendChild(authorsLine(a, words)); }
 
-    if (a.rattachements) {
-      var people = el("span", "pubx-authors", tr("Membres · ", "Members · "));
-      Object.entries(a.rattachements).forEach(function (pair, i) {
-        if (i) people.append(", ");
-        var link = el("a", "pubx-member", pair[1]);
-        link.href = (english ? "people/" : "membres/") + pair[0] + ".html";
-        people.append(link);
-      });
-      body.append(people);
-    }
     var meta = el("p", "pubx-meta");
     var journal = el("cite", "pubx-journal");
     highlighted(journal, a.revue || a.revue_abr, words);
@@ -556,13 +546,13 @@
     if (a.retire) { meta.appendChild(el("span", "pubx-tag pubx-tag--warn", tr("Article rétracté", "Retracted article"))); }
     var links = el("span", "pubx-links");
     if (a.pmid) {
-      var pm = el("a", "", "PMID " + a.pmid);
+      var pm = el("a", "", "PubMed");
       pm.href = title.href;
-      pm.setAttribute("aria-label", "PMID " + a.pmid);
+      pm.setAttribute("aria-label", "PubMed " + a.pmid);
       links.appendChild(pm);
     }
     if (a.doi) {
-      var doi = el("a", "", "DOI " + a.doi);
+      var doi = el("a", "", "DOI");
       doi.href = "https://doi.org/" + encodeURI(a.doi).replace(/#/g, "%23");
       doi.setAttribute("aria-label", "DOI " + a.doi);
       links.appendChild(doi);
@@ -572,27 +562,28 @@
       free.href = a.acces_ouvert;
       links.appendChild(free);
     }
-    if (a.hal) {
-      var hal = el("a", "", "HAL " + a.hal);
-      hal.href = "https://hal.science/" + a.hal;
-      links.append(hal);
-    }
-    if (a.citations) {
-      var c = a.citations;
-      links.append(el("span", "", c.nombre + (c.nombre === 1 ? " citation" : " citations") + " · " + c.source + " · " + c.date));
-    }
-    var authors = a.auteurs.slice(0, 6).map(row => row[0]).join(", ");
-    if (authors && a.n_auteurs > 6) authors += " et al.";
-    var copy = button("pubx-copy", tr("Copier la référence", "Copy reference"));
-    copy.dataset.copy = [authors, a.titre, a.revue || a.revue_abr, a.date, a.volume, a.pages || a.numero_article,
-      a.doi ? "doi:" + a.doi : title.href].filter(Boolean).join(". ");
-    var feedback = el("span");
-    feedback.setAttribute("role", "status");
-    links.append(copy, feedback);
+    addCopy(links, title);
     meta.appendChild(links);
     body.appendChild(meta);
     li.appendChild(body);
     return li;
+  }
+
+  function addCopy(links, title) {
+    if (navigator.clipboard && navigator.clipboard.writeText && /^https?:/.test(title.href)) {
+      var copy = button("pubx-copy", tr("Copier le lien", "Copy link"));
+      copy.setAttribute("aria-live", "polite");
+      copy.addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(title.href);
+          copy.textContent = tr("Lien copié", "Link copied");
+        } catch (_) {
+          copy.textContent = tr("Copie impossible", "Could not copy link");
+        }
+        setTimeout(function () { copy.textContent = tr("Copier le lien", "Copy link"); }, 2500);
+      });
+      links.appendChild(copy);
+    }
   }
 
   function pageButton(label, page, opts) {
@@ -678,6 +669,7 @@
     }
     if (state.type) { pills.push(["type", CONFIG.types.filter(function (t) { return t[0] === state.type; })[0][1]]); }
     if (state.membre) { pills.push(["membre", memberName(state.membre)]); }
+    if (state.unite) { pills.push(["unite", tr("Affiliation UMR-S 1144", "UMR-S 1144 affiliation")]); }
     active.textContent = "";
     active.hidden = !pills.length;
     pills.forEach(function (p) {
@@ -704,7 +696,7 @@
   function render(push, initial) {
     var words = queryWords();
     var scope = data.articles.filter(function (a) {
-      return (!state.unite || a.unite) && (!a.profil_uniquement || (state.membre && a.membres.indexOf(state.membre) >= 0));
+      return !a.profil_uniquement || (state.membre && a.membres.indexOf(state.membre) >= 0);
     });
     current = sorted(scope.filter(function (a) { return passes(a, null, words); }));
     var pages = Math.max(1, Math.ceil(current.length / state.n));
@@ -715,10 +707,14 @@
     var start = (state.page - 1) * state.n;
     var pageItems = current.slice(start, start + state.n);
     // Keep the published list intact on the first, unfiltered visit.
-    if (!(initial && JSON.stringify(state) === JSON.stringify(defaults()) &&
+    if (initial && JSON.stringify(state) === JSON.stringify(defaults()) &&
         list.children.length === pageItems.length && pageItems.every(function (a, i) {
           return list.children[i].querySelector(".pubx-title").textContent === a.titre;
-        }))) {
+        })) {
+      list.querySelectorAll(".pubx-item").forEach(function (row) {
+        addCopy(row.querySelector(".pubx-links"), row.querySelector(".pubx-title a"));
+      });
+    } else {
       var frag = document.createDocumentFragment();
       pageItems.forEach(function (a) { frag.appendChild(item(a, words)); });
       list.replaceChildren(frag);
@@ -745,6 +741,67 @@
   }
 
   // ---------------------------------------------------------------------------
+  // CSV EXPORT (semicolons and a BOM, so that Excel in French opens it directly)
+  // ---------------------------------------------------------------------------
+  function exportCSV() {
+    var cell = function (v) { v = String(v == null ? "" : v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = english ? [["PMID", "DOI", "Date", "Title", "Journal", "Authors (excerpt)", "Author count", "Teams", "Type", "UMR-S 1144 affiliation"]] :
+      [["PMID", "DOI", "Date", "Titre", "Revue", "Auteurs (extrait)", "Nombre d'auteurs", "Équipes", "Type", "Affiliation UMR-S 1144"]];
+    current.forEach(function (a) {
+      rows.push([a.pmid, a.doi, a.date, a.titre, a.revue, a.auteurs.map(function (x) { return x[0]; }).join(", "), a.n_auteurs,
+                 a.equipes.join(", "), english ? (CONFIG.typeTags[a.type] || a.type) : a.type,
+                 a.unite === null ? "" : a.unite ? tr("oui", "yes") : tr("non", "no")]);
+    });
+    var blob = new Blob(["﻿" + rows.map(function (r) { return r.map(cell).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    saveFile(blob, "csv");
+  }
+
+  function bibliographicFile(format) {
+    function bib(value) {
+      return String(value).replace(/[\\{}%&#_$]/g, function (c) {
+        return c === "\\" ? "{\\textbackslash}" : "\\" + c;
+      }).replace(/\s+/g, " ");
+    }
+    function ris(value) { return String(value).replace(/[\r\n]+/g, " "); }
+    var text = current.map(function (a) {
+      var authors = a.auteurs.map(function (row) { return row[0]; });
+      var url = a.doi ? "https://doi.org/" + encodeURI(a.doi).replace(/#/g, "%23") :
+        a.pmid ? "https://pubmed.ncbi.nlm.nih.gov/" + a.pmid + "/" : a.url;
+      if (format === "bib") {
+        var fields = { title: a.titre, journal: a.revue || a.revue_abr, year: a.date.slice(0, 4),
+          date: a.date, volume: a.volume, number: a.numero, pages: a.pages || a.numero_article,
+          doi: a.doi, pmid: a.pmid, url: url };
+        var rows = Object.entries(fields).filter(function (pair) { return pair[1]; })
+          .map(function (pair) { return "  " + pair[0] + " = {" + bib(pair[1]) + "}"; });
+        if (authors.length) {
+          var names = authors.map(function (s) { return "{" + bib(s) + "}"; });
+          if (a.n_auteurs > authors.length) names.push("others");
+          rows.push("  author = {" + names.join(" and ") + "}");
+        }
+        return "@article{" + a.ancre + ",\n" + rows.join(",\n") + "\n}\n";
+      }
+      var lines = ["TY  - JOUR"];
+      authors.forEach(function (name) { lines.push("AU  - " + ris(name)); });
+      var pages = (a.pages || "").split(/[-–]/);
+      var tags = { TI: a.titre, JO: a.revue || a.revue_abr, PY: a.date.slice(0, 4), DA: a.date.replace(/-/g, "/"),
+        VL: a.volume, IS: a.numero, SP: pages[0] || a.numero_article, EP: pages[1], DO: a.doi, AN: a.pmid, UR: url };
+      Object.entries(tags).forEach(function (pair) {
+        if (pair[1]) lines.push(pair[0] + "  - " + ris(pair[1]));
+      });
+      return lines.join("\r\n") + "\r\nER  - \r\n";
+    }).join("\r\n");
+    saveFile(new Blob([text], {type: format === "bib" ? "application/x-bibtex" : "application/x-research-info-systems"}), format);
+  }
+
+  function saveFile(blob, extension) {
+    var link = el("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "publications-umrs1144-" + new Date().toISOString().slice(0, 10) + "." + extension;
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(link.href); link.remove(); }, 0);
+  }
+
   // ---------------------------------------------------------------------------
   // THE RIBBON FOLLOWS THE PAGE
   // A ribbon shorter than the window stays under the header. A taller one has its sticky "top" moved by the
@@ -788,7 +845,6 @@
     state = readAddress();
     buildControls();
     syncControls();
-    $(".pub-views fieldset").hidden = false;
     top.hidden = false;
     rail.hidden = false;
     perPage.hidden = false;

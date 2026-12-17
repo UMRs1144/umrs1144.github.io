@@ -121,11 +121,3 @@ Dans **Pages et réseaux → Offres de recrutement**, ajoutez une fiche. Choisis
 Avec le statut **publié**, une date de publication future masque la fiche, ses liens, ses versions linguistiques et ses entrées RSS, recherche et sitemap. La reconstruction quotidienne de 5 h 17 UTC la publie à partir du jour choisi, selon la date à Paris. Sans date de publication explicite, la date historique ou celle de l’événement sert de seuil. Un événement futur peut être annoncé dès la date de publication indiquée. Un brouillon ne paraît jamais automatiquement.
 
 Le fil ajoute les publications datées au mois depuis la création de l’unité en 2014, les soutenances confirmées et les séminaires de l’agenda. Chaque mois regroupe les articles par équipe, sans attribuer de jour fictif aux dates incomplètes. Pour reprendre une entrée automatique dans une actualité rédigée, indiquer son identifiant dans **Entrée automatique remplacée**. La correspondance par titre et la présence du nom dans une annonce de soutenance sont aussi contrôlées.
-
-### Périmètre du catalogue et citations
-
-La vue par défaut et le compteur de l’accueil comptent les mêmes notices publiques portant l’affiliation de l’unité. La vue complète (`?unite=0`), les années et les bibliographies d’équipe couvrent également les travaux antérieurs des membres. Les exports reprennent la sélection entière, toutes pages de résultats confondues. Les chiffres par équipe peuvent se recouper. Une version libre non établie ne prouve pas que le texte est payant.
-
-Le rapprochement utilise PMID, DOI et, sous conditions, le titre normalisé. Les prépublications identifiées sont regroupées avec leur article en conservant les autres identifiants. Les années manquantes sont recherchées dans les bibliographies et les métadonnées locales. Les travaux ambigus restent distincts. Un test borne le nombre de notices sans date à 25. Vérifier la source avant de modifier ce seuil.
-
-`fetch_citations.py` conserve le dernier relevé Crossref daté dans `assets/data/citations.json`. La reconstruction quotidienne rafraîchit les compteurs par lots à partir de 30 jours. L’absence de relevé laisse le champ masqué. Aucun compteur n’est demandé au navigateur du visiteur.

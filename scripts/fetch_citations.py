@@ -114,42 +114,13 @@ def match_titles(works):
     return matches
 
 
-def refresh_counts(cache, today):
-    """Crossref citation counts are snapshots. A missing count never means zero."""
-    import collections
-    grouped = collections.defaultdict(list)
-    for row in cache.values():
-        if row.get("doi") and row.get("citations", {}).get("date", "") < (today - timedelta(days=30)).isoformat():
-            grouped[row["doi"]].append(row)
-    keys = sorted(grouped, key=lambda k: (grouped[k][0].get("citations", {}).get("date", ""), k))
-    for start in range(0, min(len(keys), 160), 40):
-        batch = keys[start:start + 40]
-        try:
-            result = get("https://api.crossref.org/works", filter=",".join("doi:" + k for k in batch),
-                         rows=50, select="DOI,is-referenced-by-count")
-            for item in result["message"]["items"]:
-                doi = item["DOI"].lower()
-                count = item.get("is-referenced-by-count")
-                if doi in batch and isinstance(count, int) and count >= 0:
-                    for row in grouped[doi]:
-                        row["citations"] = dict(nombre=count, date=today.isoformat(), source="Crossref")
-        except (OSError, ValueError, KeyError) as error:
-            print("Crossref unavailable, retaining previous counts:", error)
-            break
-        time.sleep(1)
-
-
 def main():
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     previous = Path(os.environ.get("RUNNER_TEMP", DATA)) / "citations.previous"
     if previous.exists():
         for key, row in json.loads(previous.read_text()).items():
-            current = cache.get(key, {})
-            newest = max([current, row], key=lambda r: r.get("checked", ""))
-            counts = [v["citations"] for v in (row, current) if "citations" in v and v.get("doi") == newest.get("doi")]
-            if counts:
-                newest["citations"] = max(counts, key=lambda r: r["date"])
-            cache[key] = newest
+            if row.get("checked", "") > cache.get(key, {}).get("checked", ""):
+                cache[key] = row
         previous.unlink()
     records = json.loads((DATA / "orcid.json").read_text())
     works = [w for record in records.values() for w in record["works"]]
@@ -185,7 +156,6 @@ def main():
         for key in batch:
             cache[key] = {**cache.get(key, {}), **rows.get(key, {}), "checked": today.isoformat()}
         time.sleep(1)
-    refresh_counts(cache, today)
     temp = CACHE.with_suffix(".tmp")
     temp.write_text(json.dumps(cache, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
     temp.replace(CACHE)
