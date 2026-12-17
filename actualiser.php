@@ -10,6 +10,7 @@
  * Réponses : a-jour, en-attente, en-cours, echec. Détails dans intranet-prive/actualisation.log.
  */
 
+header_remove('X-Powered-By');
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');

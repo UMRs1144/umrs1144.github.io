@@ -10,6 +10,20 @@ RewriteRule ^ https://intranet.umrs1144.fr%{REQUEST_URI} [R=308,L,NE]
   Header unset Content-Length
   Header always unset Content-Length
 </IfModule>
+
+# Le profil est déjà installé. Drush reste utilisable en ligne de commande.
+RewriteRule ^(?:core/)?install\.php(?:/|$) - [F,NC,L]
+
+<IfModule mod_headers.c>
+  Header unset X-Generator
+  Header always unset X-Generator
+  Header unset X-Powered-By
+  Header always unset X-Powered-By
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Seul le script intégré au cadre isolé de l’aperçu Mon équipe est autorisé par son empreinte.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self' https://umrs1144.fr; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-zI4yMDkvIO90Swd0YqAvxmnGA1EvuZjP6Oac6NmcK+o='; style-src 'self' 'unsafe-inline' https://umrs1144.fr; font-src 'self' data: https://umrs1144.fr; img-src 'self' blob: data: https://umrs1144.fr; frame-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://umrs1144.fr"
+</IfModule>
 # Fin des règles UMR-S 1144
 #
 # Apache/PHP/Drupal settings:
