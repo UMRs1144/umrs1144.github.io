@@ -63,3 +63,4 @@ from pathlib import Path
 script = re.search(r'const SCRIPT_APERCU = `([\s\S]+?)`;', Path(sys.argv[1]).read_text()).group(1)
 assert "sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode() in Path('.htaccess').read_text()
 PY
+printf 'User-agent: *\nDisallow: /\n' > robots.txt

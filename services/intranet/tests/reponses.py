@@ -10,6 +10,7 @@ def lire(chemin, tls=True):
     try:
         connexion.request('GET', chemin, headers={'Cache-Control': 'no-cache'})
         reponse = connexion.getresponse()
+        assert reponse.headers["X-Robots-Tag"] == "noindex, nofollow"
         print(chemin.split('?')[0], reponse.status)
         return reponse.status, reponse.headers, reponse.read()
     finally:
@@ -23,6 +24,8 @@ for chemin in ('/user/login', '/documents', '/robots.txt'):
     statut, entetes, contenu = lire(cible)
     assert statut == (403 if chemin == '/documents' else 200)
     assert entetes['Strict-Transport-Security'] == 'max-age=31536000'
+    if chemin == "/robots.txt":
+        assert contenu.splitlines() == [b"User-agent: *", b"Disallow: /"]
     if chemin == '/user/login':
         assert 'Content-Length' not in entetes
     assert entetes['Referrer-Policy'] == 'no-referrer'
