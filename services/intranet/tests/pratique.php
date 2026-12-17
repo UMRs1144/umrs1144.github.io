@@ -28,7 +28,7 @@ try {
   $id = $db->insert('umrs1144_evenement')->fields(['titre' => 'Essai', 'texte' => 'Test', 'date' => '2030-01-01'])->execute();
   controlePratique(Evenements::liste()[$id]['titre'] === 'Essai', 'Affichage interne');
 
-  controlePratique(\Drupal::config('system.mail')->get('interface.default') === 'test_mail_collector', 'Collecteur de test indispensable');
+  controlePratique(\Drupal::config('system.mail')->get('interface.webform') === 'test_mail_collector' && \Drupal::config('system.mail')->get('interface.default') === 'test_mail_collector', 'Collecteur de test indispensable');
   $demande = WebformSubmission::create(['webform_id' => 'secretariat', 'uid' => $membre->id(), 'in_draft' => FALSE,
     'data' => ['sujet' => 'mission', 'message' => 'Essai', 'urgence' => 'normale']]);
   $demande->save();
@@ -59,6 +59,29 @@ try {
   controlePratique(User::load($autre->id())->isBlocked() && User::load($membre->id())->isActive()
     && !$db->select('umrs1144_membre', 'm')->condition('uid', $autre->id())->countQuery()->execute()->fetchField()
     && $db->select('umrs1144_message', 'm')->condition('id', $message)->countQuery()->execute()->fetchField(), 'Départ sans perte de message');
+
+  $equipe = $personne();
+  $simule = [];
+  foreach ([[$membre, 1], [$equipe, 1], [$gestion, 2]] as [$u, $num]) {
+    $cle = str_replace('-', ' ', $u->getAccountName());
+    $simule[$cle][] = ['equipe' => 'Équipe ' . $num];
+  }
+  \Drupal::cache()->set('umrs1144:annuaire_public', $simule, time() + 30);
+  drupal_static_reset('umrs1144.equipes');
+  $doc = \Drupal\node\Entity\Node::create(['type' => 'document', 'title' => 'Interne', 'uid' => $membre->id(),
+    'status' => 1, 'field_diffusion' => 'equipe', 'field_destinataires' => [$gestion->id()]]);
+  $doc->save();
+  controlePratique(umrs1144_equipe_document($doc) === 1 && $doc->field_destinataires->isEmpty(), 'Équipe de destination');
+  foreach ([[$membre, TRUE], [$gestion, FALSE], [$equipe, TRUE]] as [$u, $visible]) {
+    controlePratique(umrs1144_node_access($doc, 'view', $u)->isForbidden() !== $visible, 'Accès direct équipe');
+    $droits = umrs1144_node_grants($u, 'view');
+    $accord = array_filter(umrs1144_node_access_records($doc), fn($regle) => in_array($regle['gid'], $droits[$regle['realm']] ?? [], TRUE));
+    controlePratique((bool) $accord === $visible, 'Liste et recherche équipe');
+  }
+  $simule[str_replace('-', ' ', $equipe->getAccountName())][] = ['equipe' => 'Équipe 2'];
+  \Drupal::cache()->set('umrs1144:annuaire_public', $simule, time() + 30);
+  drupal_static_reset('umrs1144.equipes');
+  controlePratique(umrs1144_node_access($doc, 'view', $equipe)->isForbidden(), 'Homonymie');
 }
 finally {
   $transaction->rollBack();

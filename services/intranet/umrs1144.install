@@ -161,6 +161,7 @@ function umrs1144_install() {
   Role::create(['id' => 'administrator', 'label' => 'Administrateur', 'weight' => 3, 'is_admin' => TRUE])->save();
 
   umrs1144_installer_partage();
+  umrs1144_partage_equipe();
 
   // Salons : celui de toute l'unité existe dès le départ.
   umrs1144_salons_initialiser();
@@ -691,4 +692,21 @@ function umrs1144_brouillons() {
 /** Créer les cinq formulaires fermés pour relecture. */
 function umrs1144_update_11017() {
   umrs1144_brouillons();
+}
+
+function umrs1144_partage_equipe() {
+  $diffusion = FieldStorageConfig::loadByName('node', 'field_diffusion');
+  $diffusion->setSetting('allowed_values', $diffusion->getSetting('allowed_values') + ['equipe' => 'Mon équipe'])->save();
+  if (!FieldStorageConfig::loadByName('node', 'field_partage_equipe')) {
+    umrs1144_champ('node', 'document', 'field_partage_equipe', 'Équipe de destination', 'integer');
+    EntityViewDisplay::load('node.document.default')?->removeComponent('field_partage_equipe')->save();
+  }
+}
+
+/** Ajouter la diffusion par équipe sans réenregistrer les documents existants. */
+function umrs1144_update_11018() {
+  umrs1144_partage_equipe();
+  foreach (\Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['status' => 1]) as $compte) {
+    \Drupal\umrs1144\Controller\Annuaire::identifier($compte);
+  }
 }

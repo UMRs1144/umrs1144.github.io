@@ -48,19 +48,24 @@ class Annuaire extends ControllerBase {
       $duree = 3600;
     }
     catch (\GuzzleHttp\Exception\GuzzleException | \JsonException $e) {
-      $index = \Drupal::cache()->get($cle, TRUE)->data ?? [];
+      // En l’absence de source récente, ne pas prolonger une habilitation.
+      $index = [];
       $duree = 60;
     }
     \Drupal::cache()->set($cle, $index, time() + $duree);
     return $index;
   }
 
-  public function page(Request $requete, int $uid = 0): array {
-    // Cette vue privée expose uniquement les noms affichés des comptes actifs.
+  /** Une modification libre du nom affiché ne confère jamais de nouveaux droits. */
+  public static function identifier(UserInterface $compte): void {
+    $annuaire = new self();
+    $nom = $annuaire->normaliser($annuaire->nom($compte));
+    \Drupal::keyValue('umrs1144.identites')->set($compte->id(), hash('sha256', $nom));
+    drupal_static_reset('umrs1144.equipes');
+  }
+
+  private function rapprochement(): array {
     $comptes = $this->entityTypeManager()->getStorage('user')->loadByProperties(['status' => 1]);
-    if ($uid && !isset($comptes[$uid])) {
-      throw new NotFoundHttpException();
-    }
     $noms = [];
     foreach ($comptes as $id => $compte) {
       if ($id) {
@@ -71,6 +76,36 @@ class Annuaire extends ControllerBase {
     $occurrences = array_count_values($cles);
     asort($cles, SORT_NATURAL);
     $public = $this->indexPublic();
+    $fiches = [];
+    foreach ($cles as $id => $cle) {
+      $fiches[$id] = $occurrences[$cle] === 1 && count($public[$cle] ?? []) === 1 ? $public[$cle][0] : [];
+    }
+    return [$noms, $cles, $fiches];
+  }
+
+  public static function equipe(int $uid): int {
+    $equipes = &drupal_static('umrs1144.equipes');
+    if ($equipes === NULL) {
+      $equipes = [];
+      $identites = \Drupal::keyValue('umrs1144.identites')->getAll();
+      if ($identites) {
+        [, $cles, $fiches] = (new self())->rapprochement();
+        foreach ($cles as $id => $cle) {
+          if ($cle !== '' && ($identites[$id] ?? '') === hash('sha256', $cle)
+              && preg_match('/^Équipe ([1-5])$/D', $fiches[$id]['equipe'] ?? '', $m)) {
+            $equipes[$id] = (int) $m[1];
+          }
+        }
+      }
+    }
+    return $equipes[$uid] ?? 0;
+  }
+
+  public function page(Request $requete, int $uid = 0): array {
+    [$noms, $cles, $fiches] = $this->rapprochement();
+    if ($uid && !isset($noms[$uid])) {
+      throw new NotFoundHttpException();
+    }
     $recherche = mb_substr(trim((string) $requete->query->get('q', '')), 0, 100);
     $mots = array_filter(explode(' ', $this->normaliser($recherche)), 'strlen');
     $membres = [];
@@ -78,7 +113,7 @@ class Annuaire extends ControllerBase {
       if ($uid && $uid !== $id) {
         continue;
       }
-      $fiche = $occurrences[$cle] === 1 && count($public[$cle] ?? []) === 1 ? $public[$cle][0] : [];
+      $fiche = $fiches[$id];
       $texte = $cle . ' ' . $this->normaliser(($fiche['fonction'] ?? '') . ' ' . ($fiche['equipe'] ?? ''));
       if (!$uid && array_filter($mots, fn($mot) => !str_contains($texte, $mot))) {
         continue;

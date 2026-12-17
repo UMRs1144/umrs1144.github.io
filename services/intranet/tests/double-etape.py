@@ -52,7 +52,7 @@ def connecter(client, longue=False):
 
 
 uid = drush(r'''
-\Drupal::configFactory()->getEditable("system.mail")->set("interface.default", "test_mail_collector")->save();
+\Drupal::configFactory()->getEditable("system.mail")->set("interface", ["default" => "test_mail_collector", "webform" => "test_mail_collector"])->save();
 $u = \Drupal\user\Entity\User::create(["name"=>getenv("NOM"),"mail"=>getenv("NOM")."@example.org",
   "pass"=>getenv("MOT"),"status"=>1,"roles"=>["gestionnaire"]]);
 $u->save();

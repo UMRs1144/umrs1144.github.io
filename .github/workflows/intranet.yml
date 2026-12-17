@@ -178,7 +178,7 @@ jobs:
       - name: Vérifier les formulaires internes et leurs accès
         working-directory: ../essai
         run: |
-          php vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/pratique.php"
+          php -d sendmail_path=/bin/false vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/pratique.php"
           for chemin in evenements evenements/1 mes-demandes suivi-demandes suivi-demandes/depart/1; do
             test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8090/$chemin")" = 403
           done
