@@ -60,7 +60,7 @@ final class Unite extends ControllerBase {
     $profil = \Drupal::service('extension.list.profile')->getPath('umrs1144');
     $fichier = \Drupal::root() . '/' . $profil . '/interface/equipes/pages.json';
     $pages = json_decode(file_get_contents($fichier), TRUE, 512, JSON_THROW_ON_ERROR);
-    $prioritaires = ['index.html' => 'Accueil · Français', 'en.html' => 'Accueil · Anglais', 'unite.html' => 'Direction et missions transversales',
+    $prioritaires = ['index.html' => 'Accueil · Français', 'en.html' => 'Accueil · Anglais', 'unite.html' => 'L’unité · Recherches, historique, direction et missions', 'unit.html' => 'L’unité · Anglais',
       'formations.html' => 'Formations et écoles doctorales · Français', 'training.html' => 'Formations et écoles doctorales · Anglais',
       'tutoriels.html' => 'Tutoriels · Français', 'tutorials.html' => 'Tutoriels · Anglais'];
     asort($pages, SORT_NATURAL | SORT_FLAG_CASE);
@@ -85,6 +85,7 @@ final class Unite extends ControllerBase {
           'jeton' => \Drupal::csrfToken()->get(CsrfRequestHeaderAccessCheck::TOKEN_KEY),
           'publication' => Depot::configure(),
           'site' => Depot::SITE,
+          'navigation' => file_get_contents(dirname(__DIR__, 2) . '/interface/equipes/navigation.svg'),
           'uid' => $this->currentUser()->id(),
         ]],
       ],
@@ -104,7 +105,8 @@ final class Unite extends ControllerBase {
       $commit = Depot::tete();
       [$texte, $sha] = Depot::source($commit, $page);
       $commun = isset(self::COMMUNS[$page]);
-      $donnees = (new PagePublique($texte, $commun))->decrire();
+      $publique = $commun ? '' : Depot::pagePublique($page);
+      $donnees = (new PagePublique($texte, $commun))->decrire($publique);
       $donnees['version'] = $sha;
       $donnees['page'] = $page;
       if ($commun) {
@@ -113,7 +115,10 @@ final class Unite extends ControllerBase {
           $donnees['page'] = 'participer-a-une-etude.html';
           $donnees['html'] = str_replace('{accord}', 'Consentement adapté à l’étude', $donnees['html']);
         }
-        [$cadre] = Depot::source($commit, $donnees['page']);
+        $cadre = Depot::pagePublique($donnees['page']);
+        if (!$cadre) {
+          [$cadre] = Depot::source($commit, $donnees['page']);
+        }
         $partie = $donnees['html'];
         if (str_starts_with($page, 'partials/header') || str_starts_with($page, 'partials/footer')) {
           $nom = str_contains($page, 'header') ? 'en-tete' : 'pied';

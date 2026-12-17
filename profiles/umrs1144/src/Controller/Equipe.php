@@ -165,6 +165,7 @@ final class Equipe extends ControllerBase {
           'etat' => Url::fromRoute('umrs1144.equipe_etat')->toString(),
           'publication' => Depot::configure(),
           'site' => Depot::SITE,
+          'planches' => file_get_contents(dirname(__DIR__, 2) . '/interface/equipes/planches.svg.html'),
           'modelePortrait' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/pico/visage.bin',
           'auteur' => (string) $compte->getDisplayName(),
           'categories' => self::CATEGORIES,
@@ -180,7 +181,7 @@ final class Equipe extends ControllerBase {
 
   /**
    * Contenu de l'équipe au dernier commit : fiche d'équipe, fiches complètes de ses membres, liste légère des autres
-   * membres (liens des responsables d'axe), portraits d'illustration de l'équipe.
+   * membres (liens des responsables d'axe), actualités.
    */
   public function donnees($num): JsonResponse {
     $num = (int) $num;
@@ -202,9 +203,6 @@ final class Equipe extends ControllerBase {
         }
       }
       $fiches = Depot::lireJson($commit, array_filter($chemins));
-      $portraits = $num ? array_values(array_filter(array_keys(Depot::dossier($commit, 'assets/img/portraits')),
-        fn($n) => preg_match('/^equipe-' . $num . '-[^.]+\.jpg$/', $n))) : [];
-      sort($portraits, SORT_STRING);
     }
     catch (\RuntimeException $e) {
       return new JsonResponse(['erreur' => $e->getMessage()], 502, ['Cache-Control' => 'no-store']);
@@ -237,7 +235,6 @@ final class Equipe extends ControllerBase {
       'equipe' => ['sha' => $chemins["content/equipes/equipe-$num.json"], 'fiche' => $equipe],
       'membres' => $equipeMembres,
       'annuaire' => $annuaire,
-      'portraits' => array_map(fn($n) => 'assets/img/portraits/' . $n, $portraits),
       'actualites' => $actus,
     ], 200, ['Cache-Control' => 'no-store']);
   }
@@ -350,20 +347,21 @@ final class Equipe extends ControllerBase {
       $nouvelles[(string) $cle] = $octets;
     }
     $utilisees = [];
-    $image = function ($valeur, array $permises, string $dossier, string $prefixe, string $champ) use (&$nouvelles, &$images, &$utilisees) {
+    $image = function ($valeur, array $permises, string $dossier, string $prefixe, string $champ, bool $illustration = FALSE) use (&$nouvelles, &$images, &$utilisees) {
       $valeur = trim((string) $valeur);
       if ($valeur === '' || in_array($valeur, $permises, TRUE)) {
         return $valeur;
       }
-      if (isset($utilisees[$valeur])) {
-        return $utilisees[$valeur];
+      if (isset($utilisees[$prefixe][$valeur])) {
+        return $utilisees[$prefixe][$valeur];
       }
       if (!isset($nouvelles[$valeur])) {
         throw new \InvalidArgumentException("$champ : image inconnue.");
       }
-      $chemin = "$dossier/$prefixe-" . substr(hash('sha256', $nouvelles[$valeur]), 0, 10) . '.jpg';
-      $images[$chemin] = $nouvelles[$valeur];
-      return $utilisees[$valeur] = $chemin;
+      $contenu = $illustration ? self::pixels($nouvelles[$valeur], FALSE) : $nouvelles[$valeur];
+      $chemin = "$dossier/$prefixe-" . substr(hash('sha256', $contenu), 0, 10) . '.jpg';
+      $images[$chemin] = $contenu;
+      return $utilisees[$prefixe][$valeur] = $chemin;
     };
 
     // ------------------------------------------------------------ Fiche d'équipe
@@ -423,7 +421,21 @@ final class Equipe extends ControllerBase {
       if (array_key_exists('calendrier', $f)) {
         $nouvelle['calendrier'] = self::calendrier($f['calendrier']);
       }
-      // Axes.
+      // Seules des illustrations déjà rattachées à cette équipe ou envoyées
+      // avec ce brouillon sont admises. Une permutation des axes reste possible.
+      $publiees = [];
+      foreach ([$actuelle, ...($actuelle['axes'] ?? [])] as $bloc) {
+        foreach ($bloc['illustrations'] ?? [] as $figure) {
+          $publiees[] = $figure['image'];
+        }
+      }
+      $resoudre = fn($valeur) => $image($valeur, $publiees, 'assets/img/equipes', "equipe-$num-texte", 'Illustration dans le texte', TRUE);
+      if (array_key_exists('illustrations', $f)) {
+        $nouvelle['illustrations'] = self::illustrations($f['illustrations'], $resoudre);
+        if (!$nouvelle['illustrations']) {
+          unset($nouvelle['illustrations']);
+        }
+      }
       if (array_key_exists('axes', $f)) {
         $axes = [];
         foreach (array_slice((array) $f['axes'], 0, 15) as $i => $a) {
@@ -445,6 +457,9 @@ final class Equipe extends ControllerBase {
           $responsables = self::listeTextes($a['responsables'] ?? [], 10, 80, 'Axe ' . ($i + 1) . ' : responsables');
           if ($responsables) {
             $axe['responsables'] = $responsables;
+          }
+          if (!empty($a['illustrations'])) {
+            $axe['illustrations'] = self::illustrations($a['illustrations'], $resoudre);
           }
           $axes[] = $axe;
         }
@@ -784,6 +799,44 @@ final class Equipe extends ControllerBase {
       }
     }
     return $t;
+  }
+
+  /** Après contrôle du format, ne conserver que les pixels, sans métadonnées. */
+  public static function pixels(string $octets, bool $png): string {
+    $taille = @getimagesizefromstring($octets);
+    if (!$taille || $taille[0] * $taille[1] > 6000000 || !($image = @imagecreatefromstring($octets))) {
+      throw new \InvalidArgumentException('Image illisible ou trop grande (6 millions de pixels au maximum).');
+    }
+    imagesavealpha($image, TRUE);
+    ob_start();
+    $png ? imagepng($image) : imagejpeg($image, NULL, 92);
+    $contenu = ob_get_clean();
+    if (!$contenu || strlen($contenu) > self::IMAGE_MAX) {
+      throw new \InvalidArgumentException('Réduisez les dimensions de l’image avant de la publier.');
+    }
+    return $contenu;
+  }
+
+  /** Images placées entre les blocs de texte, jamais de HTML saisi librement. */
+  public static function illustrations(mixed $liste, callable $resoudre): array {
+    if (!is_array($liste) || !array_is_list($liste) || count($liste) > 12) {
+      throw new \InvalidArgumentException('Une section accepte jusqu’à 12 illustrations.');
+    }
+    $resultat = [];
+    foreach ($liste as $item) {
+      $apres = $item['apres'] ?? NULL;
+      $alt = self::texte($item['alt'] ?? '', 300, 'Description de l’image', TRUE);
+      if (!is_int($apres) || $apres < 0 || $apres > 12000 || $alt === '' || !is_string($item['image'] ?? NULL) || !trim($item['image'])) {
+        throw new \InvalidArgumentException('Vérifiez l’image, sa description et sa position dans le texte.');
+      }
+      $resultat[] = [
+        'image' => $resoudre($item['image']),
+        'alt' => $alt,
+        'legende' => self::texte($item['legende'] ?? '', 400, 'Légende', TRUE),
+        'apres' => $apres,
+      ];
+    }
+    return $resultat;
   }
 
   /** Vérifie le jour civil, y compris pour les années bissextiles. */

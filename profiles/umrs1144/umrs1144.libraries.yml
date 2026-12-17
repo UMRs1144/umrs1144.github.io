@@ -36,6 +36,7 @@ equipe:
       interface/equipe.css: { weight: 52 }
   js:
     interface/portrait.js: {}
+    interface/illustrations.js: {}
     interface/equipe.js: {}
   dependencies:
     - core/drupal
@@ -62,6 +63,7 @@ unite:
       interface/equipe.css: { weight: 52 }
       interface/unite.css: { weight: 53 }
   js:
+    interface/illustrations.js: {}
     interface/unite.js: {}
   dependencies:
     - core/drupalSettings

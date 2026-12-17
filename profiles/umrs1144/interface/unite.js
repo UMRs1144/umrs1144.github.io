@@ -64,7 +64,7 @@
   function decrire(d) {
     return [
       ...Object.keys(d.champs).map(id => original.champs[id].groupe + ' · ' + original.champs[id].libelle),
-      ...d.ajouts.map(ajout => 'Ajout · ' + (ajout.titre || 'Sans titre')),
+      ...d.ajouts.map(ajout => 'Ajout · ' + (ajout.titre || ajout.alt || 'Sans titre')),
       ...d.retraits.map(id => 'Retrait · ' + reperes.get(id)?.textContent.trim().slice(0, 70)),
       ...Object.keys(d.rubriques).map(id => original.rubriques[id].titre),
     ];
@@ -133,7 +133,11 @@
       const repere = lecteur.currentNode;
       if (!repere.data.startsWith('unite:')) continue;
       for (const id of repere.data.slice(6).split(',')) {
-        const cible = original.ajouts[id] ? repere : repere.nextSibling;
+        let cible = original.ajouts[id] ? repere : repere.nextSibling;
+        if (!cible && id.startsWith('texte') && repere.parentElement?.matches('figcaption')) {
+          cible = doc.createTextNode('');
+          repere.after(cible);
+        }
         if (cible) {
           reperes.set(id, cible);
           if (id.startsWith('texte')) textes.set(cible, id);
@@ -171,7 +175,7 @@
     if (type === 'alt') noeud.alt = valeur;
     if (type === 'image') {
       noeud.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());
-      noeud.removeAttribute('srcset');
+      for (const attribut of ['srcset', 'sizes', 'width', 'height']) noeud.removeAttribute(attribut);
       noeud.src = valeur;
     }
   }
@@ -187,6 +191,17 @@
     }
   }
 
+  function figure(item) {
+    const bloc = element('figure', 'text-figure');
+    if (item.image) {
+      const image = elementImage(item.image);
+      image.alt = item.alt || '';
+      bloc.append(image);
+    }
+    bloc.append(element('figcaption', '', item.legende || ''));
+    return bloc;
+  }
+
   function apercuAjouts() {
     temporaire.forEach(noeud => noeud.remove());
     temporaire = [];
@@ -194,27 +209,42 @@
       const repere = reperes.get(ajout.position);
       if (!repere) continue;
       const type = original.ajouts[ajout.position].type;
-      const bloc = element(type === 'section' ? 'section' : type === 'logo' ? 'a' : 'li');
+      const bloc = type === 'illustration' ? figure(ajout) : element(type === 'section' ? 'section' : type === 'logo' ? 'a' : 'li');
       const contenu = element(type === 'section' ? 'div' : 'a');
       if (type === 'section') {
         bloc.className = 'block';
         contenu.className = 'container';
         contenu.append(element('h2', '', ajout.titre));
         if (ajout.image) contenu.append(elementImage(ajout.image));
-        for (const paragraphe of (ajout.texte || '').split(/\n\s*\n/)) contenu.append(element('p', '', paragraphe));
+        const paragraphes = UmrsIllustrations.paragraphes(ajout.texte || '');
+        const illustrer = i => {
+          for (const item of ajout.illustrations || []) {
+            if (Math.min(item.apres, paragraphes.length) === i) contenu.append(figure(item));
+          }
+        };
+        illustrer(0);
+        paragraphes.forEach((paragraphe, i) => {
+          const texte = element('p', '', paragraphe);
+          texte.style.whiteSpace = 'pre-line';
+          contenu.append(texte);
+          illustrer(i + 1);
+        });
         if (ajout.url) contenu.append(element('a', '', ajout.libelle || ajout.titre));
         bloc.append(contenu);
       }
-      else if (type === 'logo') {
+      else if (type === 'logo' || type === 'partenaire') {
+        const lien = type === 'logo' ? bloc : contenu;
+        if (type === 'partenaire') bloc.append(lien);
         if (ajout.image) {
           const image = elementImage(ajout.image);
           image.style.maxHeight = '48px';
           image.style.maxWidth = '160px';
-          bloc.append(image);
+          image.alt = ajout.titre || '';
+          lien.append(image);
         }
-        else bloc.textContent = ajout.titre || 'Logo';
+        else lien.textContent = ajout.titre || 'Logo';
       }
-      else {
+      else if (type !== 'illustration') {
         if (type === 'ecole') contenu.append(element('span', 'ed-num', ajout.numero));
         contenu.append(ajout.titre || '');
         if (type === 'ecole') contenu.append(element('small', 'link-note', ajout.texte));
@@ -263,7 +293,7 @@
       return;
     }
     const conteneurs = {
-      appels: '[data-appels-vide]', codirection: '.team-title .leads', publications_phares: '.featured-band',
+      appels: '[data-appels-vide]', codirection: '.team-title .leads, .team-plate .leads', publications_phares: '.featured-band',
       introduction: '.intranet-intro', liens: '.intranet-grid', depot: '.intranet-main',
     };
     const cible = doc.querySelector(conteneurs[cle]);
@@ -289,6 +319,22 @@
     });
   }
 
+  async function preparerImage(fichier) {
+    if (!/^image\/(?:jpeg|png|webp)$/.test(fichier.type) || fichier.size > 25 * 1024 * 1024) {
+      throw new Error('Choisissez une image PNG, WebP ou JPEG de moins de 25 Mo.');
+    }
+    const bitmap = await createImageBitmap(fichier).catch(() => { throw new Error('Cette image est illisible.'); });
+    const ratio = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    const toile = element('canvas');
+    toile.width = Math.max(1, Math.round(bitmap.width * ratio));
+    toile.height = Math.max(1, Math.round(bitmap.height * ratio));
+    toile.getContext('2d').drawImage(bitmap, 0, 0, toile.width, toile.height);
+    bitmap.close();
+    const source = toile.toDataURL(fichier.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .9);
+    if (source.length > 4 * 1024 * 1024 * 4 / 3) throw new Error('Image trop lourde après redimensionnement (4 Mo maximum).');
+    return source;
+  }
+
   function champ(label, valeur, type, changer, choix = {}) {
     const boite = element('div', 'eq-champ');
     const titre = element('label', '', label);
@@ -309,23 +355,14 @@
         const fichier = saisie.files[0];
         if (!fichier) return;
         try {
-          const bitmap = await createImageBitmap(fichier);
-          const ratio = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
-          const toile = element('canvas');
-          toile.width = Math.max(1, Math.round(bitmap.width * ratio));
-          toile.height = Math.max(1, Math.round(bitmap.height * ratio));
-          toile.getContext('2d').drawImage(bitmap, 0, 0, toile.width, toile.height);
-          bitmap.close();
-          const source = toile.toDataURL(fichier.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .9);
-          if (source.length > 4 * 1024 * 1024 * 4 / 3) throw new Error();
+          const source = await preparerImage(fichier);
           if (!saisie.isConnected || envoi) return;
           image.src = source;
           image.hidden = false;
           changer(source);
         }
-        catch {
-          erreur('Choisissez une image PNG, WebP ou JPEG plus petite (4 Mo après redimensionnement).');
-        }
+        catch (e) { erreur(e.message); }
+        finally { saisie.value = ''; }
       };
     }
     else {
@@ -410,26 +447,34 @@
     return section;
   }
 
+  function ajouter(position) {
+    const index = brouillon.ajouts.length;
+    brouillon.ajouts.push({position, titre: ''});
+    dessiner();
+    apercuAjouts();
+    actualiser();
+    ouvrir(controles.get('ajout' + index));
+  }
+
   function ajout(positions, type, titre) {
-    const boutonAjout = bouton('+ ' + titre, () => {
-      const index = brouillon.ajouts.length;
-      const position = positions.find(([, p]) => p.titre === 'Fin de page') || positions[0];
-      brouillon.ajouts.push({position: position[0], titre: ''});
-      dessiner();
-      apercuAjouts();
-      actualiser();
-      ouvrir(controles.get('ajout' + index));
-    }, 'eq-bouton eq-bouton--ajout');
+    const position = positions.find(([, p]) => p.titre === 'Fin de page') || positions[0];
+    const boutonAjout = bouton('+ ' + titre, () => ajouter(position[0]), 'eq-bouton eq-bouton--ajout');
     edition.append(boutonAjout);
     brouillon.ajouts.forEach((entree, index) => {
       if (original.ajouts[entree.position].type !== type) return;
       const bloc = element('fieldset', 'eq-carte eq-entree');
       bloc.append(element('legend', '', titre));
-      const champs = {titre: 'Titre'};
-      if (type !== 'section') champs.url = 'Lien';
-      if (type === 'section') Object.assign(champs, {texte: 'Texte', url: 'Lien facultatif', libelle: 'Libellé du lien', image: 'Image facultative', alt: 'Description de l’image'});
+      if (type === 'illustration') bloc.append(element('p', 'eq-aide', 'Choisissez une image à publier et vérifiez son emplacement dans l’aperçu.'));
+      const champs = type === 'illustration'
+        ? {image: 'Image', alt: 'Description de l’image (obligatoire)', legende: 'Légende et crédit (facultatif)'}
+        : {titre: 'Titre'};
+      if (!['section', 'illustration'].includes(type)) champs.url = 'Lien';
+      if (type === 'section') {
+        Object.assign(champs, {texte: 'Texte', url: 'Lien facultatif', libelle: 'Libellé du lien'});
+        if (entree.image) Object.assign(champs, {image: 'Image en tête', alt: 'Description de l’image'});
+      }
       if (type === 'ecole') Object.assign(champs, {numero: 'Numéro (ex. ED 123)', texte: 'Description'});
-      if (type === 'logo') Object.assign(champs, {titre: 'Nom de l’établissement', image: 'Logo'});
+      if (type === 'logo' || type === 'partenaire') Object.assign(champs, {titre: 'Nom de l’établissement', image: 'Logo'});
       if (positions.length > 1) champs.position = 'Emplacement';
       const choix = Object.fromEntries(positions.map(([id, p]) => [id, p.titre]));
       for (const [nom, label] of Object.entries(champs)) {
@@ -440,7 +485,20 @@
           actualiser();
           montrer(temporaire[index]);
         }, choix);
-        if (nom === 'titre') controles.set('ajout' + index, saisie);
+        if (nom === 'titre' || (type === 'illustration' && nom === 'image')) controles.set('ajout' + index, saisie);
+        if (nom === 'alt' || nom === 'legende') {
+          saisie.maxLength = nom === 'alt' ? 300 : 400;
+          saisie.required = type === 'illustration' && nom === 'alt';
+        }
+        if (type === 'section' && nom === 'texte') {
+          const barre = element('div', 'eq-md');
+          const figures = UmrsIllustrations.editer(saisie, barre, entree, {
+            preparer: preparerImage, source: valeur => valeur,
+            changer: () => { apercuAjouts(); actualiser(); montrer(temporaire[index]); },
+          });
+          boite.insertBefore(barre, saisie);
+          boite.append(figures);
+        }
         bloc.append(boite);
       }
       bloc.append(bouton('Retirer cet ajout', () => {
@@ -462,7 +520,7 @@
       a.href = url;
       liens.append(a);
     };
-    if (numero) lien('Présentation, axes, membres et actualités', config.equipes + '/' + numero);
+    if (numero) lien('Présentation, images, axes, membres et actualités', config.equipes + '/' + numero);
     else if (page.value === 'participer-a-une-etude.html') {
       for (let n = 1; n <= 5; n++) lien('Études · Équipe ' + n, config.equipes + '/' + n + '/etudes');
     }
@@ -479,7 +537,7 @@
     edition.replaceChildren();
     ajouterRaccourcis();
     for (const [cle, modele] of Object.entries(original.rubriques || {})) edition.append(rubrique(cle, modele));
-    const types = {ecole: 'Ajouter une école doctorale', logo: 'Ajouter une tutelle ou un partenaire', section: 'Ajouter une section', lien: 'Ajouter un lien à une liste'};
+    const types = {ecole: 'Ajouter une école doctorale', logo: 'Ajouter une tutelle', partenaire: 'Ajouter un logo à une rubrique', illustration: 'Insérer une image dans le texte', section: 'Ajouter une section', lien: 'Ajouter un lien à une liste'};
     for (const [type, titre] of Object.entries(types)) {
       const positions = Object.entries(original.ajouts).filter(([, p]) => p.type === type);
       if (positions.length) ajout(positions, type, titre);
@@ -492,6 +550,8 @@
     let groupe, section;
     const groupes = [];
     const elements = new Map();
+    const emplacements = new Map(Object.entries(original.ajouts)
+      .filter(([, p]) => p.paragraphe).map(([id, p]) => [p.paragraphe, id]));
     for (const [id, cible] of reperes) {
       if (id.startsWith('retrait')) elements.set(cible, id);
     }
@@ -520,6 +580,11 @@
           actualiser();
         });
         boite.classList.toggle('modifie', id in brouillon.champs);
+        if (fiche.obligatoire) {
+          saisie.required = true;
+          saisie.maxLength = 300;
+        }
+        if (fiche.legende) saisie.maxLength = 400;
         saisie.addEventListener('focus', () => montrer(cible));
         controles.set(id, saisie);
         g.bloc.append(boite);
@@ -529,7 +594,11 @@
           if (!retrait || retraits.has(retrait)) continue;
           retraits.add(retrait);
           const actif = brouillon.retraits.includes(retrait);
-          const libelle = {SECTION: 'la section', ARTICLE: 'l’article', LI: 'cet élément', P: 'le paragraphe', A: 'ce logo'}[noeud.tagName];
+          if (!actif && emplacements.has(retrait)) {
+            boite.append(bouton('Image après ce paragraphe', () => ajouter(emplacements.get(retrait)),
+              'eq-bouton eq-bouton--petit eq-inserer-image'));
+          }
+          const libelle = {FIGURE: 'cette image', SECTION: 'la section', ARTICLE: 'l’article', LI: 'cet élément', P: 'le paragraphe', A: 'ce logo'}[noeud.tagName];
           const enlever = bouton(actif ? 'Annuler le retrait' : 'Retirer ' + libelle, () => {
             if (actif) brouillon.retraits = brouillon.retraits.filter(cle => cle !== retrait);
             else brouillon.retraits.push(retrait);
@@ -628,7 +697,13 @@
       const entete = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: https://umrs1144.fr; style-src \'unsafe-inline\' https://umrs1144.fr; font-src https://umrs1144.fr; form-action \'none\'"><base href="' + config.site + '">' +
         '<style>[data-champ]{cursor:pointer}[data-champ]:hover,[data-selection]{outline:2px solid #b33759;outline-offset:3px}[data-retire]{display:none!important}.actu-unite[hidden],.defense-agenda[hidden]{display:block}</style>';
       cadre.onload = preparerApercu;
-      cadre.srcdoc = original.html.replace(/<head\b[^>]*>/i, ouverture => ouverture + entete).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      // Les références SVG externes sont bloquées dans le cadre isolé.
+      let html = original.html;
+      if (config.navigation) {
+        html = html.replace(/href="assets\/img\/navigation\.svg#/g, 'href="#')
+          .replace(/<body\b[^>]*>/i, ouverture => ouverture + '<div hidden>' + config.navigation + '</div>');
+      }
+      cadre.srcdoc = html.replace(/<head\b[^>]*>/i, ouverture => ouverture + entete).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     }
     catch (e) {
       erreur(e.message);
@@ -687,6 +762,20 @@
   }
 
   publier.onclick = () => {
+    for (const [index, entree] of brouillon.ajouts.entries()) {
+      if (original.ajouts[entree.position].type === 'illustration' && !entree.image) {
+        erreur('Sélectionnez une image ou retirez cet ajout.');
+        ouvrir(controles.get('ajout' + index));
+        return;
+      }
+    }
+    const incomplet = [...edition.querySelectorAll('[required]')].find(champ => !champ.value.trim());
+    if (incomplet) {
+      erreur('Renseignez la description de chaque image.');
+      ouvrir(incomplet);
+      return;
+    }
+    erreur('');
     const liste = element('ul', 'eq-resume');
     for (const texte of decrire(message())) liste.append(element('li', '', texte));
     confirmer('Publier sur umrs1144.fr ?', [element('p', '', page.selectedOptions[0].textContent), liste,
