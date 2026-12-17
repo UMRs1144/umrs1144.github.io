@@ -13,7 +13,7 @@
   },
   "actualites.html": {
     "date": "2026-12-17",
-    "hash": "2e1e26d77cac7dba34e0f8c36e692051fc4cb94d7ebb56f5f8cb8f09d3e563a7"
+    "hash": "9dfdb45961c4525d0442c71e1c0378778276cf3710d6a4b50a0850abd1c27f7d"
   },
   "actualites/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -139,6 +139,10 @@
     "date": "2026-12-17",
     "hash": "0714f4b91d80cb80377b9d16449240a8e96626f31a3bcfb889c13bd5e8beff3e"
   },
+  "actualites/cidpharmef-liege-2027.html": {
+    "date": "2026-12-17",
+    "hash": "5dd5ed2a9873549c65c1561c5045bc7bc325696dacfdcbc2d9444e3f34fcfd68"
+  },
   "actualites/focus-1-sommeil.html": {
     "date": "2026-12-17",
     "hash": "41f2e6e6e7ea22c726812caf970e4aa885ceaea1c5de30d1959c82eb2eaed6c0"
@@ -169,7 +173,7 @@
   },
   "actualites/noel-unite-2026.html": {
     "date": "2026-12-17",
-    "hash": "aab794008ba6386e69fc08924583e73fa8d1756c48d6c172b6e0cb4a9da365a0"
+    "hash": "d0a7f96bd88ecc54aefd3151367e9fb064c9187075c110f6bda1b2f6188aafda"
   },
   "actualites/publications-2014-01.html": {
     "date": "2026-12-17",
@@ -841,7 +845,7 @@
   },
   "actualites/seminaire-2026-12-16t1430.html": {
     "date": "2026-12-17",
-    "hash": "01beb23da370ac1ba53d19350f082e8cc2996a742a1796ef621612d87e092d69"
+    "hash": "7b29144eb86acf2269a0e20b614cb1d83c2cbd4646b12bfc46582897640289f8"
   },
   "actualites/seminaire-equipe-1-2026.html": {
     "date": "2026-12-17",
@@ -1013,7 +1017,7 @@
   },
   "appels-offres.html": {
     "date": "2026-12-17",
-    "hash": "6844bd669f7abbfc892c21fe38f3a1ededba9977a492460dbcbfec9600ff6fff"
+    "hash": "8957c064284b70c22b933ea91ebda0d92f97fbee7fdfe35da9d095b7fb6832bd"
   },
   "charte.html": {
     "date": "2026-12-17",
@@ -1029,7 +1033,7 @@
   },
   "en.html": {
     "date": "2026-12-17",
-    "hash": "0ab8c9526a2a85d5ffc43231ea84e94f3a524638c56d9fbe137ad8985efbc230"
+    "hash": "7c64826b048ff52dd473bb6e9167625e8a0f08cb26e856c381defa8a250cf048"
   },
   "equipe-1.html": {
     "date": "2026-12-17",
@@ -1065,11 +1069,11 @@
   },
   "funding.html": {
     "date": "2026-12-17",
-    "hash": "46796161469c611fa7eebe6fab016e42646711412c04c6855d90c54f61cf23dd"
+    "hash": "2ed32dbc9b5a03fda659c980e716fdb7b50dc55bc5974d22adaa44609b84acf7"
   },
   "index.html": {
     "date": "2026-12-17",
-    "hash": "7dfb0f8c50190b7e55ed813f97c22eeb110d1be4a3137f9a19b10c268994fe5d"
+    "hash": "7fb9596b18bb365abd37b949e2ff8a4f21a4741d2b1776f3f496dc6ccaa080cb"
   },
   "intranet.html": {
     "date": "2026-12-17",
@@ -1649,7 +1653,7 @@
   },
   "news.html": {
     "date": "2026-12-17",
-    "hash": "9d6beaf9f4df7ac891bb38d19e1459dd111c2a4dbeb45d67d0adf9bc69ce20a0"
+    "hash": "f0749f2e27f863773cdf23a37d124c35f33b4a201162598d4c79e16d58609896"
   },
   "news/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -1775,6 +1779,10 @@
     "date": "2026-12-17",
     "hash": "cc41af82446f54f94435da7af4b18d206d8adda3ea057a09300838db20e8cd8f"
   },
+  "news/cidpharmef-liege-2027.html": {
+    "date": "2026-12-17",
+    "hash": "6ac65962d3778ee81f04311d2b259723e6442cac0add0e50c6f173174cb65f36"
+  },
   "news/focus-1-sommeil.html": {
     "date": "2026-12-17",
     "hash": "a4670264323eaaf169e8ea64247d2b5de0d5bb98549cf05f13c373a3180a1da6"
@@ -1805,7 +1813,7 @@
   },
   "news/noel-unite-2026.html": {
     "date": "2026-12-17",
-    "hash": "44c6c5f86a199e54dad442245bb946b6596bec0d872f52c3ba5e00cb81ad1a86"
+    "hash": "558bd306cf06ede620a7595f4a6b801ed19f132b5e97a945657608e74ffa96f7"
   },
   "news/publications-2014-01.html": {
     "date": "2026-12-17",
@@ -2477,7 +2485,7 @@
   },
   "news/seminaire-2026-12-16t1430.html": {
     "date": "2026-12-17",
-    "hash": "7ef244d7f9ec5ed7395c8c6dd566704672c5123a46590f00c4780032515207d3"
+    "hash": "a7e2e8c2b4234b305b7860058fb8a41e7d7d9b0959c418f460194cb8316fe54e"
   },
   "news/seminaire-equipe-1-2026.html": {
     "date": "2026-12-17",
@@ -3693,7 +3701,7 @@
   },
   "recherche.html": {
     "date": "2026-12-17",
-    "hash": "f607ca680076064d606681c189fc523ab68d45264e0ead83086fcc147585d7a6"
+    "hash": "7b2e1b37c83138d0ac8f597472d9ce0d9156c89e9f57e5cd1389a2ebc33ce8d6"
   },
   "rejoindre.html": {
     "date": "2026-12-17",
@@ -3701,15 +3709,15 @@
   },
   "search.html": {
     "date": "2026-12-17",
-    "hash": "ce11c959a41ca0f04ebfbb014cab86f66ede263d2f957aba125d802663010486"
+    "hash": "15032c51870f07b8a108fef1b1d9852355866d8faa150c5c7c21ff2834327c0f"
   },
   "seminaires.html": {
     "date": "2026-12-17",
-    "hash": "fa044fb94f2b2af61aad7acca093e1e073fe2457b972a808ea24f0f69ad4c78a"
+    "hash": "b95c2bd9a0c83e987a612102ebd6cd6a0f97a5869785ee1f56ec2d87d2b267b8"
   },
   "seminars.html": {
     "date": "2026-12-17",
-    "hash": "2e677265f12288e0ea1c4cee716db075dac0679302bbb399948bd280c1c1e470"
+    "hash": "42158c3750d89427babae8fbedd4584882449f8f0f0d04be44253e1c5014d90e"
   },
   "soutenir.html": {
     "date": "2026-12-17",

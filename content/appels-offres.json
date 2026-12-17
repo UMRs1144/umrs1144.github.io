@@ -180,6 +180,18 @@
     "resume_en": "Salary support for fourth-year PhD students in French laboratories studying amyotrophic lateral sclerosis or other adult motor neuron diseases."
   },
   {
+    "id": "france-berkeley-2027",
+    "titre": "France-Berkeley · Lancer un projet avec une équipe californienne",
+    "financeur": "France-Berkeley Fund",
+    "resume": "Un chercheur permanent de l’unité peut demander jusqu’à 15 000 USD sur deux ans avec un responsable scientifique permanent de l’UC Berkeley, du Lawrence Berkeley National Laboratory ou de l’UC Davis (accord préalable et cofinancement d’un tiers à Davis). Le fonds finance le matériel et les visites courtes, par exemple pour comparer des biomarqueurs dans deux cohortes. Une seule candidature par personne. Les anciens lauréats doivent changer de partenaire et avoir terminé leur précédent projet au plus tard le 1ᵉʳ juillet 2025.",
+    "etape": "Dossier conjoint complet",
+    "echeance": "2027-02-01T08:59:00+01:00",
+    "url": "https://fbf.berkeley.edu/guidelines",
+    "titre_en": "France-Berkeley · Start a project with a California team",
+    "etape_en": "Full joint proposal",
+    "resume_en": "A researcher with a permanent appointment in France can apply with a permanent principal investigator at UC Berkeley, Lawrence Berkeley National Laboratory or UC Davis (prior approval and one-third cost sharing at Davis). Up to USD 15,000 over two years covers supplies and short visits, for example to compare biomarkers across two cohorts. One application per researcher. Previous recipients must choose a new partner and have completed their earlier project by 1 July 2025."
+  },
+  {
     "id": "efsd-novo-europe-2027",
     "titre": "EFSD–Novo · Recherche fondamentale et clinique sur le diabète",
     "financeur": "EFSD",

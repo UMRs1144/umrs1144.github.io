@@ -95,5 +95,10 @@
   "CURE Epilepsy": {
     "logo": "cure-epilepsy.jpg",
     "source": "https://www.cureepilepsy.org/wp-content/uploads/2026/11/2027-Taking-Flight-Guidelines.pdf"
+  },
+  "France-Berkeley Fund": {
+    "logo": "berkeley.svg",
+    "source": "https://fbf.berkeley.edu/profiles/openberkeley/themes/openberkeley_theme_brand/assets/images/logo-berkeley-gold.svg",
+    "fond_sombre": true
   }
 }

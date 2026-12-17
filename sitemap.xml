@@ -239,6 +239,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/archive-2022-09-29-01.html" />
   </url>
   <url>
+    <loc>https://umrs1144.fr/actualites/cidpharmef-liege-2027.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/cidpharmef-liege-2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/cidpharmef-liege-2027.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/cidpharmef-liege-2027.html" />
+  </url>
+  <url>
     <loc>https://umrs1144.fr/actualites/focus-1-sommeil.html</loc>
     <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/focus-1-sommeil.html" />
@@ -3086,6 +3093,13 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/archive-2022-09-29-01.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/archive-2022-09-29-01.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/archive-2022-09-29-01.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/news/cidpharmef-liege-2027.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/cidpharmef-liege-2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/cidpharmef-liege-2027.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/cidpharmef-liege-2027.html" />
   </url>
   <url>
     <loc>https://umrs1144.fr/news/focus-1-sommeil.html</loc>
