@@ -1,4 +1,5 @@
 """Public team introductions must stay in sync with the directory during generation."""
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -59,10 +60,24 @@ class EditorialTest(unittest.TestCase):
             for team in teams:
                 num = str(team["num"])
                 count = len(active_members(members, num))
-                self.assertIn(f'href="equipe-{num}.html"', page)
-                self.assertIn(questions[num].replace(" ?", " ?"), page)
+                self.assert_team_question(page, num, questions[num])
                 self.assertIn(f'data-team-count="{num}">{count} membre', page)
             self.assertEqual('class="profile-link"' in page, links)
+
+    def assert_team_question(self, page, num, question, english=False):
+        prefix, label = ("team", "Team") if english else ("equipe", "Équipe")
+        # Compare the HTML of the link, including the accessible name, with the editor's plain text.
+        text = escape(question.replace(" ?", " ?"))
+        self.assertIn(f'<a href="{prefix}-{num}.html" aria-label="{label} {num} — {text}">{text}</a>', page)
+
+    def test_team_questions_with_editor_punctuation(self):
+        team = load_teams()[0]
+        num = str(team["num"])
+        for english, question in [(False, """L'humeur & les "signaux" < 3 ?"""),
+                                  (True, """What's a "signal" & what does < 3 mean?""")]:
+            with self.subTest(english=english):
+                page = team_features([team], [], {num: question}, english=english)
+                self.assert_team_question(page, num, question, english)
 
     def test_join_page_exposes_the_shared_application_form(self):
         template = (ROOT / "partials/candidature.html").read_text().strip()
@@ -104,11 +119,10 @@ class EditorialTest(unittest.TestCase):
         for team in teams:
             num = str(team["num"])
             count = len(active_members(members, num))
-            self.assertIn(f'href="team-{num}.html"', rows)
-            self.assertIn(questions[num], rows)
+            self.assert_team_question(rows, num, questions[num], english=True)
             self.assertIn(f'data-team-count="{num}">{count} member', rows)
             for lead in team["codirection"]:
-                self.assertIn(lead.partition(" (")[0].removeprefix("Pr "), rows)
+                self.assertIn(escape(lead.partition(" (")[0].removeprefix("Pr ")), rows)
         fr, en = [(ROOT / name).read_text() for name in ("index.html", "en.html")]
         self.assertIn("<!-- equipes:accueil:en:debut -->", en)
         for page in (fr, en):
