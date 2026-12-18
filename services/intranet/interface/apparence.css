@@ -52,7 +52,6 @@ html[data-apparence="sombre"] {
 @media screen and (max-width: 620px) {
   html:has(.espace) { font-size: 93.75%; }
   .espace { font-size: 1rem; line-height: 1.45; }
-  .espace.espace--membre { background: linear-gradient(90deg, var(--nuit) 3.25rem, var(--creme) 3.25rem); }
   .espace .rail { width: 3.25rem; gap: 4px; padding-block: 6px; }
   .espace .rail-bouton { width: 2.45rem; height: 2.45rem; border-radius: .75rem; }
   .espace .rail-bouton svg { width: 1.3rem; height: 1.3rem; }

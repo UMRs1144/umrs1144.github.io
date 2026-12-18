@@ -102,7 +102,8 @@ with accueil.open(BASE + '/user/logout') as r:
     assert urlsplit(r.url).path == '/user/logout/confirm' and 'value="Se déconnecter"' in formulaire
     assert 'id="edit-cancel">Annuler</a>' in formulaire and 'Cancel' not in confirmation
 with accueil.open(BASE + '/accueil') as r:
-    lien, = re.findall(r'href="(/user/logout\?token=[^"]+)"', r.read().decode())
+    # Le rail (ordinateur) et la feuille « Plus » (téléphone) portent le même lien à jeton.
+    lien, = set(re.findall(r'href="(/user/logout\?token=[^"]+)"', r.read().decode()))
 try:
     sortie = accueil.open(BASE + unescape(lien))
 except HTTPError as erreur:

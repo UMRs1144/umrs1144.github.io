@@ -82,6 +82,13 @@ Documents partagés|Shared documents
 Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
+Salons|Rooms
+Plus|More
+Navigation principale|Main navigation
+Conversations privées|Private conversations
+Réserver une salle ou un appareil|Book a room or an instrument
+(s’ouvre hors de l’intranet)|(opens outside the intranet)
+1 message non lu|1 unread message
 Adresse courriel|Email address
 Aucune version|No revision
 Informations sur les versions|Revision information
@@ -641,6 +648,7 @@ Page actuelle|Current page
     [/^Conversation avec (.+)$/, (_, n) => 'Conversation with ' + nom(n), ATTRIBUT],
     [/^Groupe (.+)$/, (_, n) => 'Group ' + nom(n), ATTRIBUT],
     [/^(.+), activité non lue$/, (_, n) => nom(n) + ', unread activity'],
+    [/^(\d+\+?) messages non lus$/, (_, n) => n + ' unread messages'],
     [/^Réagir (.+)$/u, (_, e) => 'React with ' + e, ATTRIBUT],
     [/^Retirer (.+)$/, (_, n) => 'Remove ' + n, ATTRIBUT],
     [/^(Toute l’unité|Ouvert|Privé|Conversation privée|Groupe privé) · (\d+) membres?$/, (_, a, n) => nom(a) + ' · ' + pluriel(n, 'member', 'members')],
