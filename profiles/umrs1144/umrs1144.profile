@@ -28,6 +28,8 @@ function umrs1144_user_format_name_alter(&$name, $account) {
  */
 function umrs1144_form_user_login_form_alter(&$form) {
   array_unshift($form['#submit'], 'umrs1144_avant_connexion');
+  $form['#submit'][] = 'umrs1144_apres_connexion';
+  array_unshift($form['#validate'], 'umrs1144_identifiant_connexion');
   $form['actions']['#weight'] = 10;
   $form['actions']['submit']['#button_type'] = 'primary';
   $form['aide'] = [
@@ -47,6 +49,20 @@ function umrs1144_form_user_login_form_alter(&$form) {
   $form['name']['#description'] = 'Première connexion : cliquez sur « Réinitialiser votre mot de passe » et indiquez votre adresse professionnelle.';
 }
 
+/**
+ * Le lien du rail porte le jeton de Drupal et déconnecte en un clic. La confirmation ne reste
+ * qu’en secours (lien ancien ou jeton expiré) : entièrement en français, retour à l’accueil.
+ */
+function umrs1144_form_user_logout_confirm_alter(&$form) {
+  $form['#title'] = 'Se déconnecter';
+  $form['description'] = ['#markup' => '<p data-libelle>Fermer votre session sur cet appareil ?</p>'];
+  $form['actions']['submit']['#value'] = 'Se déconnecter';
+  $form['actions']['submit']['#button_type'] = 'primary';
+  $form['actions']['cancel'] = ['#type' => 'link', '#title' => 'Annuler', '#url' => \Drupal\Core\Url::fromRoute('umrs1144.accueil'),
+    '#attributes' => ['class' => ['button']]];
+  $form['#attributes']['class'][] = 'espace-confirmation';
+}
+
 function umrs1144_form_user_pass_alter(&$form) {
   $form['name']['#title'] = 'Adresse électronique professionnelle';
   $form['actions']['submit']['#value'] = 'Envoyer le lien de réinitialisation';
@@ -62,6 +78,36 @@ function umrs1144_avant_connexion(&$form, $state) {
     DoubleEtape::commencer($u, $r, ['destination' => $locale ? $cible : '']);
     // Le gestionnaire standard n’ouvre pas de session sans cet identifiant.
     $state->set('uid', NULL)->setIgnoreDestination(TRUE)->setRedirect('umrs1144.verifier');
+  }
+}
+
+/**
+ * Le champ demande l’adresse professionnelle, mais certains comptes anciens ont un identifiant différent.
+ * Les deux sont acceptés : une adresse est remplacée par l’identifiant de son compte avant le contrôle
+ * de Drupal, sans modifier le compte. Le mot de passe, la limitation des essais et la seconde étape restent
+ * ceux de Drupal et de DoubleEtape. Un compte bloqué ou une adresse inconnue donnent l’erreur habituelle.
+ */
+function umrs1144_identifiant_connexion(&$form, $state) {
+  $saisie = trim((string) $state->getValue('name'));
+  if (!str_contains($saisie, '@') || user_load_by_name($saisie)) {
+    return;
+  }
+  $comptes = \Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['mail' => $saisie]);
+  $compte = count($comptes) === 1 ? reset($comptes) : NULL;
+  if ($compte && $compte->isActive()) {
+    $state->setValueForElement($form['name'], $compte->getAccountName());
+  }
+}
+
+/**
+ * Sans destination, Drupal ouvre la fiche du compte : on préfère l’accueil personnel.
+ * Une destination demandée l’emporte toujours (Drupal l’applique après ce choix), et l’attente
+ * de la seconde étape garde sa propre redirection vers la vérification.
+ */
+function umrs1144_apres_connexion(&$form, $state) {
+  $suite = $state->getRedirect();
+  if ($state->get('uid') && $suite instanceof \Drupal\Core\Url && $suite->isRouted() && $suite->getRouteName() === 'entity.user.canonical') {
+    $state->setRedirect('umrs1144.accueil');
   }
 }
 
@@ -333,6 +379,7 @@ function umrs1144_form_node_form_alter(&$form, $form_state) {
   asort($dest['widget']['#options'], SORT_NATURAL | SORT_FLAG_CASE);
   $dest['#attributes']['class'][] = 'partage-destinataires';
   $form['#attached']['library'][] = 'umrs1144/documents';
+  $form['#attached']['library'][] = 'umrs1144/langue';
 }
 
 /**
@@ -459,6 +506,19 @@ function umrs1144_node_update($node) {
 
 function umrs1144_node_delete($node) {
   \Drupal::keyValue('umrs1144.partages')->delete($node->id());
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Le script des options de Webform utilise jQuery sans le déclarer : sur les formulaires de demande, il pouvait
+ * s'exécuter avant jQuery et lever une erreur.
+ */
+function umrs1144_library_info_alter(&$libraries, $extension) {
+  if ($extension === 'webform' && isset($libraries['webform.element.options'])) {
+    $dependances = $libraries['webform.element.options']['dependencies'] ?? [];
+    $libraries['webform.element.options']['dependencies'] = array_values(array_unique([...$dependances, 'core/jquery', 'core/drupal']));
+  }
 }
 
 /** Pictogrammes d’installation, sans mise en cache hors ligne des pages privées. */

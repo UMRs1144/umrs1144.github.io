@@ -105,9 +105,9 @@
           <h2>{% if canal %}{{ canal.nom }}{% else %}{{ salon.nom }}{% endif %}</h2>
           <small>{% if canal %}{{ salon.nom }}{% elseif salon.conversation == 'p' %}Conversation privée{% elseif salon.conversation %}Groupe privé{% else %}Discussion générale{% endif %}</small>
         </div>
-        {% if canal and canal.description %}<p>{{ canal.description }}</p>
+        {% if canal and canal.description %}<p translate="no">{{ canal.description }}</p>
         {% elseif salon.conversation %}<p>Visible de {{ salon.conversation == 'p' ? 'vous deux' : 'vous ' ~ salon.participants }} seulement.</p>
-        {% elseif not canal and salon.description %}<p>{{ salon.description }}</p>{% endif %}
+        {% elseif not canal and salon.description %}<p translate="no">{{ salon.description }}</p>{% endif %}
         {% if peut.regler_canal %}<button type="button" class="salons-bouton" data-ouvrir="canal-reglages">Modifier</button>{% endif %}
       {% endif %}
       {% if peut.historique %}

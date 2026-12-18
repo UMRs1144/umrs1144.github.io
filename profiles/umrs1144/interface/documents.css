@@ -35,4 +35,4 @@
 .annuaire-fiche { margin-top: 1rem; padding: clamp(1.3rem, 4vw, 3rem); border-top: .25rem solid #771739; }
 .annuaire-fiche h2 { margin: .8rem 0 .25rem; }
 .espace .annuaire-fiche .annuaire-message { min-height: 44px; margin-block: .8rem; }
-.doc-saisie select { max-width: 100%; padding: .5rem; border: 1px solid var(--filet); border-radius: .5rem; font-size: 1rem; color: var(--encre); background-color: var(--surface, white); }
+.doc-saisie select { flex: 0 1 auto; min-width: 0; max-width: 100%; height: auto; min-height: 2.75rem; border: 1px solid var(--filet); border-radius: .5rem; font-size: 1rem; color: var(--encre); background-color: var(--surface, white); }

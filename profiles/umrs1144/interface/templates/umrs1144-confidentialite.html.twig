@@ -1,4 +1,5 @@
-<article class="espace-notice" lang="fr">
+<article class="espace-notice">
+<div data-guide="fr" lang="fr">
   <p>L’intranet de l’UMR-S 1144 sert à travailler ensemble, à partager des documents et à transmettre des demandes au secrétariat. Cette page décrit le fonctionnement de ce service.</p>
 
   <h2>Compte et annuaire</h2>
@@ -34,4 +35,42 @@
   <h2>Contact pour la protection des données</h2>
   <p>Coordonnées à compléter par l’unité.</p>
   {% if not logged_in %}<a href="{{ path('user.login') }}">Retour à la connexion</a>{% endif %}
+</div>
+<div data-guide="en" lang="en">
+  <p>The UMR-S 1144 intranet is used to work together, share documents and send requests to the secretariat. This page explains how the service works.</p>
+
+  <h2>Account and directory</h2>
+  <p>Your account holds your name, your work email, a hash of your password, your permissions and your sign-in and activity dates. Administrators manage this data. Members see the names of active accounts and, when there is a single match, the information on the public profile. A hash of the confirmed name is used to confirm the team for sharing. The public index may be cached for one hour.</p>
+  <p>The account is kept until it is deleted. A confirmed departure blocks the account and removes its room memberships. It deletes neither the account, nor its contributions, nor the public profile. Bookings and the public website are managed separately.</p>
+
+  <h2>Sign-in and device</h2>
+  <p>The session cookie expires when the browser closes, with a 30-day limit on the server. If you choose “Stay signed in on this device”, the session and, after verification, the recognition of the device last 90 days at most. Signing out closes the session. Device recognition may stay valid until it expires. To remove it on this device, clear the intranet’s cookies.</p>
+  <p>Two-step verification is optional for members and required after 30 days for people who administer, manage or publish. Email codes are valid for ten minutes. The intranet keeps a hash of the single-use recovery codes and encrypts the app key. The method and the key are replaced when you set them up again or when they are reset. Deleting the account removes these settings. Checks against repeated attempts use temporary records.</p>
+  <p>The browser keeps the language, the appearance, recent emojis and “My team” drafts until they are replaced or cleared. “Unit” drafts stay in the tab’s session. On a shared device, sign out and clear the site’s data.</p>
+
+  <h2>Documents and events</h2>
+  <p>A document includes its content, files, author, dates, versions and sharing choice. The whole unit, the chosen team or the selected members can read it, as can its author. Managers must also be among the allowed readers of a restricted document. Administrators with the permission to bypass Drupal’s restrictions can read every document.</p>
+  <p>Internal events are visible to members. Managers and administrators edit them. Documents, their versions and events have no automatic deletion date.</p>
+
+  <h2>Rooms and conversations</h2>
+  <p>Open rooms and the unit room can be read by every member. Private rooms and conversations are reserved for their participants. Manager or administrator roles do not give access to these exchanges in the interface. Attachments follow access to the message. The home page search only looks through your rooms and leaves out conversations.</p>
+  <p>The intranet keeps memberships, room roles, messages and their dates, files, reactions, notification preferences and read markers. Activity less than ten minutes old may be shown to other participants. Reminders and mentions send a link by email without the text of the message.</p>
+  <p>These exchanges are not deleted after a fixed period. Closing a conversation hides it. Clearing your history hides it on your side only. Deleting a message also removes its attachment. Deleting an account leaves its messages under the label “Former member” and removes its reactions and memberships.</p>
+
+  <h2>Requests to the secretariat</h2>
+  <p>The form records the account, the answers, the dates and the processing status. The secretariat receives the answers and your identity by email. You can find your requests under “My requests”. Authorised managers and administrators read the submissions. Only administrators handle the departure checklist. You are told by email when a status changes.</p>
+  <p>The maintenance task deletes requests in batches 365 days after they were sent, or after creation for a draft answer. Tracking and the departure checklist are deleted with the request. Copies received by email depend on the rules of each mailbox.</p>
+
+  <h2>Intranet usage</h2>
+  <p>Authorised managers and administrators see totals for the whole unit. A page view after signing in counts once per member per week. To avoid duplicates, a hash specific to the week expires the following Monday at midnight, Paris time. It is then purged by maintenance. The counter keeps neither the pages viewed nor any individual profile.</p>
+  <p>The last twelve weeks of usage are kept until the maintenance task runs. The numbers of messages per week and of requests per month are computed from the records still present. No message from a private room or a conversation counts towards these figures.</p>
+
+  <h2>Hosting, logs and backups</h2>
+  <p>People authorised to administer the hosting, the database or the backups technically can access the data kept there. Technical logs may contain an identifier, an IP address, a date and the address requested, including search terms. {% if limite %}During maintenance, Drupal limits its log to the last {{ limite }} entries.{% else %}Drupal sets no limit on the number of entries in its log.{% endif %} Retention of the host’s own logs is managed outside the intranet.</p>
+  <p>The nightly backup of the database and private files keeps the last seven daily copies and the last four weekly copies, outside the web space. Deleted data may therefore remain in these archives until they are replaced. Content published on purpose on the public website, and the history of its changes, stays in the public repository and is not deleted automatically by the intranet.</p>
+
+  <h2>Data protection contact</h2>
+  <p>Contact details to be completed by the unit.</p>
+  {% if not logged_in %}<a href="{{ path('user.login') }}">Back to sign in</a>{% endif %}
+</div>
 </article>

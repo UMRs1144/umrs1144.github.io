@@ -148,6 +148,22 @@
     return;
   }
 
+  // En anglais, seuls les libellés produits par l'intranet changent. Les titres et les textes publiés restent tels quels.
+  const RUBRIQUES = {'Vie de l’unité': 'Unit life', 'Distinction': 'Award'};
+  const LIENS = {'Lire l’actualité': 'Read more', 'Voir les actualités': 'View news', 'Voir les thèses': 'View theses', 'Voir le programme': 'View programme'};
+  function anglaiser(item) {
+    const titre = item.titre.match(/^Félicitations à (.+) pour sa soutenance !$/) || item.titre.match(/^Soutenance de (.+)$/);
+    return {...item, type: RUBRIQUES[item.type] || item.type, lien: LIENS[item.lien] || item.lien,
+      titre: !titre || !item.id.startsWith('these|') ? item.titre
+        : (item.type === 'Félicitations' ? 'Congratulations to ' + titre[1] + ' on the PhD defence!' : 'PhD defence: ' + titre[1])};
+  }
+  const anglais = () => Boolean(window.UMRSLangue && window.UMRSLangue.anglais());
+  const JOURS_SEMAINE = [5, 6, 7, 8, 9, 10, 11].map(jour => new Date(Date.UTC(2024, 1, jour, 12)));
+  function semaine(racine) {
+    const format = new Intl.DateTimeFormat(anglais() ? 'en-GB' : 'fr-FR', {weekday: 'narrow', timeZone: 'UTC'});
+    racine.querySelectorAll('.actu-semaine span').forEach((case_, rang) => { case_.textContent = format.format(JOURS_SEMAINE[rang]).toUpperCase(); });
+  }
+
   const instances = new WeakMap();
   Drupal.behaviors.actualitesUnite = {
     attach(context, settings) {
@@ -162,7 +178,18 @@
           .then(donnees => {
             if (racine.isConnected && !chargement.signal.aborted) {
               const contenu = {...donnees, vieUnite: settings.umrsVieUnite};
-              instances.set(racine, window.UMRSFilActualites.installer(racine, (maintenant, mois) => preparer(contenu, maintenant, mois)));
+              const lancer = () => {
+                const en = anglais();
+                semaine(racine);
+                return window.UMRSFilActualites.installer(racine, (maintenant, mois) => {
+                  const etat = preparer(contenu, maintenant, mois);
+                  return en ? {...etat, fil: etat.fil.map(anglaiser), calendrier: etat.calendrier.map(anglaiser)} : etat;
+                }, en);
+              };
+              let arreter = lancer();
+              const changer = () => { arreter(); arreter = lancer(); };
+              document.addEventListener('umrs:langue', changer);
+              instances.set(racine, () => { arreter(); document.removeEventListener('umrs:langue', changer); });
             }
           })
           .catch(() => { /* L'accès au site public fourni par le gabarit reste disponible. */ });

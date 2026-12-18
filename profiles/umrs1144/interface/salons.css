@@ -432,7 +432,6 @@ label.salons-bouton { position: relative; }
 .espace--membre .espace-main .form-boolean--type-checkbox:checked { border-color: #8a1538; background-color: #8a1538; }
 .espace--membre .espace-main .fieldset .fieldset__wrapper--group { border: 0; margin-top: 0; }
 .espace--membre .espace-main .form-boolean--type-checkbox:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: center; background-repeat: no-repeat; background-size: 80%; }
-.espace .form-required::after { color: #c2185b; }
 
 /* Identité de la conversation, partagée avec le volet des canaux. */
 .salons-barre.salons-barre--discussion { min-height: 52px; padding: 5px 16px; gap: 10px; }
@@ -663,3 +662,17 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
 .salons-recherche button[hidden] { display: none; }
 .salons-mentions { max-height: 9rem; overflow: auto; }
 .salons-saisie [data-mention] { font-size: 1.15rem; align-self: center; padding: .15rem; }
+
+/* Mentions dans les messages : une pastille bordeaux douce, plus marquée pour la personne citée. */
+.salons-mention {
+  --mention-fond: #f6e1e7; --mention-texte: #7a1232;
+  padding: .05em .4em; border-radius: 999px; background: var(--mention-fond); color: var(--mention-texte);
+  font-weight: 650; white-space: nowrap; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.salons-mention--moi { --mention-fond: #8a1538; --mention-texte: #fff; }
+[data-apparence="sombre"] .salons-mention { --mention-fond: #7a3550; --mention-texte: #ffe3ec; }
+[data-apparence="sombre"] .salons-mention--moi { --mention-fond: #ffb8cf; --mention-texte: #3b0f20; }
+@media (forced-colors: active) {
+  .salons-mention { border: 1px solid CanvasText; }
+  .salons-mention--moi { border-width: 2px; }
+}
