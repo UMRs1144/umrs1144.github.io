@@ -22,6 +22,7 @@ final class Verification extends FormBase {
     $form['retour'] = ['#type' => 'link', '#title' => 'Recommencer la connexion', '#url' => Url::fromRoute('user.login'), '#weight' => 10];
     if (!DoubleEtape::enAttente($p)) {
       $form['expiration'] = ['#markup' => '<p>La demande a expiré. Recommencez la connexion.</p>'];
+      $form['retour']['#attributes']['class'] = ['button', 'button--primary'];
       return $form;
     }
     $form['code'] = [

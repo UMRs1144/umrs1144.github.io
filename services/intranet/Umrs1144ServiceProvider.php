@@ -9,6 +9,7 @@ final class Umrs1144ServiceProvider extends ServiceProviderBase {
 
   public function alter(ContainerBuilder $container): void {
     $container->register('umrs1144.frequentation', Controller\Frequentation::class)->addTag('event_subscriber');
+    $container->register('umrs1144.erreurs', Controller\Erreurs::class)->addTag('event_subscriber');
     $options = $container->getParameter('session.storage.options');
     $options['cookie_lifetime'] = 0;
     $options['gc_maxlifetime'] = Connexion::DUREE;

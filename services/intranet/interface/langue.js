@@ -83,6 +83,13 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Cette page n’est pas ouverte à votre compte. Si vous pensez en avoir besoin, faites une demande au secrétariat.|This page is not open to your account. If you think you need it, send a request to the office.
+Cette adresse ne mène à aucune page. Elle a peut-être été déplacée ou retirée.|This address leads to no page. It may have been moved or removed.
+Retour à l’accueil|Back to home
+Demande envoyée|Request sent
+Voir mes demandes|See my requests
+Choisir la méthode|Choose the method
+Confirmer votre identité|Confirm your identity
 Membres actifs par semaine|Active members per week
 Messages par semaine|Messages per week
 Demandes reçues par mois|Requests received per month

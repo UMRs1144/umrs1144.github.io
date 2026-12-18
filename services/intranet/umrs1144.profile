@@ -61,6 +61,25 @@ function umrs1144_form_user_logout_confirm_alter(&$form) {
   $form['actions']['cancel'] = ['#type' => 'link', '#title' => 'Annuler', '#url' => \Drupal\Core\Url::fromRoute('umrs1144.accueil'),
     '#attributes' => ['class' => ['button']]];
   $form['#attributes']['class'][] = 'espace-confirmation';
+  $form['#attributes']['class'][] = 'espace-etat';
+  $form['embleme'] = ['#markup' => '<span class="espace-etat-embleme" aria-hidden="true"></span>', '#weight' => -100];
+}
+
+/**
+ * Confirmation d’une demande : la même carte calme que les autres pages d’état, avec la suite utile.
+ */
+function umrs1144_preprocess_webform_confirmation(&$variables) {
+  $variables['attributes']['class'][] = 'espace-etat';
+  $variables['message'] = [
+    'embleme' => ['#markup' => '<span class="espace-etat-embleme" aria-hidden="true"></span>'],
+    'titre' => ['#markup' => '<h2 class="espace-etat-titre">Demande envoyée</h2>'],
+    'texte' => ['#type' => 'container', '#attributes' => ['class' => ['espace-etat-texte']], 'message' => $variables['message']],
+    'actions' => ['#type' => 'container', '#attributes' => ['class' => ['espace-etat-actions']],
+      'suivi' => ['#type' => 'link', '#title' => 'Voir mes demandes', '#url' => \Drupal\Core\Url::fromRoute('umrs1144.mes_demandes'), '#attributes' => ['class' => ['button', 'button--primary']]],
+      'accueil' => ['#type' => 'link', '#title' => 'Retour à l’accueil', '#url' => \Drupal\Core\Url::fromRoute('umrs1144.accueil'), '#attributes' => ['class' => ['button']]],
+    ],
+  ];
+  $variables['back'] = FALSE;
 }
 
 function umrs1144_form_user_pass_alter(&$form) {

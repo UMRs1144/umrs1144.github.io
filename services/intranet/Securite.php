@@ -20,7 +20,8 @@ final class Securite extends FormBase {
     $form['#cache']['max-age'] = 0;
     \Drupal::service('page_cache_kill_switch')->trigger();
     if ($liste = $session->remove('umrs1144.codes')) {
-      $form['liste'] = ['#theme' => 'item_list', '#title' => 'Conservez ces codes de secours en lieu sûr. Chaque code ne sert qu’une fois et cette liste ne sera plus affichée.', '#items' => $liste];
+      $form['liste'] = ['#theme' => 'item_list', '#title' => 'Conservez ces codes de secours en lieu sûr. Chaque code ne sert qu’une fois et cette liste ne sera plus affichée.', '#items' => $liste,
+        '#wrapper_attributes' => ['class' => ['securite-codes']], '#weight' => -10];
     }
     $methode = DoubleEtape::methode($u);
     $fin = DoubleEtape::limite($u);
@@ -28,17 +29,23 @@ final class Securite extends FormBase {
     if (!$fin || $fin > time()) {
       $choix['aucune'] = 'Sans seconde étape';
     }
-    $form['actuel'] = ['#markup' => '<p>Méthode actuelle : <strong>' . ($choix[$methode] ?? 'Sans seconde étape') . '</strong>. '
+    $form['#attributes']['class'][] = 'securite';
+    $form['actuel'] = ['#markup' => '<p class="securite-actuel">Méthode actuelle : <strong>' . ($choix[$methode] ?? 'Sans seconde étape') . '</strong>. '
       . ($fin ? 'La seconde étape est obligatoire à compter du ' . date('d/m/Y', $fin) . ' pour vos responsabilités.' : 'La seconde étape est facultative.')
       . '</p>'];
-    $form['methode'] = ['#type' => 'radios', '#title' => 'Méthode souhaitée', '#options' => $choix,
+    // Deux étapes visibles : choisir la méthode, puis confirmer son identité. Les champs gardent leurs noms.
+    $form['choisir'] = ['#type' => 'container', '#attributes' => ['class' => ['securite-etape']],
+      'titre' => ['#markup' => '<h2 class="securite-etape-titre"><span aria-hidden="true">1</span> Choisir la méthode</h2>']];
+    $form['confirmer'] = ['#type' => 'container', '#attributes' => ['class' => ['securite-etape']],
+      'titre' => ['#markup' => '<h2 class="securite-etape-titre"><span aria-hidden="true">2</span> Confirmer votre identité</h2>']];
+    $form['choisir']['methode'] = ['#type' => 'radios', '#title' => 'Méthode souhaitée', '#options' => $choix,
       '#default_value' => $methode ?? 'courriel', '#required' => TRUE];
-    $form['mot'] = ['#type' => 'password', '#title' => 'Mot de passe actuel', '#attributes' => ['autocomplete' => 'current-password']];
+    $form['confirmer']['mot'] = ['#type' => 'password', '#title' => 'Mot de passe actuel', '#attributes' => ['autocomplete' => 'current-password']];
     if ($methode !== 'application') {
-      $form['envoi'] = ['#type' => 'submit', '#value' => 'Recevoir un code par courriel', '#name' => 'envoi',
+      $form['confirmer']['envoi'] = ['#type' => 'submit', '#value' => 'Recevoir un code par courriel', '#name' => 'envoi',
         '#limit_validation_errors' => [], '#submit' => ['::envoyer']];
     }
-    $form['preuve'] = ['#type' => 'textfield', '#title' => $methode ? 'Code de la méthode actuelle ou code de secours' : 'Code reçu par courriel',
+    $form['confirmer']['preuve'] = ['#type' => 'textfield', '#title' => $methode ? 'Code de la méthode actuelle ou code de secours' : 'Code reçu par courriel',
       '#description' => $methode ? 'Confirmez votre identité pour modifier ce réglage.' : 'Ce code est nécessaire si vous choisissez le courriel.',
       '#maxlength' => 24, '#attributes' => ['autocomplete' => 'one-time-code']];
     $cle = $session->get('umrs1144.inscription');
@@ -46,14 +53,14 @@ final class Securite extends FormBase {
       $cle = ['secret' => DoubleEtape::chiffrer(DoubleEtape::secret()), 'fin' => time() + 600];
       $session->set('umrs1144.inscription', $cle);
     }
-    $form['appli'] = ['#type' => 'details', '#title' => 'Configurer une application', '#open' => !$methode,
+    $form['choisir']['appli'] = ['#type' => 'details', '#title' => 'Configurer une application', '#open' => !$methode,
       '#states' => ['visible' => [':input[name="methode"]' => ['value' => 'application']]]];
-    $form['appli']['aide'] = ['#markup' => '<p>Dans votre application, ajoutez un compte avec une clé de configuration basée sur le temps. Saisissez cette clé dans les dix minutes.</p><code style="overflow-wrap:anywhere">' . DoubleEtape::dechiffrer($cle['secret']) . '</code>'];
-    $form['appli']['nouveau'] = ['#type' => 'textfield', '#title' => 'Code à six chiffres de la nouvelle application',
+    $form['choisir']['appli']['aide'] = ['#markup' => '<p>Dans votre application, ajoutez un compte avec une clé de configuration basée sur le temps. Saisissez cette clé dans les dix minutes.</p><code class="securite-cle">' . DoubleEtape::dechiffrer($cle['secret']) . '</code>'];
+    $form['choisir']['appli']['nouveau'] = ['#type' => 'textfield', '#title' => 'Code à six chiffres de la nouvelle application',
       '#description' => $methode === 'application' ? 'Laissez vide pour conserver l’application actuelle.' : 'Validez la nouvelle clé avec le code affiché.', '#maxlength' => 6];
     $form['actions']['#type'] = 'actions';
-    $form['actions']['valider'] = ['#type' => 'submit', '#value' => 'Enregistrer et renouveler les codes de secours', '#name' => 'valider'];
-    $form['info'] = ['#markup' => '<p>Enregistrer oublie les appareils reconnus et remplace les anciens codes de secours. Les sessions ouvertes restent actives.</p>'];
+    $form['actions']['valider'] = ['#type' => 'submit', '#value' => 'Enregistrer et renouveler les codes de secours', '#name' => 'valider', '#button_type' => 'primary'];
+    $form['info'] = ['#markup' => '<p class="securite-info">Enregistrer oublie les appareils reconnus et remplace les anciens codes de secours. Les sessions ouvertes restent actives.</p>'];
     return $form;
   }
 
