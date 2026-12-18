@@ -32,6 +32,8 @@ Connexion en deux étapes|Méthode souhaitée|Mot de passe actuel|Mot de passe|A
 Recevoir un code par courriel|Courriel professionnel|Application d’authentification|Sans seconde étape|Premiers pas
 Données personnelles|Mode sombre|Mode clair|Aller au contenu principal|Rester connecté sur cet appareil
 Qui peut consulter ce document ?|Catégorie|Titre|Fichiers|Des membres choisis|Filtrer les membres par nom
+Page introuvable|Accès refusé|Retour à l’accueil|Choisir la méthode|Confirmer votre identité|Demande envoyée|Voir mes demandes
+Membres actifs par semaine|Messages par semaine|Demandes reçues par mois|Revenir au fil|Sécurité
 `.trim().split(/\n|\|/).map(t => t.trim()).filter(Boolean);
 const MOIS = 'janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre';
 const JOURS = 'lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche';
@@ -54,7 +56,8 @@ const CONTENU = [
 const PAGES = {
   membre: ['accueil', 'discussion/1', 'discussion/2?vue=forum', 'discussion/2?vue=fichiers', 'discussion/2?vue=membres',
     'discussion/explorer', 'documents', 'demandes', 'demandes/secretariat', 'mes-demandes', 'annuaire', 'tutoriels', 'user',
-    'mon-compte/verification', 'node/add/document', 'confidentialite'],
+    'mon-compte/verification', 'node/add/document', 'confidentialite', 'page-inexistante', 'admin/people', 'user/logout/confirm',
+    'demandes/secretariat/confirmation'],
   gestionnaire: ['accueil', 'discussion/1?vue=annonces', 'suivi-demandes', 'statistiques', 'evenements'],
 };
 const COMPTES = {membre: 'camille.essai@example.org', gestionnaire: 'alex.fictif@example.org'};
@@ -103,7 +106,8 @@ async function releve(page, contenu) {
       if (!new URL(page.url()).pathname.startsWith('/accueil')) throw new Error(role + ' : connexion impossible (' + page.url() + ')');
       for (const chemin of chemins) {
         const reponse = await page.goto(base + '/' + chemin);
-        if (!reponse || reponse.status() !== 200) {
+        const attendu = {'page-inexistante': 404, 'admin/people': 403}[chemin] || 200;
+        if (!reponse || reponse.status() !== attendu) {
           erreurs.push(chemin + ' : réponse ' + (reponse ? reponse.status() : 'absente'));
           continue;
         }

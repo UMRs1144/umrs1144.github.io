@@ -667,8 +667,29 @@
       clearTimeout(delai);
       delai = setTimeout(ouvrir, 350);
     });
+    // La recherche reste repliée derrière une loupe dans l’en-tête ; elle s’ouvre au clic et se referme avec Échap.
+    const bascule = document.querySelector('[data-ouvrir-recherche]');
+    const zone = champ.closest('.salons-chercher');
+    const afficher = oui => {
+      if (zone) zone.hidden = !oui;
+      bascule?.setAttribute('aria-expanded', String(oui));
+    };
+    const fermer = () => {
+      const active = champ.value.trim() !== '' || etat.q;
+      afficher(false);
+      if (active) { clearTimeout(delai); etat.retour(); etat.recent.hidden = true; ouvrir(); }
+      bascule?.focus();
+    };
+    bascule?.addEventListener('click', () => {
+      if (zone?.hidden) { afficher(true); champ.focus(); }
+      else fermer();
+    });
+    etat.recent.addEventListener('click', () => afficher(false));
+    champ.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); fermer(); }
+    });
     champ.value = new URLSearchParams(location.search).get('recherche') || '';
-    if (champ.value) ouvrir();
+    if (champ.value) { afficher(true); ouvrir(); }
   }
 
   function proposerMentions(form, zone) {
