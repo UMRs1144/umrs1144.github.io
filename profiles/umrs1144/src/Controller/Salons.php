@@ -233,6 +233,15 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     return $compte->isAuthenticated() && ($salon->acces === 'tous' || self::adhesion((int) $salon->id, (int) $compte->id()));
   }
 
+  /**
+   * Compte d'administration technique (super-administrateur). Il est retiré des listes de membres et des présents
+   * des salons, et de la liste d'invitation. Ses droits ne changent pas : il ne lit toujours ni salon privé
+   * ni conversation privée (voir peutLire()), il n'y gagne donc aucune observation cachée.
+   */
+  public static function administration(AccountInterface $compte): bool {
+    return (int) $compte->id() === 1 || in_array('administrator', $compte->getRoles(), TRUE);
+  }
+
   /** Un salon privé n'est lisible que par ses membres, même pour les gestionnaires. */
   public static function peutLire(object $salon, AccountInterface $compte): bool {
     return $compte->isAuthenticated() && ($salon->acces !== 'prive' || self::membre($salon, $compte));
@@ -522,6 +531,8 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       $roles = self::base()->select('umrs1144_membre', 'm')->fields('m', ['uid', 'role'])->condition('salon', $salon->id)->execute()->fetchAllKeyed();
       $comptes = array_filter($stockage->loadMultiple(array_keys($roles)), fn($c) => $c->isActive());
     }
+    // Le compte d'administration n'est jamais listé comme membre (ses accès ne changent pas pour autant).
+    $comptes = array_filter($comptes, fn($c) => !self::administration($c));
     $membres = [];
     foreach ($comptes as $uid => $compte) {
       $membres[] = self::personne($compte, (int) $uid) + ['admin' => ($roles[$uid] ?? '') === 'admin'];
@@ -676,7 +687,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
     if ($peut['inviter']) {
       $deja = array_column($membres, 'uid');
       foreach ($this->entityTypeManager()->getStorage('user')->loadByProperties(['status' => 1]) as $uid => $c) {
-        if (!in_array((int) $uid, $deja, TRUE)) {
+        if (!in_array((int) $uid, $deja, TRUE) && !self::administration($c)) {
           $variables['candidats'][] = self::personne($c, (int) $uid);
         }
       }
