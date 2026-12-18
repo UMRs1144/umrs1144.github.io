@@ -432,7 +432,6 @@ label.salons-bouton { position: relative; }
 .espace--membre .espace-main .form-boolean--type-checkbox:checked { border-color: #8a1538; background-color: #8a1538; }
 .espace--membre .espace-main .fieldset .fieldset__wrapper--group { border: 0; margin-top: 0; }
 .espace--membre .espace-main .form-boolean--type-checkbox:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-position: center; background-repeat: no-repeat; background-size: 80%; }
-.espace .form-required::after { color: #c2185b; }
 
 /* Identité de la conversation, partagée avec le volet des canaux. */
 .salons-barre.salons-barre--discussion { min-height: 52px; padding: 5px 16px; gap: 10px; }
