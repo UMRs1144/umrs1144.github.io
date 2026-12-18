@@ -132,6 +132,8 @@ window.UMRSFilActualites = (() => {
     function afficherRuban(items, courant) {
       const titres = [...new Set(items.map(titreAffiche))];
       const ruban = champ('ruban');
+      // L’intranet n’a pas de ruban : une seule chose bouge à la fois, l’édition.
+      if (!ruban) return;
       ruban.hidden = titres.length < 2;
       if (ruban.hidden) return;
       const piste = champ('piste');
@@ -294,7 +296,7 @@ window.UMRSFilActualites = (() => {
     const taille = new ResizeObserver(() => {
       if (!termine) afficherRuban(liste(), liste().find(item => item.id === id));
     });
-    taille.observe(champ('piste').parentElement);
+    if (champ('piste')) taille.observe(champ('piste').parentElement);
     programmer();
     return () => { termine = true; taille.disconnect(); programmer(); ecoutes.abort(); };
   }
