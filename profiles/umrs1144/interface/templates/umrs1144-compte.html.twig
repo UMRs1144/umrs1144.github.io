@@ -1,0 +1,47 @@
+{# Mon compte : identité, sécurité, notifications et langue. Initiales à défaut de photo. #}
+<div class="compte">
+  <section class="compte-identite compte-bloc" aria-label="Identité">
+    <span class="compte-initiales" data-teinte="{{ personne.couleur }}" aria-hidden="true">{{ personne.initiales }}</span>
+    <div class="compte-qui">
+      <p class="compte-nom">{{ personne.nom }}</p>
+      <p class="compte-courriel">{{ personne.courriel }}</p>
+      <ul class="compte-etiquettes">
+        <li>{{ personne.equipe ?: 'Sans équipe rattachée' }}</li>
+        {% for role in personne.roles %}<li>{{ role }}</li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <div class="compte-grille">
+    <section class="compte-bloc" aria-labelledby="compte-securite">
+      <h2 id="compte-securite"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>Sécurité</h2>
+      <p class="compte-statut compte-statut--{{ securite.etat }}">{{ securite.texte }}</p>
+      {% if securite.detail %}<p class="compte-detail">{{ securite.detail }}</p>{% endif %}
+      <div class="compte-actions">
+        <a class="compte-action compte-action--plein" href="{{ securite.url }}">Gérer la connexion en deux étapes</a>
+        <a class="compte-action" href="{{ securite.mot_de_passe }}">Changer le mot de passe</a>
+      </div>
+    </section>
+
+    <section class="compte-bloc" aria-labelledby="compte-notifications">
+      <h2 id="compte-notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notifications</h2>
+      <p>Un courriel vous prévient quand quelqu’un vous mentionne.</p>
+      {% if suivis %}
+        <p>Courriels des nouveaux messages activés pour :</p>
+        <ul class="compte-suivis">{% for s in suivis %}<li><a href="{{ s.url }}">{{ s.nom }}</a></li>{% endfor %}</ul>
+      {% else %}
+        <p>Aucun salon ne vous envoie les nouveaux messages par courriel.</p>
+      {% endif %}
+      <p class="compte-detail">Pour changer, ouvrez le salon et utilisez son bouton Notifications.</p>
+    </section>
+
+    <section class="compte-bloc" aria-labelledby="compte-langue">
+      <h2 id="compte-langue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>Langue</h2>
+      <p>L’interface s’affiche en français ou en anglais sur cet appareil.</p>
+      <div class="compte-choix" role="group" aria-labelledby="compte-langue">
+        <button type="button" class="compte-action" data-choix-langue="fr" lang="fr" translate="no">Français</button>
+        <button type="button" class="compte-action" data-choix-langue="en" lang="en" translate="no">English</button>
+      </div>
+    </section>
+  </div>
+</div>

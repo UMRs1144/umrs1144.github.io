@@ -378,3 +378,58 @@
 .espace :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="hidden"], [type="file"]), select, textarea, .form-element) {
   border-color: var(--filet-champ);
 }
+
+/* Pages d’état (accès refusé, page introuvable, déconnexion, demande envoyée) : une carte calme,
+   l’emblème, une phrase, une ou deux actions. */
+.espace .espace-etat {
+  display: grid; justify-items: start; gap: var(--espace-4); max-width: 40rem; margin: var(--espace-2) 0 var(--espace-6);
+  padding: var(--espace-6); border: 1px solid var(--filet); border-radius: 16px; background: var(--surface, #fff); color: var(--encre);
+}
+.espace-etat .webform-confirmation__message { display: grid; justify-items: start; gap: var(--espace-4); }
+.espace-etat-embleme {
+  display: block; width: 3.4rem; aspect-ratio: 1;
+  background: url('hero-planet-fixe.svg') center / 88% no-repeat, radial-gradient(ellipse closest-side, #e7bfc6 0%, #dba9b5aa 52%, transparent 100%);
+}
+.espace .espace-etat-titre { margin: 0; color: var(--encre); font: 400 var(--taille-5)/1.2 var(--titre); letter-spacing: var(--titre-approche); }
+.espace .espace-etat :is(.espace-etat-texte, .espace-etat-texte p, > p) { margin: 0; max-width: 34rem; color: var(--encre); }
+.espace .espace-etat :is(.espace-etat-actions, .form-actions) { display: flex; flex-wrap: wrap; gap: var(--espace-3); margin: 0; }
+.espace .espace-etat .button { margin: 0; }
+.espace-etat-recherche { display: flex; flex-wrap: wrap; gap: var(--espace-2); width: 100%; }
+.espace-etat-recherche input {
+  flex: 1 1 14rem; min-width: 0; min-height: 44px; padding: 0 var(--espace-3); border: 1px solid var(--filet-champ, var(--filet));
+  border-radius: 10px; background: var(--papier, #fff); color: var(--encre); font: inherit;
+}
+/* Visiteurs : la carte est déjà posée à côté de l’emblème de connexion. */
+.espace:not(.espace--membre) .espace-etat { padding: 0; border: 0; background: none; }
+.espace:not(.espace--membre) .espace-etat-embleme { display: none; }
+
+/* Connexion en deux étapes : l’état actuel, puis deux étapes numérotées. */
+.espace .securite { max-width: 46rem; }
+.espace .securite-actuel { margin: 0 0 var(--espace-4); }
+.espace .securite-etape {
+  display: grid; gap: var(--espace-3); margin: 0 0 var(--espace-4); padding: var(--espace-5);
+  border: 1px solid var(--filet); border-radius: 16px; background: var(--surface, #fff);
+}
+.espace .securite-etape > * { margin-block: 0; }
+.espace .securite-etape > :is(.button, .form-submit) { justify-self: start; margin: 0; }
+/* Plus précis que la règle des titres de contenu (salons.css), chargée après. */
+.espace.espace--membre .espace-main :is(.securite-etape, .espace-etat) h2:is(.securite-etape-titre, .espace-etat-titre) { margin: 0; }
+.espace .securite-etape-titre { display: flex; align-items: center; gap: var(--espace-3); color: var(--encre); font: 400 var(--taille-4)/1.2 var(--titre); letter-spacing: var(--titre-approche); }
+.securite-etape-titre span {
+  display: inline-grid; flex: none; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--accent); color: var(--papier, #fff); font: 700 .85rem/1 metropolis, Arial, sans-serif;
+}
+.espace--membre .espace-main .securite-etape .fieldset { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.espace--membre .espace-main .securite-etape :is(.fieldset__legend, .fieldset__wrapper) { margin-inline: 0; padding-inline: 0; }
+.espace .securite-etape .fieldset__legend { margin-bottom: var(--espace-2); }
+.espace .securite-etape .form-item { margin-block: 0; }
+.espace .securite-etape .olivero-details { margin: 0; }
+.espace .securite-cle {
+  display: block; margin-top: var(--espace-2); padding: var(--espace-2) var(--espace-3); border-radius: 8px; background: var(--papier, #f8f3ef);
+  color: var(--encre); font: 600 1rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; overflow-wrap: anywhere;
+}
+.espace .securite-info { color: var(--secondaire); font-size: .9rem; }
+.espace .securite-codes { max-width: 46rem; margin: 0 0 var(--espace-5); padding: var(--espace-5); border: 2px solid var(--accent); border-radius: 16px; background: var(--surface, #fff); }
+.espace .securite-codes h3 { margin: 0 0 var(--espace-3); color: var(--encre); font: 600 1rem/1.45 metropolis, Arial, sans-serif; letter-spacing: 0; }
+.espace .securite-codes ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--espace-2); margin: 0; padding: 0; list-style: none; }
+.espace .securite-codes li { margin: 0; padding: var(--espace-2) var(--espace-3); border-radius: 8px; background: var(--papier, #f8f3ef); font: 600 .95rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }

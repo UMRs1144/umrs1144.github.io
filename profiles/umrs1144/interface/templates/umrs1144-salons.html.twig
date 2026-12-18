@@ -110,6 +110,11 @@
         {% elseif not canal and salon.description %}<p translate="no">{{ salon.description }}</p>{% endif %}
         {% if peut.regler_canal %}<button type="button" class="salons-bouton" data-ouvrir="canal-reglages">Modifier</button>{% endif %}
       {% endif %}
+      {% if (vue == 'discussion' or vue == 'annonces' or sujet) and not peut.rejoindre %}
+        <button type="button" class="salons-bouton salons-bouton--icone" data-ouvrir-recherche aria-expanded="false" aria-controls="salons-recherche-champ" aria-label="Rechercher dans ce salon" title="Rechercher dans ce salon">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        </button>
+      {% endif %}
       {% if peut.historique %}
         <div class="salons-actions-privees">
           <button type="button" class="salons-bouton" data-umrs-action="fermer-conversation" data-salon="{{ salon.id }}" aria-label="Fermer la conversation" title="Fermer la conversation">
@@ -124,7 +129,11 @@
 
     {% if vue == 'discussion' or vue == 'annonces' or sujet %}
       <div class="salons-recherche">
-        {% if not peut.rejoindre %}<input type="search" data-chercher maxlength="100" placeholder="Rechercher dans ce salon" aria-label="Rechercher dans ce salon">{% endif %}
+        {% if not peut.rejoindre %}
+          <div class="salons-chercher" id="salons-recherche-champ" hidden>
+            <input type="search" data-chercher maxlength="100" placeholder="Rechercher dans ce salon" aria-label="Rechercher dans ce salon">
+          </div>
+        {% endif %}
         <button type="button" class="salons-lien" data-avant hidden>Afficher les messages précédents</button>
         <button type="button" class="salons-lien" data-recent hidden>Revenir au fil</button>
       </div>

@@ -419,6 +419,8 @@ label.salons-bouton { position: relative; }
 /* ------------------------------------------------------------------ Pages Drupal dans la coquille (documents, demandes) */
 .espace--membre .espace-main .block-system-main-block h2 { margin: 34px 0 12px; color: var(--encre); font: 400 var(--taille-5)/1.2 var(--titre); letter-spacing: var(--titre-approche); }
 .espace--membre .espace-main table { width: 100%; margin: 0 0 8px; border: 1px solid var(--filet); border-collapse: separate; border-spacing: 0; border-radius: 16px; overflow: hidden; background: #fff; font-size: .95rem; }
+.espace--membre .espace-main table caption { padding: 0 var(--espace-3) var(--espace-2); text-align: start; }
+.espace--membre .espace-main :is(td, th) { overflow-wrap: break-word; }
 .espace--membre .espace-main th { padding: 12px 18px; border: 0; background: #f6edef; color: var(--secondaire); font: 750 .68rem/1.3 metropolis, sans-serif; letter-spacing: .12em; text-align: left; text-transform: uppercase; }
 .espace--membre .espace-main td { padding: 14px 18px; border: 0; border-top: 1px solid var(--filet); line-height: 1.5; vertical-align: top; }
 .espace--membre .espace-main tbody tr:hover td { background: #fffafb; }
@@ -488,6 +490,8 @@ label.salons-bouton { position: relative; }
   .salons-aide .salons-erreur, .salons-aide .salons-envoi { margin: 4px 2px; font-size: .8rem; }
   .salons-canaux { visibility: hidden; }
   .canaux-ouverts .salons-canaux { visibility: visible; }
+  /* Panneau replié hors de l’écran : son titre principal reste annoncé aux lecteurs d’écran. */
+  .salons-canaux .salons-entete h1 { visibility: visible; }
   .salons-defile { padding: 16px 12px 24px; }
   .salons-dialogue form { padding: 22px 18px; }
   .espace--membre .espace-limite { width: 94%; }
@@ -661,6 +665,15 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
 .salons-recherche, .salons-mentions:not([hidden]) { display: flex; gap: var(--espace-2); flex-wrap: wrap; align-items: center; padding: var(--espace-2) .85rem; }
 .salons-recherche input { flex: 1; min-width: 8rem; font-size: 1rem; color: var(--encre); border: 1px solid var(--filet); border-radius: .6rem; padding: .4rem var(--espace-3); background: var(--surface, white); }
 .salons-recherche button[hidden] { display: none; }
+/* Recherche repliée : une loupe dans l’en-tête ; la ligne disparaît tant que rien n’y est affiché. */
+.salons-recherche:not(:has(> :not([hidden]))) { display: none; }
+.salons-chercher { display: flex; flex: 1 1 18rem; gap: var(--espace-2); align-items: center; min-width: 0; }
+.salons-chercher[hidden] { display: none; }
+@media screen and (max-width: 700px) { .salons-chercher { flex-basis: 100%; } }
+.espace .salons-barre .salons-bouton--icone { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; }
+.espace .salons-barre .salons-bouton + .salons-bouton--icone { margin-left: 0; }
+.salons-bouton--icone + .salons-actions-privees { margin-inline-start: 0; }
+.espace .salons-bouton--icone[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--surface, #fff)); border-color: var(--accent); }
 .salons-mentions { max-height: 9rem; overflow: auto; }
 .salons-saisie [data-mention] { font-size: 1.15rem; align-self: center; padding: .15rem; }
 

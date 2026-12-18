@@ -135,7 +135,8 @@ html[lang="en"] [data-guide="fr"], html:not([lang="en"]) [data-guide="en"] { dis
 /* Mode sombre : un filet fin autour de chaque carte, une ombre légère pour la détacher du fond. */
 [data-apparence="sombre"] .espace :is(
   .accueil-carte, .accueil-prochain, .accueil-outil-tuile, .doc-carte, .annuaire-carte, .tutoriels details,
-  .tutoriels-equipe, .espace-carte, .salons-fichier-carte, .eq-carte, .espace-demandes a, .demande-carte, .compte-bloc
+  .tutoriels-equipe, .espace-carte, .salons-fichier-carte, .eq-carte, .espace-demandes a, .demande-carte, .compte-bloc,
+  .espace--membre .espace-etat, .securite-etape
 ) { border: 1px solid var(--filet-carte); box-shadow: 0 1px 0 #ffffff0d inset, 0 2px 8px #1a060f40; }
 [data-apparence="sombre"] .espace .accueil-prochain { border-inline-start: 4px solid var(--accent); }
 /* Onglets de Drupal (compte, modification) lisibles dans les deux apparences. */
@@ -153,3 +154,4 @@ html[lang="en"] [data-guide="fr"], html:not([lang="en"]) [data-guide="en"] { dis
 /* Le lien d’évitement, hors de l’espace, prend le même anneau. */
 .skip-link:focus-visible { outline: 3px solid #8a1538 !important; outline-offset: 2px !important; }
 [data-apparence="sombre"] .skip-link:focus-visible { outline-color: #ffb8cf !important; }
+[data-apparence="sombre"] .espace .tabs__trigger { background: var(--relief); color: var(--encre); border-color: var(--filet-carte); }

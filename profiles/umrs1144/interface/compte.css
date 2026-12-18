@@ -1,0 +1,40 @@
+/* Mon compte : identité, sécurité, notifications, langue. */
+.compte { display: flex; flex-direction: column; gap: var(--espace-4); max-width: 62rem; }
+.compte-bloc { display: flex; flex-direction: column; gap: var(--espace-2); padding: var(--espace-5); border: 1px solid var(--filet); border-radius: 16px; background: var(--surface, #fff); }
+.compte-bloc p { margin: 0; }
+.compte-identite { flex-direction: row; align-items: center; gap: var(--espace-5); }
+.compte-initiales {
+  flex: none; display: grid; place-items: center; width: 5.5rem; height: 5.5rem; border-radius: 50%;
+  background: color-mix(in srgb, var(--teinte, #8a1538) 73%, #261a22); color: #fff; font: 700 1.7rem/1 metropolis, Arial, sans-serif;
+}
+.compte-qui { min-width: 0; display: flex; flex-direction: column; gap: var(--espace-1); }
+.compte-nom { color: var(--encre); font: 400 var(--taille-5)/1.15 var(--titre); overflow-wrap: anywhere; }
+.compte-courriel { color: var(--secondaire); overflow-wrap: anywhere; }
+.compte-etiquettes { display: flex; flex-wrap: wrap; gap: var(--espace-2); margin: var(--espace-1) 0 0; padding: 0; list-style: none; }
+.compte-etiquettes li { padding: .15rem .65rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent); font: 700 .82rem/1.5 metropolis, Arial, sans-serif; }
+.compte-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--espace-4); }
+.espace .espace-main .block-system-main-block .compte-bloc h2 { display: flex; align-items: center; gap: var(--espace-2); margin: 0 0 var(--espace-1); color: var(--encre); font: 400 var(--taille-4)/1.2 var(--titre); }
+.compte-bloc h2 svg { color: var(--accent); }
+.compte-statut { align-self: flex-start; padding: .2rem .7rem; border-radius: 999px; font: 700 .88rem/1.5 metropolis, Arial, sans-serif; }
+.compte-statut--active { background: #e1f2e6; color: #1b5a34; }
+.compte-statut--requise { background: #fdf0d5; color: #714400; }
+.compte-statut--facultative { background: #ece6f3; color: #47386a; }
+[data-apparence="sombre"] .compte-statut--active { background: #1d4530; color: #c2efd2; }
+[data-apparence="sombre"] .compte-statut--requise { background: #503c12; color: #ffe0a3; }
+[data-apparence="sombre"] .compte-statut--facultative { background: #3f3456; color: #e6defa; }
+.compte-detail { color: var(--secondaire); font-size: var(--taille-1); }
+.compte-suivis { margin: 0; padding-inline-start: var(--espace-5); }
+.compte-actions, .compte-choix { display: flex; flex-wrap: wrap; gap: var(--espace-2); margin-top: auto; padding-top: var(--espace-2); }
+.espace .compte-action {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .45rem .95rem;
+  border: 1px solid var(--accent); border-radius: 12px; background: transparent; color: var(--accent);
+  font: 650 .92rem/1.25 metropolis, Arial, sans-serif; text-decoration: none; cursor: pointer;
+}
+.espace .compte-action:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.espace .compte-action--plein, .espace .compte-action[aria-pressed="true"] { background: var(--accent); color: var(--papier, #fff); }
+@media screen and (max-width: 700px) {
+  .compte-identite { gap: var(--espace-4); }
+  .compte-initiales { width: 4rem; height: 4rem; font-size: 1.25rem; }
+  .compte-bloc { padding: var(--espace-4); }
+}
+@media (forced-colors: active) { .compte-statut, .compte-etiquettes li { border: 1px solid CanvasText; } }
