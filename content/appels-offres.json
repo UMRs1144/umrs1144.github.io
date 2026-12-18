@@ -147,13 +147,13 @@
     "id": "embo-postdoc-janvier-2027",
     "titre": "Bourses EMBO · Mobilité internationale en postdoctorat",
     "financeur": "EMBO",
-    "resume": "Les équipes de l’unité peuvent accueillir pendant 12 à 24 mois un chercheur formé à l’étranger, par exemple en neuropharmacologie moléculaire. Le séjour impose un changement de pays et doit se faire hors du pays du doctorat. Chaque laboratoire d’accueil peut soutenir une seule candidature par session. Il faut avoir soutenu avant le début du séjour et, sauf dérogation, depuis deux ans au plus lors du dépôt. Un article de recherche en premier auteur ou une prépublication évaluée selon les critères de l’EMBO est requis.",
+    "resume": "Les équipes de l’unité peuvent accueillir pendant 12 à 24 mois un chercheur formé à l’étranger, par exemple en neuropharmacologie moléculaire. Le séjour impose un changement de pays et doit se faire hors du pays du doctorat. Chaque laboratoire d’accueil peut soutenir une seule candidature par session. Il faut avoir soutenu avant le début du séjour et, sauf dérogation, depuis deux ans au plus lors du dépôt. Un article de recherche en premier auteur ou une prépublication évaluée selon les critères de l’EMBO est requis. Une seconde candidature reste possible sous conditions pour cette session. Après le 22 janvier 2027 à 14 h, l’EMBO n’acceptera plus de nouvelle candidature d’une personne ayant déjà déposé un dossier, même avant cette date.",
     "etape": "Dossier complet · Session de printemps",
     "echeance": "2027-01-22T14:00:00+01:00",
     "url": "https://www.embo.org/funding/fellowships-grants-and-career-support/postdoctoral-fellowships/",
     "titre_en": "EMBO Postdoctoral Fellowships",
     "etape_en": "Spring round · Full application",
-    "resume_en": "A 12 to 24-month fellowship involving a move abroad, outside the country of the PhD. Applicants normally need a PhD awarded within two years of application and a first-author paper or eligible reviewed preprint. Contact the host team early. Each laboratory can support only one application per round."
+    "resume_en": "A 12 to 24-month fellowship involving a move abroad, outside the country of the PhD. Applicants normally need a PhD awarded within two years of application and a first-author paper or eligible reviewed preprint. Contact the host team early. Each laboratory can support only one application per round. A second application is still possible under specific conditions this round. After 22 January 2027 at 14:00 CET, EMBO will no longer accept applications from anyone who has applied before, including in earlier rounds."
   },
   {
     "id": "arsla-projets-scientifiques-2027",
@@ -346,6 +346,18 @@
     "titre_en": "EIC Pathfinder Open · Technology proof of concept",
     "etape_en": "Short proposal",
     "resume_en": "Interdisciplinary consortia can propose a new technology in any field. Include a letter of commitment from every partner organisation."
+  },
+  {
+    "id": "inserm-ia-omiques-2027",
+    "titre": "IA et données omiques · Rejoindre le consortium de l’Inserm",
+    "financeur": "Inserm",
+    "resume": "Le programme dispose de 1,8 million d’euros sur trois ans pour l’ensemble du consortium. Un chercheur ou une équipe peut proposer un outil d’analyse de données unicellulaires ou spatiales, par exemple pour comparer des atlas du cerveau. La candidature doit associer un chercheur titulaire, un enseignant-chercheur titulaire ou un chercheur hospitalo-universitaire d’une équipe labellisée Inserm. Chaque participant dépose sa propre lettre en anglais et précise le temps, le personnel et le matériel qu’il peut mobiliser.",
+    "etape": "Lettre d’intention en anglais",
+    "echeance": "2027-02-25T17:00:00+01:00",
+    "url": "https://pro.inserm.fr/rubriques/appels-a-projets/programmes-de-linserm/programmes-d-impulsion/lia-pour-les-donnees-omiques",
+    "titre_en": "AI for omics data · Join the Inserm consortium",
+    "etape_en": "Letter of intent in English",
+    "resume_en": "The consortium has a total budget of €1.8 million over three years. Researchers or teams can propose tools for analysing single-cell or spatial data, for example to compare brain atlases. Each application must involve a tenured researcher, a tenured faculty member or a university hospital researcher working in an Inserm-accredited team. Each participant must submit a separate letter in English specifying the time, staff and equipment they can commit."
   },
   {
     "id": "efsd-future-leaders-2027",
