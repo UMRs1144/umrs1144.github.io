@@ -5,7 +5,7 @@ import secrets
 import subprocess
 import time
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPCookieProcessor
 
 BASE = 'http://127.0.0.1:8090'
@@ -68,6 +68,14 @@ for memoriser in (False, True):
         assert abs(cookie.expires - debut - 90 * 86400) < 60
     else:
         assert cookie.expires is None
+
+# Sans destination, la connexion ouvre l’accueil personnel plutôt que la fiche du compte.
+accueil = build_opener(HTTPCookieProcessor(CookieJar()))
+form = Formulaire()
+with accueil.open(BASE + '/user/login') as r:
+    form.feed(r.read().decode())
+with accueil.open(BASE + '/user/login', urlencode(dict(form.champs, name=nom, **{'pass': mot_de_passe})).encode()) as r:
+    assert urlsplit(r.url).path == '/accueil', r.url
 
 # ReviewHunter est réservé aux membres. Le téléchargement lui-même reste hébergé sur GitHub.
 try:

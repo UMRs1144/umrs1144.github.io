@@ -28,6 +28,7 @@ function umrs1144_user_format_name_alter(&$name, $account) {
  */
 function umrs1144_form_user_login_form_alter(&$form) {
   array_unshift($form['#submit'], 'umrs1144_avant_connexion');
+  $form['#submit'][] = 'umrs1144_apres_connexion';
   $form['actions']['#weight'] = 10;
   $form['actions']['submit']['#button_type'] = 'primary';
   $form['aide'] = [
@@ -62,6 +63,18 @@ function umrs1144_avant_connexion(&$form, $state) {
     DoubleEtape::commencer($u, $r, ['destination' => $locale ? $cible : '']);
     // Le gestionnaire standard n’ouvre pas de session sans cet identifiant.
     $state->set('uid', NULL)->setIgnoreDestination(TRUE)->setRedirect('umrs1144.verifier');
+  }
+}
+
+/**
+ * Sans destination, Drupal ouvre la fiche du compte : on préfère l’accueil personnel.
+ * Une destination demandée l’emporte toujours (Drupal l’applique après ce choix), et l’attente
+ * de la seconde étape garde sa propre redirection vers la vérification.
+ */
+function umrs1144_apres_connexion(&$form, $state) {
+  $suite = $state->getRedirect();
+  if ($state->get('uid') && $suite instanceof \Drupal\Core\Url && $suite->isRouted() && $suite->getRouteName() === 'entity.user.canonical') {
+    $state->setRedirect('umrs1144.accueil');
   }
 }
 
