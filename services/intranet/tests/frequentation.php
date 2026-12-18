@@ -65,6 +65,26 @@ try {
   $db->insert('umrs1144_frequentation')->fields(['semaine' => 100, 'actifs' => 42])->execute();
   Frequentation::entretien();
   verifierTotaux(!$db->select('umrs1144_frequentation', 'f')->condition('semaine', 100)->countQuery()->execute()->fetchField(), 'Purge des anciens compteurs');
+  // Sauvegarde : seules les traces laissées par la tâche horaire comptent, rien n’est supposé.
+  $dossier = sys_get_temp_dir() . '/umrs1144-sauvegarde-' . bin2hex(random_bytes(4));
+  mkdir("$dossier/sauvegardes", 0700, TRUE);
+  try {
+    verifierTotaux(Frequentation::sauvegarde($dossier) === ['reussite' => NULL, 'heure' => FALSE, 'echec' => NULL], 'Aucune sauvegarde sans trace');
+    touch("$dossier/sauvegardes/jour-2026-03-02.zip");
+    touch("$dossier/sauvegardes/semaine-2026-S10.zip");
+    file_put_contents("$dossier/sauvegarde.log", "2026-03-03T03:05:00+01:00 Export SQL impossible.\n");
+    $etat = Frequentation::sauvegarde($dossier);
+    verifierTotaux($etat['reussite']->format('Y-m-d') === '2026-03-02' && !$etat['heure'] && $etat['echec']->format('d H:i') === '03 03:05', 'Archive retenue, échec signalé');
+    file_put_contents("$dossier/sauvegarde.log", "2026-03-04T01:10:00+00:00 Succès\n");
+    $etat = Frequentation::sauvegarde($dossier);
+    verifierTotaux($etat['reussite']->format('Y-m-d H:i') === '2026-03-04 02:10' && $etat['heure'] && !$etat['echec'], 'Succès du journal, heure de Paris');
+  }
+  finally {
+    array_map('unlink', glob("$dossier/sauvegardes/*") ?: []);
+    @unlink("$dossier/sauvegarde.log");
+    rmdir("$dossier/sauvegardes");
+    rmdir($dossier);
+  }
   $comptes->switchBack();
 }
 finally {

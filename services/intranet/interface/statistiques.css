@@ -12,3 +12,10 @@
 .stats-colonne--vide .stats-valeur { color: var(--secondaire); }
 .stats-colonne:nth-child(even) .stats-etiquette { visibility: hidden; }
 @media (forced-colors: active) { .stats-barre rect { fill: CanvasText; } }
+
+/* Sauvegarde : la date de la dernière sauvegarde réussie, telle que la tâche horaire l’enregistre. */
+.espace .stats-sauvegarde { display: grid; gap: var(--espace-2); max-width: 46rem; margin: 0 0 var(--espace-5); padding: var(--espace-4) var(--espace-5); border: 1px solid var(--filet); border-inline-start: 4px solid var(--accent); border-radius: 16px; background: var(--surface, #fff); }
+.espace.espace--membre .espace-main .stats-sauvegarde h2 { margin: 0; color: var(--encre); font: 400 var(--taille-4)/1.2 var(--titre); letter-spacing: var(--titre-approche); }
+.espace .stats-sauvegarde p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); margin: 0; color: var(--encre); }
+.espace .stats-sauvegarde time { font-weight: 650; }
+.espace .stats-sauvegarde .stats-note { color: var(--secondaire); font-size: .85rem; }
