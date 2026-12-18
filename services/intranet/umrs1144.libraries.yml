@@ -79,3 +79,8 @@ compte:
   css:
     theme:
       interface/compte.css: { weight: 59 }
+
+demandes:
+  css:
+    theme:
+      interface/demandes.css: { weight: 59 }

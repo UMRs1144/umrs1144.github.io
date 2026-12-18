@@ -15,7 +15,7 @@ final class Demandes extends FormBase {
 
   const BROUILLONS = ['mission', 'achat', 'informatique', 'badge', 'depart'];
   const TYPES = ['secretariat', 'arrivee', 'equipement', ...self::BROUILLONS];
-  const ETATS = ['recue' => 'Reçue', 'encours' => 'En cours', 'traitee' => 'Traitée'];
+  const ETATS = ['recue' => 'Reçue', 'encours' => 'En cours', 'traitee' => 'Traitée', 'refusee' => 'Refusée'];
 
   public static function acces(AccountInterface $account) {
     return AccessResult::allowedIf($account->isAuthenticated() && Salons::moderateur($account)
@@ -39,7 +39,7 @@ final class Demandes extends FormBase {
     $resultat = [];
     foreach (WebformSubmission::loadMultiple($requete->sort('completed', 'DESC')->execute()) as $id => $demande) {
       $etat = self::etat($id);
-      if (($ouvertes && $etat === 'traitee') || ($gestion && !$demande->access('view', $compte))) {
+      if (($ouvertes && in_array($etat, ['traitee', 'refusee'], TRUE)) || ($gestion && !$demande->access('view', $compte))) {
         continue;
       }
       $resultat[$id] = ['id' => $id, 'titre' => $demande->getWebform()->label(), 'type' => $demande->getWebform()->id(),
@@ -90,7 +90,8 @@ final class Demandes extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state) {
     $gestion = $this->getRouteMatch()->getRouteName() === 'umrs1144.suivi';
     $form['#cache']['max-age'] = 0;
-    $form['liens'] = ['#theme' => 'item_list', '#items' => [
+    $form['#attached']['library'][] = 'umrs1144/demandes';
+    $form['liens'] = ['#theme' => 'item_list', '#attributes' => ['class' => ['demandes-liens']], '#items' => [
       ['#type' => 'link', '#title' => 'Faire une demande', '#url' => Url::fromRoute('umrs1144.demandes')],
     ]];
     if (self::acces($this->currentUser())->isAllowed()) {
@@ -116,7 +117,12 @@ final class Demandes extends FormBase {
     $form['lignes'] = ['#tree' => TRUE, '#type' => 'container', '#attributes' => ['class' => ['suivi-demandes']]];
     foreach (self::liste($this->currentUser(), $gestion) as $id => $r) {
       $d = $r['demande'];
-      $ligne = ['#type' => 'details', '#title' => $r['titre'] . ' · ' . $r['date'] . ' · ' . $r['etat'] . ' (n° ' . $id . ')'];
+      // Une carte par demande : type, numéro, date et pastille d’état ; le détail s’ouvre au besoin.
+      $e = fn($texte) => \Drupal\Component\Utility\Html::escape((string) $texte);
+      $ligne = ['#type' => 'details', '#attributes' => ['class' => ['demande-carte']], '#title' => \Drupal\Core\Render\Markup::create(
+        '<span class="demande-type">' . $e($r['titre']) . '</span>'
+        . '<span class="demande-meta"><span class="demande-numero">n° ' . (int) $id . '</span> · <time>' . $e($r['date']) . '</time></span>'
+        . '<span class="etat-pastille etat-pastille--' . $e($r['code']) . '">' . $e($r['etat']) . '</span>')];
       if ($gestion) {
         $ligne['fiche'] = $d->toLink('Consulter la demande')->toRenderable();
         if ($r['type'] === 'depart' && Depart::acces($this->currentUser(), $id)->isAllowed()) {
@@ -140,7 +146,11 @@ final class Demandes extends FormBase {
       $form['lignes'][$id] = $ligne;
     }
     if (!\Drupal\Core\Render\Element::children($form['lignes'])) {
-      $form['vide'] = ['#markup' => '<p>Aucune demande pour le moment.</p>'];
+      $form['vide'] = ['#type' => 'container', '#attributes' => ['class' => ['demandes-vide']],
+        'texte' => ['#markup' => '<p>' . ($gestion ? 'Aucune demande à suivre pour le moment.' : 'Vous n’avez encore fait aucune demande.') . '</p>'],
+        'lien' => ['#type' => 'link', '#title' => $gestion ? 'Voir les formulaires de demande' : 'Faire une première demande',
+          '#url' => Url::fromRoute('umrs1144.demandes'), '#attributes' => ['class' => ['demandes-premiere']]],
+      ];
     }
     return $form;
   }

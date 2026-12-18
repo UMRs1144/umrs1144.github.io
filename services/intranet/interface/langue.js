@@ -83,6 +83,10 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Aucune demande à suivre pour le moment.|No requests to track for now.
+Vous n’avez encore fait aucune demande.|You have not made any requests yet.
+Voir les formulaires de demande|See the request forms
+Faire une première demande|Make your first request
 Identité|Identity
 Sans équipe rattachée|No team assigned
 Responsable d’équipe|Team leader
@@ -676,6 +680,7 @@ Page actuelle|Current page
   const motifs = [
     [/^Mon compte : (.+)$/, (_, n) => 'My account: ' + n],
     [/^Bonjour (.+)$/, (_, n) => 'Hello ' + n],
+    [/^n° (\d+)$/, (_, n) => 'no. ' + n],
     [/^Obligatoire à compter du (\S+) pour vos responsabilités\.$/, (_, d) => 'Required from ' + d + ' because of your responsibilities.'],
     [/^Écrire en privé à (.+)$/, (_, n) => 'Send a private message to ' + n],
     [/^Envoyer un message à (.+)$/, (_, n) => 'Send a message to ' + n],
