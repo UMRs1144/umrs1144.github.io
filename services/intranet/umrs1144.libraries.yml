@@ -84,3 +84,8 @@ demandes:
   css:
     theme:
       interface/demandes.css: { weight: 59 }
+
+statistiques:
+  css:
+    theme:
+      interface/statistiques.css: { weight: 59 }

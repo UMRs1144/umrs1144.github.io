@@ -419,6 +419,8 @@ label.salons-bouton { position: relative; }
 /* ------------------------------------------------------------------ Pages Drupal dans la coquille (documents, demandes) */
 .espace--membre .espace-main .block-system-main-block h2 { margin: 34px 0 12px; color: var(--encre); font: 400 var(--taille-5)/1.2 var(--titre); letter-spacing: var(--titre-approche); }
 .espace--membre .espace-main table { width: 100%; margin: 0 0 8px; border: 1px solid var(--filet); border-collapse: separate; border-spacing: 0; border-radius: 16px; overflow: hidden; background: #fff; font-size: .95rem; }
+.espace--membre .espace-main table caption { padding: 0 var(--espace-3) var(--espace-2); text-align: start; }
+.espace--membre .espace-main :is(td, th) { overflow-wrap: break-word; }
 .espace--membre .espace-main th { padding: 12px 18px; border: 0; background: #f6edef; color: var(--secondaire); font: 750 .68rem/1.3 metropolis, sans-serif; letter-spacing: .12em; text-align: left; text-transform: uppercase; }
 .espace--membre .espace-main td { padding: 14px 18px; border: 0; border-top: 1px solid var(--filet); line-height: 1.5; vertical-align: top; }
 .espace--membre .espace-main tbody tr:hover td { background: #fffafb; }

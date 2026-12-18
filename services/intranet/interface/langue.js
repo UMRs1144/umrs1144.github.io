@@ -83,6 +83,9 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Membres actifs par semaine|Active members per week
+Messages par semaine|Messages per week
+Demandes reçues par mois|Requests received per month
 Aucune demande à suivre pour le moment.|No requests to track for now.
 Vous n’avez encore fait aucune demande.|You have not made any requests yet.
 Voir les formulaires de demande|See the request forms
