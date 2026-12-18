@@ -11,6 +11,7 @@ from urllib.parse import unquote, urljoin, urlsplit, parse_qs
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import build_site as site
+import quality
 
 
 def data(path):
@@ -98,11 +99,14 @@ class PublicTest(unittest.TestCase):
         teams = site.load_teams()
         translations = data('content/teams-en.json')
         for page in ('index.html', 'unite.html', 'en.html', 'unit.html', 'teams.html'):
-            titles = [translations[str(t['num'])]['title'] if page in site.ENGLISH_PAGES else t['titre']
+            english = page in site.ENGLISH_PAGES
+            titles = [translations[str(t['num'])]['title'] if english else t['titre']
                       for t in teams]
             names = re.findall(r'<span class="question-team">([^<]+)</span>', site.read(page))
+            # Compare the published typography (including apostrophes) of each official name.
             self.assertEqual([unescape(name).split() for name in names],
-                             [title.split() for title in titles], page)
+                             [unescape(quality.punctuation(site.esc(title), english)).split()
+                              for title in titles], page)
 
     def test_counts(self):
         members = data('assets/data/membres.json')['membres']

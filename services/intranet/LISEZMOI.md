@@ -118,8 +118,10 @@ Bouton « Équipe » de la barre d’outils (visible des seules personnes désig
   Rien n'est en ligne avant « Publier ». Le brouillon reste sur l'ordinateur tant qu'il n'est pas publié.
 - **Publier** : un seul commit sur `main` (fiches et images ensemble, auteur enregistré dans le journal privé de Drupal), puis la
   construction habituelle du site. L'éditeur indique le temps écoulé et une estimation (environ une minute). Après fermeture de la
-  fenêtre, « Suivre la publication » permet de revenir au suivi dans le même onglet. La confirmation attend
-  que la version soit visible sur umrs1144.fr. Les pages sont reconstruites avec les bibliographies déjà
+  fenêtre, « Suivre la publication » permet de revenir au suivi dans le même onglet, même après un rechargement.
+  La confirmation attend que la version soit visible sur umrs1144.fr. En cas d’échec ou de délai dépassé,
+  « Vérifier à nouveau » contrôle la mise en ligne sans créer de seconde publication. Une publication ultérieure
+  peut inclure les modifications déjà enregistrées. Les pages sont reconstruites avec les bibliographies déjà
   en ligne. Les nouveaux articles issus de PubMed ou d’ORCID sont récupérés lors de la prochaine
   actualisation complète, chaque nuit ou sur lancement manuel de « Publier le site ». Un contenu
   refusé par la construction ne change rien en ligne.

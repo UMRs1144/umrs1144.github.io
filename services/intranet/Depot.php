@@ -207,10 +207,10 @@ final class Depot {
   }
 
   /**
-   * Avancement de la publication d'un commit : 'attente', 'construction', 'en-ligne' ou 'echec' (+ adresse du détail).
+   * Avancement de la publication d'un commit : 'attente', 'construction', 'transfert', 'en-ligne' ou 'echec' (+ adresse du détail).
    *
    * « Publier le site » construit puis publie sur GitHub Pages ; « Préparer la version OVH » recopie ensuite le
-   * site sur la branche suivie par l'hébergement de umrs1144.fr, qui le reçoit dans la minute.
+   * site sur la branche suivie par l'hébergement de umrs1144.fr.
    */
   public static function etat(string $commit, bool $suite = FALSE): array {
     $executions = self::api('GET', '/actions/runs?head_sha=' . rawurlencode($commit) . '&per_page=20')['workflow_runs'] ?? [];
@@ -220,6 +220,10 @@ final class Depot {
     }
     $publier = $parNom['Publier le site'] ?? NULL;
     $ovh = $parNom['Préparer la version OVH'] ?? NULL;
+    // Un correctif ultérieur peut avoir publié la modification malgré l’échec du premier essai.
+    if ((!$publier || $publier['status'] === 'completed') && self::enLigne($commit)) {
+      return ['etat' => 'en-ligne'];
+    }
     if (!$publier) {
       return ['etat' => 'attente'];
     }
@@ -239,32 +243,34 @@ final class Depot {
       return ['etat' => $etat, 'url' => $publier['html_url']];
     }
     if ($publier['conclusion'] !== 'success') {
-      return ['etat' => 'echec', 'url' => $publier['html_url']];
+      return ['etat' => 'echec', 'phase' => 'construction', 'url' => $publier['html_url']];
     }
     if ($ovh && $ovh['status'] === 'completed' && $ovh['conclusion'] !== 'success') {
-      return ['etat' => 'echec', 'url' => $ovh['html_url']];
+      return ['etat' => 'echec', 'phase' => 'transfert', 'url' => $ovh['html_url']];
     }
-    // Le webhook OVH est asynchrone. Une version plus récente peut inclure plusieurs publications.
-    if (!$ovh || $ovh['status'] === 'completed') {
-      $cle = 'umrs1144:publie:' . $commit;
-      if (\Drupal::cache()->get($cle)) {
-        return ['etat' => 'en-ligne'];
-      }
-      try {
-        $version = \Drupal::httpClient()->get(self::SITE . 'version-site.txt', [
-          'timeout' => 5, 'query' => ['v' => time()], 'headers' => ['Cache-Control' => 'no-cache'],
-        ]);
-        if (in_array($commit, explode("\n", trim((string) $version->getBody())), TRUE)) {
-          \Drupal\Core\Cache\Cache::invalidateTags(['umrs1144:apercus']);
-          \Drupal::cache()->set($cle, TRUE, time() + 1800);
-          return ['etat' => 'en-ligne'];
-        }
-      }
-      catch (\GuzzleHttp\Exception\GuzzleException $e) {
-        // Réessayer au prochain contrôle, sans annoncer une mise en ligne non confirmée.
+    return ['etat' => 'transfert', 'url' => $ovh['html_url'] ?? $publier['html_url']];
+  }
+
+  /** Confirmer une publication uniquement sur le domaine officiel. */
+  private static function enLigne(string $commit): bool {
+    $cle = 'umrs1144:publie:' . $commit;
+    if (\Drupal::cache()->get($cle)) {
+      return TRUE;
+    }
+    try {
+      $version = \Drupal::httpClient()->get(self::SITE . 'version-site.txt', [
+        'timeout' => 5, 'query' => ['v' => time()], 'headers' => ['Cache-Control' => 'no-cache'],
+      ]);
+      if (in_array($commit, explode("\n", trim((string) $version->getBody())), TRUE)) {
+        \Drupal\Core\Cache\Cache::invalidateTags(['umrs1144:apercus']);
+        \Drupal::cache()->set($cle, TRUE, time() + 1800);
+        return TRUE;
       }
     }
-    return ['etat' => 'transfert', 'url' => $publier['html_url']];
+    catch (\GuzzleHttp\Exception\GuzzleException $e) {
+      // Réessayer au prochain contrôle, sans annoncer une mise en ligne non confirmée.
+    }
+    return FALSE;
   }
 
   /** Vérifie le jeton : renvoie un texte d'état pour la page d'administration. */

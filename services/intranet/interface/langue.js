@@ -291,6 +291,25 @@ Publier les modifications|Publish changes
 Modifier le site|Edit website
 Revenir à l’édition|Back to editing
 Page en ligne|Live page
+En ligne sur umrs1144.fr|Live on umrs1144.fr
+Aucune modification en attente|No pending changes
+Vérifier à nouveau|Check again
+Échec de la construction du site|Website build failed
+Échec du transfert vers OVHcloud|Transfer to OVHcloud failed
+Vos modifications sont enregistrées. Prévenez l’administration du site. Vous pouvez vérifier à nouveau sans renvoyer vos modifications.|Your changes have been saved. Notify the site administrator. You can check again without resubmitting your changes.
+Le site a été généré. La mise en ligne sur umrs1144.fr reste à confirmer. Inutile de soumettre vos modifications à nouveau.|The site has been built. Publication on umrs1144.fr is still unconfirmed. You do not need to resubmit your changes.
+Suivre la publication|Track publication
+Vérifier la publication|Check publication
+Échec de publication|Publication failed
+Mise en ligne à vérifier|Check publication status
+Publication en cours|Publishing
+Publication terminée|Published
+Voir la page|View page
+Enregistrement des modifications|Saving changes
+En attente de démarrage|Waiting to start
+Vérification et construction du site|Checking and building the website
+Mise en ligne sur umrs1144.fr|Publishing to umrs1144.fr
+En ligne|Live
 Page en ligne ↗|Live page ↗
 Vérifier sans rien créer|Preview without creating accounts
 Créer les comptes|Create accounts
