@@ -527,4 +527,9 @@ function umrs1144_page_attachments(array &$attachments) {
   $attachments['#attached']['html_head_link'][] = [['rel' => 'manifest', 'href' => $chemin . 'intranet.webmanifest']];
   $attachments['#attached']['html_head_link'][] = [['rel' => 'apple-touch-icon', 'sizes' => '180x180', 'href' => $chemin . 'embleme-180.png']];
   $attachments['#attached']['html_head'][] = [['#tag' => 'meta', '#attributes' => ['name' => 'theme-color', 'content' => '#591335']], 'umrs1144_theme'];
+  // La police des titres est demandée d’emblée sur les pages de l’intranet (pas dans le thème d’administration).
+  if (\Drupal::theme()->getActiveTheme()->getName() === 'olivero') {
+    $attachments['#attached']['html_head_link'][] = [['rel' => 'preload', 'href' => $chemin . 'fonts/newsreader-normal.woff2',
+      'as' => 'font', 'type' => 'font/woff2', 'crossorigin' => 'anonymous']];
+  }
 }

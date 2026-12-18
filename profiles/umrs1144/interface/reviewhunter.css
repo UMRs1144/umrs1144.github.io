@@ -3,25 +3,25 @@
   position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%);
 }
 .reviewhunter { max-width: 70rem; margin-inline: auto; overflow-wrap: anywhere; line-height: 1.55; }
-.reviewhunter .rh-retour { display: inline-flex; gap: .55rem; margin-bottom: 1.15rem; text-decoration: none; }
+.reviewhunter .rh-retour { display: inline-flex; gap: var(--espace-2); margin-bottom: 1.15rem; text-decoration: none; }
 .reviewhunter .rh-retour:hover { text-decoration: underline; }
 .rh-entete {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem);
-  gap: clamp(1.5rem, 4vw, 4rem); align-items: center;
-  background: var(--fond-banniere); color: white; border-radius: 1rem; padding: clamp(1.25rem, 4vw, 3.5rem);
+  gap: clamp(var(--espace-6), 4vw, 4rem); align-items: center;
+  background: var(--fond-banniere); color: white; border-radius: 1rem; padding: clamp(var(--espace-5), 4vw, 3.5rem);
 }
 .rh-entete .espace-index { font-size: .73rem; letter-spacing: .12em; }
 #rh-titre {
   display: flex; align-items: center; gap: .3em; margin: .35em 0; color: white;
-  font: 500 clamp(2rem, 4.5vw, 4rem)/1.1 Georgia, serif; letter-spacing: -.05em;
+  font: 400 var(--taille-8)/1.1 var(--titre); letter-spacing: var(--titre-approche);
 }
 #rh-titre::before { content: ''; flex: 0 0 1em; height: 1em; background: url('reviewhunter.svg') center / contain no-repeat; }
 .rh-entete p { margin: 0; max-width: 52ch; color: #fff3ef; line-height: 1.6; }
-.rh-installateur { display: grid; gap: .8rem; text-align: center; }
+.rh-installateur { display: grid; gap: var(--espace-3); text-align: center; }
 .rh-installateur strong { font-size: .94rem; }
 .espace .rh-telecharger {
   display: flex; align-items: center; justify-content: center; gap: .65rem;
-  font-weight: 700; line-height: 1.35; padding: 1rem; border-radius: .65rem;
+  font-weight: 700; line-height: 1.35; padding: var(--espace-4); border-radius: .65rem;
   color: #61132d; background: #fff9f3; text-decoration: none; box-shadow: 0 .45rem 1rem #2c061b33;
 }
 .rh-telecharger svg { flex: none; }
@@ -32,10 +32,10 @@
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem;
   margin: 0; padding: 0; list-style: none; counter-reset: etape;
 }
-.rh-etapes li { border-top: 1px solid var(--filet); padding-top: 1rem; margin: 0; counter-increment: etape; color: var(--secondaire); }
-.rh-etapes li::before { content: counter(etape, decimal-leading-zero); font: italic 1.4rem Georgia, serif; color: var(--accent); }
+.rh-etapes li { border-top: 1px solid var(--filet); padding-top: var(--espace-4); margin: 0; counter-increment: etape; color: var(--secondaire); }
+.rh-etapes li::before { content: counter(etape, decimal-leading-zero); font: italic 400 var(--taille-4) var(--titre); color: var(--accent); }
 .rh-etapes strong { display: block; color: var(--encre); margin: .4rem 0; }
-.reviewhunter .rh-aide { border-top: 1px solid var(--filet); padding-top: 1.2rem; margin: 2rem 0 .5rem; color: var(--secondaire); }
+.reviewhunter .rh-aide { border-top: 1px solid var(--filet); padding-top: var(--espace-5); margin: var(--espace-7) 0 var(--espace-2); color: var(--secondaire); }
 @media (max-width: 950px) {
   .rh-entete, .reviewhunter .rh-etapes { grid-template-columns: minmax(0, 1fr); }
   .rh-installateur { max-width: 24rem; width: 100%; justify-self: center; }

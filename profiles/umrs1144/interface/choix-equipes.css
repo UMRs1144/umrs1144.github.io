@@ -2,7 +2,7 @@
 .eq-selection { container-type: inline-size; }
 .eq-selection .eq-selection-intro {
   max-width: 62ch;
-  margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+  margin: 0 0 clamp(var(--espace-5), 3vw, var(--espace-7));
   color: var(--secondaire);
   font-size: 1rem;
   line-height: 1.55;
@@ -10,7 +10,7 @@
 }
 .eq-selection .eq-selection-liste {
   display: grid;
-  gap: .75rem;
+  gap: var(--espace-3);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -20,11 +20,11 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: clamp(.65rem, 2vw, 1rem);
+  gap: clamp(.65rem, 2vw, var(--espace-4));
   width: 100%;
   min-width: 0;
   min-height: 5.25rem;
-  padding: .8rem;
+  padding: var(--espace-3);
   border: 1px solid var(--filet);
   border-radius: .75rem;
   background: var(--surface, #fffdfa);
@@ -43,16 +43,16 @@
 }
 .eq-selection-texte { display: grid; align-content: start; gap: .35rem; min-width: 0; flex: 1; }
 .eq-selection-nom { color: var(--accent); font: 650 .82rem/1.3 metropolis, sans-serif; }
-.eq-selection-titre { font: 400 clamp(1rem, 3.8cqi, 1.2rem)/1.25 Georgia, serif; overflow-wrap: break-word; }
+.eq-selection-titre { font: 400 var(--taille-6)/1.25 var(--titre); overflow-wrap: break-word; }
 .eq-selection-fleche { flex: none; width: 1.05rem; height: 1.05rem; color: var(--accent); }
 .espace .eq-selection-lien:hover { border-color: var(--accent); background: var(--relief, #fff); }
 .espace .eq-selection-lien:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 @container (min-width: 38rem) {
-  .eq-selection .eq-selection-liste { grid-template-columns: repeat(auto-fit, minmax(max(16rem, 30%), 1fr)); gap: 1.25rem; }
+  .eq-selection .eq-selection-liste { grid-template-columns: repeat(auto-fit, minmax(max(16rem, 30%), 1fr)); gap: var(--espace-5); }
   .espace .eq-selection-lien { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; }
   .eq-selection-image { width: 100%; height: auto; aspect-ratio: 2.85; border-radius: .7rem .7rem 0 0; }
-  .eq-selection-texte { padding: 1.05rem 1.25rem 1.35rem; gap: .65rem; }
+  .eq-selection-texte { padding: var(--espace-4) var(--espace-5) 1.35rem; gap: .65rem; }
   .eq-selection-nom { padding-right: 1.8rem; }
   .eq-selection-fleche { position: absolute; top: 1rem; right: 1.15rem; }
-  .eq-selection-image ~ .eq-selection-fleche { top: auto; position: relative; align-self: flex-end; margin: -.25rem 1.25rem 1rem; }
+  .eq-selection-image ~ .eq-selection-fleche { top: auto; position: relative; align-self: flex-end; margin: -.25rem var(--espace-5) var(--espace-4); }
 }

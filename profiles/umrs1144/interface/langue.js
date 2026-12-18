@@ -83,6 +83,10 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Docs · Documents partagés|Docs · Shared documents
+Demandes · Faire une demande|Requests · Submit a request
+Réserver · Réservations (GRR)|Book · Bookings (GRR)
+Équipe · Mon équipe : page publique, membres et biographies|Team · My team: public page, members and biographies
 Outils de l’unité|Unit tools
 Outils externes|External tools
 Aucun nouveau document cette semaine.|No new documents this week.
@@ -820,7 +824,7 @@ Page actuelle|Current page
       if (bouton) {
         bouton.textContent = anglais ? 'FR' : 'EN';
         bouton.lang = anglais ? 'fr' : 'en';
-        bouton.setAttribute('aria-label', anglais ? 'Passer en français' : 'Switch to English');
+        bouton.setAttribute('aria-label', anglais ? 'FR, passer en français' : 'EN, switch to English');
       }
       traduire(document.body);
       titre();
