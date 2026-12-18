@@ -1,7 +1,24 @@
 {
  "source": "theses.fr (ABES)",
- "mis_a_jour": "2026-12-17T08:15Z",
+ "mis_a_jour": "2026-12-18T07:41Z",
  "theses": [
+  {
+   "id": "s449914",
+   "prenom": "Aysu",
+   "nom": "Kumbaroglu",
+   "statut": "en cours",
+   "inscription": "2026-12-10",
+   "soutenance": "",
+   "titre": "Caractérisation et extrapolation de la pharmacocinétique des oligonucléotides antisens (ASO) dans le système nerveux central par modélisation PBPK",
+   "directeurs": [
+    {
+     "prenom": "Xavier",
+     "nom": "Decleves"
+    }
+   ],
+   "etablissement": "Université Paris Cité",
+   "url": "https://theses.fr/s449914"
+  },
   {
    "id": "s449417",
    "prenom": "Massimo",
@@ -48,6 +65,10 @@
     {
      "prenom": "Frank",
      "nom": "Bellivier"
+    },
+    {
+     "prenom": "Edouard",
+     "nom": "Duchesnay"
     }
    ],
    "etablissement": "Université Paris Cité",
