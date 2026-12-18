@@ -13,7 +13,7 @@
   },
   "actualites.html": {
     "date": "2026-12-18",
-    "hash": "34a1202f5a7caa59106a2d5a3928458843d21690ad59130e1191f6ad73bf00e3"
+    "hash": "6719151171a0751bdce0ad6afee753daeb743764d3e3ea2639918a50af83b4d6"
   },
   "actualites/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -139,6 +139,10 @@
     "date": "2026-12-17",
     "hash": "0714f4b91d80cb80377b9d16449240a8e96626f31a3bcfb889c13bd5e8beff3e"
   },
+  "actualites/cervelet-psychiatrie-strasbourg-2027.html": {
+    "date": "2026-12-18",
+    "hash": "4fcda742c59b21efa07937eaaf46be6d8ebe4048ce581a2f11339a266ceb1410"
+  },
   "actualites/cidpharmef-liege-2027.html": {
     "date": "2026-12-17",
     "hash": "5dd5ed2a9873549c65c1561c5045bc7bc325696dacfdcbc2d9444e3f34fcfd68"
@@ -173,7 +177,7 @@
   },
   "actualites/noel-unite-2026.html": {
     "date": "2026-12-18",
-    "hash": "0a4198f4ecaf40a467926f5df8ffc928e9eacab0eb59752a546e8bf0d98d3f34"
+    "hash": "7bd87eff079a72fea922a798ac1404417478cc196972a04b08739ccddcdd4a92"
   },
   "actualites/publications-2014-01.html": {
     "date": "2026-12-17",
@@ -1032,8 +1036,8 @@
     "hash": "c0a6a5a8e996847c5da30c6e0dd6947af388b75001155d7359b4d505fe6c8936"
   },
   "en.html": {
-    "date": "2026-12-17",
-    "hash": "7c64826b048ff52dd473bb6e9167625e8a0f08cb26e856c381defa8a250cf048"
+    "date": "2026-12-18",
+    "hash": "de8050f5b4169a13c5a1e4c288296b6cef795c3a2d014c7c8f674844d2240340"
   },
   "equipe-1.html": {
     "date": "2026-12-17",
@@ -1072,8 +1076,8 @@
     "hash": "49c0aabf3905aae19039eb2ca20003a0f5f83ef2523789e559d858307e58620a"
   },
   "index.html": {
-    "date": "2026-12-17",
-    "hash": "7fb9596b18bb365abd37b949e2ff8a4f21a4741d2b1776f3f496dc6ccaa080cb"
+    "date": "2026-12-18",
+    "hash": "3c4065aa3ca67ddc9a64cdec809200db6cd8a570a3a2571d7edc9a3a6a5be4bf"
   },
   "intranet.html": {
     "date": "2026-12-17",
@@ -1653,7 +1657,7 @@
   },
   "news.html": {
     "date": "2026-12-18",
-    "hash": "27e1791337eca941c940695ead711dc1abfa32777ee124cd5a647b166df55052"
+    "hash": "a8c9a61fcbbfcbd10878bc37510c45729fe53fb86f9e040c21c1f22e595abfef"
   },
   "news/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -1779,6 +1783,10 @@
     "date": "2026-12-17",
     "hash": "cc41af82446f54f94435da7af4b18d206d8adda3ea057a09300838db20e8cd8f"
   },
+  "news/cervelet-psychiatrie-strasbourg-2027.html": {
+    "date": "2026-12-18",
+    "hash": "acae5654cea460cbcfb4767ea704c08a7164f1fe61b46178aad0c9dd25949d29"
+  },
   "news/cidpharmef-liege-2027.html": {
     "date": "2026-12-17",
     "hash": "6ac65962d3778ee81f04311d2b259723e6442cac0add0e50c6f173174cb65f36"
@@ -1813,7 +1821,7 @@
   },
   "news/noel-unite-2026.html": {
     "date": "2026-12-18",
-    "hash": "e2b477639b5adecc51886d919040bcc5300aba430456b154dded25043c030a57"
+    "hash": "3c3a7079a268681de543aef779128211250ce6fafdcba23ee28040ee375204d0"
   },
   "news/publications-2014-01.html": {
     "date": "2026-12-17",
@@ -3700,24 +3708,24 @@
     "hash": "0a357729c3d5deac5cfd829193e5e177861fe226571ad7a0cf7d8213c928125e"
   },
   "recherche.html": {
-    "date": "2026-12-17",
-    "hash": "7b2e1b37c83138d0ac8f597472d9ce0d9156c89e9f57e5cd1389a2ebc33ce8d6"
+    "date": "2026-12-18",
+    "hash": "2e8053b6faea74e9175c0f5499a2c819ba34240fb69263f26c81f8a39e03154d"
   },
   "rejoindre.html": {
     "date": "2026-12-17",
     "hash": "5ba5d39096ef635138bc4e0cd9037f56a66aba001e05f9b7a63c21e7ed1f42f2"
   },
   "search.html": {
-    "date": "2026-12-17",
-    "hash": "15032c51870f07b8a108fef1b1d9852355866d8faa150c5c7c21ff2834327c0f"
+    "date": "2026-12-18",
+    "hash": "cf36d9790990084c0850687c3c5be72e4207b7c93a1616a1bb72229bcff72c8d"
   },
   "seminaires.html": {
-    "date": "2026-12-17",
-    "hash": "b95c2bd9a0c83e987a612102ebd6cd6a0f97a5869785ee1f56ec2d87d2b267b8"
+    "date": "2026-12-18",
+    "hash": "859f3b30caa64762ed5e671fcf2567e11dbda94ca0a867491b5c00f31d4e231b"
   },
   "seminars.html": {
-    "date": "2026-12-17",
-    "hash": "42158c3750d89427babae8fbedd4584882449f8f0f0d04be44253e1c5014d90e"
+    "date": "2026-12-18",
+    "hash": "837e8eba0951582933369e305f103bb13a2ba0df7d690d071138c5cc861eafdc"
   },
   "soutenir.html": {
     "date": "2026-12-17",
