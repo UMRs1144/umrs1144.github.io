@@ -78,6 +78,23 @@ with accueil.open(BASE + '/user/login') as r:
 with accueil.open(BASE + '/user/login', urlencode(dict(form.champs, name=nom, **{'pass': mot_de_passe})).encode()) as r:
     assert urlsplit(r.url).path == '/accueil', r.url
 
+# L’adresse ouvre aussi un compte dont l’identifiant est différent, sans le modifier ; un mauvais mot de passe échoue.
+for identifiant, attendu in (('connexion@example.org', '/accueil'), ('Connexion@Example.org', '/accueil'), (nom, '/accueil')):
+    client = build_opener(HTTPCookieProcessor(CookieJar()))
+    form = Formulaire()
+    with client.open(BASE + '/user/login') as r:
+        form.feed(r.read().decode())
+    with client.open(BASE + '/user/login', urlencode(dict(form.champs, name=identifiant, **{'pass': mot_de_passe})).encode()) as r:
+        assert urlsplit(r.url).path == attendu, (identifiant, r.url)
+form = Formulaire()
+with build_opener().open(BASE + '/user/login') as r:
+    form.feed(r.read().decode())
+with build_opener().open(BASE + '/user/login', urlencode(dict(form.champs, name='connexion@example.org', **{'pass': 'faux-' + mot_de_passe})).encode()) as r:
+    assert urlsplit(r.url).path == '/user/login'
+nom_actuel = subprocess.run(['php', 'vendor/bin/drush.php', 'php:eval', 'echo user_load_by_mail("connexion@example.org")->getAccountName();'],
+                            check=True, capture_output=True, text=True).stdout.strip()
+assert nom_actuel == nom
+
 # Déconnexion : la confirmation de secours est en français, le lien du rail suffit seul.
 with accueil.open(BASE + '/user/logout') as r:
     confirmation = r.read().decode()

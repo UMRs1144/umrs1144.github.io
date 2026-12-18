@@ -85,6 +85,10 @@ for prefixe in ('SESS', '__Host-umrs1144-verification'):
     assert abs(cookie.expires - time.time() - 90 * 86400) < 60
     if prefixe.startswith('__Host'):
         assert cookie.secure and cookie.has_nonstandard_attr('HttpOnly')
+# L’adresse électronique, acceptée à la place de l’identifiant, mène à la même seconde étape.
+par_adresse = build_opener(HTTPCookieProcessor(CookieJar()))
+assert envoyer(par_adresse, '/user/login?destination=/documents', {'name': nom + '@example.org', 'pass': mot})[0] == verification
+page(par_adresse, '/documents', 403)
 autre = build_opener(HTTPCookieProcessor(CookieJar()))
 assert connecter(autre)[0] == verification
 assert envoyer(autre, verification, {'code': code})[0] == verification

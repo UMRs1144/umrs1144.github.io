@@ -29,6 +29,7 @@ function umrs1144_user_format_name_alter(&$name, $account) {
 function umrs1144_form_user_login_form_alter(&$form) {
   array_unshift($form['#submit'], 'umrs1144_avant_connexion');
   $form['#submit'][] = 'umrs1144_apres_connexion';
+  array_unshift($form['#validate'], 'umrs1144_identifiant_connexion');
   $form['actions']['#weight'] = 10;
   $form['actions']['submit']['#button_type'] = 'primary';
   $form['aide'] = [
@@ -77,6 +78,24 @@ function umrs1144_avant_connexion(&$form, $state) {
     DoubleEtape::commencer($u, $r, ['destination' => $locale ? $cible : '']);
     // Le gestionnaire standard n’ouvre pas de session sans cet identifiant.
     $state->set('uid', NULL)->setIgnoreDestination(TRUE)->setRedirect('umrs1144.verifier');
+  }
+}
+
+/**
+ * Le champ demande l’adresse professionnelle, mais certains comptes anciens ont un identifiant différent.
+ * Les deux sont acceptés : une adresse est remplacée par l’identifiant de son compte avant le contrôle
+ * de Drupal, sans modifier le compte. Le mot de passe, la limitation des essais et la seconde étape restent
+ * ceux de Drupal et de DoubleEtape. Un compte bloqué ou une adresse inconnue donnent l’erreur habituelle.
+ */
+function umrs1144_identifiant_connexion(&$form, $state) {
+  $saisie = trim((string) $state->getValue('name'));
+  if (!str_contains($saisie, '@') || user_load_by_name($saisie)) {
+    return;
+  }
+  $comptes = \Drupal::entityTypeManager()->getStorage('user')->loadByProperties(['mail' => $saisie]);
+  $compte = count($comptes) === 1 ? reset($comptes) : NULL;
+  if ($compte && $compte->isActive()) {
+    $state->setValueForElement($form['name'], $compte->getAccountName());
   }
 }
 
