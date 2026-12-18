@@ -724,7 +724,8 @@ if (typeof module !== 'undefined') {
       etat.textContent = 'Stockage plein · gardez cet onglet ouvert pour conserver vos images';
     }
     else {
-      etat.textContent = n ? n + ' modification' + (n > 1 ? 's' : '') + ' · brouillon gardé sur cet ordinateur' : 'À jour avec le site';
+      etat.textContent = n ? n + ' modification' + (n > 1 ? 's' : '') + ' · brouillon gardé sur cet ordinateur'
+        : suivi ? 'En ligne sur umrs1144.fr' : 'Aucune modification en attente';
     }
     etat.classList.toggle('eq-etat--modifie', n > 0 || !!suivi && suivi.etape !== 'en-ligne');
     $('[data-eq-publier]').disabled = !n;
@@ -1822,6 +1823,10 @@ if (typeof module !== 'undefined') {
         throw erreur;
       }
       suivi.commit = j.commit;
+      // Garder uniquement la référence du suivi dans cet onglet, jamais les images ni la demande POST.
+      try {
+        sessionStorage.setItem(cleSuivi(), JSON.stringify({commit: j.commit, debut: suivi.debut, actualites: suivi.page === 'actualites.html'}));
+      } catch (e) { /* stockage indisponible */ }
       // Le brouillon est publié : il ne doit jamais revenir (fermeture de l'onglet, rechargement), sinon un nouveau
       // membre serait créé une seconde fois. L'éditeur repart tout de suite du nouveau contenu de main.
       S.bloque = true;
@@ -1841,6 +1846,18 @@ if (typeof module !== 'undefined') {
       $('[data-eq-panneau]').inert = false;
       $('.eq-actions').inert = false;
     }
+  }
+
+  const cleSuivi = () => 'umrs-publication-equipe-' + R().uid + '-' + R().num;
+  function reprendreSuivi() {
+    if (!S.commit || S.publication) return;
+    let ref;
+    try { ref = JSON.parse(sessionStorage.getItem(cleSuivi())); } catch (e) { return; }
+    if (!ref || !/^[a-f0-9]{40}$/.test(ref.commit) || !Number.isFinite(ref.debut)) return;
+    const page = ref.actualites ? 'actualites.html' : R().num ? 'equipe-' + R().num + '.html' : 'membres.html';
+    S.publication = {commit: ref.commit, debut: ref.debut, etape: 'attente', page};
+    compteur();
+    suivre(S.publication);
   }
 
   // Durées indicatives des publications récentes. Seul le serveur valide les étapes.
@@ -1884,11 +1901,15 @@ if (typeof module !== 'undefined') {
       const j = await r.json();
       if (s !== S.publication) return;
       s.indisponible = !r.ok || !['attente', 'construction', 'transfert', 'en-ligne', 'echec'].includes(j.etat);
-      if (!s.indisponible) avancer(s, j.etat);
+      if (!s.indisponible) {
+        s.phase = j.phase;
+        avancer(s, j.etat);
+      }
     }
     catch (e) { s.indisponible = true; }
     if (s !== S.publication) return;
     if (s.etape === 'en-ligne') {
+      try { sessionStorage.removeItem(cleSuivi()); } catch (e) { /* stockage indisponible */ }
       S.pages = {};
       if (!nombreModifs()) ouvrirApercu(S.onglet === 'actualites' ? 'actualites' : S.ouvert || 'equipe');
     }
@@ -1924,23 +1945,28 @@ if (typeof module !== 'undefined') {
       boutons.push(['Voir la page', () => window.open(R().site + s.page, '_blank', 'noopener'), 'plein']);
     }
     else if (s.etape === 'echec') {
-      titre = 'Échec de la publication';
-      corps.push(h('p', {}, 'Les modifications ont été enregistrées, mais la mise en ligne a échoué. Prévenez l’administrateur du site.'));
+      titre = s.phase === 'transfert' ? 'Échec du transfert vers OVHcloud' : 'Échec de la construction du site';
+      corps.push(h('p', {}, 'Vos modifications sont enregistrées. Prévenez l’administration du site. Vous pouvez vérifier à nouveau sans renvoyer vos modifications.'));
     }
     else if (s.etape === 'long') {
       titre = 'Mise en ligne à vérifier';
-      corps.push(h('p', {}, 'Vos modifications sont enregistrées. Après 12 minutes, le suivi automatique s’est arrêté sans confirmation de mise en ligne.'));
-      boutons.push(['Reprendre le suivi', () => {
-        s.reprise = Date.now();
-        avancer(s, s.derniereEtape);
-        afficherSuivi(s);
-        suivre(s);
-      }, 'plein']);
+      corps.push(h('p', {}, s.derniereEtape === 'transfert' && !s.indisponible
+        ? 'Le site a été généré. La mise en ligne sur umrs1144.fr reste à confirmer. Inutile de soumettre vos modifications à nouveau.'
+        : 'Vos modifications sont enregistrées. Après 12 minutes, le suivi automatique s’est arrêté sans confirmation de mise en ligne.'));
     }
     else {
       corps.push(h('p.eq-aide', {}, s.etape === 'envoi'
         ? 'Gardez cette page ouverte pendant l’enregistrement.'
         : 'Vous pouvez fermer cette fenêtre et retrouver le suivi dans la barre du haut.'));
+    }
+    if (s.etape === 'long' || s.etape === 'echec') {
+      boutons.push(['Vérifier à nouveau', () => {
+        if (s !== S.publication) return;
+        s.reprise = Date.now();
+        avancer(s, s.etape === 'long' ? s.derniereEtape : 'attente');
+        afficherSuivi(s);
+        suivre(s);
+      }, 'plein']);
     }
     dialogue(titre, corps, boutons);
     if (!termine(s)) {
@@ -2050,7 +2076,7 @@ if (typeof module !== 'undefined') {
     $('[data-eq-annuler]').addEventListener('click', () => dialogue('Tout annuler ?', [h('p', {}, 'Le brouillon sera effacé et l’éditeur reviendra à ce qui est en ligne.')],
       [['Garder mes modifications', null], ['Tout annuler', () => { localStorage.removeItem(cleBrouillon()); S.ouvert = null; S.actuOuverte = null; charger(); }, 'danger']]));
     window.addEventListener('beforeunload', () => sauver());
-    charger();
+    charger().then(reprendreSuivi);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
