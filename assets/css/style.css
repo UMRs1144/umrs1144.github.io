@@ -1531,7 +1531,7 @@ details.fold { background: var(--surface); }
   .etoile-filante { inset: 0; width: 100%; height: 100%; z-index: 41; }
   .herbier .arbre-poche { display: none; }
   @media (max-width: 78rem) {
-    .herbier .arbre-detail { display: none; }
+    .herbier .arbre-detail, .herbier .etoile-fine { display: none; }
     .herbier .arbre-poche { display: inline; }
   }
   .herbier-rive {
