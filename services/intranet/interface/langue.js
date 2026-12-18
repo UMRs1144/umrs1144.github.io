@@ -83,6 +83,26 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Identité|Identity
+Sans équipe rattachée|No team assigned
+Responsable d’équipe|Team leader
+Gestionnaire de l’intranet|Intranet manager
+Administration du site|Site administration
+Membre de l’unité|Unit member
+Sécurité|Security
+Seconde étape activée|Second step enabled
+Seconde étape à activer|Second step to enable
+Seconde étape non activée|Second step not enabled
+Code par courriel professionnel|Code by work email
+Facultative, mais recommandée.|Optional, but recommended.
+Gérer la connexion en deux étapes|Manage two-step sign-in
+Changer le mot de passe|Change password
+Un courriel vous prévient quand quelqu’un vous mentionne.|An email lets you know when someone mentions you.
+Courriels des nouveaux messages activés pour :|New message emails are on for:
+Aucun salon ne vous envoie les nouveaux messages par courriel.|No room sends you new messages by email.
+Pour changer, ouvrez le salon et utilisez son bouton Notifications.|To change this, open the room and use its Notifications button.
+Langue|Language
+L’interface s’affiche en français ou en anglais sur cet appareil.|The interface is shown in French or English on this device.
 Docs · Documents partagés|Docs · Shared documents
 Demandes · Faire une demande|Requests · Submit a request
 Réserver · Réservations (GRR)|Book · Bookings (GRR)
@@ -656,6 +676,7 @@ Page actuelle|Current page
   const motifs = [
     [/^Mon compte : (.+)$/, (_, n) => 'My account: ' + n],
     [/^Bonjour (.+)$/, (_, n) => 'Hello ' + n],
+    [/^Obligatoire à compter du (\S+) pour vos responsabilités\.$/, (_, d) => 'Required from ' + d + ' because of your responsibilities.'],
     [/^Écrire en privé à (.+)$/, (_, n) => 'Send a private message to ' + n],
     [/^Envoyer un message à (.+)$/, (_, n) => 'Send a message to ' + n],
     [/^Conversation avec (.+)$/, (_, n) => 'Conversation with ' + nom(n), ATTRIBUT],
@@ -826,14 +847,24 @@ Page actuelle|Current page
         bouton.lang = anglais ? 'fr' : 'en';
         bouton.setAttribute('aria-label', anglais ? 'FR, passer en français' : 'EN, switch to English');
       }
+      for (const choix of document.querySelectorAll('[data-choix-langue]')) {
+        choix.setAttribute('aria-pressed', String((choix.dataset.choixLangue === 'en') === anglais));
+      }
       traduire(document.body);
       titre();
     }
-    bouton?.addEventListener('click', () => {
-      anglais = !anglais;
+    function choisir(voulu) {
+      if (voulu === anglais) return;
+      anglais = voulu;
       try { localStorage.setItem(cle, anglais ? 'en' : 'fr'); } catch { /* Page en cours. */ }
       appliquer();
       document.dispatchEvent(new CustomEvent('umrs:langue', {detail: {anglais}}));
+    }
+    bouton?.addEventListener('click', () => choisir(!anglais));
+    // Mon compte : deux boutons explicites, Français et English.
+    document.addEventListener('click', e => {
+      const choix = e.target.closest?.('[data-choix-langue]');
+      if (choix) choisir(choix.dataset.choixLangue === 'en');
     });
     // Drupal identifie le bouton par sa valeur française. Conserver cette valeur à la soumission.
     document.addEventListener('formdata', e => {

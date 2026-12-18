@@ -157,6 +157,7 @@ function umrs1144_theme() {
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
     'umrs1144_annuaire' => ['variables' => ['detail' => FALSE, 'ecrire_en_prive' => FALSE, 'membres' => [], 'recherche' => '', 'total' => 0, 'commun' => [], 'pager' => NULL], 'path' => $templates],
+    'umrs1144_compte' => ['variables' => ['personne' => [], 'securite' => [], 'suivis' => []], 'path' => $templates],
     'umrs1144_accueil' => ['variables' => ['salut' => [], 'cartes' => [], 'perso' => [], 'frequentation' => FALSE, 'gerer' => FALSE, 'fil_actualites' => '', 'outils' => [], 'salons' => [], 'pret' => FALSE], 'path' => $templates],
     'umrs1144_confidentialite' => ['variables' => ['limite' => 0], 'path' => $templates],
     'umrs1144_noel_2026' => ['variables' => [], 'path' => $templates],
@@ -452,14 +453,61 @@ function umrs1144_mail($key, &$message, $params) {
 function umrs1144_user_view_alter(array &$build, $compte) {
   $moi = \Drupal::currentUser();
   if ($compte->id() == $moi->id() && $moi->isAuthenticated()) {
-    $build['verification'] = ['#type' => 'link', '#title' => 'Connexion en deux étapes',
-      '#url' => \Drupal\Core\Url::fromRoute('umrs1144.securite'), '#weight' => -20];
+    // Mon compte : une vraie page (identité, sécurité, notifications, langue) à la place des champs bruts.
+    foreach (\Drupal\Core\Render\Element::children($build) as $cle) {
+      $build[$cle]['#access'] = FALSE;
+    }
+    $build['compte'] = umrs1144_mon_compte($compte);
   }
   elseif (\Drupal\umrs1144\Form\Retablir::acces($moi, $compte)->isAllowed()) {
     $build['verification'] = ['#type' => 'link', '#title' => 'Réinitialiser la seconde étape',
       '#url' => \Drupal\Core\Url::fromRoute('umrs1144.retablir', ['user' => $compte->id()])];
   }
   $build['#cache']['contexts'][] = 'user';
+}
+
+/** Données de la page « Mon compte ». Rien d’autre que ce que la personne sait déjà d’elle-même. */
+function umrs1144_mon_compte($compte): array {
+  $uid = (int) $compte->id();
+  $personne = \Drupal\umrs1144\Controller\Salons::personne($compte, $uid);
+  $equipe = Annuaire::equipe($uid);
+  $roles = [];
+  if ($equipe && \Drupal\umrs1144\Controller\Equipe::estChef($compte, $equipe)) {
+    $roles[] = 'Responsable d’équipe';
+  }
+  if ($compte->hasRole('gestionnaire')) {
+    $roles[] = 'Gestionnaire de l’intranet';
+  }
+  if ($compte->hasRole('administrator')) {
+    $roles[] = 'Administration du site';
+  }
+  $methode = \Drupal\umrs1144\DoubleEtape::methode($compte);
+  $limite = \Drupal\umrs1144\DoubleEtape::limite($compte);
+  $methodes = ['courriel' => 'Code par courriel professionnel', 'application' => 'Application d’authentification'];
+  $securite = $methode
+    ? ['etat' => 'active', 'texte' => 'Seconde étape activée', 'detail' => $methodes[$methode] ?? '']
+    : ($limite
+      ? ['etat' => 'requise', 'texte' => 'Seconde étape à activer', 'detail' => 'Obligatoire à compter du ' . date('d/m/Y', $limite) . ' pour vos responsabilités.']
+      : ['etat' => 'facultative', 'texte' => 'Seconde étape non activée', 'detail' => 'Facultative, mais recommandée.']);
+  $suivis = [];
+  $db = \Drupal::database();
+  if ($db->schema()->fieldExists('umrs1144_membre', 'notifie')) {
+    $requete = $db->select('umrs1144_membre', 'm');
+    $requete->innerJoin('umrs1144_salon', 's', 's.id = m.salon');
+    $requete->fields('s', ['id', 'nom'])->condition('m.uid', $uid)->isNotNull('m.notifie')->isNull('s.conversation')->orderBy('s.nom');
+    foreach ($requete->execute() as $ligne) {
+      $suivis[] = ['nom' => $ligne->nom, 'url' => \Drupal\Core\Url::fromRoute('umrs1144.salon', ['salon' => $ligne->id])->toString()];
+    }
+  }
+  return [
+    '#theme' => 'umrs1144_compte',
+    '#personne' => $personne + ['courriel' => $compte->getEmail(), 'equipe' => $equipe ? 'Équipe ' . $equipe : '', 'roles' => $roles ?: ['Membre de l’unité']],
+    '#securite' => $securite + ['url' => \Drupal\Core\Url::fromRoute('umrs1144.securite')->toString(),
+      'mot_de_passe' => $compte->toUrl('edit-form')->toString()],
+    '#suivis' => $suivis,
+    '#attached' => ['library' => ['umrs1144/compte']],
+    '#cache' => ['max-age' => 0],
+  ];
 }
 
 function umrs1144_webform_submission_delete($demande) {
@@ -532,4 +580,15 @@ function umrs1144_page_attachments(array &$attachments) {
     $attachments['#attached']['html_head_link'][] = [['rel' => 'preload', 'href' => $chemin . 'fonts/newsreader-normal.woff2',
       'as' => 'font', 'type' => 'font/woff2', 'crossorigin' => 'anonymous']];
   }
+}
+
+/** Sur sa propre page, le titre devient « Mon compte » : le nom figure déjà dans la carte d’identité. */
+function umrs1144_preprocess_page_title(&$variables) {
+  $route = \Drupal::routeMatch();
+  $compte = $route->getParameter('user');
+  if ($route->getRouteName() === 'entity.user.canonical' && $compte && (int) $compte->id() === (int) \Drupal::currentUser()->id()) {
+    $variables['title'] = 'Mon compte';
+  }
+  $variables['#cache']['contexts'][] = 'user';
+  $variables['#cache']['contexts'][] = 'route';
 }

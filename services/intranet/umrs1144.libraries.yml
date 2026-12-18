@@ -74,3 +74,8 @@ unite:
     interface/unite.js: {}
   dependencies:
     - core/drupalSettings
+
+compte:
+  css:
+    theme:
+      interface/compte.css: { weight: 59 }

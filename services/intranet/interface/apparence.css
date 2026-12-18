@@ -153,3 +153,4 @@ html[lang="en"] [data-guide="fr"], html:not([lang="en"]) [data-guide="en"] { dis
 /* Le lien d’évitement, hors de l’espace, prend le même anneau. */
 .skip-link:focus-visible { outline: 3px solid #8a1538 !important; outline-offset: 2px !important; }
 [data-apparence="sombre"] .skip-link:focus-visible { outline-color: #ffb8cf !important; }
+[data-apparence="sombre"] .espace .tabs__trigger { background: var(--relief); color: var(--encre); border-color: var(--filet-carte); }
