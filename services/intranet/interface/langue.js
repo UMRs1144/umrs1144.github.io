@@ -83,6 +83,8 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Outils de l’unité|Unit tools
+Outils externes|External tools
 Aucun nouveau document cette semaine.|No new documents this week.
 Tous les documents|All documents
 Suivre mes demandes|Track my requests
