@@ -1,6 +1,7 @@
 """Vérifie les deux choix sur l'installation Drupal d'essai créée par le workflow."""
 from html.parser import HTMLParser
 from http.cookiejar import CookieJar
+import re
 import secrets
 import subprocess
 import time
@@ -76,6 +77,26 @@ with accueil.open(BASE + '/user/login') as r:
     form.feed(r.read().decode())
 with accueil.open(BASE + '/user/login', urlencode(dict(form.champs, name=nom, **{'pass': mot_de_passe})).encode()) as r:
     assert urlsplit(r.url).path == '/accueil', r.url
+
+# Déconnexion : la confirmation de secours est en français, le lien du rail suffit seul.
+with accueil.open(BASE + '/user/logout') as r:
+    confirmation = r.read().decode()
+    formulaire = re.search(r'<form[^>]*user-logout-confirm[\s\S]*?</form>', confirmation).group(0)
+    assert urlsplit(r.url).path == '/user/logout/confirm' and 'value="Se déconnecter"' in formulaire
+    assert 'id="edit-cancel">Annuler</a>' in formulaire and 'Cancel' not in confirmation
+with accueil.open(BASE + '/accueil') as r:
+    lien, = re.findall(r'href="(/user/logout\?token=[^"]+)"', r.read().decode())
+try:
+    sortie = accueil.open(BASE + unescape(lien))
+except HTTPError as erreur:
+    sortie = erreur
+assert urlsplit(sortie.url).path == '/' and 'user-login-form' in sortie.read().decode()
+try:
+    accueil.open(BASE + '/documents')
+except HTTPError as erreur:
+    assert erreur.code == 403
+else:
+    raise AssertionError('La session reste ouverte après un clic sur « Se déconnecter ».')
 
 # ReviewHunter est réservé aux membres. Le téléchargement lui-même reste hébergé sur GitHub.
 try:

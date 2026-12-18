@@ -31,6 +31,7 @@ Mode sombre|Dark mode
 Se connecter|Sign in
 Connexion|Sign in
 Se déconnecter|Sign out
+Fermer votre session sur cet appareil ?|Sign out on this device?
 Déconnexion|Sign out
 Mon compte|My account
 Compte|Account

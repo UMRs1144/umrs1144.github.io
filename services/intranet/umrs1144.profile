@@ -48,6 +48,20 @@ function umrs1144_form_user_login_form_alter(&$form) {
   $form['name']['#description'] = 'Première connexion : cliquez sur « Réinitialiser votre mot de passe » et indiquez votre adresse professionnelle.';
 }
 
+/**
+ * Le lien du rail porte le jeton de Drupal et déconnecte en un clic. La confirmation ne reste
+ * qu’en secours (lien ancien ou jeton expiré) : entièrement en français, retour à l’accueil.
+ */
+function umrs1144_form_user_logout_confirm_alter(&$form) {
+  $form['#title'] = 'Se déconnecter';
+  $form['description'] = ['#markup' => '<p data-libelle>Fermer votre session sur cet appareil ?</p>'];
+  $form['actions']['submit']['#value'] = 'Se déconnecter';
+  $form['actions']['submit']['#button_type'] = 'primary';
+  $form['actions']['cancel'] = ['#type' => 'link', '#title' => 'Annuler', '#url' => \Drupal\Core\Url::fromRoute('umrs1144.accueil'),
+    '#attributes' => ['class' => ['button']]];
+  $form['#attributes']['class'][] = 'espace-confirmation';
+}
+
 function umrs1144_form_user_pass_alter(&$form) {
   $form['name']['#title'] = 'Adresse électronique professionnelle';
   $form['actions']['submit']['#value'] = 'Envoyer le lien de réinitialisation';
