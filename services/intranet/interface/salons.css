@@ -144,6 +144,7 @@
 .salons-gestion [aria-pressed="true"] { color: #681432; background: #f6e3e9; border-color: #c49daa; }
 .salons-gestion small { line-height: 1.45; }
 .salons-gestion .salons-lien { color: #744457; }
+[data-apparence="sombre"] .salons-gestion .salons-lien { color: var(--secondaire); }
 
 .salons-scene { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--creme); outline: 0; }
 .salons-barre {
@@ -184,7 +185,7 @@
 .salons-message:hover .salons-heure-marge { color: var(--secondaire); }
 .salons-corps { min-width: 0; }
 .salons-corps header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; }
-.salons-corps header strong { color: color-mix(in srgb, var(--teinte) 75%, #211820); font: 750 .97rem/1.3 metropolis, sans-serif; }
+.salons-corps header strong { color: color-mix(in srgb, var(--teinte) 62%, #211820); font: 750 .97rem/1.3 metropolis, sans-serif; }
 .salons-corps header time { color: var(--secondaire); font-size: .74rem; }
 .salons-corps p { margin: 2px 0 0; color: var(--encre); font-size: .97rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .salons-corps h3 { margin: 6px 0 4px; color: var(--encre); font: 400 var(--taille-5)/1.2 var(--titre); letter-spacing: var(--titre-approche); }
@@ -259,7 +260,7 @@ label.salons-bouton { position: relative; }
 .salons-piece[hidden] { display: none; }
 .salons-piece button { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; color: var(--accent); cursor: pointer; }
 .salons-aide { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 6px 0; color: var(--secondaire); font-size: .72rem; }
-.salons-aide kbd { padding: 0 5px; border: 1px solid var(--filet); border-radius: 4px; background: #fff; font: 650 .66rem/1.5 metropolis, sans-serif; }
+.salons-aide kbd { padding: 0 5px; border: 1px solid var(--filet); border-radius: 4px; background: var(--surface, #fff); color: var(--encre); font: 650 .66rem/1.5 metropolis, sans-serif; }
 .salons-aide .salons-erreur { margin-left: auto; }
 .salons-lecture { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; padding: 14px 24px; border-top: 1px solid var(--filet); background: #fff; color: var(--secondaire); }
 
@@ -734,3 +735,8 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
   .feuille-compte, .barre-mobile-compte { border: 1px solid CanvasText; }
   .espace .barre-mobile-lien.actif, .espace .feuille-lien.actif { outline: 2px solid Highlight; }
 }
+
+/* Initiales du rail dessinées par CSS : le nom accessible du lien reste le nom complet. */
+.rail [data-initiales]::before, .salons-icone[data-initiales]::before { content: attr(data-initiales); }
+/* La pastille du compte garde un fond foncé, même active : texte blanc lisible quelle que soit la teinte. */
+.espace .rail-moi:is(.actif, :hover, :focus-visible) { background: color-mix(in srgb, var(--teinte) 73%, #261a22); box-shadow: inset 0 0 0 2px #fff; }

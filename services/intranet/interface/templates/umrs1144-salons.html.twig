@@ -17,7 +17,7 @@
   {% elseif salon.pictogramme %}
     <span class="salons-icone salon-iconographie" aria-hidden="true"><svg class="salon-picto" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"><use href="{{ salon.pictogramme }}"></use></svg></span>
   {% else %}
-    <span class="salons-icone" aria-hidden="true">{{ salon.initiales }}</span>
+    <span class="salons-icone" aria-hidden="true" data-initiales="{{ salon.initiales }}"></span>
   {% endif %}
 {% endset %}
 

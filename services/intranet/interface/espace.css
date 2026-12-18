@@ -24,6 +24,8 @@
   --secondaire: #6b535a;
   --papier: #faf6f3;
   --filet: #decfd1;
+  /* Bord des champs : au moins 3:1 sur le fond (WCAG 1.4.11). */
+  --filet-champ: #937d84;
   --accent: #8a1538;
   --rose: #f5cbd3;
   --color-text-primary-medium: var(--encre);
@@ -371,3 +373,8 @@
 [data-apparence="sombre"] .etat-pastille--traitee { background: #1d4530; color: #c2efd2; }
 [data-apparence="sombre"] .etat-pastille--refusee { background: #5c1d27; color: #ffd0d6; }
 @media (forced-colors: active) { .etat-pastille { border: 1px solid CanvasText; } }
+
+/* Champs de saisie : un bord contrasté (3:1 au moins) dans les deux apparences. */
+.espace :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="hidden"], [type="file"]), select, textarea, .form-element) {
+  border-color: var(--filet-champ);
+}

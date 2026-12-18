@@ -15,8 +15,9 @@ html[data-apparence="sombre"] {
   background: var(--fond-bordeaux); color-scheme: dark;
 }
 [data-apparence="sombre"] .espace {
+  /* Les cartes montent d’un cran au-dessus du fond et portent un filet fin. */
   --creme: var(--fond-bordeaux); --papier: var(--fond-bordeaux); --nuit: #381322;
-  --surface: #552035; --relief: #682b43; --fond-salon: var(--surface);
+  --surface: #622742; --relief: #763452; --fond-salon: var(--surface); --filet-carte: #93586f; --filet-champ: #b07f91;
   --encre: #fff3ef; --secondaire: #e7cbd3; --accent: #ffb8cf; --filet: #aa7587;
   --color-text-neutral-loud: var(--encre); --color-text-primary-medium: var(--encre);
   --color-text-neutral-medium: var(--secondaire);
@@ -35,7 +36,7 @@ html[data-apparence="sombre"] {
   .form-element, .doc-saisie input, .salons-dialogue input:not([type="checkbox"]):not([type="radio"]),
   .salons-dialogue textarea, .salons-dialogue select, .eq-champ input, .eq-champ select,
   .eq-champ textarea, .eq-recherche, .partage-filtre
-) { background-color: var(--papier); color: var(--encre); border-color: var(--filet); }
+) { background-color: var(--papier); color: var(--encre); border-color: var(--filet-champ); }
 [data-apparence="sombre"] .espace :is(
   .salons-bouton:not(.salons-bouton--plein), .salons-menu, .salons-retour, .salons-emoji-bouton,
   .salons-emojis-onglets, .salons-emojis-grille h4, .salons-joindre, .salons-compteur,
@@ -131,3 +132,13 @@ html[lang="en"] [data-guide="fr"], html:not([lang="en"]) [data-guide="en"] { dis
   overflow-wrap: break-word;
   word-break: normal;
 }
+
+/* Mode sombre : un filet fin autour de chaque carte, une ombre légère pour la détacher du fond. */
+[data-apparence="sombre"] .espace :is(
+  .accueil-carte, .accueil-prochain, .accueil-outil-tuile, .doc-carte, .annuaire-carte, .tutoriels details,
+  .tutoriels-equipe, .espace-carte, .salons-fichier-carte, .eq-carte, .espace-demandes a, .demande-carte, .compte-bloc
+) { border: 1px solid var(--filet-carte); box-shadow: 0 1px 0 #ffffff0d inset, 0 2px 8px #1a060f40; }
+[data-apparence="sombre"] .espace .accueil-prochain { border-inline-start: 4px solid var(--accent); }
+/* Onglets de Drupal (compte, modification) lisibles dans les deux apparences. */
+[data-apparence="sombre"] .espace :is(.tabs, .tabs__tab, .tabs__link) { background: var(--surface); color: var(--encre); border-color: var(--filet-carte); }
+[data-apparence="sombre"] .espace .tabs__link.is-active { background: var(--relief); color: #fff; }
