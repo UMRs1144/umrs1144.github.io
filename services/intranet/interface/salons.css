@@ -663,3 +663,17 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
 .salons-recherche button[hidden] { display: none; }
 .salons-mentions { max-height: 9rem; overflow: auto; }
 .salons-saisie [data-mention] { font-size: 1.15rem; align-self: center; padding: .15rem; }
+
+/* Mentions dans les messages : une pastille bordeaux douce, plus marquée pour la personne citée. */
+.salons-mention {
+  --mention-fond: #f6e1e7; --mention-texte: #7a1232;
+  padding: .05em .4em; border-radius: 999px; background: var(--mention-fond); color: var(--mention-texte);
+  font-weight: 650; white-space: nowrap; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.salons-mention--moi { --mention-fond: #8a1538; --mention-texte: #fff; }
+[data-apparence="sombre"] .salons-mention { --mention-fond: #7a3550; --mention-texte: #ffe3ec; }
+[data-apparence="sombre"] .salons-mention--moi { --mention-fond: #ffb8cf; --mention-texte: #3b0f20; }
+@media (forced-colors: active) {
+  .salons-mention { border: 1px solid CanvasText; }
+  .salons-mention--moi { border-width: 2px; }
+}

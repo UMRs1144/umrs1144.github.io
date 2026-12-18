@@ -699,6 +699,9 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
         'sujet' => $sujet ? (int) $sujet->id : 0,
         'flux' => Url::fromRoute('umrs1144.messages')->toString(),
         'mentions' => $membre ? array_values(array_map(fn($m) => $m['nom'], array_filter($membres, fn($m) => $m['uid'] !== (int) $compte->id()))) : [],
+        // Affichage seulement : les noms des membres du salon deviennent des pastilles dans les messages.
+        'noms' => array_values(array_unique(array_column($membres, 'nom'))),
+        'monNom' => self::personne(User::load($compte->id()), (int) $compte->id())['nom'],
         'messages' => $messages,
         'sig' => md5(json_encode($messages)),
       ];

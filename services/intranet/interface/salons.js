@@ -238,7 +238,39 @@
     return e;
   }
 
-  /** Ajoute un texte en transformant les adresses http(s) en liens. */
+  /**
+   * Mentions des membres du salon (les noms les plus longs d'abord), selon la même règle que le serveur
+   * (Salons::notifierMentions) : « @Prénom Nom » précédé d'un blanc et suivi d'un blanc ou d'une ponctuation.
+   */
+  let motifMentions = null;
+  let nomsMentions = '';
+  function mentions() {
+    const r = reglages();
+    const noms = [...new Set(r.noms || [])].filter(Boolean).sort((a, b) => b.length - a.length);
+    if (noms.join('\n') !== nomsMentions) {
+      nomsMentions = noms.join('\n');
+      const echapper = (n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      motifMentions = noms.length
+        ? new RegExp('(?<![\\p{L}\\p{N}._-])@(' + noms.map(echapper).join('|') + ')(?=$|[\\s,;:!?.)])', 'giu') : null;
+    }
+    return motifMentions;
+  }
+
+  /** Texte brut avec les mentions en pastilles : une pastille plus marquée quand la personne qui lit est citée. */
+  function ecrireMentions(parent, texte) {
+    const motif = mentions();
+    const moi = String(reglages().monNom || '').toLocaleLowerCase();
+    let debut = 0;
+    for (const m of motif ? texte.matchAll(motif) : []) {
+      if (m.index > debut) parent.append(document.createTextNode(texte.slice(debut, m.index)));
+      const cite = m[1].toLocaleLowerCase() === moi;
+      parent.append(el('span', 'salons-mention' + (cite ? ' salons-mention--moi' : ''), m[0]));
+      debut = m.index + m[0].length;
+    }
+    if (debut < texte.length) parent.append(document.createTextNode(texte.slice(debut)));
+  }
+
+  /** Ajoute un texte en transformant les adresses http(s) en liens et les mentions en pastilles. */
   function ecrireTexte(parent, texte) {
     const morceaux = String(texte).split(/(https?:\/\/[^\s<>"']+)/g);
     morceaux.forEach((m, i) => {
@@ -250,7 +282,7 @@
         a.rel = 'noopener noreferrer';
         parent.append(a, document.createTextNode(m.slice(propre.length)));
       }
-      else if (m) parent.append(document.createTextNode(m));
+      else if (m) ecrireMentions(parent, m);
     });
   }
 
