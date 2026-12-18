@@ -13,7 +13,7 @@
   },
   "actualites.html": {
     "date": "2026-12-18",
-    "hash": "add6ebf1cd8e8074169eab7923be974095da26f9f3078abce50648afebde5791"
+    "hash": "1739f6bfad232dc50cf61d4fd3a68034d82ca2a3ebecab7f90a68f8b11f33bf1"
   },
   "actualites/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -141,7 +141,7 @@
   },
   "actualites/cervelet-psychiatrie-strasbourg-2027.html": {
     "date": "2026-12-18",
-    "hash": "4fcda742c59b21efa07937eaaf46be6d8ebe4048ce581a2f11339a266ceb1410"
+    "hash": "b9f141dc0b4cbc15feb8da679b3a630aa25378c8fec2a969c6e69de2c0fdcd0e"
   },
   "actualites/cidpharmef-liege-2027.html": {
     "date": "2026-12-17",
@@ -170,6 +170,10 @@
   "actualites/hommage-jean-michel-scherrmann.html": {
     "date": "2026-12-17",
     "hash": "0b99e021f2a5a39c8d784a7fb77c4b67757d972874c44763f11cd4b96c42b3cb"
+  },
+  "actualites/journee-nicotine-paris-2027.html": {
+    "date": "2026-12-18",
+    "hash": "c897b16b96372de41c36963dcb54c5854b63a4f0769105ed2e530c5802657aa9"
   },
   "actualites/journees-ihi-2027.html": {
     "date": "2026-12-17",
@@ -1037,7 +1041,7 @@
   },
   "en.html": {
     "date": "2026-12-18",
-    "hash": "001503ca4f8d199b3ed785cb169cf6b10e8c02051ff5d8442eda93545574832c"
+    "hash": "3da6b0e9e9f30ce1180b76b943189063aa90ff51b7afca3046ed2708f22c3073"
   },
   "equipe-1.html": {
     "date": "2026-12-18",
@@ -1077,7 +1081,7 @@
   },
   "index.html": {
     "date": "2026-12-18",
-    "hash": "8bbeb7f830339d29b8681f8f94e5d87d2e4ed0136ce692a585308bf93352a7e2"
+    "hash": "6cea41b77a735c39f9fa5d04e7954ae517ee96a4fb511da7e2f8ef77b80501b4"
   },
   "intranet.html": {
     "date": "2026-12-17",
@@ -1657,7 +1661,7 @@
   },
   "news.html": {
     "date": "2026-12-18",
-    "hash": "9ed0d8428b579871c742400a2bf6f10e2ce32c1a7fe3509512eb44792b913809"
+    "hash": "b143dde830c780d8c54fb0725b22d03ce4a3820a1cbd32f3c3a2a151ab79a678"
   },
   "news/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -1785,7 +1789,7 @@
   },
   "news/cervelet-psychiatrie-strasbourg-2027.html": {
     "date": "2026-12-18",
-    "hash": "acae5654cea460cbcfb4767ea704c08a7164f1fe61b46178aad0c9dd25949d29"
+    "hash": "f24bdd5e87cf55a95a3176b77d0821fb25d42c1c57a1b966a63963151ecfd3d2"
   },
   "news/cidpharmef-liege-2027.html": {
     "date": "2026-12-17",
@@ -1814,6 +1818,10 @@
   "news/hommage-jean-michel-scherrmann.html": {
     "date": "2026-12-17",
     "hash": "5a229eda809416bbc8cbd31bad1b78ab7c621dfb0af98d05f5aff82f9fa30cee"
+  },
+  "news/journee-nicotine-paris-2027.html": {
+    "date": "2026-12-18",
+    "hash": "89a1e22604a2ea2a02cdf0e2b4671c3f06f4e9234d8a2b2e314d8dab98fa4a0c"
   },
   "news/journees-ihi-2027.html": {
     "date": "2026-12-17",
@@ -3709,7 +3717,7 @@
   },
   "recherche.html": {
     "date": "2026-12-18",
-    "hash": "2e8053b6faea74e9175c0f5499a2c819ba34240fb69263f26c81f8a39e03154d"
+    "hash": "6e677df246b3da4c53e14ff51eaba91709c6f3b5345c617297b988a5bf4a92f5"
   },
   "rejoindre.html": {
     "date": "2026-12-17",
@@ -3717,15 +3725,15 @@
   },
   "search.html": {
     "date": "2026-12-18",
-    "hash": "cf36d9790990084c0850687c3c5be72e4207b7c93a1616a1bb72229bcff72c8d"
+    "hash": "d1ab41d5f7e7d0ce3384174e0204c700c2d9aa1aa05c859d8ea85f1da60ecc38"
   },
   "seminaires.html": {
     "date": "2026-12-18",
-    "hash": "859f3b30caa64762ed5e671fcf2567e11dbda94ca0a867491b5c00f31d4e231b"
+    "hash": "14e9b068b164dead5852643cc3a25cd0241ffb3114a139251a4a23c1dbe31f9f"
   },
   "seminars.html": {
     "date": "2026-12-18",
-    "hash": "837e8eba0951582933369e305f103bb13a2ba0df7d690d071138c5cc861eafdc"
+    "hash": "0caf9755b0c097162d2b17a94e6f01c133c9fbd9e7f9d6135ddd0703dbd74618"
   },
   "soutenir.html": {
     "date": "2026-12-17",

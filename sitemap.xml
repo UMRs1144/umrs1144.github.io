@@ -295,6 +295,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/hommage-jean-michel-scherrmann.html" />
   </url>
   <url>
+    <loc>https://umrs1144.fr/actualites/journee-nicotine-paris-2027.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/journee-nicotine-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/journee-nicotine-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/journee-nicotine-paris-2027.html" />
+  </url>
+  <url>
     <loc>https://umrs1144.fr/actualites/journees-ihi-2027.html</loc>
     <lastmod>2026-12-17</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/journees-ihi-2027.html" />
@@ -3156,6 +3163,13 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/hommage-jean-michel-scherrmann.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/hommage-jean-michel-scherrmann.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/hommage-jean-michel-scherrmann.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/news/journee-nicotine-paris-2027.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/journee-nicotine-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/journee-nicotine-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/journee-nicotine-paris-2027.html" />
   </url>
   <url>
     <loc>https://umrs1144.fr/news/journees-ihi-2027.html</loc>
