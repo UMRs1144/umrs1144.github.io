@@ -294,4 +294,16 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/node_modules
         run: node services/intranet/tests/anglais.js http://127.0.0.1:8090
-
+      # Écrans principaux à 390 et 1440 px, en clair et en sombre, en français et en anglais (comptes fictifs).
+      - name: Capturer les écrans principaux
+        env:
+          NODE_PATH: ${{ runner.temp }}/node_modules
+        run: node services/intranet/tests/captures.js http://127.0.0.1:8090 "$RUNNER_TEMP/captures"
+      - name: Publier les captures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-intranet
+          path: ${{ runner.temp }}/captures
+          retention-days: 30
+          if-no-files-found: warn
