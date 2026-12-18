@@ -676,3 +676,61 @@ li:hover > .salons-mp, .salons-mp:focus-visible { opacity: 1; }
   .salons-mention { border: 1px solid CanvasText; }
   .salons-mention--moi { border-width: 2px; }
 }
+
+/* ------------------------------------------------------------------ Téléphone : une seule barre en bas
+   Sous 700 px, le rail vertical disparaît : accueil, salons (feuille avec les non-lus), documents, demandes
+   et « Plus » (les autres outils et le compte), cinq entrées d’au moins 44 px. L’ordinateur garde le rail. */
+.barre-mobile { display: none; }
+.salons-dialogue.feuille { width: min(560px, 100vw); max-width: 100vw; max-height: min(84dvh, 42rem); margin: auto auto 0; border-bottom: 0; border-radius: 22px 22px 0 0; }
+.feuille[open] { animation: feuille-monte .24s cubic-bezier(.2, .9, .3, 1); }
+@keyframes feuille-monte { from { opacity: .4; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+.feuille-corps { display: flex; flex-direction: column; gap: .5rem; padding: .75rem .9rem calc(1rem + env(safe-area-inset-bottom, 0px)); font-family: metropolis, Arial, sans-serif; }
+.salons-dialogue .feuille-tete { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 0 0 .5rem .35rem; }
+.salons-dialogue .feuille-tete h2 { font-size: 1.5rem; }
+.espace .feuille-fermer { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--encre); cursor: pointer; }
+.espace .feuille-fermer:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.feuille-liste { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.espace .feuille-lien { display: flex; align-items: center; gap: .75rem; min-height: 52px; padding: .3rem .5rem; border-radius: 14px; color: var(--encre); font-size: 1rem; font-weight: 600; text-decoration: none; }
+.espace .feuille-lien:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.espace .feuille-lien.actif { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
+.feuille-icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 12px; background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent); font: 700 .85rem/1 metropolis, Arial, sans-serif; }
+.feuille-icone img { width: 100%; height: 100%; object-fit: cover; }
+.feuille-icone svg { width: 22px; height: 22px; }
+.feuille-salon .feuille-icone, .feuille-moi { background: color-mix(in srgb, var(--teinte, #8a1538) 73%, #261a22); color: #fff; }
+.feuille-moi { border-radius: 50%; }
+.feuille-nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.feuille-compte { flex: none; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px; background: var(--accent); color: var(--creme, #fff); font: 800 .78rem/1.6rem metropolis, Arial, sans-serif; text-align: center; }
+.feuille-compte[hidden], .barre-mobile-compte[hidden] { display: none; }
+.feuille-rubrique { margin: .7rem .5rem .15rem; color: var(--secondaire); font: 700 .75rem/1.2 metropolis, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.feuille-externe { flex: none; color: var(--secondaire); }
+.feuille-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; padding-top: .75rem; border-top: 1px solid var(--filet); }
+.espace .feuille-action { flex: 1 1 12rem; display: flex; align-items: center; gap: .55rem; min-height: 44px; padding: .4rem .75rem; border: 1px solid var(--filet); border-radius: 12px; background: transparent; color: var(--accent); font: 650 .9rem/1.2 metropolis, Arial, sans-serif; text-align: start; text-decoration: none; cursor: pointer; }
+.espace .feuille-action:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.feuille-action svg { flex: none; width: 20px; height: 20px; }
+
+@media screen and (max-width: 700px) {
+  .espace--membre .rail { display: none; }
+  .espace.espace--membre { background: var(--creme); }
+  .espace .barre-mobile {
+    position: fixed; inset: auto 0 0; z-index: 40; height: var(--barre-outils);
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+    padding: 3px max(3px, env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(3px, env(safe-area-inset-left));
+    background: var(--nuit); border-top: 1px solid #674252;
+  }
+  .espace .barre-mobile-lien {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: .6rem; background: transparent; color: #f1dfe6;
+    font: 600 .72rem/1.2 metropolis, Arial, sans-serif; text-decoration: none; cursor: pointer;
+  }
+  .espace .barre-mobile-lien svg { flex: none; width: 1.65rem; height: 1.65rem; }
+  .espace .barre-mobile-lien:hover, .espace .barre-mobile-lien.actif { background: var(--vin-survol); color: #fff; }
+  .espace .barre-mobile-lien:focus-visible { outline: 3px solid var(--rose); outline-offset: -3px; }
+  .barre-mobile-compte {
+    position: absolute; top: 3px; left: calc(50% + .35rem); min-width: 1.2rem; height: 1.2rem; padding: 0 .3rem;
+    border-radius: 999px; background: var(--rose); color: var(--nuit); font: 800 .66rem/1.2rem metropolis, Arial, sans-serif; text-align: center;
+  }
+}
+@media (forced-colors: active) {
+  .feuille-compte, .barre-mobile-compte { border: 1px solid CanvasText; }
+  .espace .barre-mobile-lien.actif, .espace .feuille-lien.actif { outline: 2px solid Highlight; }
+}

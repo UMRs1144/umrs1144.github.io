@@ -407,7 +407,7 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
       if (isset($ligne->ferme_apres) && (int) ($activite[$ligne->id] ?? 0) <= (int) $ligne->ferme_apres) {
         continue;
       }
-      $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => isset($nonlus[$ligne->id]), 'activite' => (int) ($activite[$ligne->id] ?? 0)];
+      $salons[] = self::presenter($ligne) + ['role' => $ligne->role, 'nonlus' => $nonlus[$ligne->id] ?? 0, 'activite' => (int) ($activite[$ligne->id] ?? 0)];
     }
     usort($salons, fn($a, $b) => [$a['conversation'] !== '', $a['acces'] !== 'tous', -$a['activite'], mb_strtolower($a['nom'])]
       <=> [$b['conversation'] !== '', $b['acces'] !== 'tous', -$b['activite'], mb_strtolower($b['nom'])]);
@@ -415,11 +415,12 @@ final class Salons extends ControllerBase implements TrustedCallbackInterface {
   }
 
   /** Cherche le premier nouveau message d’un autre membre, sans parcourir tout l’historique. */
+  /** Nombre de messages non lus par salon (les seuls salons qui en ont), pour les pastilles et la feuille des salons. */
   private static function salonsNonLus(int $uid): array {
-    $sql = 'SELECT m.salon FROM {umrs1144_membre} m WHERE m.uid = :moi
-      AND EXISTS (SELECT 1 FROM {umrs1144_message} msg
-        WHERE msg.salon = m.salon AND msg.id > m.lu AND msg.uid <> :auteur)';
-    return array_fill_keys(self::base()->query($sql, [':moi' => $uid, ':auteur' => $uid])->fetchCol(), TRUE);
+    $sql = 'SELECT m.salon, COUNT(msg.id) FROM {umrs1144_membre} m
+      INNER JOIN {umrs1144_message} msg ON msg.salon = m.salon AND msg.id > m.lu AND msg.uid <> :auteur
+      WHERE m.uid = :moi GROUP BY m.salon';
+    return array_map('intval', self::base()->query($sql, [':moi' => $uid, ':auteur' => $uid])->fetchAllKeyed());
   }
 
   private function marquerLu(object $salon): void {

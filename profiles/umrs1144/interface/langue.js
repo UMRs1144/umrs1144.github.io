@@ -82,6 +82,21 @@ Documents partagés|Shared documents
 Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
+Salons|Rooms
+Outils de l’unité|Unit tools
+Outils externes|External tools
+Aucun nouveau document cette semaine.|No new documents this week.
+Tous les documents|All documents
+Suivre mes demandes|Track my requests
+Prochain rendez-vous|Next event
+Bonjour|Hello
+Documents, membres, salons|Documents, people, rooms
+Plus|More
+Navigation principale|Main navigation
+Conversations privées|Private conversations
+Réserver une salle ou un appareil|Book a room or an instrument
+(s’ouvre hors de l’intranet)|(opens outside the intranet)
+1 message non lu|1 unread message
 Adresse courriel|Email address
 Aucune version|No revision
 Informations sur les versions|Revision information
@@ -636,11 +651,13 @@ Page actuelle|Current page
   const ATTRIBUT = true;
   const motifs = [
     [/^Mon compte : (.+)$/, (_, n) => 'My account: ' + n],
+    [/^Bonjour (.+)$/, (_, n) => 'Hello ' + n],
     [/^Écrire en privé à (.+)$/, (_, n) => 'Send a private message to ' + n],
     [/^Envoyer un message à (.+)$/, (_, n) => 'Send a message to ' + n],
     [/^Conversation avec (.+)$/, (_, n) => 'Conversation with ' + nom(n), ATTRIBUT],
     [/^Groupe (.+)$/, (_, n) => 'Group ' + nom(n), ATTRIBUT],
     [/^(.+), activité non lue$/, (_, n) => nom(n) + ', unread activity'],
+    [/^(\d+\+?) messages non lus$/, (_, n) => n + ' unread messages'],
     [/^Réagir (.+)$/u, (_, e) => 'React with ' + e, ATTRIBUT],
     [/^Retirer (.+)$/, (_, n) => 'Remove ' + n, ATTRIBUT],
     [/^(Toute l’unité|Ouvert|Privé|Conversation privée|Groupe privé) · (\d+) membres?$/, (_, a, n) => nom(a) + ' · ' + pluriel(n, 'member', 'members')],

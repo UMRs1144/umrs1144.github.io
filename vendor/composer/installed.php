@@ -458,9 +458,9 @@
             'dev_requirement' => false,
         ),
         'mck89/peast' => array(
-            'pretty_version' => 'v1.18.3',
-            'version' => '1.18.3.0',
-            'reference' => '53b82702c25d709b4d51d10709412e090f6eb878',
+            'pretty_version' => 'v1.18.4',
+            'version' => '1.18.4.0',
+            'reference' => '2fd11feda82a8ba9af6fb5723f1da1c3f5792eac',
             'type' => 'library',
             'install_path' => __DIR__ . '/../mck89/peast',
             'aliases' => array(),

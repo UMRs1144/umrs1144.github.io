@@ -44,7 +44,7 @@ final class Demandes extends FormBase {
       }
       $resultat[$id] = ['id' => $id, 'titre' => $demande->getWebform()->label(), 'type' => $demande->getWebform()->id(),
         'date' => \Drupal::service('date.formatter')->format($demande->getCompletedTime(), 'custom', 'd/m/Y'),
-        'etat' => self::ETATS[$etat], 'demande' => $demande];
+        'etat' => self::ETATS[$etat], 'code' => $etat, 'demande' => $demande];
     }
     return $resultat;
   }

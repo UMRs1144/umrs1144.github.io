@@ -35,10 +35,30 @@ class Accueil extends ControllerBase {
     }
     $ouverts = [];
     foreach (\Drupal\umrs1144\Form\Demandes::liste($this->currentUser(), FALSE, TRUE) as $ligne) {
-      $ouverts[] = ['titre' => $ligne['titre'], 'etat' => $ligne['etat'], 'date' => $ligne['date']];
+      $ouverts[] = ['titre' => $ligne['titre'], 'etat' => $ligne['etat'], 'code' => $ligne['code'], 'date' => $ligne['date']];
     }
+    // Cartes personnelles, en tête de l’accueil. Une carte vide devient une seule ligne calme.
+    $suivi = Url::fromRoute('umrs1144.mes_demandes')->toString();
+    $nonlus = array_values(array_filter($salons, fn($s) => $s['nonlus']));
+    $cartes = [
+      ['cle' => 'salons', 'titre' => 'Salons non lus', 'vide' => 'Vous êtes à jour.',
+        'items' => array_map(fn($s) => ['titre' => $s['nom'], 'url' => $s['url'],
+          'meta' => $s['nonlus'] === 1 ? '1 message non lu' : ($s['nonlus'] > 99 ? '99+' : $s['nonlus']) . ' messages non lus'], $nonlus)],
+      ['cle' => 'partages', 'titre' => 'Partagés avec moi', 'aide' => 'Ces sept derniers jours', 'vide' => 'Aucun nouveau document cette semaine.',
+        'lien' => ['url' => Url::fromRoute('umrs1144.documents')->toString(), 'texte' => 'Tous les documents'],
+        'items' => array_map(fn($d) => ['titre' => $d['titre'], 'url' => $d['url'], 'meta' => $d['date']], $this->selection(''))],
+      ['cle' => 'demandes', 'titre' => 'Mes demandes', 'vide' => 'Aucune demande en attente.',
+        'lien' => ['url' => $suivi, 'texte' => 'Suivre mes demandes'],
+        'vide_lien' => ['url' => Url::fromRoute('umrs1144.demandes')->toString(), 'texte' => 'Faire une demande'],
+        'items' => array_map(fn($d) => ['titre' => $d['titre'], 'url' => $suivi, 'etat' => $d['etat'], 'code' => $d['code'], 'meta' => $d['date']], $ouverts)],
+    ];
+    // Salutation : le prénom (premier mot du nom affiché), jamais une adresse ; la date du jour à Paris.
+    $nom = trim((string) $this->currentUser()->getDisplayName());
+    $prenom = str_contains($nom, '@') ? '' : explode(' ', $nom)[0];
+    $jour = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
     return [
       '#theme' => 'umrs1144_accueil',
+      '#salut' => ['prenom' => $prenom, 'date' => self::dateLongue($jour), 'iso' => $jour->format('Y-m-d')],
       '#fil_actualites' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/fil-actualites.json',
       '#attached' => [
         'library' => ['umrs1144/actualites_unite'],
@@ -48,26 +68,34 @@ class Accueil extends ControllerBase {
       '#frequentation' => \Drupal\umrs1144\Form\Demandes::acces($this->currentUser())->isAllowed(),
       '#gerer' => Salons::moderateur($this->currentUser()),
       '#salons' => $salons,
-      '#perso' => ['q' => $q, 'resultats' => $res, 'demandes' => $ouverts, 'documents' => $this->selection(''),
-        'nonlus' => array_values(array_filter($salons, fn($s) => $s['nonlus']))],
+      '#perso' => ['q' => $q, 'resultats' => $res],
+      '#cartes' => $cartes,
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),
       '#cache' => ['max-age' => 0],
       '#outils' => [
-        ['icone' => 'annuaire', 'url' => Url::fromRoute('umrs1144.annuaire')->toString(), 'titre' => 'Annuaire', 'texte' => 'Rechercher la fiche d’un membre de l’unité.'],
-        ['icone' => 'dossier', 'url' => Url::fromRoute('umrs1144.documents')->toString(), 'titre' => 'Documents partagés', 'texte' => 'Déposer un fichier ou retrouver un document de l’unité.'],
-        ['icone' => 'demande', 'url' => Url::fromRoute('umrs1144.demandes')->toString(), 'titre' => 'Faire une demande', 'texte' => 'Contacter le secrétariat, annoncer une arrivée ou signaler un problème.'],
-        ['icone' => 'guide', 'url' => Url::fromRoute('umrs1144.tutoriels')->toString(), 'titre' => 'Tutoriels', 'texte' => 'Prendre en main l’intranet et consulter les guides de l’équipe.'],
-        ['icone' => 'calendrier', 'url' => 'https://umr1144.mygrr.net/', 'titre' => 'Réservations', 'texte' => 'Réserver une salle ou un appareil dans GRR.'],
-        ['icone' => 'envoi', 'url' => 'https://filesender.renater.fr/', 'titre' => 'FileSender RENATER', 'usage' => 'Fichiers volumineux', 'texte' => 'Envoyer des fichiers volumineux avec RENATER.'],
-        ['icone' => 'administration', 'url' => 'https://francetransfert.numerique.gouv.fr/', 'titre' => 'France Transfert', 'usage' => 'Échanges avec l’État', 'texte' => 'Échanger des fichiers volumineux avec les services de l’État.'],
+        ['groupe' => 'unite', 'icone' => 'annuaire', 'url' => Url::fromRoute('umrs1144.annuaire')->toString(), 'titre' => 'Annuaire', 'texte' => 'Rechercher la fiche d’un membre de l’unité.'],
+        ['groupe' => 'unite', 'icone' => 'dossier', 'url' => Url::fromRoute('umrs1144.documents')->toString(), 'titre' => 'Documents partagés', 'texte' => 'Déposer un fichier ou retrouver un document de l’unité.'],
+        ['groupe' => 'unite', 'icone' => 'demande', 'url' => Url::fromRoute('umrs1144.demandes')->toString(), 'titre' => 'Faire une demande', 'texte' => 'Contacter le secrétariat, annoncer une arrivée ou signaler un problème.'],
+        ['groupe' => 'unite', 'icone' => 'guide', 'url' => Url::fromRoute('umrs1144.tutoriels')->toString(), 'titre' => 'Tutoriels', 'texte' => 'Prendre en main l’intranet et consulter les guides de l’équipe.'],
+        ['groupe' => 'externe', 'icone' => 'calendrier', 'url' => 'https://umr1144.mygrr.net/', 'titre' => 'Réservations', 'texte' => 'Réserver une salle ou un appareil dans GRR.'],
+        ['groupe' => 'externe', 'icone' => 'envoi', 'url' => 'https://filesender.renater.fr/', 'titre' => 'FileSender RENATER', 'usage' => 'Fichiers volumineux', 'texte' => 'Envoyer des fichiers volumineux avec RENATER.'],
+        ['groupe' => 'externe', 'icone' => 'administration', 'url' => 'https://francetransfert.numerique.gouv.fr/', 'titre' => 'France Transfert', 'usage' => 'Échanges avec l’État', 'texte' => 'Échanger des fichiers volumineux avec les services de l’État.'],
         // L’entrée du portail initialise la session avant de rediriger vers /my.policy.
-        ['icone' => 'assistants', 'url' => 'https://portail.nhds.inserm.fr/', 'titre' => 'Assistants IA Inserm', 'texte' => 'Accéder aux assistants IA du cloud Inserm.'],
+        ['groupe' => 'externe', 'icone' => 'assistants', 'url' => 'https://portail.nhds.inserm.fr/', 'titre' => 'Assistants IA Inserm', 'texte' => 'Accéder aux assistants IA du cloud Inserm.'],
         // Portail documentaire de l'Inserm : revues et bases réservées, connexion avec le compte Inserm.
-        ['icone' => 'bibliotheque', 'url' => 'https://insermbiblio.inserm.fr/', 'titre' => 'InsermBiblio', 'usage' => 'Revues et bases de données', 'texte' => 'Lire les revues et interroger les bases de données de l’Inserm (compte Inserm).'],
-        ['icone' => 'biblio', 'url' => Url::fromRoute('umrs1144.reviewhunter')->toString(), 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie · Windows', 'texte' => 'Découvrir ReviewHunter et télécharger la dernière version pour Windows.'],
+        ['groupe' => 'externe', 'icone' => 'bibliotheque', 'url' => 'https://insermbiblio.inserm.fr/', 'titre' => 'InsermBiblio', 'usage' => 'Revues et bases de données', 'texte' => 'Lire les revues et interroger les bases de données de l’Inserm (compte Inserm).'],
+        ['groupe' => 'unite', 'icone' => 'biblio', 'url' => Url::fromRoute('umrs1144.reviewhunter')->toString(), 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie · Windows', 'texte' => 'Découvrir ReviewHunter et télécharger la dernière version pour Windows.'],
       ],
     ];
+  }
+
+  /** « vendredi 18 décembre 2026 », sans dépendre des traductions importées. */
+  public static function dateLongue(\DateTimeInterface $date): string {
+    $jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $numero = (int) $date->format('j');
+    return $jours[(int) $date->format('w')] . ' ' . ($numero === 1 ? '1er' : $numero) . ' ' . $mois[(int) $date->format('n') - 1] . ' ' . $date->format('Y');
   }
 
   /** Une adhésion effective est exigée, même pour les gestionnaires. Aucune conversation. */
@@ -114,7 +142,7 @@ class Accueil extends ControllerBase {
           || (umrs1144_equipe_document($doc) && umrs1144_equipe_document($doc) !== Annuaire::equipe((int) $this->currentUser()->id())))) {
         continue;
       }
-      $liste[] = ['titre' => $doc->label(), 'url' => $doc->toUrl()->toString()];
+      $liste[] = ['titre' => $doc->label(), 'url' => $doc->toUrl()->toString(), 'date' => date('d/m/Y', (int) $date)];
     }
     return $liste;
   }

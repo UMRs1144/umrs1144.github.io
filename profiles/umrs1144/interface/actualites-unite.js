@@ -164,6 +164,37 @@
     racine.querySelectorAll('.actu-semaine span').forEach((case_, rang) => { case_.textContent = format.format(JOURS_SEMAINE[rang]).toUpperCase(); });
   }
 
+  /** Le prochain rendez-vous, aujourd’hui compris, cherché sur trois mois du calendrier. */
+  function prochain(contenu, maintenant) {
+    const jour = paris.format(maintenant);
+    for (let decalage = 0; decalage < 3; decalage++) {
+      const debut = new Date(Date.UTC(Number(jour.slice(0, 4)), Number(jour.slice(5, 7)) - 1 + decalage, 1));
+      const mois = debut.toISOString().slice(0, 7);
+      const item = preparer(contenu, maintenant, mois).calendrier
+        .find(e => e.jour >= jour && !/^(Félicitations|Distinction)$/.test(e.type) && (e.horaire === null || !e.horaire || e.horaire >= maintenant));
+      if (item) return item;
+    }
+    return null;
+  }
+  function afficherProchain(contenu) {
+    const bloc = document.querySelector('[data-actu-prochain]');
+    if (!bloc) return;
+    const en = anglais();
+    const brut = prochain(contenu, Date.now());
+    const item = brut && en ? anglaiser(brut) : brut;
+    bloc.hidden = !item;
+    if (!item) return;
+    const date = new Date(item.horaire || item.jour + 'T12:00:00');
+    const format = new Intl.DateTimeFormat(en ? 'en-GB' : 'fr-FR', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris',
+      ...(item.horaire ? {hour: '2-digit', minute: '2-digit'} : {})});
+    const champ = nom => bloc.querySelector('[data-prochain="' + nom + '"]');
+    champ('date').textContent = format.format(date);
+    champ('date').dateTime = item.jour;
+    champ('titre').textContent = item.titre;
+    champ('lieu').textContent = item.lieu || '';
+    champ('lieu').hidden = !item.lieu;
+  }
+
   const instances = new WeakMap();
   Drupal.behaviors.actualitesUnite = {
     attach(context, settings) {
@@ -181,6 +212,7 @@
               const lancer = () => {
                 const en = anglais();
                 semaine(racine);
+                afficherProchain(contenu);
                 return window.UMRSFilActualites.installer(racine, (maintenant, mois) => {
                   const etat = preparer(contenu, maintenant, mois);
                   return en ? {...etat, fil: etat.fil.map(anglaiser), calendrier: etat.calendrier.map(anglaiser)} : etat;

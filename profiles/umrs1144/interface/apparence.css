@@ -52,7 +52,6 @@ html[data-apparence="sombre"] {
 @media screen and (max-width: 620px) {
   html:has(.espace) { font-size: 93.75%; }
   .espace { font-size: 1rem; line-height: 1.45; }
-  .espace.espace--membre { background: linear-gradient(90deg, var(--nuit) 3.25rem, var(--creme) 3.25rem); }
   .espace .rail { width: 3.25rem; gap: 4px; padding-block: 6px; }
   .espace .rail-bouton { width: 2.45rem; height: 2.45rem; border-radius: .75rem; }
   .espace .rail-bouton svg { width: 1.3rem; height: 1.3rem; }
@@ -85,7 +84,6 @@ html[data-apparence="sombre"] {
   .espace .accueil-outil-icone { width: 24px; height: 24px; border-radius: 7px; }
   .accueil-outil-icone svg { width: 16px; height: 16px; }
   .accueil-liste-outils .accueil-chevron { width: 10px; height: 10px; }
-  .espace .accueil-banniere .espace-index,
   .espace .actu-unite .actu-edition h3 { font-size: 1.15rem; line-height: 1.18; }
   .espace .actu-edition p { font-size: .85rem; line-height: 1.4; }
   .espace .actu-edition .actu-lieu { font-size: .78rem; }

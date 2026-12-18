@@ -536,7 +536,24 @@
         if (lien.getAttribute('aria-label') !== nom) lien.setAttribute('aria-label', nom);
       }
     }
+    // Feuille des salons sur téléphone : un compteur par salon et leur total sur l’entrée « Salons ».
+    let total = 0;
+    for (const lien of document.querySelectorAll('[data-feuille]')) {
+      const n = Number(nonlus[lien.dataset.feuille]) || 0;
+      total += n;
+      compter(lien.querySelector('.feuille-compte'), lien.querySelector('[data-nonlus-texte]'), n);
+    }
+    compter(document.querySelector('[data-total-nonlus]'), document.querySelector('[data-total-texte]'), total);
     titreActivite(Object.values(nonlus).some(Boolean));
+  }
+
+  function compter(pastille, texte, n) {
+    if (!pastille) return;
+    const court = n > 99 ? '99+' : String(n);
+    pastille.hidden = !n;
+    if (pastille.textContent !== court) pastille.textContent = court;
+    const phrase = n ? T(n === 1 ? '1 message non lu' : court + ' messages non lus') : '';
+    if (texte && texte.textContent !== phrase) texte.textContent = phrase;
   }
 
   // Drupal peut ajouter le rail et le fil à deux moments différents (rendu différé).
@@ -855,6 +872,8 @@
         bouton.addEventListener('click', () => {
           const d = document.getElementById('umrs-dialogue-' + bouton.dataset.ouvrir);
           if (d) {
+            // Depuis une feuille du téléphone (créer un salon, nouvelle conversation), la feuille laisse la place.
+            bouton.closest('dialog.feuille')?.close();
             d.showModal();
             d.querySelector('input:not([type=hidden]), textarea')?.focus();
           }
@@ -862,6 +881,14 @@
       }
       for (const bouton of once('umrs-fermer', '[data-fermer]', context)) {
         bouton.addEventListener('click', () => bouton.closest('dialog').close());
+      }
+      // Une feuille se ferme aussi d’un geste hors de son contenu.
+      for (const feuille of once('umrs-feuille', 'dialog.feuille', context)) {
+        feuille.addEventListener('click', (event) => { if (event.target === feuille) feuille.close(); });
+      }
+      // Teintes des salons posées par le CSSOM : aucun attribut style dans les feuilles.
+      for (const element of once('umrs-teinte', '[data-teinte]', context)) {
+        if (/^#[0-9a-f]{3,8}$/i.test(element.dataset.teinte)) element.style.setProperty('--teinte', element.dataset.teinte);
       }
       for (const d of once('umrs-dialogue', 'dialog.salons-dialogue', context)) {
         d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
