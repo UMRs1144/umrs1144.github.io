@@ -117,3 +117,19 @@ html[lang="en"] [data-guide="fr"], html:not([lang="en"]) [data-guide="en"] { dis
   background: #ffb8cf; color: #341322;
 }
 [data-apparence="sombre"] .espace .espace-formulaire :is(.user-login-form,.user-pass) .form-submit.button--primary:hover { background: #ffd5e3; }
+
+/* Olivero coupe les mots du français (« cour-riel », « discus-sion »). Dans l’intranet, aucune césure
+   automatique : la ligne passe entre les mots. Sur les libellés, boutons, menus et titres, un mot plus long
+   que la ligne entière (nom de fichier, adresse) peut encore être coupé pour ne jamais déborder. */
+.espace, .espace * {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+.espace :is(
+  h1, h2, h3, h4, h5, h6, label, legend, button, summary, th, caption, option, .button, input[type="submit"],
+  nav a, .rail-libelle, .accueil-libelle strong, .accueil-resume a, .accueil-resume h2, .doc-carte h3 a, .espace-demandes a,
+  .salons-liens a, .salons-identite, .form-item__label, .tabs__link, .espace-pied a, .salons-bouton, .eq-bouton, .doc-public
+) {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
