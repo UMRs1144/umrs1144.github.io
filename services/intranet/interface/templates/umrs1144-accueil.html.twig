@@ -25,13 +25,45 @@
           <section><h2>Mes salons</h2>{% for s in perso.resultats.salons %}<a href="{{ path('umrs1144.salon', {salon:s.id}, {query:{recherche:perso.q}}) }}">{{ s.nom }}</a>{% else %}<small>Aucun salon</small>{% endfor %}</section>
         </div>
       {% else %}
-        <div class="accueil-resume">
-          <section><h2>Salons non lus</h2>{% for s in perso.nonlus %}<a href="{{ s.url }}">{{ s.nom }}</a>{% else %}<small>Vous êtes à jour.</small>{% endfor %}</section>
-          <section><h2>Partagés avec moi</h2><small>Ces sept derniers jours</small>{% for d in perso.documents %}<a href="{{ d.url }}">{{ d.titre }}</a>{% else %}<small>Aucun nouveau document.</small>{% endfor %}</section>
-          <section><h2><a href="{{ path('umrs1144.mes_demandes') }}">Mes demandes</a></h2>{% for d in perso.demandes %}<a href="{{ path('umrs1144.mes_demandes') }}">{{ d.titre }} <small>{{ d.etat }} · {{ d.date }}</small></a>{% else %}<small>Aucune demande en attente.</small>{% endfor %}</section>
+        {# D’abord ce qui attend le membre, en grand ; une carte sans rien devient une ligne calme. #}
+        {% set pleines = cartes|filter(c => c.items) %}
+        {% set vides = cartes|filter(c => not c.items) %}
+        {% if pleines %}
+        <div class="accueil-cartes accueil-cartes--{{ pleines|length }}">
+          {% for c in pleines %}
+          <section class="accueil-carte accueil-carte--{{ c.cle }}" aria-labelledby="carte-{{ c.cle }}">
+            <header class="accueil-carte-tete">
+              <span class="accueil-carte-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if c.cle == 'salons' %}<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4.6A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8.5 10h7m-7 3.2h4.5"/>{% elseif c.cle == 'partages' %}<path d="M3 8V6a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z"/><path d="M12 11v6m-3-3 3-3 3 3"/>{% else %}<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M9 13h6m-6 4h4"/>{% endif %}</svg></span>
+              <h2 id="carte-{{ c.cle }}">{{ c.titre }}</h2>
+              <span class="accueil-carte-nombre" aria-hidden="true">{{ c.items|length }}</span>
+            </header>
+            {% if c.aide %}<p class="accueil-carte-aide">{{ c.aide }}</p>{% endif %}
+            <ul class="accueil-carte-liste">
+              {% for i in c.items|slice(0, 5) %}
+              <li><a href="{{ i.url }}"><span class="accueil-carte-titre">{{ i.titre }}</span>
+                <small>{% if i.code %}<span class="etat-pastille etat-pastille--{{ i.code }}">{{ i.etat }}</span> · {% endif %}{{ i.meta }}</small></a></li>
+              {% endfor %}
+            </ul>
+            {% if c.lien %}<a class="accueil-carte-tout" href="{{ c.lien.url }}">{{ c.lien.texte }}</a>{% endif %}
+          </section>
+          {% endfor %}
         </div>
+        {% endif %}
+        {% if vides %}
+        <ul class="accueil-calme">
+          {% for c in vides %}
+          <li><span class="accueil-carte-icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if c.cle == 'salons' %}<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4.6A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8.5 10h7m-7 3.2h4.5"/>{% elseif c.cle == 'partages' %}<path d="M3 8V6a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z"/><path d="M12 11v6m-3-3 3-3 3 3"/>{% else %}<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M9 13h6m-6 4h4"/>{% endif %}</svg></span><strong>{{ c.titre }}</strong><span>{{ c.vide }}</span>{% if c.vide_lien %}<a href="{{ c.vide_lien.url }}">{{ c.vide_lien.texte }}</a>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
       {% endif %}
     </section>
+    <aside class="accueil-prochain" data-actu-prochain aria-labelledby="titre-prochain" hidden>
+      <h2 id="titre-prochain"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Prochain rendez-vous</h2>
+      <p class="accueil-prochain-date"><time data-prochain="date"></time></p>
+      <p class="accueil-prochain-titre" data-prochain="titre"></p>
+      <p class="accueil-prochain-lieu" data-prochain="lieu"></p>
+    </aside>
     <section class="actu-unite" data-actualites-unite="{{ fil_actualites }}" aria-labelledby="actu-unite-titre" hidden>
       <div class="actu-calendrier" role="group" aria-label="Calendrier de l’unité">
         <div class="actu-mois">

@@ -337,3 +337,17 @@
   .espace :is(.form-item__label.form-required, .fieldset__label.form-required, .required-mark)::after { background-color: CanvasText; }
 }
 
+
+/* Pastilles d’état des demandes : reçue, en cours, traitée, refusée (accueil, mes demandes, suivi). */
+.etat-pastille {
+  display: inline-block; padding: .08em .6em; border-radius: 999px; background: #ece6f3; color: #47386a;
+  font: 700 .78rem/1.5 metropolis, Arial, sans-serif; white-space: nowrap;
+}
+.etat-pastille--encours { background: #fdf0d5; color: #714400; }
+.etat-pastille--traitee { background: #e1f2e6; color: #1b5a34; }
+.etat-pastille--refusee { background: #fbe2e4; color: #8a1c2a; }
+[data-apparence="sombre"] .etat-pastille { background: #3f3456; color: #e6defa; }
+[data-apparence="sombre"] .etat-pastille--encours { background: #503c12; color: #ffe0a3; }
+[data-apparence="sombre"] .etat-pastille--traitee { background: #1d4530; color: #c2efd2; }
+[data-apparence="sombre"] .etat-pastille--refusee { background: #5c1d27; color: #ffd0d6; }
+@media (forced-colors: active) { .etat-pastille { border: 1px solid CanvasText; } }

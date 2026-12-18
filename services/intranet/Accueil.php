@@ -35,8 +35,23 @@ class Accueil extends ControllerBase {
     }
     $ouverts = [];
     foreach (\Drupal\umrs1144\Form\Demandes::liste($this->currentUser(), FALSE, TRUE) as $ligne) {
-      $ouverts[] = ['titre' => $ligne['titre'], 'etat' => $ligne['etat'], 'date' => $ligne['date']];
+      $ouverts[] = ['titre' => $ligne['titre'], 'etat' => $ligne['etat'], 'code' => $ligne['code'], 'date' => $ligne['date']];
     }
+    // Cartes personnelles, en tête de l’accueil. Une carte vide devient une seule ligne calme.
+    $suivi = Url::fromRoute('umrs1144.mes_demandes')->toString();
+    $nonlus = array_values(array_filter($salons, fn($s) => $s['nonlus']));
+    $cartes = [
+      ['cle' => 'salons', 'titre' => 'Salons non lus', 'vide' => 'Vous êtes à jour.',
+        'items' => array_map(fn($s) => ['titre' => $s['nom'], 'url' => $s['url'],
+          'meta' => $s['nonlus'] === 1 ? '1 message non lu' : ($s['nonlus'] > 99 ? '99+' : $s['nonlus']) . ' messages non lus'], $nonlus)],
+      ['cle' => 'partages', 'titre' => 'Partagés avec moi', 'aide' => 'Ces sept derniers jours', 'vide' => 'Aucun nouveau document cette semaine.',
+        'lien' => ['url' => Url::fromRoute('umrs1144.documents')->toString(), 'texte' => 'Tous les documents'],
+        'items' => array_map(fn($d) => ['titre' => $d['titre'], 'url' => $d['url'], 'meta' => $d['date']], $this->selection(''))],
+      ['cle' => 'demandes', 'titre' => 'Mes demandes', 'vide' => 'Aucune demande en attente.',
+        'lien' => ['url' => $suivi, 'texte' => 'Suivre mes demandes'],
+        'vide_lien' => ['url' => Url::fromRoute('umrs1144.demandes')->toString(), 'texte' => 'Faire une demande'],
+        'items' => array_map(fn($d) => ['titre' => $d['titre'], 'url' => $suivi, 'etat' => $d['etat'], 'code' => $d['code'], 'meta' => $d['date']], $ouverts)],
+    ];
     // Salutation : le prénom (premier mot du nom affiché), jamais une adresse ; la date du jour à Paris.
     $nom = trim((string) $this->currentUser()->getDisplayName());
     $prenom = str_contains($nom, '@') ? '' : explode(' ', $nom)[0];
@@ -53,8 +68,8 @@ class Accueil extends ControllerBase {
       '#frequentation' => \Drupal\umrs1144\Form\Demandes::acces($this->currentUser())->isAllowed(),
       '#gerer' => Salons::moderateur($this->currentUser()),
       '#salons' => $salons,
-      '#perso' => ['q' => $q, 'resultats' => $res, 'demandes' => $ouverts, 'documents' => $this->selection(''),
-        'nonlus' => array_values(array_filter($salons, fn($s) => $s['nonlus']))],
+      '#perso' => ['q' => $q, 'resultats' => $res],
+      '#cartes' => $cartes,
       // Faux tant que la base n'est pas mise à jour : la page reste utilisable, sans la rubrique des salons.
       '#pret' => Salons::pret(),
       '#cache' => ['max-age' => 0],
@@ -127,7 +142,7 @@ class Accueil extends ControllerBase {
           || (umrs1144_equipe_document($doc) && umrs1144_equipe_document($doc) !== Annuaire::equipe((int) $this->currentUser()->id())))) {
         continue;
       }
-      $liste[] = ['titre' => $doc->label(), 'url' => $doc->toUrl()->toString()];
+      $liste[] = ['titre' => $doc->label(), 'url' => $doc->toUrl()->toString(), 'date' => date('d/m/Y', (int) $date)];
     }
     return $liste;
   }

@@ -55,3 +55,63 @@
   .accueil-salut .accueil-trouver input { border-color: var(--filet); background: var(--surface, #fff); color: var(--encre); }
   .espace .accueil-salut .accueil-trouver button { border-color: var(--accent); background: var(--accent); color: var(--papier, #fff); }
 }
+
+/* ------------------------------------------------------------------ Cartes personnelles (en tête, plus grandes) */
+.accueil-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.accueil-carte {
+  display: flex; flex-direction: column; gap: .55rem; min-width: 0; padding: 1.1rem 1.2rem 1rem;
+  border: 1px solid var(--filet); border-radius: 16px; background: var(--surface, #fff); box-shadow: 0 1px 2px #3418220d;
+}
+.accueil-carte-tete { display: flex; align-items: center; gap: .65rem; }
+.accueil-carte-icone {
+  flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent);
+}
+.espace .espace-main .block-system-main-block .accueil-carte h2 {
+  flex: 1; min-width: 0; margin: 0; color: var(--encre); font: 500 1.35rem/1.2 Georgia, serif; letter-spacing: 0;
+}
+.accueil-carte-nombre {
+  flex: none; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border-radius: 999px;
+  background: var(--accent); color: var(--papier, #fff); font: 800 .82rem/1.75rem metropolis, Arial, sans-serif; text-align: center;
+}
+.accueil-carte-aide { margin: -.2rem 0 0; color: var(--secondaire); font-size: .86rem; }
+.accueil-carte-liste { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.accueil-carte-liste li + li { border-top: 1px solid var(--filet); }
+.espace .accueil-carte-liste a {
+  display: flex; flex-direction: column; gap: .15rem; padding: .6rem .35rem; border-radius: 8px;
+  color: var(--encre); text-decoration: none;
+}
+.espace .accueil-carte-liste a:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.espace .accueil-carte-liste a:hover .accueil-carte-titre { text-decoration: underline; text-underline-offset: 3px; }
+.accueil-carte-titre { font: 650 1rem/1.35 metropolis, Arial, sans-serif; overflow-wrap: anywhere; }
+.accueil-carte-liste small { color: var(--secondaire); font-size: .84rem; line-height: 1.4; }
+.espace a.accueil-carte-tout { align-self: flex-start; margin-top: auto; padding-top: .35rem; font: 700 .88rem/1.3 metropolis, Arial, sans-serif; }
+
+/* Une carte sans rien à montrer : une seule ligne calme, sans cadre vide. */
+.accueil-calme { display: flex; flex-wrap: wrap; gap: .45rem 1.75rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+.accueil-calme li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; color: var(--secondaire); font-size: .92rem; }
+.accueil-calme .accueil-carte-icone { width: 1.75rem; height: 1.75rem; border-radius: 8px; }
+.accueil-calme .accueil-carte-icone svg { width: 16px; height: 16px; }
+.accueil-calme strong { color: var(--encre); font-weight: 650; }
+.espace .accueil-calme a { font-weight: 700; }
+
+/* ------------------------------------------------------------------ Prochain rendez-vous */
+.accueil-prochain {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: .1rem 1rem;
+  padding: .85rem 1.1rem; border: 1px solid var(--filet); border-inline-start: 4px solid var(--accent); border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.accueil-prochain[hidden] { display: none; }
+.espace .espace-main .block-system-main-block .accueil-prochain h2 {
+  grid-row: span 3; display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--accent);
+  font: 750 .78rem/1.3 metropolis, Arial, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+}
+.accueil-prochain p { margin: 0; }
+.accueil-prochain-date { color: var(--accent); font: 700 .95rem/1.35 metropolis, Arial, sans-serif; }
+.accueil-prochain-date::first-letter { text-transform: uppercase; }
+.accueil-prochain-titre { color: var(--encre); font: 500 1.15rem/1.3 Georgia, serif; overflow-wrap: anywhere; }
+.accueil-prochain-lieu { color: var(--secondaire); font-size: .88rem; }
+@media screen and (max-width: 700px) {
+  .accueil-prochain { grid-template-columns: minmax(0, 1fr); }
+  .espace .espace-main .block-system-main-block .accueil-prochain h2 { grid-row: auto; }
+}

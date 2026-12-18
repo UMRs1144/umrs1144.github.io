@@ -83,6 +83,10 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Aucun nouveau document cette semaine.|No new documents this week.
+Tous les documents|All documents
+Suivre mes demandes|Track my requests
+Prochain rendez-vous|Next event
 Bonjour|Hello
 Documents, membres, salons|Documents, people, rooms
 Plus|More
