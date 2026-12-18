@@ -288,14 +288,15 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           npm init -y > /dev/null
-          npm install --no-audit --no-fund playwright@1
+          npm install --no-audit --no-fund playwright@1 axe-core@4
           npx playwright install --with-deps chromium
       - name: Vérifier le mode anglais
         env:
           NODE_PATH: ${{ runner.temp }}/node_modules
         run: node services/intranet/tests/anglais.js http://127.0.0.1:8090
       # Écrans principaux à 390 et 1440 px, en clair et en sombre, en français et en anglais (comptes fictifs).
-      - name: Capturer les écrans principaux
+      # Chaque écran passe aussi par axe-core : une violation grave ou critique fait échouer le job.
+      - name: Capturer les écrans principaux et vérifier l'accessibilité
         env:
           NODE_PATH: ${{ runner.temp }}/node_modules
         run: node services/intranet/tests/captures.js http://127.0.0.1:8090 "$RUNNER_TEMP/captures"
