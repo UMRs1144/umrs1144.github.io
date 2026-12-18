@@ -318,7 +318,7 @@ label.salons-bouton { position: relative; }
 .salons-dialogue input:not([type=radio]):not([type=checkbox]), .salons-dialogue textarea {
   width: 100%; padding: 10px 12px; border: 1.5px solid #dccbcf; border-radius: 11px; background: #fff; color: var(--encre); font: 400 1rem/1.4 metropolis, sans-serif;
 }
-.salons-dialogue input:focus, .salons-dialogue textarea:focus { border-color: #c2185b; outline: 0; box-shadow: 0 0 0 4px rgba(194, 24, 91, .12); }
+.salons-dialogue input:focus, .salons-dialogue textarea:focus { border-color: var(--accent); }
 .salons-dialogue fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .salons-dialogue legend { margin-bottom: 8px; padding: 0; font: 650 .85rem/1.3 metropolis, sans-serif; }
 .salons-choix { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -328,7 +328,7 @@ label.salons-bouton { position: relative; }
 .salons-choix span { width: 40px; height: 40px; display: grid; place-items: center; border: 1.5px solid #eadfe0; border-radius: 12px; background: #fff; font-size: 1.25rem; cursor: pointer; transition: transform .12s ease, border-color .12s ease, background-color .12s ease; }
 .salons-choix span:hover { transform: scale(1.08); }
 .salons-choix input:checked + span { border-color: #c2185b; background: #fde8ed; transform: scale(1.08); }
-.salons-choix input:focus-visible + span { outline: 3px solid #b33a59; outline-offset: 2px; }
+.salons-choix input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .salons-choix .salons-pastille-initiales { font: 750 .8rem/1 metropolis, sans-serif; color: var(--accent); }
 .salons-choix--teintes span { width: 32px; height: 32px; border: 3px solid #fff; border-radius: 50%; background: var(--teinte); box-shadow: 0 0 0 1.5px #eadfe0; }
 .salons-choix--teintes input:checked + span { border-color: #fff; background: var(--teinte); box-shadow: 0 0 0 2.5px var(--encre); }

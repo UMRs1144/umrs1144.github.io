@@ -41,7 +41,7 @@
 .espace .espace-limite { width: min(1280px, 91%); margin-inline: auto; }
 .espace a { color: var(--accent); }
 .espace a:focus-visible, .espace button:focus-visible, .espace input:focus-visible, .espace [tabindex="0"]:focus-visible {
-  outline: 3px solid #b33a59; outline-offset: 3px;
+  outline: 3px solid var(--focus); outline-offset: 3px;
 }
 .espace-barre { background: #4e1429; border-bottom: 3px solid #8a1538; }
 .espace-nav, .espace-menus { display: flex; align-items: center; justify-content: space-between; gap: clamp(var(--espace-4),3vw,var(--espace-8)); flex-wrap: wrap; }

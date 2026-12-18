@@ -408,7 +408,7 @@ details.eq-plie > summary small { color: var(--secondaire); font-size: .78rem; }
 }
 .eq-cadrage-cadre { position: relative; width: min(100%, 280px, 38dvh); box-shadow: 0 0 0 1px #fff9, 0 4px 16px #25071366; }
 .eq-cadrage canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
-.eq-cadrage canvas:focus-visible { outline: 2px solid #ffc891; outline-offset: 3px; }
+.eq-cadrage canvas:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .eq-cadrage .eq-glisse canvas { cursor: grabbing; }
 .eq-cadrage .eq-glisse::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;

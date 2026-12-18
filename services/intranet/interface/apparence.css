@@ -48,7 +48,6 @@ html[data-apparence="sombre"] {
 [data-apparence="sombre"] .espace .accueil-unite .espace-salon { background: var(--fond-salon); }
 [data-apparence="sombre"] .espace .button:not(.button--primary) { background: var(--relief); color: var(--accent); }
 [data-apparence="sombre"] .espace .button--primary { color: #fff; background: #76203e; }
-[data-apparence="sombre"] .espace :focus-visible { outline-color: #ffc891; }
 
 @media screen and (max-width: 620px) {
   html:has(.espace) { font-size: 93.75%; }
@@ -142,3 +141,15 @@ html[lang="en"] [data-guide="fr"], html:not([lang="en"]) [data-guide="en"] { dis
 /* Onglets de Drupal (compte, modification) lisibles dans les deux apparences. */
 [data-apparence="sombre"] .espace :is(.tabs, .tabs__tab, .tabs__link) { background: var(--surface); color: var(--encre); border-color: var(--filet-carte); }
 [data-apparence="sombre"] .espace .tabs__link.is-active { background: var(--relief); color: #fff; }
+
+/* Focus clavier : partout le même anneau, à l’accent bordeaux du thème (bordeaux en clair, rose en sombre).
+   Sur les fonds bordeaux foncés (rail, barres, salutation, actualités), l’anneau prend le rose clair de l’accent. */
+.espace { --focus: var(--accent, #8a1538); }
+.espace :is(.rail, .rail-outils, .rail-bas, .barre-mobile, .accueil-salut, .actu-unite, .accueil-liste-salons, .salons-entete) { --focus: #ffb8cf; }
+/* La zone de saisie du message garde son propre repère (son cadre change de couleur). */
+.espace :focus-visible:not(.salons-saisie textarea) { outline: 3px solid var(--focus) !important; outline-offset: 2px !important; }
+.espace :is(input[type="radio"], input[type="checkbox"]):focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px !important; }
+@media (forced-colors: active) { .espace :focus-visible { outline-color: Highlight !important; } }
+/* Le lien d’évitement, hors de l’espace, prend le même anneau. */
+.skip-link:focus-visible { outline: 3px solid #8a1538 !important; outline-offset: 2px !important; }
+[data-apparence="sombre"] .skip-link:focus-visible { outline-color: #ffb8cf !important; }
