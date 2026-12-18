@@ -124,4 +124,13 @@ $lundi = (new DateTimeImmutable('monday this week', new DateTimeZone('Europe/Par
 foreach ([14, 18, 11, 21, 17, 23, 19, 25, 22, 16] as $rang => $actifs) {
   $db->merge('umrs1144_frequentation')->key('semaine', $lundi->modify("-$rang weeks")->getTimestamp())->fields(['actifs' => $actifs])->execute();
 }
-echo "Données fictives prêtes.\n";
+// Sous MySQL, une table créée à la volée (cache, verrou) clôt la transaction en cours. Si l’objet Transaction
+// survit jusqu’à l’arrêt de PHP, ses rappels partent après la fermeture de la connexion et le script échoue.
+// On les exécute ici, connexion ouverte. Aucune donnée n’est annulée : la base a déjà tout validé.
+gc_collect_cycles();
+$transactions = $db->transactionManager();
+$closes = \Closure::bind(fn() => $this->voidedItems, $transactions, \Drupal\Core\Database\Transaction\TransactionManagerBase::class)();
+foreach ($closes as $id => $element) {
+  $transactions->purge($element->name, $id);
+}
+echo "Données fictives prêtes" . ($closes ? ' (' . count($closes) . ' transaction close traitée)' : '') . ".\n";
