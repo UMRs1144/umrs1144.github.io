@@ -1,17 +1,21 @@
 {# Accueil personnel. Seule la présence d’une activité non lue accompagne le nom du salon. #}
 {% set chevron %}<svg class="accueil-chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>{% endset %}
 <div class="accueil-unite">
-  <header class="espace-banniere accueil-banniere">
-    <span class="espace-index">UMR-S 1144</span>
-    <div class="espace-orbite" aria-hidden="true"></div>
+  {# Une salutation fine sur la gravure de la cour, discrète : moins de 140 px sur ordinateur, 96 px sur téléphone. #}
+  <header class="accueil-salut">
+    <div class="accueil-salut-texte">
+      <span class="accueil-embleme" aria-hidden="true"></span>
+      <p class="accueil-bonjour">{{ salut.prenom ? 'Bonjour ' ~ salut.prenom : 'Bonjour' }}</p>
+      <p class="accueil-jour"><time datetime="{{ salut.iso }}">{{ salut.date }}</time></p>
+    </div>
+    <form class="accueil-trouver" method="get" action="{{ path('umrs1144.accueil') }}" role="search">
+      <input type="search" name="q" value="{{ perso.q }}" maxlength="100" placeholder="Documents, membres, salons" aria-label="Rechercher dans l’intranet">
+      <button type="submit">Rechercher</button>
+    </form>
   </header>
 
   <div class="accueil-rubriques">
     <section class="accueil-perso" aria-label="Mon espace">
-      <form class="accueil-trouver" method="get" action="{{ path('umrs1144.accueil') }}" role="search">
-        <input type="search" name="q" value="{{ perso.q }}" maxlength="100" placeholder="Documents, membres, mes salons" aria-label="Rechercher dans l’intranet">
-        <button type="submit">Rechercher</button>
-      </form>
       {% if perso.q %}
         <p>Résultats pour « {{ perso.q }} » · <a href="{{ path('umrs1144.accueil') }}">Effacer la recherche</a></p>
         <div class="accueil-resume">

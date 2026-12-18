@@ -51,6 +51,7 @@ actualites_unite:
   css:
     theme:
       interface/actualites-unite.css: { weight: 52 }
+      interface/accueil.css: { weight: 59 }
   js:
     interface/recurrence.js: {}
     interface/fil-actualites.js: {}

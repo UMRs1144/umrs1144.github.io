@@ -84,7 +84,6 @@ html[data-apparence="sombre"] {
   .espace .accueil-outil-icone { width: 24px; height: 24px; border-radius: 7px; }
   .accueil-outil-icone svg { width: 16px; height: 16px; }
   .accueil-liste-outils .accueil-chevron { width: 10px; height: 10px; }
-  .espace .accueil-banniere .espace-index,
   .espace .actu-unite .actu-edition h3 { font-size: 1.15rem; line-height: 1.18; }
   .espace .actu-edition p { font-size: .85rem; line-height: 1.4; }
   .espace .actu-edition .actu-lieu { font-size: .78rem; }

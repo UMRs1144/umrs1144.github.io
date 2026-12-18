@@ -83,6 +83,8 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Bonjour|Hello
+Documents, membres, salons|Documents, people, rooms
 Plus|More
 Navigation principale|Main navigation
 Conversations privées|Private conversations
@@ -643,6 +645,7 @@ Page actuelle|Current page
   const ATTRIBUT = true;
   const motifs = [
     [/^Mon compte : (.+)$/, (_, n) => 'My account: ' + n],
+    [/^Bonjour (.+)$/, (_, n) => 'Hello ' + n],
     [/^Écrire en privé à (.+)$/, (_, n) => 'Send a private message to ' + n],
     [/^Envoyer un message à (.+)$/, (_, n) => 'Send a message to ' + n],
     [/^Conversation avec (.+)$/, (_, n) => 'Conversation with ' + nom(n), ATTRIBUT],

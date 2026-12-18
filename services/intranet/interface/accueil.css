@@ -1,0 +1,57 @@
+/**
+ * Accueil de l’intranet : salutation, cartes personnelles, actualités et outils.
+ * Chargée après espace.css et apparence.css (poids 59), dans les deux apparences.
+ */
+
+/* ------------------------------------------------------------------ Salutation */
+.accueil-salut {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 30rem); align-items: center; gap: .75rem 2rem;
+  padding: 1.15rem clamp(1rem, 2.4vw, 1.75rem);
+  border-radius: 14px; background: var(--fond-banniere); color: #fff;
+}
+/* La gravure de la cour reste un fond discret, jamais plus haute que 140 px. */
+.accueil-salut::before {
+  content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: min(100%, 140px);
+  background: url('courtyard-light-fixe.svg') right 1.5rem bottom / auto 100% no-repeat; opacity: .3;
+}
+/* L’emblème du cerveau accompagne la salutation, à gauche. */
+.accueil-salut-texte { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .9rem; }
+.accueil-embleme {
+  grid-row: span 2; width: 3.6rem; aspect-ratio: 1;
+  background: url('../logo.svg?v=orbite') center / 88% no-repeat, radial-gradient(ellipse closest-side, #e7bfc6 0%, #dba9b5aa 52%, transparent 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .accueil-embleme { background-image: url('hero-planet-fixe.svg'), radial-gradient(ellipse closest-side, #e7bfc6 0%, #dba9b5aa 52%, transparent 100%); }
+}
+.espace .espace-main .accueil-salut .accueil-bonjour {
+  margin: 0; color: #fff; font: 500 clamp(1.6rem, 2.6vw, 2.2rem)/1.15 Georgia, serif; letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.accueil-jour { margin: .2rem 0 0; color: #f6d6dd; font: 500 .95rem/1.3 metropolis, Arial, sans-serif; }
+.accueil-jour::first-letter { text-transform: uppercase; }
+.accueil-salut .accueil-trouver { margin: 0; }
+.accueil-salut .accueil-trouver input { min-height: 44px; border-color: #ffffff59; background: #fffdfb; color: #341722; }
+.accueil-salut .accueil-trouver input::placeholder { color: #6f5560; }
+.espace .accueil-salut .accueil-trouver button { min-height: 44px; border-color: #ffffffa6; background: #fff3ef; color: #6d1230; }
+.espace .accueil-salut .accueil-trouver button:hover { background: #fff; }
+
+@media screen and (max-width: 700px) {
+  /* Sur téléphone, la bande garde la salutation (96 px au plus) et la recherche passe dessous. */
+  .accueil-salut { display: block; padding: 0; overflow: visible; background: none; color: inherit; }
+  .accueil-salut::before { display: none; }
+  .accueil-salut-texte {
+    position: relative; isolation: isolate; overflow: hidden; max-height: 96px;
+    padding: .7rem .95rem; border-radius: 12px; background: var(--fond-banniere); color: #fff;
+  }
+  .accueil-salut-texte::before {
+    content: ''; position: absolute; z-index: -1; inset: 0;
+    background: url('courtyard-light-fixe.svg') right -2rem bottom / auto 100% no-repeat; opacity: .26;
+  }
+  .espace .espace-main .accueil-salut .accueil-bonjour { font-size: 1.45rem; }
+  .accueil-jour { font-size: .85rem; }
+  .accueil-embleme { width: 2.7rem; }
+  .accueil-salut .accueil-trouver { margin-top: .65rem; }
+  .accueil-salut .accueil-trouver input { border-color: var(--filet); background: var(--surface, #fff); color: var(--encre); }
+  .espace .accueil-salut .accueil-trouver button { border-color: var(--accent); background: var(--accent); color: var(--papier, #fff); }
+}

@@ -37,8 +37,13 @@ class Accueil extends ControllerBase {
     foreach (\Drupal\umrs1144\Form\Demandes::liste($this->currentUser(), FALSE, TRUE) as $ligne) {
       $ouverts[] = ['titre' => $ligne['titre'], 'etat' => $ligne['etat'], 'date' => $ligne['date']];
     }
+    // Salutation : le prénom (premier mot du nom affiché), jamais une adresse ; la date du jour à Paris.
+    $nom = trim((string) $this->currentUser()->getDisplayName());
+    $prenom = str_contains($nom, '@') ? '' : explode(' ', $nom)[0];
+    $jour = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
     return [
       '#theme' => 'umrs1144_accueil',
+      '#salut' => ['prenom' => $prenom, 'date' => self::dateLongue($jour), 'iso' => $jour->format('Y-m-d')],
       '#fil_actualites' => base_path() . \Drupal::service('extension.list.profile')->getPath('umrs1144') . '/interface/fil-actualites.json',
       '#attached' => [
         'library' => ['umrs1144/actualites_unite'],
@@ -68,6 +73,14 @@ class Accueil extends ControllerBase {
         ['icone' => 'biblio', 'url' => Url::fromRoute('umrs1144.reviewhunter')->toString(), 'titre' => 'ReviewHunter', 'usage' => 'Bibliographie · Windows', 'texte' => 'Découvrir ReviewHunter et télécharger la dernière version pour Windows.'],
       ],
     ];
+  }
+
+  /** « vendredi 18 décembre 2026 », sans dépendre des traductions importées. */
+  public static function dateLongue(\DateTimeInterface $date): string {
+    $jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $numero = (int) $date->format('j');
+    return $jours[(int) $date->format('w')] . ' ' . ($numero === 1 ? '1er' : $numero) . ' ' . $mois[(int) $date->format('n') - 1] . ' ' . $date->format('Y');
   }
 
   /** Une adhésion effective est exigée, même pour les gestionnaires. Aucune conversation. */

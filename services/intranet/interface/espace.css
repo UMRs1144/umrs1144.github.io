@@ -157,24 +157,6 @@
 }
 .accueil-unite { --fond-salon: var(--fond-banniere); }
 .accueil-unite :is(.actu-calendrier, .actu-ruban) { background: transparent; }
-.espace-banniere.accueil-banniere {
-  grid-template-columns: minmax(0, 1fr) auto;
-  min-height: clamp(12rem, 26vw, 20rem);
-  padding: clamp(.85rem, 2vw, 1.65rem);
-}
-.accueil-banniere::before {
-  background-size: max(105%, 30rem) auto;
-  opacity: .85;
-}
-.accueil-banniere .espace-index {
-  align-self: start; overflow-wrap: anywhere; color: #fff1ed;
-  font: 500 clamp(1.4rem, 2.45vw, 2.35rem)/1.12 Georgia, serif;
-  letter-spacing: -.025em;
-  text-shadow: 0 1px 3px #381322;
-}
-.accueil-banniere .espace-orbite {
-  align-self: center; width: clamp(5.5rem, 22vw, 10rem); min-height: 0; aspect-ratio: 1;
-}
 .accueil-rubriques {
   display: grid;
   gap: clamp(24px, 3vw, 38px);

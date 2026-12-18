@@ -157,7 +157,7 @@ function umrs1144_theme() {
   return [
     'page__espace' => ['base hook' => 'page', 'path' => $templates, 'template' => 'page--espace'],
     'umrs1144_annuaire' => ['variables' => ['detail' => FALSE, 'ecrire_en_prive' => FALSE, 'membres' => [], 'recherche' => '', 'total' => 0, 'commun' => [], 'pager' => NULL], 'path' => $templates],
-    'umrs1144_accueil' => ['variables' => ['perso' => [], 'frequentation' => FALSE, 'gerer' => FALSE, 'fil_actualites' => '', 'outils' => [], 'salons' => [], 'pret' => FALSE], 'path' => $templates],
+    'umrs1144_accueil' => ['variables' => ['salut' => [], 'perso' => [], 'frequentation' => FALSE, 'gerer' => FALSE, 'fil_actualites' => '', 'outils' => [], 'salons' => [], 'pret' => FALSE], 'path' => $templates],
     'umrs1144_confidentialite' => ['variables' => ['limite' => 0], 'path' => $templates],
     'umrs1144_noel_2026' => ['variables' => [], 'path' => $templates],
     'umrs1144_documents' => ['variables' => ['tri' => 'titre', 'groupes' => [], 'recherche' => '', 'partage' => FALSE, 'nombre' => 0], 'path' => $templates],
