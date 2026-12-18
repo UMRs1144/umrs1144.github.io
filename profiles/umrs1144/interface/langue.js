@@ -83,6 +83,13 @@ Partager un document|Share a document
 Toute l’unité|Entire unit
 Mon équipe|My team
 Salons|Rooms
+Sauvegarde|Backup
+Dernière sauvegarde réussie :|Last successful backup:
+Dernier essai en échec :|Last attempt failed:
+À jour|Up to date
+En retard|Overdue
+Aucune sauvegarde réussie n’est enregistrée sur ce serveur.|No successful backup is recorded on this server.
+D’après le journal et les archives de la sauvegarde nocturne de l’hébergement.|Based on the log and archives of the host’s nightly backup.
 Cette page n’est pas ouverte à votre compte. Si vous pensez en avoir besoin, faites une demande au secrétariat.|This page is not open to your account. If you think you need it, send a request to the office.
 Cette adresse ne mène à aucune page. Elle a peut-être été déplacée ou retirée.|This address leads to no page. It may have been moved or removed.
 Retour à l’accueil|Back to home

@@ -118,6 +118,58 @@ final class Frequentation implements EventSubscriberInterface {
     return '<figure class="stats-graphique"><figcaption>' . $e($titre) . '</figcaption><div class="stats-barres" aria-hidden="true">' . $colonnes . '</div></figure>';
   }
 
+  /**
+   * Dernière sauvegarde réussie, d’après ce que la tâche horaire enregistre (tache.php) : le journal
+   * intranet-prive/sauvegarde.log, réécrit à chaque essai (« date Succès » ou « date message »), et les archives
+   * quotidiennes vérifiées intranet-prive/sauvegardes/jour-AAAA-MM-JJ.zip. Sans trace, rien n’est supposé.
+   */
+  public static function sauvegarde(?string $prive = NULL): array {
+    $prive ??= dirname((string) Settings::get('file_private_path', ''));
+    $paris = new \DateTimeZone('Europe/Paris');
+    $reussite = NULL;
+    $avecHeure = FALSE;
+    $echec = NULL;
+    $journal = is_file("$prive/sauvegarde.log") && is_readable("$prive/sauvegarde.log") ? (string) file_get_contents("$prive/sauvegarde.log", FALSE, NULL, 0, 512) : '';
+    if (preg_match('/^(\S+) (.+)$/', trim($journal), $m) && ($date = \DateTimeImmutable::createFromFormat(DATE_ATOM, $m[1]))) {
+      $date = $date->setTimezone($paris);
+      if ($m[2] === 'Succès') {
+        [$reussite, $avecHeure] = [$date, TRUE];
+      }
+      else {
+        $echec = $date;
+      }
+    }
+    foreach (glob("$prive/sauvegardes/jour-*.zip") ?: [] as $archive) {
+      if (!is_link($archive) && preg_match('/\/jour-(\d{4}-\d{2}-\d{2})\.zip$/D', $archive, $m)
+          && ($jour = \DateTimeImmutable::createFromFormat('!Y-m-d', $m[1], $paris))
+          && (!$reussite || $jour->format('Y-m-d') > $reussite->format('Y-m-d'))) {
+        [$reussite, $avecHeure] = [$jour, FALSE];
+      }
+    }
+    return ['reussite' => $reussite, 'heure' => $avecHeure, 'echec' => $echec];
+  }
+
+  private static function blocSauvegarde(): string {
+    $etat = self::sauvegarde();
+    $e = fn($t) => \Drupal\Component\Utility\Html::escape((string) $t);
+    $quand = fn(\DateTimeImmutable $d, bool $heure) => '<time datetime="' . $d->format(DATE_ATOM) . '">'
+      . $e(Accueil::dateLongue($d) . ($heure ? ' à ' . $d->format('H:i') : '')) . '</time>';
+    $lignes = '';
+    if ($etat['reussite']) {
+      $recente = $etat['reussite'] >= self::maintenant()->modify('-2 days')->setTime(0, 0);
+      $lignes .= '<p><span>Dernière sauvegarde réussie :</span> ' . $quand($etat['reussite'], $etat['heure'])
+        . ' <span class="etat-pastille etat-pastille--' . ($recente ? 'traitee">À jour' : 'refusee">En retard') . '</span></p>';
+    }
+    else {
+      $lignes .= '<p>Aucune sauvegarde réussie n’est enregistrée sur ce serveur.</p>';
+    }
+    if ($etat['echec'] && (!$etat['reussite'] || $etat['echec'] > $etat['reussite'])) {
+      $lignes .= '<p><span>Dernier essai en échec :</span> ' . $quand($etat['echec'], TRUE) . '</p>';
+    }
+    return '<section class="stats-sauvegarde" aria-labelledby="stats-sauvegarde-titre"><h2 id="stats-sauvegarde-titre">Sauvegarde</h2>'
+      . $lignes . '<p class="stats-note">D’après le journal et les archives de la sauvegarde nocturne de l’hébergement.</p></section>';
+  }
+
   public function page(): array {
     if (!Demandes::acces(\Drupal::currentUser())->isAllowed()) {
       throw new AccessDeniedHttpException();
@@ -155,6 +207,7 @@ final class Frequentation implements EventSubscriberInterface {
     return [
       '#cache' => ['max-age' => 0],
       '#attached' => ['library' => ['umrs1144/statistiques']],
+      'sauvegarde' => ['#markup' => \Drupal\Core\Render\Markup::create(self::blocSauvegarde())],
       'graphiques' => ['#markup' => \Drupal\Core\Render\Markup::create('<div class="stats-graphiques">' . implode('', $graphiques) . '</div>')],
       'lecture' => ['#markup' => '<p>Un membre actif a consulté au moins une page après connexion. Le comptage a commencé le ' . $premiere->format('d/m/Y') . '. La semaine commence le lundi à minuit, heure de Paris. La première semaine de mesure et les périodes en cours peuvent être incomplètes.</p>'],
       'semaines' => ['#type' => 'table', '#caption' => 'Les douze dernières semaines', '#header' => ['Semaine du', 'Membres actifs', 'Messages'], '#rows' => $semaines],
