@@ -32,6 +32,9 @@ cp "$source/../../assets/img/navigation.svg" "$p/interface/equipes/"
 cp "$source/../../assets/img/brand/emblem-light.svg" "$p/interface/equipes/unite.svg"
 cp "$source/../../assets/img/equipes/equipe-2-logo.webp" "$source/../../assets/img/equipes/equipe-5-logo.png" "$p/interface/equipes/"
 cp "$source/../../assets/img/brand/courtyard-light.svg" "$p/interface/"
+# La police des titres du site public, avec sa licence (SIL OFL).
+mkdir -p "$p/interface/fonts"
+cp "$source/../../assets/fonts/newsreader-normal.woff2" "$source/../../assets/fonts/newsreader-italic.woff2" "$source/../../assets/fonts/Newsreader-OFL.txt" "$p/interface/fonts/"
 cp "$source/../../assets/img/brand/hero-planet.svg" "$p/logo.svg"
 # Le navigateur ne transmet pas toujours la préférence de mouvement aux SVG de fond.
 # Garder la même composition au repos pour les deux couches de la bannière.

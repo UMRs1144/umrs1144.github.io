@@ -17,6 +17,7 @@ on:
       - "assets/css/fil-actualites.css"
       - "assets/js/recurrence.js"
       - "assets/js/fil-actualites.js"
+      - "assets/fonts/newsreader-*.woff2"
       - "assets/data/theses-unite.json"
       - "content/soutenances-confirmees.json"
       - "content/actualites/**"

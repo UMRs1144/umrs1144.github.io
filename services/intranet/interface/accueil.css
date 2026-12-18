@@ -25,7 +25,7 @@
   .accueil-embleme { background-image: url('hero-planet-fixe.svg'), radial-gradient(ellipse closest-side, #e7bfc6 0%, #dba9b5aa 52%, transparent 100%); }
 }
 .espace .espace-main .accueil-salut .accueil-bonjour {
-  margin: 0; color: #fff; font: 500 clamp(1.6rem, 2.6vw, 2.2rem)/1.15 Georgia, serif; letter-spacing: -.01em;
+  margin: 0; color: #fff; font: 400 clamp(1.6rem, 2.6vw, 2.2rem)/1.15 var(--titre); letter-spacing: -.01em;
   overflow-wrap: anywhere;
 }
 .accueil-jour { margin: .2rem 0 0; color: #f6d6dd; font: 500 .95rem/1.3 metropolis, Arial, sans-serif; }
@@ -68,7 +68,7 @@
   background: color-mix(in srgb, var(--accent) 11%, transparent); color: var(--accent);
 }
 .espace .espace-main .block-system-main-block .accueil-carte h2 {
-  flex: 1; min-width: 0; margin: 0; color: var(--encre); font: 500 1.35rem/1.2 Georgia, serif; letter-spacing: 0;
+  flex: 1; min-width: 0; margin: 0; color: var(--encre); font: 400 1.35rem/1.2 var(--titre); letter-spacing: 0;
 }
 .accueil-carte-nombre {
   flex: none; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border-radius: 999px;
@@ -109,7 +109,7 @@
 .accueil-prochain p { margin: 0; }
 .accueil-prochain-date { color: var(--accent); font: 700 .95rem/1.35 metropolis, Arial, sans-serif; }
 .accueil-prochain-date::first-letter { text-transform: uppercase; }
-.accueil-prochain-titre { color: var(--encre); font: 500 1.15rem/1.3 Georgia, serif; overflow-wrap: anywhere; }
+.accueil-prochain-titre { color: var(--encre); font: 400 1.15rem/1.3 var(--titre); overflow-wrap: anywhere; }
 .accueil-prochain-lieu { color: var(--secondaire); font-size: .88rem; }
 @media screen and (max-width: 700px) {
   .accueil-prochain { grid-template-columns: minmax(0, 1fr); }

@@ -10,13 +10,13 @@
 .espace .doc-ajouter:hover, .doc-outils button:hover { background: white; }
 .doc-bilan { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; color: var(--secondaire); font-size: .9rem; }
 .doc-categorie { margin-block: 1.5rem 2rem; }
-.doc-categorie h2 { margin: 0 0 .8rem; font: 500 1.75rem/1.2 Georgia, serif; }
+.doc-categorie h2 { margin: 0 0 .8rem; font: 400 1.75rem/1.2 var(--titre); }
 .doc-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: .85rem; }
 .doc-grille, .doc-fichiers { list-style: none; margin: 0; padding: 0; }
 .doc-carte { display: flex; flex-direction: column; align-items: start; min-width: 0; overflow-wrap: anywhere; background: white; border: 1px solid var(--filet); border-radius: .85rem; padding: 1.2rem; }
 .doc-public { display: inline-block; color: #5a4750; background: #f4efed; border-radius: .35rem; padding: .15rem .55rem; font-size: .8rem; font-weight: 650; }
 .doc-public--restreint { color: #761938; background: #fce7ec; }
-.doc-carte h3 { font: 500 1.4rem/1.2 Georgia,serif; margin: .8rem 0 .4rem; }
+.doc-carte h3 { font: 400 1.4rem/1.2 var(--titre); margin: .8rem 0 .4rem; }
 .doc-carte h3 a { color: var(--encre); text-decoration-thickness: 1px; text-underline-offset: .17em; }
 .doc-carte p, .doc-carte small { color: var(--secondaire); margin: .3rem 0; }
 .doc-carte footer { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; width: 100%; gap: .25rem .7rem; padding-top: .85rem; margin-top: auto; font-size: .84rem; }

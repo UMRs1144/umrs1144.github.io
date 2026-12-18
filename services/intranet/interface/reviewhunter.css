@@ -13,7 +13,7 @@
 .rh-entete .espace-index { font-size: .73rem; letter-spacing: .12em; }
 #rh-titre {
   display: flex; align-items: center; gap: .3em; margin: .35em 0; color: white;
-  font: 500 clamp(2rem, 4.5vw, 4rem)/1.1 Georgia, serif; letter-spacing: -.05em;
+  font: 400 clamp(2rem, 4.5vw, 4rem)/1.1 var(--titre); letter-spacing: -.05em;
 }
 #rh-titre::before { content: ''; flex: 0 0 1em; height: 1em; background: url('reviewhunter.svg') center / contain no-repeat; }
 .rh-entete p { margin: 0; max-width: 52ch; color: #fff3ef; line-height: 1.6; }
@@ -33,7 +33,7 @@
   margin: 0; padding: 0; list-style: none; counter-reset: etape;
 }
 .rh-etapes li { border-top: 1px solid var(--filet); padding-top: 1rem; margin: 0; counter-increment: etape; color: var(--secondaire); }
-.rh-etapes li::before { content: counter(etape, decimal-leading-zero); font: italic 1.4rem Georgia, serif; color: var(--accent); }
+.rh-etapes li::before { content: counter(etape, decimal-leading-zero); font: italic 400 1.4rem var(--titre); color: var(--accent); }
 .rh-etapes strong { display: block; color: var(--encre); margin: .4rem 0; }
 .reviewhunter .rh-aide { border-top: 1px solid var(--filet); padding-top: 1.2rem; margin: 2rem 0 .5rem; color: var(--secondaire); }
 @media (max-width: 950px) {

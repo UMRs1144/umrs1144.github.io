@@ -4,7 +4,7 @@
 .unite .eq-segment button { width: auto; padding-inline: .65rem; }
 .unite .eq-panneau { background: var(--creme); }
 .unite .eq-pile { gap: .8rem; }
-.unite .eq-plie > summary { align-items: center; gap: .7rem; font: 600 1.08rem/1.35 Georgia, serif; }
+.unite .eq-plie > summary { align-items: center; gap: .7rem; font: 400 1.08rem/1.35 var(--titre); }
 .unite .eq-plie[open] > summary::after { content: '−'; }
 .unite .eq-plie > summary::after { font-family: Arial, sans-serif; }
 .unite .eq-plie[open] { border-color: var(--accent); }
