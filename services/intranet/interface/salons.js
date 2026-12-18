@@ -10,9 +10,20 @@
   'use strict';
 
   const reglages = () => drupalSettings.umrsSalons || {};
-  const FORMAT_JOUR = new Intl.DateTimeFormat('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
-  const FORMAT_HEURE = new Intl.DateTimeFormat('fr-FR', {hour: '2-digit', minute: '2-digit'});
-  const FORMAT_COMPLET = new Intl.DateTimeFormat('fr-FR', {dateStyle: 'full', timeStyle: 'short'});
+  /** Langue de l'interface (langue.js) : dates, confirmations et libellés suivent le choix du membre. */
+  const langue = () => window.UMRSLangue || {anglais: () => false, locale: () => 'fr-FR', t: (texte) => texte};
+  const T = (texte) => langue().t(texte);
+  const OPTIONS_DATES = {
+    jour: {weekday: 'long', day: 'numeric', month: 'long'},
+    heure: {hour: '2-digit', minute: '2-digit'},
+    complet: {dateStyle: 'full', timeStyle: 'short'},
+  };
+  const formats = new Map();
+  function formater(type, date) {
+    const cle = type + '|' + langue().locale();
+    if (!formats.has(cle)) formats.set(cle, new Intl.DateTimeFormat(langue().locale(), OPTIONS_DATES[type]));
+    return formats.get(cle).format(date);
+  }
 
   /** Message fait d'un à six émojis seulement : affiché en grand. */
   const EMOJI_SEUL = /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*\s*){1,6}$/u;
@@ -286,12 +297,14 @@
     });
   }
 
+  const aujourdhui = (date) => date.toDateString() === new Date().toDateString();
+
   function jourLisible(date) {
     const auj = new Date();
     const hier = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - 1);
-    if (date.toDateString() === auj.toDateString()) return 'Aujourd’hui';
-    if (date.toDateString() === hier.toDateString()) return 'Hier';
-    const texte = FORMAT_JOUR.format(date);
+    if (aujourdhui(date)) return T('Aujourd’hui');
+    if (date.toDateString() === hier.toDateString()) return T('Hier');
+    const texte = formater('jour', date);
     return texte.charAt(0).toUpperCase() + texte.slice(1) + (date.getFullYear() !== auj.getFullYear() ? ' ' + date.getFullYear() : '');
   }
 
@@ -309,7 +322,7 @@
     const article = el('article', 'salons-message' + (suite ? ' suite' : '') + (m.titre ? ' salons-message--sujet' : ''));
     article.dataset.id = m.id;
     if (suite) {
-      const h = el('time', 'salons-heure-marge', FORMAT_HEURE.format(date));
+      const h = el('time', 'salons-heure-marge', formater('heure', date));
       h.dateTime = date.toISOString();
       article.append(h);
     }
@@ -321,9 +334,10 @@
       const entete = el('header');
       const nom = el('strong', null, m.nom);
       nom.style.setProperty('--teinte', m.couleur);
-      const heure = el('time', null, jourLisible(date) === 'Aujourd’hui' ? FORMAT_HEURE.format(date) : jourLisible(date) + ' à ' + FORMAT_HEURE.format(date));
+      const heure = el('time', null, aujourdhui(date) ? formater('heure', date)
+        : jourLisible(date) + (langue().anglais() ? ' at ' : ' à ') + formater('heure', date));
       heure.dateTime = date.toISOString();
-      heure.title = FORMAT_COMPLET.format(date);
+      heure.title = formater('complet', date);
       entete.append(nom, heure);
       corps.append(entete);
     }
@@ -407,7 +421,7 @@
         b.title = 'Supprimer';
         b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
         b.addEventListener('click', async () => {
-          if (!window.confirm(m.titre ? 'Supprimer ce sujet et toutes ses réponses ?' : 'Supprimer ce message ?')) return;
+          if (!window.confirm(T(m.titre ? 'Supprimer ce sujet et toutes ses réponses ?' : 'Supprimer ce message ?'))) return;
           try {
             const rep = await agir('supprimer', {message: m.id});
             if (rep.url) window.location.href = rep.url;
@@ -812,6 +826,8 @@
         const etat = {fil, sequence: 0, sig: r.sig, premier: true, colle: true, etat: statut, erreur: form ? form.querySelector('[data-erreur]') : null};
         dessiner(etat, r.messages || []);
         explorerFil(etat, r);
+        // Changement de langue : les dates et les séparateurs du fil sont redessinés.
+        document.addEventListener('umrs:langue', () => dessiner(etat, etat.messages || []));
         // Le fil reste collé en bas tant que la personne n'est pas remontée lire l'historique.
         fil.addEventListener('scroll', () => { etat.colle = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 80; }, {passive: true});
         // Écrans tactiles (pas de survol) : toucher un message affiche ses outils (réagir, supprimer).
@@ -959,7 +975,7 @@
       // Rejoindre, quitter, supprimer un salon.
       for (const bouton of once('umrs-action', '[data-umrs-action]', context)) {
         bouton.addEventListener('click', async () => {
-          if (bouton.dataset.confirmer && !window.confirm(bouton.dataset.confirmer)) return;
+          if (bouton.dataset.confirmer && !window.confirm(T(bouton.dataset.confirmer))) return;
           bouton.disabled = true;
           try {
             const rep = await agir(bouton.dataset.umrsAction, {salon: bouton.dataset.salon, canal: bouton.dataset.canal || 0});

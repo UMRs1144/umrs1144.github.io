@@ -180,6 +180,12 @@ le journal signale un écart : reportez la modification de `build_site.py` dans 
 
 Le mode sombre est activé par défaut. Le bouton « Mode sombre » en haut à droite permet de changer de thème. Le navigateur mémorise le choix.
 
+Le bouton « EN » passe l’interface en anglais. Les traductions sont dans `interface/langue.js` : une ligne
+`texte français|English text` par libellé, et des motifs pour les libellés qui contiennent un nom, un nombre ou une date.
+Les messages, titres, descriptions et fichiers des membres restent dans leur langue. Un nouveau libellé de l’interface
+doit recevoir sa ligne. Le job « interface » du workflow ouvre les pages principales en anglais avec des membres fictifs
+(`tests/donnees-fictives.php`) et échoue si un libellé français connu y reste (`tests/anglais.js`).
+
 ## En cas de croix rouge
 
 - **« Version reçue mais pas appliquée »** : le code est arrivé, mais la base ou le cache n'a pas suivi. La tâche planifiée

@@ -7,6 +7,11 @@ espace:
     theme:
       interface/espace.css: { weight: 50 }
       interface/apparence.css: { weight: 58 }
+# Langue choisie par le membre, aussi sur les formulaires affichés avec le thème d'administration.
+langue:
+  header: true
+  js:
+    interface/langue.js: {}
 salons:
   css:
     theme:

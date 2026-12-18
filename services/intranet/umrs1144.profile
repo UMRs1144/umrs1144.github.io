@@ -379,6 +379,7 @@ function umrs1144_form_node_form_alter(&$form, $form_state) {
   asort($dest['widget']['#options'], SORT_NATURAL | SORT_FLAG_CASE);
   $dest['#attributes']['class'][] = 'partage-destinataires';
   $form['#attached']['library'][] = 'umrs1144/documents';
+  $form['#attached']['library'][] = 'umrs1144/langue';
 }
 
 /**
@@ -505,6 +506,19 @@ function umrs1144_node_update($node) {
 
 function umrs1144_node_delete($node) {
   \Drupal::keyValue('umrs1144.partages')->delete($node->id());
+}
+
+/**
+ * Implements hook_library_info_alter().
+ *
+ * Le script des options de Webform utilise jQuery sans le déclarer : sur les formulaires de demande, il pouvait
+ * s'exécuter avant jQuery et lever une erreur.
+ */
+function umrs1144_library_info_alter(&$libraries, $extension) {
+  if ($extension === 'webform' && isset($libraries['webform.element.options'])) {
+    $dependances = $libraries['webform.element.options']['dependencies'] ?? [];
+    $libraries['webform.element.options']['dependencies'] = array_values(array_unique([...$dependances, 'core/jquery', 'core/drupal']));
+  }
 }
 
 /** Pictogrammes d’installation, sans mise en cache hors ligne des pages privées. */

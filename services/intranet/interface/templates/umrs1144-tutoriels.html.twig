@@ -87,7 +87,7 @@
       <p>Aucun guide partagé pour le moment.</p>
     {% endif %}
     {% if partage %}
-      <p data-guide="en" lang="en">To add a guide, attach a file to a document and choose the <strong>{{ categorie }}</strong> category.</p>
+      <p data-guide="en" lang="en">To add a guide, attach a file to a document and choose the <strong>{{ categorie == 'Tutoriels' ? 'Tutorials' : categorie }}</strong> category.</p>
       <p data-guide="fr" lang="fr">Pour ajouter un guide, joignez votre fichier à un document et choisissez la catégorie <strong>{{ categorie }}</strong>.</p>
       <a class="button" href="{{ path('node.add', {node_type: 'document'}) }}">Partager un tutoriel</a>
     {% endif %}

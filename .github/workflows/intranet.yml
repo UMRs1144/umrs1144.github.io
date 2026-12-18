@@ -255,3 +255,42 @@ jobs:
           exit 1
       - name: Vérifier les réponses publiques sur OVHcloud
         run: python3 services/intranet/tests/reponses.py
+
+  # Interface : site d'essai jetable avec des membres fictifs, contrôlé dans un navigateur sans écran.
+  # Tourne à côté de la mise en ligne ; un échec rend le workflow rouge sans bloquer les correctifs de sécurité.
+  interface:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire
+        run: |
+          if git fetch --depth 1 origin intranet; then
+            git worktree add --detach ../essai FETCH_HEAD
+            rm -f ../essai/.git
+          fi
+          bash services/intranet/construire.sh ../essai
+      - name: Installer avec des membres fictifs
+        working-directory: ../essai
+        run: |
+          sudo systemctl start mysql
+          mysql -uroot -proot -e "create database essai character set utf8mb4"
+          php vendor/bin/drush.php site:install umrs1144 --locale=fr --db-url=mysql://root:root@127.0.0.1/essai --account-mail=essai@example.org -y
+          # Mot de passe des comptes fictifs : tiré au hasard, jamais écrit ni affiché.
+          MOT_ESSAI="$(openssl rand -hex 24)"
+          echo "::add-mask::$MOT_ESSAI"
+          echo "MOT_ESSAI=$MOT_ESSAI" >> "$GITHUB_ENV"
+          MOT_ESSAI="$MOT_ESSAI" php -d sendmail_path=/bin/false vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/donnees-fictives.php"
+          php -S 127.0.0.1:8090 .ht.router.php > ../serveur.log 2>&1 &
+          sleep 3
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/user/login)" = 200
+      - name: Installer le navigateur sans écran
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Vérifier le mode anglais
+        env:
+          NODE_PATH: ${{ runner.temp }}/node_modules
+        run: node services/intranet/tests/anglais.js http://127.0.0.1:8090
+
