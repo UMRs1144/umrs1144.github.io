@@ -25,6 +25,7 @@
         : "gestion");
   const versions = {
     en: "index",
+    "team-5": "equipe-5",
     support: "soutenir",
     training: "formations",
     facilities: "plateaux",
@@ -34,6 +35,7 @@
   // Le motif quitte la scène, puis continue sa course dans le panorama.
   const skyLantern = scene === "tutoriels";
   const graduation = scene === "formations";
+  const brain = scene === "equipe-5";
   const pharmacy = graduation && document.getElementById("pharmacie");
   const botanical = ["theses", "equipes", "rejoindre"].includes(scene);
   const scientific =
@@ -185,7 +187,7 @@
       : paper
         ? "M30 63Q81 157 57 206C15 270 34 287 44 380"
         : "M32 63C75 104 62 137 41 168S17 230 52 266S22 333 44 380";
-    return [flight, river];
+    return [brain ? "M32 338C12 284 76 251 55 189S12 119 35 73" : flight, river];
   }
   const [outward, homeward] = routes();
   const flight = add(left, "path", { d: outward });
@@ -400,7 +402,7 @@
     }
   }
 
-  // Cinq sujets de recherche : rythmes, analyse, barrière, circulation et audition.
+  // Cinq sujets de recherche : rythmes, analyse, barrière, circulation et mémoire.
   function rhythms() {
     stamp("day", 0.12, 0.29, t => pos(0, 68, 70 * (1 - t), 0.86 * t));
     stamp("night", 0.24, 0.42, t => pos(0, -52, 32 * (t - 1), t));
@@ -479,23 +481,33 @@
       });
     }
   }
-  function sound() {
-    stamp("ear", 0.18, 0.4, t => pos(0, 0, 85 * (t - 1), t));
-    for (let i = 0; i < 23; i++) {
-      const x = i * 3.4 - 37,
-        h = 2 + Math.abs(Math.cos(i * 0.51)) * Math.sin((i * Math.PI) / 22) * 19;
-      trace(`M${x} ${78 + h}v${-2 * h}`, 0.12 + i * 0.007, 0.23 + i * 0.007, i % 2 ? sage : ink, 1.65);
-    }
-    for (let i = 0; i < 4; i++) {
-      const y = -52 - i * 11;
-      trace(
-        `M-39 ${y}c24 -34 54 28 78-8`,
-        0.29 + i * 0.038,
-        0.38 + i * 0.038,
-        i % 2 ? ink : gold,
-        2.4 - i * 0.38
-      );
-    }
+  function memory() {
+    stamp("brain", 0.14, 0.23, t => pos(0, 60 * (1 - t), 0, 0.55 + 0.45 * t));
+    // Du bas vers le haut à l’arrivée, puis extinction progressive depuis le sommet.
+    // L’astre en (-12, 8) reste allumé. Il appartient déjà au trajet vers le bateau.
+    // prettier-ignore
+    const lights = [
+      [-12,-54,.81], [19,-54,.58], [-32,-46,.48], [34,-44,.84],
+      [-10,-33,.57], [10,-31,.87], [-40,-26,.86], [42,-23,.49],
+      [-23,-21,.64], [26,-16,.56], [-45,-6,.43], [14,-5,.56], [44,0,1.04],
+      [-29,1,.95], [30,10,.49], [-47,16,.68], [10,17,.9],
+      [-28,23,.55], [41,25,.54], [-13,27,.73], [24,31,1.02],
+      [-39,36,.49], [-24,37,.55], [11,40,.44], [-10,47,.85], [32,48,.67],
+      [-25,54,.54], [15,57,.7],
+    ];
+    lights.forEach(([x, y, size], i) => {
+      const light = use(art, "memory-star", "estampes");
+      if (size < 0.79) attr(light, "class", "etoile-fine");
+      const start = 0.239 - y * 0.00055;
+      const dim = 0.334 + i * 0.0036;
+      let previous;
+      steps.push((p, still) => {
+        const brightness = still ? 1 : step(p, start, start + 0.042) * (1 - step(p, dim, dim + 0.042));
+        if (previous === brightness) return;
+        previous = brightness;
+        paint(light, brightness, pos(x, y, 0, size * (0.32 + 0.68 * brightness)));
+      });
+    });
   }
 
   function papers() {
@@ -661,7 +673,7 @@
     "equipe-2": analysis,
     "equipe-3": barrier,
     "equipe-4": flow,
-    "equipe-5": sound,
+    "equipe-5": memory,
     publications: papers,
     "publications-equipe-2": report,
     theses: tree,
@@ -681,7 +693,7 @@
     recherche: find,
     tutoriels: tutorials,
   };
-  if (!garden) {
+  if (!garden && !brain) {
     const y =
       {
         "equipe-1": -52,
@@ -698,7 +710,6 @@
         plateaux: -67,
         rejoindre: 18,
         intranet: 18,
-        "equipe-5": 0,
       }[scene] ?? -43;
     stamp("disc", 0.17, 0.45, t => pos(0, y, (t - 1) * 34, t));
   }
@@ -936,7 +947,7 @@
       18 * drift;
     attr(approach, "d", `M${startX} ${startY} Q${(startX + lightX) / 2} 20 ${lightX} ${lightY}`);
     attr(approach, "opacity", 0.62 * step(t, 0.08, 0.23) * (1 - step(t, 0.25, 0.48)));
-    if ((graduation || skyLantern) && frozen) {
+    if ((graduation || skyLantern || brain) && frozen) {
       // La scène statique reste dans la marge.
       paint(halo, 0);
       return false;
@@ -1110,12 +1121,14 @@
           ? 180 * u
           : angle + ((paper ? -116 : -130) - angle) * turn;
       const leaf = scene === "theses";
-      const grow = step(p, 0.405, 0.49);
+      const grow = brain ? step(p, 0.22, 0.265) : step(p, 0.405, 0.49);
       const fade = step(Math.abs(p - 0.69), 0, 0.033);
-      const size = leaf ? grow * (0.69 + 0.31 * step(p, 0.52, 0.57)) : 1;
+      const size = brain
+        ? 0.45 + 0.14 * step(p, 0.4, 0.49) + 0.41 * step(p, 0.52, 0.585)
+        : leaf ? grow * (0.69 + 0.31 * step(p, 0.52, 0.57)) : 1;
       carry(
         curve.parentNode,
-        fade * (leaf ? grow : step(p, 0.5, 0.55)),
+        fade * (leaf || brain ? grow : step(p, 0.5, 0.55)),
         here.x,
         here.y,
         heading + beat * 10,
