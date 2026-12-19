@@ -108,5 +108,9 @@
   "Cure Parkinson’s": {
     "logo": "cure-parkinsons.svg",
     "source": "https://cureparkinsons.org.uk/wp-content/themes/parkinsons/img/logo.svg"
+  },
+  "Commission franco-américaine Fulbright": {
+    "logo": "fulbright.png",
+    "source": "https://fulbright-france.org/sites/default/files/logo_fulbright.png"
   }
 }

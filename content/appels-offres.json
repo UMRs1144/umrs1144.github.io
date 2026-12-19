@@ -1,5 +1,29 @@
 [
   {
+    "id": "fulbright-doctorant-2027",
+    "titre": "Fulbright · Séjour doctoral aux États-Unis",
+    "financeur": "Commission franco-américaine Fulbright",
+    "resume": "Les doctorants de nationalité française inscrits en France pendant tout le séjour peuvent rejoindre un laboratoire américain avant leur soutenance. Toutes les disciplines sont admises. La bourse de 2 200 $ par mois pendant 4 à 10 mois est cumulable avec un salaire doctoral français. Une invitation datée et trois recommandations sont nécessaires. Les citoyens américains et les titulaires d’une carte verte sont exclus.",
+    "etape": "Candidature individuelle complète",
+    "echeance": "2026-12-20T23:59:00+01:00",
+    "url": "https://fulbright-france.org/fr/espace-bourses-USA/programmes/programme-fulbright-doctorants",
+    "titre_en": "Fulbright · Doctoral research in the United States",
+    "etape_en": "Full individual application",
+    "resume_en": "French citizens enrolled in a doctoral programme in France throughout their visit can join a US laboratory before their defence. All disciplines qualify. The award pays $2,200 a month for 4 to 10 months and can supplement a French doctoral salary. A dated invitation and three references are required. US citizens and green card holders are ineligible."
+  },
+  {
+    "id": "fulbright-chercheur-2027",
+    "titre": "Fulbright · Mobilité des chercheurs et postdoctorants aux États-Unis",
+    "financeur": "Commission franco-américaine Fulbright",
+    "resume": "Pour mener un projet dans un établissement américain, quelle que soit la discipline, le programme national finance 3 à 6 mois à hauteur de 3 200 à 4 100 $ par mois selon la destination. Il faut un doctorat, une HDR ou un poste de professeur des universités, et la nationalité française ou celle d’un autre pays de l’UE avec un poste permanent en France. Invitation datée et trois recommandations requises. Les citoyens américains et les titulaires d’une carte verte sont exclus.",
+    "etape": "Candidature individuelle complète",
+    "echeance": "2026-12-20T23:59:00+01:00",
+    "url": "https://fulbright-france.org/fr/bourses/chercheuses-chercheurs/fulbright-programme-national",
+    "titre_en": "Fulbright · US research visits for scholars and postdocs",
+    "etape_en": "Full individual application",
+    "resume_en": "Scholars in any field can carry out a project at a US host institution for 3 to 6 funded months at $3,200 to $4,100 per month depending on location. Applicants must hold a doctorate, an HDR or a university professorship and be French citizens or other EU nationals with a permanent position in France. A dated invitation and three references are required. US citizens and green card holders are ineligible."
+  },
+  {
     "id": "anr-srsei-2026",
     "titre": "SRSEI · Préparer la prochaine étape d’un projet international",
     "financeur": "ANR",
@@ -214,6 +238,18 @@
     "titre_en": "EFSD–Novo · Basic and clinical diabetes research",
     "etape_en": "Full proposal via EFSD",
     "resume_en": "Eligible non-profit institutions in France may apply alone or together. Grants are usually capped at €100,000. Larger requests require exceptional justification."
+  },
+  {
+    "id": "anr-t-erc-cog-2027",
+    "titre": "Tremplin ERC · Préparer une nouvelle candidature après le Consolidator 2026",
+    "financeur": "ANR",
+    "resume": "Seuls les porteurs d’un projet ERC Consolidator 2026 noté A en seconde étape et non financé peuvent demander ce forfait de 116 000 € sur 24 mois, préciput inclus. La tutelle française est l’unique bénéficiaire. Dans toutes les disciplines, les lauréats doivent déposer un projet ERC Starting, Consolidator ou Advanced pendant ces deux ans. Aucun recoupement avec un projet financé par Percée JCJC n’est admis.",
+    "etape": "Dossier complet",
+    "echeance": "2027-02-01T13:00:00+01:00",
+    "url": "https://anr.fr/fr/detail/call/tremplin-erc-consolidator-grant-t-erc-cog-2027/",
+    "titre_en": "Tremplin ERC · Reapplying after the 2026 Consolidator call",
+    "etape_en": "Full proposal",
+    "resume_en": "Only applicants whose 2026 ERC Consolidator proposal received an A at step two without funding can apply. The French host is the sole beneficiary of €116,000 over 24 months, including overheads. All disciplines qualify. Awardees must submit an ERC Starting, Consolidator or Advanced proposal within those two years. Projects must not overlap with work funded by Percée JCJC."
   },
   {
     "id": "erdera-2027",
