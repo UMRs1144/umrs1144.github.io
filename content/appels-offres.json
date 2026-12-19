@@ -96,6 +96,18 @@
     "resume_en": "Randomised cardiovascular trials with partners in three to five participating countries, or six with Slovakia. DGOS funds one French hospital per project. Different limits apply to studies already funded nationally."
   },
   {
+    "id": "cure-parkinsons-janvier-2027",
+    "titre": "Maladie de Parkinson · Ralentir la progression de la maladie",
+    "financeur": "Cure Parkinson’s",
+    "resume": "Les équipes françaises peuvent candidater seules ou avec des partenaires pour évaluer un traitement qui modifie le cours de la maladie. Les projets précliniques doivent déjà avoir un candidat thérapeutique et préciser le délai avant les essais chez les patients. Le plafond est de 300 000 £ sur 36 mois au maximum en préclinique. Pour les essais cliniques, le montant dépend de la phase. Budget en livres sterling. Le dossier complet est réservé aux équipes invitées.",
+    "etape": "Première étape · Proposition succincte",
+    "echeance": "2027-01-19T00:59:00+01:00",
+    "url": "https://cureparkinsons.org.uk/research/for-researchers/apply-for-funding/quarterly-research-grant/",
+    "titre_en": "Parkinson’s disease · Slowing disease progression",
+    "etape_en": "Stage 1 · Outline proposal",
+    "resume_en": "French teams can apply alone or with partners to evaluate a disease-modifying therapy. Preclinical projects need a treatment candidate and a timeline for testing in people with Parkinson’s. Preclinical grants are capped at £300,000 for up to 36 months. Clinical trial funding depends on the trial stage. Submit the budget in GBP. Full proposals are by invitation only."
+  },
+  {
     "id": "nanodiagncd-2027",
     "titre": "NanoDiagNCD",
     "financeur": "ERA4Health · ANR",
@@ -430,6 +442,30 @@
     "titre_en": "Outstanding Paper in Brain Health",
     "etape_en": "Individual application in English",
     "resume_en": "€3,000 for original, peer-reviewed, open-access research in brain health. At first publication in 2026, the first author must have been a PhD student or within eight years of their PhD, excluding justified career breaks."
+  },
+  {
+    "id": "msca-cofund-doctorat-2027",
+    "titre": "MSCA COFUND 2027 · Programmes doctoraux",
+    "financeur": "Horizon Europe · MSCA",
+    "resume": "Une tutelle française peut porter un programme doctoral nouveau ou existant et y associer les équipes de l’unité, par exemple pour former des doctorants en neuropharmacologie et en imagerie cérébrale. Le programme doit recruter au moins trois doctorants et prévoir un cofinancement. La contribution européenne de base est de 3 500 € par mois et par doctorant à temps plein. Elle couvre une partie des coûts du programme. L’appel dispose de 51,32 M€.",
+    "etape": "Dossier complet déposé par un seul établissement",
+    "echeance": "2027-04-06T17:00:00+02:00",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-MSCA-2027-COFUND-01-01",
+    "titre_en": "MSCA COFUND 2027 · Doctoral programmes",
+    "etape_en": "Full proposal from a single organisation",
+    "resume_en": "A French host institution can apply for a new or existing doctoral programme and involve unit teams in training, for example in neuropharmacology and brain imaging. The programme must recruit at least three doctoral candidates and secure matching resources. The basic EU contribution of €3,500 per full-time doctoral candidate per month covers part of the programme costs. The total call budget is €51.32 million."
+  },
+  {
+    "id": "msca-choose-europe-2027",
+    "titre": "MSCA Choose Europe for Science 2027 · Programmes postdoctoraux",
+    "financeur": "Horizon Europe · MSCA",
+    "resume": "Une tutelle française peut déposer un programme de recrutement d’au moins trois chercheurs postdoctoraux, par exemple pour étudier les biomarqueurs du déclin cognitif ou la neuro-inflammation après un AVC. Pour chaque contrat de quatre ou cinq ans à temps plein, l’Union européenne finance les deux ou trois premières années. L’établissement prend intégralement en charge les deux dernières et doit préciser les perspectives de carrière. L’appel dispose de 51,32 M€.",
+    "etape": "Dossier complet déposé par un seul établissement",
+    "echeance": "2027-04-06T17:00:00+02:00",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-MSCA-2027-COFUND-02-01",
+    "titre_en": "MSCA Choose Europe for Science 2027 · Postdoctoral programmes",
+    "etape_en": "Full proposal from a single organisation",
+    "resume_en": "A French host institution can propose a programme recruiting at least three postdoctoral researchers, for example to study biomarkers of cognitive decline or neuroinflammation after stroke. For each four- or five-year full-time fellowship, the EU funds the first two or three years. The institution must cover the final two years in full and set out longer-term career prospects. The total call budget is €51.32 million."
   },
   {
     "id": "msca-staff-exchanges-2027",

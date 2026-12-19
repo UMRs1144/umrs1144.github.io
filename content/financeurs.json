@@ -104,5 +104,9 @@
   "Inserm": {
     "logo": "inserm.svg",
     "source": "https://www.inserm.fr/wp-content/uploads/2021/01/logo-inserm.svg"
+  },
+  "Cure Parkinson’s": {
+    "logo": "cure-parkinsons.svg",
+    "source": "https://cureparkinsons.org.uk/wp-content/themes/parkinsons/img/logo.svg"
   }
 }
