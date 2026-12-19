@@ -24,15 +24,33 @@ def breadcrumbs(source, page):
     match = re.search(r'<nav class="breadcrumb"[^>]*>(.*?)</nav>', source, re.S)
     if not match:
         return []
-    items = []
-    for part in re.split(r"\s+/\s+", match[1]):
-        name = html.unescape(re.sub(r"<[^>]*>", "", part)).strip()
-        href = re.search(r'href="([^"]+)"', part)
-        item = {"@type": "ListItem", "position": len(items)+1, "name": name}
-        if href:
-            item["item"] = urljoin(BASE + page, html.unescape(href[1])).replace(BASE+"index.html", BASE)
-        if name:
-            items.append(item)
+
+    def label(fragment):
+        return html.unescape(re.sub(r"<[^>]*>", "", fragment)).strip()
+
+    # Les rubriques de menu sans page propre ne sont pas des parents navigables.
+    trail = match[1]
+    pages = []
+    for link in re.finditer(r'<a\b[^>]*\bhref="([^"]+)"[^>]*>(.*?)</a>', trail, re.S):
+        target = urljoin(url(page), html.unescape(link[1]))
+        if target == BASE + "index.html":
+            target = BASE
+        pages.append((label(link[2]), target))
+
+    # Garder les « / » d’un titre et utiliser le h1 si le fil s’arrête au menu.
+    tail = label(trail.rpartition("</a>")[2]).removeprefix("/").strip()
+    if tail:
+        heading = re.search(r'<h1\b[^>]*>(.*?)</h1>', source, re.S)
+        title = label(heading[1]) if heading else ""
+        if title and (tail == title or tail.endswith(" / " + title) or f">{html.escape(tail)}</summary>" in source):
+            name = title
+        else:
+            name = re.split(r"\s+/\s+", tail)[-1]
+        pages.append((name, url(page)))
+    if len(pages) < 2:
+        return []
+    items = [{"@type": "ListItem", "position": position, "name": name, "item": target}
+             for position, (name, target) in enumerate(pages, 1)]
     return [{"@type": "BreadcrumbList", "itemListElement": items}]
 
 
