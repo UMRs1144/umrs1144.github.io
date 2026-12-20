@@ -132,6 +132,18 @@
     "resume_en": "French teams can apply alone or with partners to evaluate a disease-modifying therapy. Preclinical projects need a treatment candidate and a timeline for testing in people with Parkinson’s. Preclinical grants are capped at £300,000 for up to 36 months. Clinical trial funding depends on the trial stage. Submit the budget in GBP. Full proposals are by invitation only."
   },
   {
+    "id": "chateaubriand-stem-2027",
+    "titre": "Chateaubriand STEM · Accueillir un doctorant inscrit aux États-Unis",
+    "financeur": "Ambassade de France aux États-Unis",
+    "resume": "Un doctorant inscrit dans une université américaine peut mener quatre à neuf mois de recherche en santé dans une équipe de l’UMR. Il dépose la candidature avec l’accord des deux encadrants. La nationalité américaine est facultative, la nationalité française exclut la candidature. La bourse atteint 1 850 € par mois selon les autres financements. Le dépôt ferme le 18 janvier à 23 h 59 à Washington.",
+    "etape": "Candidature individuelle complète",
+    "echeance": "2027-01-19T05:59:00+01:00",
+    "url": "https://chateaubriand-fellowship.org/stem-application/",
+    "titre_en": "Chateaubriand STEM · Host a US-based PhD student",
+    "etape_en": "Full individual application",
+    "resume_en": "PhD students enrolled at a US university can spend four to nine months on health research with a team at the unit. The student applies with both supervisors’ approval. US citizenship is optional. French citizens are ineligible. The award provides up to €1,850 a month depending on other funding. Applications close on 18 January at 11:59 pm EST."
+  },
+  {
     "id": "nanodiagncd-2027",
     "titre": "NanoDiagNCD",
     "financeur": "ERA4Health · ANR",
@@ -418,6 +430,30 @@
     "titre_en": "EFSD and Novo Nordisk Foundation · Future Leaders",
     "etape_en": "Individual application",
     "resume_en": "Up to DKK 5 million over five years to develop independent diabetes research. Applicants normally need 7 to 12 years since their latest PhD or MD, five years of host support and two external letters."
+  },
+  {
+    "id": "embo-conferences-2028",
+    "titre": "EMBO · Organiser une conférence en 2028",
+    "financeur": "EMBO",
+    "resume": "Une équipe peut organiser en France une conférence internationale de 80 à 450 participants, par exemple sur la neuro-inflammation après un AVC. Au dépôt, 90 % au moins des intervenants invités doivent avoir confirmé leur participation. Le financement atteint 42 500 € en présentiel ou 45 500 € en format hybride, aides aux participants comprises.",
+    "etape": "Dossier complet · Première session",
+    "echeance": "2027-03-01T12:00:00+01:00",
+    "url": "https://www.embo.org/funding/funding-for-conferences-and-training/conferences/",
+    "titre_en": "EMBO · Organise a conference in 2028",
+    "etape_en": "Full proposal · First round",
+    "resume_en": "Teams can organise an international conference in France for 80 to 450 participants, for example on neuroinflammation after stroke. At least 90% of invited speakers must have confirmed by submission. Funding including participant support can reach €42,500 for in-person meetings or €45,500 for hybrid meetings."
+  },
+  {
+    "id": "embo-cours-pratiques-2028",
+    "titre": "EMBO · Monter un cours pratique en 2028",
+    "financeur": "EMBO",
+    "resume": "Les équipes peuvent organiser en France une formation internationale, par exemple sur les modèles de barrière hémato-encéphalique. Les séances pratiques doivent représenter au moins 40 % du programme et 80 % des intervenants invités doivent avoir confirmé au dépôt. L’aide atteint 42 500 € en présentiel ou 45 500 € en format hybride, aides aux participants comprises.",
+    "etape": "Dossier complet · Première session",
+    "echeance": "2027-03-01T12:00:00+01:00",
+    "url": "https://www.embo.org/funding/funding-for-conferences-and-training/practical-courses/",
+    "titre_en": "EMBO · Run a practical course in 2028",
+    "etape_en": "Full proposal · First round",
+    "resume_en": "Teams can host an international course in France, for instance on blood–brain barrier models. Hands-on sessions must account for at least 40% of the programme and at least 80% of invited speakers must have confirmed by submission. Funding including participant support can reach €42,500 for in-person courses or €45,500 for hybrid courses."
   },
   {
     "id": "anr-astrid-2027",

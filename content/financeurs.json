@@ -112,5 +112,9 @@
   "Commission franco-américaine Fulbright": {
     "logo": "fulbright.png",
     "source": "https://fulbright-france.org/sites/default/files/logo_fulbright.png"
+  },
+  "Ambassade de France aux États-Unis": {
+    "logo": "chateaubriand.png",
+    "source": "https://chateaubriand-fellowship.org/wp-content/uploads/2024/10/2logo.png"
   }
 }
