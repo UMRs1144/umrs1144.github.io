@@ -1,27 +1,31 @@
 {
   "num": 3,
-  "titre": "Barrières hémato-encéphaliques : physiopathologie et thérapie",
+  "titre": "Barrière hémato-encéphalique : physiopathologie et thérapie",
   "codirection": [
     "Pr Xavier Declèves (PU-PH)",
     "Pr Salvatore Cisternino (PU-PH)"
   ],
   "resume": "Fonctions de la barrière hémato-encéphalique : homéostasie cérébrale et contrôle de l'exposition du cerveau aux médicaments psychotropes.",
-  "presentation": "L'équipe 3 mène une recherche fondamentale sur deux fonctions essentielles de la barrière hémato-encéphalique (BHE) : le maintien de l'homéostasie cérébrale vis-à-vis des composés endogènes et le contrôle de l'exposition cérébrale aux médicaments psychotropes.\n\nGrâce à une approche intégrée, du gène à la fonction, dans des modèles rongeurs *in vivo* et *in vitro* (tissus isolés et modèles cellulaires humains), l'équipe étudie les mécanismes moléculaires qui régulent l'expression et l'activité des transporteurs et enzymes de la BHE, ainsi que leurs conséquences fonctionnelles lors de l'exposition aux drogues d'abus, dans les pathologies psychiatriques et sous traitement, en lien avec les deux orientations de l'unité : addiction et maladie bipolaire.",
+  "presentation": "L’équipe 3 étudie les barrières du système nerveux central (SNC) afin de mieux comprendre les mécanismes moléculaires et cellulaires qui régulent la cinétique cérébrale des endobiotiques et des xénobiotiques. Ses recherches portent notamment sur le rôle de la barrière hémato-encéphalique (BHE) et ses interactions avec les autres composantes de l’unité neurovasculaire (UNV) dans la régulation des flux moléculaires et le maintien de l’homéostasie cérébrale, en conditions physiologiques et pathologiques.\n\nL’équipe développe une approche expérimentale intégrée, du gène à la fonction, associant des modèles animaux in vivo, des préparations tissulaires ex vivo et in vitro et des modèles cellulaires humains in vitro. L’équipe dispose d’une expertise spécifique dans l’étude des mécanismes de transport à la BHE, associant des approches in vitro fondées sur des cultures cellulaires primaires et des approches in vivo reposant notamment sur la perfusion cérébrale in situ chez le rongeur. Elle maîtrise également des techniques de biologie moléculaire et d’imagerie cellulaire, tissulaire et fonctionnelle, incluant la tomographie par émission de positons (TEP) chez le petit animal.\n\nCes approches expérimentales sont étroitement associées à des stratégies de modélisation pharmacocinétique cérébrale permettant d’intégrer les données relatives à la BHE et à la barrière hémato-liquidienne afin de mieux décrire et prédire la distribution des molécules dans les différents compartiments du SNC.\nCes compétences permettent d’identifier et de caractériser les systèmes de transport impliqués dans le franchissement des barrières cérébrales, notamment les transporteurs des familles ABC et SLC, et d’explorer des mécanismes de transport dont l’identité moléculaire reste à élucider comme le transport de cations organiques.\nL’équipe développe et évalue également des stratégies innovantes de délivrance et de ciblage cérébral des médicaments (brain drug delivery). L’objectif est d’optimiser l’exposition cérébrale aux candidats (bio)médicaments et aux traitements existants, et de favoriser l’émergence de nouvelles stratégies thérapeutiques ciblant le SNC, ses interfaces et les différentes composantes de l’UNV.",
   "axes": [
     {
       "titre": "Bases moléculaires de la perméabilité cérébrale",
-      "texte": "Approfondir les connaissances sur les acteurs moléculaires impliqués dans le transport et le métabolisme des drogues d'abus, des psychotropes et des composés endogènes à la BHE.\n\n- Caractérisation de transporteurs de psychotropes\n- Caractérisation de transporteurs ABC",
+      "texte": "Identification et caractérisation des transporteurs, des récepteurs et des voies de signalisation impliqués dans la régulation des flux d’endobiotiques et dans la pharmacocinétique cérébrale des xénobiotiques.",
       "question": "Comment les molécules passent-elles du sang au cerveau ?"
     },
     {
       "titre": "Modulation physiologique, pathologique et pharmacologique de la BHE et de l’UNV",
-      "texte": "Étudier l'adaptation de la BHE lors de l'exposition à des neuromodulateurs d'intérêt (endogènes ou médicamenteux) en pathologie psychiatrique, ou dans des contextes neuroinflammatoires et neurodégénératifs.\n\n- BHE : addiction, inflammation et contexte neurodégénératif\n- Hétérogénéité moléculaire et fonctionnelle de l'endothélium cérébral",
+      "texte": "Étude des mécanismes de régulation des fonctions de transport et de leurs conséquences sur l’homéostasie cérébrale ainsi que sur l’exposition cérébrale et intracellulaire aux xénobiotiques et endobiotiques",
       "question": "Comment les barrières cérébrales s’adaptent-elles à la maladie ou à un traitement prolongé ?"
+    },
+    {
+      "titre": "Neurocinétique, modélisation et ciblage thérapeutique cérébral",
+      "texte": "Intégration des données expérimentales et pharmacocinétiques dans des modèles prédictifs de la distribution et clairance cérébrales des médicaments et développement de stratégies innovantes de franchissement et de ciblage des barrières cérébrales."
     }
   ],
   "services": [
-    "UF Pharmacocinétique et Pharmacochimie, Hôpital Cochin, Paris",
-    "Service Pharmacie, Hôpital Necker, Paris"
+    "Service Pharmacie, Hôpital Necker, Paris",
+    "Biologie du Médicament - Toxicologie Hôpital Cochin"
   ],
   "mots_cles": [
     "Barrière hémato-encéphalique",
@@ -68,6 +72,18 @@
     {
       "image": "assets/img/laboratoire-l2.jpg",
       "legende": "Laboratoire L2 de l'unité.",
+      "ajustement": "couvrir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/equipes/equipe-3-diapo-8d089f5a08.jpg",
+      "legende": "",
+      "ajustement": "couvrir",
+      "conceptuelle": false
+    },
+    {
+      "image": "assets/img/equipes/equipe-3-diapo-b975cc91b2.jpg",
+      "legende": "",
       "ajustement": "couvrir",
       "conceptuelle": false
     }
@@ -128,5 +144,6 @@
       "figure_label": "Figure 4",
       "figure_alt": "Figure 4 de l'article : Observed and PBPK model-predicted concentrations in healthy volunteers for different intravenous doses: (a) 0.5 mg/kg; (b) 1 mg/kg; (c) 3 mg/kg. Green dashed curve represents a priori predictions of PK profiles using non"
     }
-  ]
+  ],
+  "logo": "assets/img/equipes/equipe-3-logo-67833c3a93.jpg"
 }
