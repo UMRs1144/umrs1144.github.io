@@ -1,12 +1,14 @@
 {
   "equipe": "5",
-  "categorie": "",
+  "categorie": "doctorant",
   "fonction": "",
   "site": "",
   "email": "",
   "orcid": "",
   "prenom": "Léa",
   "nom": "VECCHIONI",
-  "grade": "IR",
-  "libelle_grade": "Ingénieure de recherche"
+  "grade": "Doctorante",
+  "libelle_grade": "Ingénieure de recherche",
+  "role_equipe": "doctorant",
+  "photo": "assets/img/membres/lea-vecchioni-cadre-d25d51fdb2.jpg"
 }
