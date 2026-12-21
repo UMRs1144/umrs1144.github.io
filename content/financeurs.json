@@ -116,5 +116,9 @@
   "Ambassade de France aux États-Unis": {
     "logo": "chateaubriand.png",
     "source": "https://chateaubriand-fellowship.org/wp-content/uploads/2024/10/2logo.png"
+  },
+  "Institut Pasteur": {
+    "logo": "institut-pasteur.png",
+    "source": "https://research.pasteur.fr/wp-content/uploads/2026/12/research-guidelines-pasteurrouxcantarini-fellowships-2027-edition-vf-2.pdf"
   }
 }

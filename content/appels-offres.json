@@ -1,29 +1,5 @@
 [
   {
-    "id": "fulbright-doctorant-2027",
-    "titre": "Fulbright · Séjour doctoral aux États-Unis",
-    "financeur": "Commission franco-américaine Fulbright",
-    "resume": "Les doctorants de nationalité française inscrits en France pendant tout le séjour peuvent rejoindre un laboratoire américain avant leur soutenance. Toutes les disciplines sont admises. La bourse de 2 200 $ par mois pendant 4 à 10 mois est cumulable avec un salaire doctoral français. Une invitation datée et trois recommandations sont nécessaires. Les citoyens américains et les titulaires d’une carte verte sont exclus.",
-    "etape": "Candidature individuelle complète",
-    "echeance": "2026-12-20T23:59:00+01:00",
-    "url": "https://fulbright-france.org/fr/espace-bourses-USA/programmes/programme-fulbright-doctorants",
-    "titre_en": "Fulbright · Doctoral research in the United States",
-    "etape_en": "Full individual application",
-    "resume_en": "French citizens enrolled in a doctoral programme in France throughout their visit can join a US laboratory before their defence. All disciplines qualify. The award pays $2,200 a month for 4 to 10 months and can supplement a French doctoral salary. A dated invitation and three references are required. US citizens and green card holders are ineligible."
-  },
-  {
-    "id": "fulbright-chercheur-2027",
-    "titre": "Fulbright · Mobilité des chercheurs et postdoctorants aux États-Unis",
-    "financeur": "Commission franco-américaine Fulbright",
-    "resume": "Pour mener un projet dans un établissement américain, quelle que soit la discipline, le programme national finance 3 à 6 mois à hauteur de 3 200 à 4 100 $ par mois selon la destination. Il faut un doctorat, une HDR ou un poste de professeur des universités, et la nationalité française ou celle d’un autre pays de l’UE avec un poste permanent en France. Invitation datée et trois recommandations requises. Les citoyens américains et les titulaires d’une carte verte sont exclus.",
-    "etape": "Candidature individuelle complète",
-    "echeance": "2026-12-20T23:59:00+01:00",
-    "url": "https://fulbright-france.org/fr/bourses/chercheuses-chercheurs/fulbright-programme-national",
-    "titre_en": "Fulbright · US research visits for scholars and postdocs",
-    "etape_en": "Full individual application",
-    "resume_en": "Scholars in any field can carry out a project at a US host institution for 3 to 6 funded months at $3,200 to $4,100 per month depending on location. Applicants must hold a doctorate, an HDR or a university professorship and be French citizens or other EU nationals with a permanent position in France. A dated invitation and three references are required. US citizens and green card holders are ineligible."
-  },
-  {
     "id": "anr-srsei-2026",
     "titre": "SRSEI · Préparer la prochaine étape d’un projet international",
     "financeur": "ANR",
@@ -514,6 +490,18 @@
     "titre_en": "Outstanding Paper in Brain Health",
     "etape_en": "Individual application in English",
     "resume_en": "€3,000 for original, peer-reviewed, open-access research in brain health. At first publication in 2026, the first author must have been a PhD student or within eight years of their PhD, excluding justified career breaks."
+  },
+  {
+    "id": "pasteur-roux-cantarini-2027",
+    "titre": "Bourses postdoctorales Pasteur-Roux-Cantarini 2027",
+    "financeur": "Institut Pasteur",
+    "resume": "Les jeunes chercheurs de l’UMR de toute nationalité peuvent rejoindre l’Institut Pasteur à Paris pour 18 à 24 mois. Seul le salaire est financé. Il faut avoir soutenu après le 1ᵉʳ avril 2021, sauf dérogation, ou avoir une soutenance programmée avant le 30 juin 2027. Les docteurs de Pasteur Paris doivent avoir effectué un premier postdoctorat ailleurs. Obtenez au préalable l’accord du laboratoire d’accueil et, pour le volet PRC-Tech, celui de la plateforme qui coencadrera le projet. Un seul volet par candidat. Les référents envoient leurs lettres séparément avant le 26 mars.",
+    "etape": "Candidature individuelle · Dossier complet",
+    "echeance": "2027-03-26T13:00:00+01:00",
+    "url": "https://research.pasteur.fr/en/call/pasteur-roux-cantarini-postdoctoral-fellowships-call-2027-edition/",
+    "titre_en": "2027 Pasteur-Roux-Cantarini Postdoctoral Fellowships",
+    "etape_en": "Individual application · Full proposal",
+    "resume_en": "Early-career researchers at the unit of any nationality can join Institut Pasteur in Paris for 18 to 24 months. Funding covers salary only. Applicants must have defended their PhD after 1 April 2021 unless an exemption applies, or have a defence scheduled before 30 June 2027. Pasteur Paris graduates must have completed a first postdoc elsewhere. Secure prior acceptance from the host lab and, for PRC-Tech, the co-supervising core facility. Choose one track only. Referees must send their letters separately before 26 March."
   },
   {
     "id": "msca-cofund-doctorat-2027",
