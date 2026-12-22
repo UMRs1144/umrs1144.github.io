@@ -77,12 +77,14 @@
     },
     {
       "image": "assets/img/equipes/equipe-3-diapo-8d089f5a08.jpg",
+      "alt": "Membres de l’équipe 3 devant deux mosaïques murales",
       "legende": "",
       "ajustement": "couvrir",
       "conceptuelle": false
     },
     {
       "image": "assets/img/equipes/equipe-3-diapo-b975cc91b2.jpg",
+      "alt": "Photo de groupe de l’équipe 3 dans un jardin fleuri",
       "legende": "",
       "ajustement": "couvrir",
       "conceptuelle": false

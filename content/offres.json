@@ -1,3 +1,22 @@
 {
-  "offres": []
+  "offres": [
+    {
+      "id": "ingenieur-etudes-microbiologie",
+      "statut": "publié",
+      "intitule": "Ingénieur·e d’études en microbiologie",
+      "intitule_en": "Research engineer in microbiology",
+      "type": "emploi",
+      "equipe": "2",
+      "date_publication": "2026-12-22",
+      "date_limite": null,
+      "date_debut": null,
+      "duree": "CDD d’un an à Paris",
+      "duree_en": "One-year fixed-term contract in Paris",
+      "financement": null,
+      "financement_en": null,
+      "mission": "L’équipe 2 MDOT de l’unité Inserm U1144 OpTeN à Université Paris Cité recrute un·e ingénieur·e d’études en microbiologie à Paris pour un CDD d’un an. Nous étudions les mécanismes de vulnérabilité individuelle dans les troubles liés à l’usage de substances, notamment à travers l’axe microbiote–intestin–cerveau.\n\nAu sein de notre équipe pluridisciplinaire, vous participerez à la culture, à l’isolement, à la caractérisation et à la production de bactéries intestinales. Vous contribuerez aussi à la préparation et au contrôle de lots destinés aux études précliniques.\n\nNous recherchons une personne formée en microbiologie, en biologie, en biotechnologies ou dans un domaine apparenté, idéalement de niveau bac + 5, avec une expérience pratique en culture bactérienne. Une expérience en anaérobiose ou en production bactérienne serait appréciée.\n\nPour postuler, envoyez votre CV et une lettre de motivation à Nadia Benturquia à l’adresse ci-dessous.",
+      "mission_en": "Team 2 (MDOT) at Inserm U1144 OpTeN, Université Paris Cité, is recruiting a research engineer in microbiology for a one-year fixed-term contract in Paris. We study individual vulnerability to substance use disorders, with a focus on the microbiota–gut–brain axis.\n\nAs part of our multidisciplinary team, you will help culture, isolate, characterise and produce gut bacteria. You will also help prepare batches for preclinical studies and carry out quality control.\n\nWe are looking for someone trained in microbiology, biology, biotechnology or a related field, ideally at master’s level, with hands-on experience in bacterial culture. Experience in anaerobic culture or bacterial production would be an asset.\n\nTo apply, send your CV and a cover letter to Nadia Benturquia at the address below.",
+      "contact": "nadia.benturquia@u-pariscite.fr"
+    }
+  ]
 }

@@ -26,7 +26,12 @@ def select(entries, today, teams, contacts):
         if entry.get("statut") != "publié":
             raise ValueError(where + "statut obligatoire (brouillon ou publié)")
         row = {k: v.strip() if isinstance(v, str) else "" for k, v in entry.items()}
-        missing = [k for k in FIELDS if not row.get(k)]
+        # Un null explicite distingue un renseignement non communiqué d’un oubli.
+        optional = {"date_debut", "date_limite", "financement", "financement_en"}
+        missing = [k for k in FIELDS if not row.get(k)
+                   and not (k in optional and k in entry and entry[k] is None)]
+        if bool(row.get("financement")) != bool(row.get("financement_en")):
+            raise ValueError(where + "indiquer le financement dans les deux langues")
         if missing:
             raise ValueError(where + "à compléter avant publication · " + ", ".join(missing))
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", row["id"]) or row["id"] in ids:
@@ -39,17 +44,19 @@ def select(entries, today, teams, contacts):
         if bool(row.get("mission")) != bool(row.get("mission_en")):
             raise ValueError(where + "indiquer la mission dans les deux langues")
         for field in ("date_publication", "date_debut", "date_limite"):
+            if not row[field]:
+                continue
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", row[field]):
                 raise ValueError(where + field + " attendue au format AAAA-MM-JJ")
             try:
                 date.fromisoformat(row[field])
             except ValueError:
                 raise ValueError(where + field + " invalide") from None
-        if row["date_publication"] > row["date_limite"]:
+        if row["date_limite"] and row["date_publication"] > row["date_limite"]:
             raise ValueError(where + "date limite antérieure à la publication")
         if row["date_publication"] <= today.isoformat():
-            result.append(dict(row, archive=row["date_limite"] < today.isoformat()))
-    return sorted(result, key=lambda x: x["date_limite"])
+            result.append(dict(row, archive=bool(row["date_limite"]) and row["date_limite"] < today.isoformat()))
+    return sorted(result, key=lambda x: x["date_limite"] or "9999-12-31")
 
 
 def path(job, en):
@@ -70,9 +77,16 @@ def kind(job, en):
 
 def summary(job, en):
     n, start, end = job["equipe"], job["date_debut"], job["date_limite"]
-    if en:
-        return f'{kind(job, en)} · Team {n} · Start {start} · {job["duree_en"]} · Funding · {job["financement_en"]} · Deadline {end}'
-    return f'{kind(job, en)} · Équipe {n} · Début le {start} · {job["duree"]} · Financement · {job["financement"]} · Date limite {end}'
+    funding = job["financement_en" if en else "financement"]
+    parts = [kind(job, en), ("Team " if en else "Équipe ") + n]
+    if start:
+        parts.append(("Start " if en else "Début le ") + start)
+    parts.append(job["duree_en" if en else "duree"])
+    if funding:
+        parts.extend(["Funding" if en else "Financement", funding])
+    if end:
+        parts.append(("Deadline " if en else "Date limite ") + end)
+    return " · ".join(parts)
 
 
 def graph(job, en):
@@ -82,7 +96,8 @@ def graph(job, en):
     return [{"@type": "JobPosting", "title": title(job, en), "url": seo.url(path(job, en)),
              "description": " ".join(filter(None, [mission, summary(job, en)])),
              "hiringOrganization": seo.UNIT, "datePosted": job["date_publication"],
-             "validThrough": job["date_limite"], "jobStartDate": job["date_debut"],
+             **({"validThrough": job["date_limite"]} if job["date_limite"] else {}),
+             **({"jobStartDate": job["date_debut"]} if job["date_debut"] else {}),
              "identifier": job["id"], "employmentType": kind(job, en)}]
 
 
@@ -98,11 +113,11 @@ def detail(job, en):
               ("Start date" if en else "Prise de fonction", "date_debut"),
               ("Duration" if en else "Durée", "duree" + suffix),
               ("Funding" if en else "Financement", "financement" + suffix)]
-    facts = "".join(f'<dt>{label}</dt><dd>{escape(job[key])}</dd>' for label, key in fields)
+    facts = "".join(f'<dt>{label}</dt><dd>{escape(job[key])}</dd>' for label, key in fields if job[key])
     address = escape(job["contact"])
     if not job["archive"]:
         facts += f'<dt>Contact</dt><dd><a href="mailto:{address}">{address}</a></dd>'
-    mission = escape(job.get("mission" + suffix, ""))
+    mission = escape(job.get("mission" + suffix, "")).replace("\n\n", "</p><p>")
     return f'''<section class="page-hero"><div class="container">
 <nav class="breadcrumb" aria-label="{crumb}"><a href="{"en" if en else "index"}.html">{home}</a> /
 <a href="{page(en)}">{back}</a> / {heading}</nav>
@@ -119,8 +134,9 @@ def listing(rows, en):
         day = job["date_limite"]
         team = ("Team " if en else "Équipe ") + job["equipe"]
         label = "Deadline" if en else "Date limite"
+        info = f'{label} · <time datetime="{day}">{day}</time>' if day else escape(job["duree_en" if en else "duree"])
         items.append(f'<li><a href="{path(job, en)}"><span class="badge">{team} · {escape(kind(job, en))}</span>'
-                     f'<strong>{escape(title(job, en))}</strong><span>{label} · <time datetime="{day}">{day}</time></span></a></li>')
+                     f'<strong>{escape(title(job, en))}</strong><span>{info}</span></a></li>')
     return '<ul class="link-cards">' + "".join(items) + '</ul>' if items else ""
 
 

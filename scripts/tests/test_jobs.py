@@ -33,6 +33,20 @@ class JobTests(unittest.TestCase):
         self.assertEqual(select({"statut": "brouillon"}), [])
         self.assertEqual(select(example(), "2024-01-31"), [])
 
+    def test_unspecified_dates_and_funding(self):
+        row = dict(example(), date_limite=None, date_debut=None, financement=None, financement_en=None)
+        job, = select(row, "2026-01-01")
+        self.assertFalse(job["archive"])
+        for en in (False, True):
+            graph, = jobs.graph(job, en)
+            self.assertNotIn("validThrough", graph)
+            self.assertNotIn("jobStartDate", graph)
+            self.assertNotIn("<dd></dd>", jobs.detail(job, en))
+            self.assertNotIn("<time", jobs.listing([job], en))
+        del row["date_limite"]
+        with self.assertRaises(ValueError):
+            select(row)
+
     def test_deadline_inclusive_archive_and_rss(self):
         for en in (False, True):
             with self.subTest(english=en), TemporaryDirectory() as root:

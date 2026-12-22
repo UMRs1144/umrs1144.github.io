@@ -88,6 +88,7 @@ TEAM_ROLES = {
     "autre": ("Autre membre", "Autres membres"),
 }
 GRADES = {
+    "Doctorante": "Doctorante",
     "PU-PH": "Professeur des universités - praticien hospitalier",
     "MCU-PH": "Maître de conférences des universités - praticien hospitalier",
     "MCF": "Maître de conférences", "PU": "Professeur des universités",
@@ -405,6 +406,7 @@ def load_teams():
 
 
 def load_members():
+    approved = set(load_json(os.path.join(ROOT, "content/adresses.json"))["adresses"])
     members = []
     for path in sorted(glob.glob(os.path.join(ROOT, "content", "membres", "*.json"))):
         m = load_json(path)
@@ -419,6 +421,9 @@ def load_members():
         m["libelle_grade"] = public_grade(m.get("libelle_grade") or "")
         if m["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}", m["email"]):
             raise ContentError("%s : adresse électronique mal formée (%s)" % (where, m["email"]))
+        if m["email"] and m["email"] not in approved:
+            print(f"::warning::{where} · adresse non référencée, contact via le secrétariat")
+            m["email"] = ""
         if m["photo"]:
             picture(m["photo"])                      # raises if the photo is missing
         if m["orcid"] and not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[\dX]", m["orcid"]):
@@ -664,7 +669,7 @@ def carousel(slides, label, first_eager=True):
         backdrop = variant(sl["image"], "-flou.jpg") or sl["image"].lstrip("/")
         style = (' style="background-image: url(&#39;%s&#39;)"' % esc(backdrop)) if sl.get("ajustement") == "contenir" else ""
         return ('<figure class="%s"%s>%s%s</figure>'
-                % (cls, style, picture(sl["image"], "" if sl.get("conceptuelle") else cap, lazy=not (first_eager and i == 0), mobile=True),
+                % (cls, style, picture(sl["image"], "" if sl.get("conceptuelle") else (sl.get("alt") or cap), lazy=not (first_eager and i == 0), mobile=True),
                    '<figcaption>%s</figcaption>' % esc(cap) if cap else ""))
     if len(slides) == 1:
         return '<div class="carousel single">%s</div>' % fig(slides[0], 0)
@@ -1874,7 +1879,7 @@ def build_jobs(rows, header, footer, english, sitemap, index):
         name = jobs.title(job, english)
         status = ("Closed" if english else "Archivée") if job["archive"] else label
         desc = f'{status} · {name} · {jobs.summary(job, english)}'
-        title = f'{"Team" if english else "Équipe"} {job["equipe"]} · {name} · {job["date_limite"]}'
+        title = f'{"Team" if english else "Équipe"} {job["equipe"]} · {name}' + (" · " + job["date_limite"] if job["date_limite"] else "")
         body = jobs.detail(job, english)
         rss = f'<link rel="alternate" type="application/rss+xml" href="{folder}.xml" title="{label} · RSS">\n'
         write(path, document(path, other, title, desc, body, header, footer, english, extra=rss, kind="website"))

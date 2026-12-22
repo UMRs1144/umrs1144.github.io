@@ -4,6 +4,7 @@ from html import escape, unescape
 import re
 
 GRADES = {
+    "Doctorante": "PhD student",
     "PU-PH": "University professor and hospital practitioner",
     "MCU-PH": "Associate professor and hospital practitioner",
     "MCF": "Associate professor", "PU": "University professor",
