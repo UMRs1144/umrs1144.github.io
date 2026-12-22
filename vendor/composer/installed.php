@@ -500,9 +500,9 @@
             'dev_requirement' => false,
         ),
         'pear/pear-core-minimal' => array(
-            'pretty_version' => 'v1.10.18',
-            'version' => '1.10.18.0',
-            'reference' => 'c7b55789d01de0ce090d289b73f1bbd6a2f113b1',
+            'pretty_version' => 'v1.10.19',
+            'version' => '1.10.19.0',
+            'reference' => '76a4e650ca610b042ecfee523ef51390db89c0ca',
             'type' => 'library',
             'install_path' => __DIR__ . '/../pear/pear-core-minimal',
             'aliases' => array(),
@@ -674,7 +674,7 @@
         'rsky/pear-core-min' => array(
             'dev_requirement' => false,
             'replaced' => array(
-                0 => 'v1.10.18',
+                0 => 'v1.10.19',
             ),
         ),
         'sebastian/diff' => array(
