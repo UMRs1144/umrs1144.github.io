@@ -135,13 +135,13 @@
     "id": "nanodiagncd-2027",
     "titre": "NanoDiagNCD",
     "financeur": "ERA4Health · ANR",
-    "resume": "Développer des outils de diagnostic pour les maladies non transmissibles en associant nanotechnologies et technologies clés génériques. L’appel s’adresse à des consortiums transnationaux.",
-    "etape": "Préproposition",
+    "resume": "L’équipe 4 peut coordonner un projet ou y participer pour améliorer un test diagnostique des maladies cérébrovasculaires grâce aux nanotechnologies, seules ou combinées à d’autres technologies. Les projets peuvent exploiter des biomarqueurs connus. La découverte de nouveaux marqueurs est exclue. Le Portugal rejoint les pays participants. Il faut au moins trois partenaires éligibles de trois pays participants et au moins deux secteurs parmi la recherche académique, la santé et les entreprises. L’ANR finance jusqu’à 250 000 € par partenaire français ou 330 000 € pour la coordination, avec un plafond global de 450 000 € pour deux partenaires français.",
+    "etape": "Préproposition en anglais sur PT-Outline",
     "echeance": "2027-01-19T12:00:00+01:00",
     "url": "https://anr.fr/fr/detail/call/era4health-2027-nanodiagncd-nanotechnologies-et-technologies-cles-generiques-pour-le-developpement-doutils-de-diagnostic-visant-a-ameliorer-la-detection-et-la-prise-en-charge-clinique-des-maladies-non-transmissibles/",
     "titre_en": "NanoDiagNCD · Diagnostics for non-communicable diseases",
-    "etape_en": "Pre-proposal",
-    "resume_en": "International consortia can develop diagnostic tools combining nanotechnology with other key enabling technologies."
+    "etape_en": "Pre-proposal in English via PT-Outline",
+    "resume_en": "Team 4 can lead or join a project to improve diagnostic tests for cerebrovascular diseases using nanotechnology alone or with other technologies. Projects may use known biomarkers. Discovery of new biomarkers is excluded. Portugal has joined the call. Consortia need at least three eligible partners from three participating countries and must cover at least two sectors among academia, clinical or public health services and industry. ANR funding is capped at €250,000 per French partner or €330,000 for a French coordinator, with a combined cap of €450,000 for two French partners."
   },
   {
     "id": "cgt4pm-2027",
@@ -154,6 +154,18 @@
     "titre_en": "CGT4PM · Cell and gene therapies",
     "etape_en": "Pre-proposal",
     "resume_en": "Support for international collaboration on cell and gene therapies in personalised medicine."
+  },
+  {
+    "id": "alba-roche-neurosciences-2027",
+    "titre": "Prix ALBA–Roche pour la recherche en neurosciences",
+    "financeur": "ALBA Network · Roche",
+    "resume": "Ce prix de 15 000 € soutient les recherches de scientifiques autonomes à mi-carrière, notamment sur les mécanismes des troubles neuropsychiatriques ou des maladies neurodégénératives. Les candidatures depuis la France sont admises. Il faut être membre du réseau ALBA au dépôt et détenir un PhD. Les titulaires d’un PhD également diplômés en médecine (MD) ou en médecine vétérinaire (DVM) sont exclus. La candidature peut être proposée par un tiers ou déposée à titre personnel.",
+    "etape": "Candidature individuelle ou nomination · Dossier complet",
+    "echeance": "2027-01-20T23:45:00+01:00",
+    "url": "https://www.alba.network/alba-roche-prize",
+    "titre_en": "ALBA–Roche Prize for Excellence in Neuroscience Research",
+    "etape_en": "Self-nomination or nomination by a third party · Full application",
+    "resume_en": "This €15,000 prize supports independent mid-career neuroscientists, including those studying mechanisms of neuropsychiatric disorders or neurodegenerative diseases. Researchers based in France are eligible. Nominees must hold a PhD and be ALBA Network members when applying. PhD holders who also hold an MD or DVM are ineligible. Researchers may apply directly or be nominated by a peer or institution."
   },
   {
     "id": "thcs-2027",
