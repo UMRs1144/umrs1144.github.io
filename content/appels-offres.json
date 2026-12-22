@@ -84,6 +84,18 @@
     "resume_en": "Funding for investigator-led frontier research with a host institution. The usual 2027 eligibility window is 5 to 15 years after the PhD, with possible extensions."
   },
   {
+    "id": "simons-fellows-to-faculty-2027",
+    "titre": "Fellows-to-Faculty · Du postdoctorat à la direction d’un laboratoire",
+    "financeur": "Simons Foundation",
+    "resume": "Les titulaires d’un doctorat en poste de recherche sous supervision peuvent préparer la création de leur laboratoire en France. Le volet sur la plasticité cérébrale intéresse notamment l’équipe 5 pour ses travaux sur le vieillissement cognitif normal. La fondation prévoit 200 000 USD par an pendant trois ans au démarrage, avec une aide postdoctorale facultative de 110 000 USD par an sur deux ans au plus. Pas d’offre de poste indépendant acceptée avant la décision. Trois lettres et signature de l’établissement requises sur SAM avant midi à New York.",
+    "etape": "Candidature individuelle · Dossier complet",
+    "echeance": "2027-01-13T18:00:00+01:00",
+    "url": "https://www.simonsfoundation.org/funding/fellows-to-faculty-2027/",
+    "titre_en": "Fellows-to-Faculty · From postdoctoral research to leading a lab",
+    "etape_en": "Individual application · Full proposal",
+    "resume_en": "Doctoral degree holders in mentored research positions may apply to set up an independent lab in France. The brain plasticity track is relevant to Team 5 researchers studying healthy cognitive ageing. Funding includes USD 200,000 per year for three years at faculty level and an optional USD 110,000 per year for up to two postdoctoral years. Applicants must not accept an independent faculty offer before notification. Three references and institutional sign-off are due in SAM by noon New York time."
+  },
+  {
     "id": "era4health-iics4all-2027",
     "titre": "IICS4all · Essais cliniques internationaux de phase III",
     "financeur": "ERA4Health · DGOS",
@@ -454,6 +466,18 @@
     "titre_en": "Independent living and disability · Fourth-year PhD support",
     "etape_en": "Full application via EVA3",
     "resume_en": "One year of salary for a first PhD on independent living in public health, humanities or social sciences. Applicants must be in their third year in France in 2026–27. Clinical trials and exclusively medical studies are excluded."
+  },
+  {
+    "id": "iresp-inca-cad-2027",
+    "titre": "Conduites addictives et drogues · Projets de recherche CAD 2027",
+    "financeur": "IReSP · INCa",
+    "resume": "Les équipes 1 et 2 peuvent coordonner un projet ou participer comme partenaires, notamment sur les mécanismes de l’addiction et les dommages neurologiques ou psychiatriques. La coordination exige un doctorat de recherche, de médecine ou de pharmacie, un poste couvrant le projet et au moins 30 % du temps de travail. Sur 18 ou 24 mois, le plafond est de 60 000 € en amorçage et de 150 000 € pour une étude pilote. Un projet complet sur 36 ou 48 mois requiert un budget d’au moins 100 000 €. Dossier en anglais sur EVA3 pour les volets 1, 3 et 4 ou sur le portail de l’INCa pour le volet 2.",
+    "etape": "Dossier complet · Un seul volet",
+    "echeance": "2027-03-09T16:00:00+01:00",
+    "url": "https://iresp.net/appel_a_projets/appel-a-projets-de-recherche-2027-conduites-addictives-et-drogues-cad-prevention-mecanismes-reperage-et-accompagnement/",
+    "titre_en": "Addictive behaviours and drugs · CAD 2027 research projects",
+    "etape_en": "Full application · One track",
+    "resume_en": "Teams 1 and 2 may lead or join projects on addiction mechanisms and neurological or psychiatric harms. Coordinators need a research, medical or pharmacy doctorate, a position covering the project and at least 30% of their working time. Seed funding is capped at €60,000 and pilot funding at €150,000 over 18 or 24 months. Full projects require a minimum budget of €100,000 over 36 or 48 months. Submit in English via EVA3 for tracks 1, 3 and 4 or via the INCa portal for track 2."
   },
   {
     "id": "upcite-amorcage-vague-2-2027",

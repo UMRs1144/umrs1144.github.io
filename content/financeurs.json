@@ -120,5 +120,13 @@
   "Institut Pasteur": {
     "logo": "institut-pasteur.png",
     "source": "https://research.pasteur.fr/wp-content/uploads/2026/12/research-guidelines-pasteurrouxcantarini-fellowships-2027-edition-vf-2.pdf"
+  },
+  "INCa": {
+    "logo": "inca.png",
+    "source": "https://iresp.net/wp-content/uploads/2026/12/Texte-AAP-INCa-IReSP_CAD-2027.pdf"
+  },
+  "Simons Foundation": {
+    "logo": "simons-foundation.svg",
+    "source": "https://www.simonsfoundation.org/funding/fellows-to-faculty-2027/"
   }
 }
