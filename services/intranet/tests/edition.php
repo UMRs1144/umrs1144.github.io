@@ -29,8 +29,9 @@ $source = [
   'en.html' => '<main><div data-home="principal"></div><section><h2>Home</h2></section></main>',
   'content/questions-equipes.json' => Equipe::json(array_fill(1, 5, 'Question ?')),
   'content/questions-equipes-en.json' => Equipe::json(array_fill(1, 5, 'Question?')),
+  'content/teams-en.json' => Equipe::json([1 => ['summary' => 'Example']]),
   'content/adresses.json' => Equipe::json(['adresses' => ['test@example.org']]),
-  'content/equipes/equipe-1.json' => Equipe::json(['num' => 1, 'titre' => 'Équipe A', 'illustration' => 'a.jpg']),
+  'content/equipes/equipe-1.json' => Equipe::json(['num' => 1, 'titre' => 'Équipe A', 'illustration' => 'a.jpg', 'visuel_question' => ['archive' => 'intacte']]),
   $fiche => Equipe::json(['equipe' => '1', 'nom' => 'Essai', 'prenom' => 'Lou', 'email' => 'test@example.org',
     'presentation_en' => 'Original', 'champ_inconnu' => 42]),
   'content/membres/autre.json' => Equipe::json(['equipe' => '2', 'nom' => 'Autre']),
@@ -159,6 +160,17 @@ try {
     $lot = $actualite($initial, $refus) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
     $verifier($equipe->publier($requete($lot), 1)->getStatusCode() === 422, 'Lot non autorisé accepté.');
   }
+  $pageEquipe = static fn($etat, $champs) => ['commit' => $etat['commit'],
+    'equipe' => ['sha' => $etat['equipe']['sha'], 'fiche' => $champs]];
+  $verifier($initial['questions'] === ['fr' => 'Question ?', 'en' => 'Question?', 'resume_en' => 'Example'], 'Question ou langue incorrecte.');
+  foreach ([['questions' => []], ['affichage_question' => 'autre'],
+    ['parcours_question' => [['cible' => 'hors-site']]], ['parcours_question' => [['cible' => 'axes'], ['cible' => 'axes']]], ['focus_question' => 'non-publie'],
+    ['focus_question' => 'futur'], ['scene_equipe' => ['image' => 'a.jpg']], ['visuel_question' => ['image' => 'autre.jpg']],
+    ['scene_equipe' => ['source' => 'https://test:exemple@example.org']], ['visuel_question' => ['inconnu' => 42]],
+    ['visuel_question' => ['type' => 'autre']], ['scene_equipe' => ['source' => 'http://example.org']]] as $refus) {
+    $invalide = $pageEquipe($initial, $refus) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
+    $verifier($equipe->publier($requete($invalide), 1)->getStatusCode() === 422, 'Visuel ou résultat non autorisé accepté.');
+  }
   $autre = $modifier($initial, ['presentation' => 'Interdit']);
   $autre['membres'][0]['id'] = 'autre';
   $verifier($equipe->publier($requete($autre), 1)->getStatusCode() === 422, 'Autre équipe acceptée.');
@@ -218,9 +230,18 @@ try {
   $modif += $actualite($initial, ['legende' => 'Essai autorisé', 'date_en_ligne' => '2023-12-01',
     'limites' => 'Limite de test', 'limites_en' => 'Test limitation', 'type_travail' => 'revue', 'relations' => 'auteurs',
     'nature_image' => 'contexte', 'nature_accueil' => 'donnees', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
+  $media = ['image' => 'nouvelle:portrait', 'alt' => 'Essai', 'alt_en' => 'Test', 'legende' => 'Exemple',
+    'legende_en' => 'Example', 'credit' => 'Atelier', 'source' => 'https://example.org', 'licence' => 'CC0'];
+  $modif += $pageEquipe($initial, ['focus_question' => 'essai', 'liens_question' => 'oui',
+    'parcours_question' => [['cible' => 'contact', 'fr' => 'Contacter', 'en' => 'Get in touch'], ['cible' => 'axes']],
+    'visuel_question' => $media + ['type' => 'donnees'], 'scene_equipe' => $media + ['type' => 'equipe']]);
   $modif['images'] = ['nouvelle:portrait' => $photo];
   $lire($equipe->publier($requete($modif), 1));
   $apres = $lire($equipe->donnees(1));
+  $page = $apres['equipe']['fiche'];
+  $verifier($page['parcours_question'][0]['en'] === 'Get in touch' && $page['visuel_question']['archive'] === 'intacte' && $page['focus_question'] === 'essai'
+    && $page['scene_equipe']['type'] === 'equipe' && $page['visuel_question']['image'] !== $page['scene_equipe']['image']
+    && isset($versions[$tete][$page['visuel_question']['image']], $versions[$tete][$page['scene_equipe']['image']]), 'Images ou champ ancien perdus.');
   $focus = $apres['actualites'][0]['fiche'];
   $verifier($focus['relations'] === 'auteurs' && $focus['limites'] === 'Limite de test' && $focus['limites_en'] === 'Test limitation'
     && $focus['date_en_ligne'] === '2023-12-01' && $focus['legende'] === 'Essai autorisé' && $focus['resume_en'] === 'Example.' && $focus['inconnu'] === 42
@@ -234,9 +255,16 @@ try {
   $verifier($unite->publier($requete($lot))->getStatusCode() === 409 && $tete === $avant, 'Référence modifiée sans relecture.');
   $verifier($equipe->publier($demande, 1)->getStatusCode() === 409 && $tete === $avant, 'Conflit de fiche ignoré.');
   $retrait = $modifier($apres, ['photo' => '']) + $actualite($apres, ['image_accueil' => '', 'statut' => 'brouillon']);
+  $retrait += $pageEquipe($apres, ['affichage_question' => 'off', 'focus_question' => 'off',
+    'scene_equipe' => ['image' => '', 'affichage' => 'off'], 'visuel_question' => ['affichage' => 'off']]);
   $lire($equipe->publier($requete($retrait), 1));
   $retire = $lire($equipe->donnees(1))['actualites'][0]['fiche'];
   $verifier($retire['statut'] === 'brouillon' && empty($retire['image_accueil']) && $retire['image'] === $focus['image'], 'Retrait incomplet.');
+  $masquee = $lire($equipe->donnees(1));
+  $verifier($masquee['equipe']['fiche']['scene_equipe']['image'] === ''
+    && $masquee['equipe']['fiche']['visuel_question']['image'] === $page['visuel_question']['image'], 'Retrait ou masquage incorrect.');
+  $lire($equipe->publier($requete($pageEquipe($masquee, ['visuel_question' => ['affichage' => 'oui']])), 1));
+  $verifier($lire($equipe->donnees(1))['equipe']['fiche']['visuel_question']['credit'] === 'Atelier', 'Crédit perdu.');
   $final = $lire($equipe->donnees(1))['membres'][0]['fiche'];
   $verifier($final['photo'] === '' && $final['presentation'] === 'Biographie'
     && str_contains($versions[$tete]['index.html'], 'Repère') && str_contains($versions[$tete]['en.html'], 'Landmark'), 'Retrait ou conservation des autres contributions incorrect.');

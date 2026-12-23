@@ -21,6 +21,7 @@ import english as en
 import jobs
 import home
 import focus
+import team_media
 import giving
 import bulletins
 import publication_html
@@ -319,7 +320,7 @@ def variant(src, suffix):
     return v if os.path.exists(os.path.join(ROOT, v)) else ""
 
 
-def picture(src, alt="", cls="", lazy=True, mini=False, mobile=False):
+def picture(src, alt="", cls="", lazy=True, mini=False, mobile=False, responsive=False):
     """<picture> with the .webp sibling when it exists, width/height from the file.
     mini: 120 x 160 thumbnail (avatars); mobile: 960 px version for screens up to 700 px wide (banners).
     Each <source> holds a single URL so that prefix_paths() can rewrite it for member pages."""
@@ -335,7 +336,16 @@ def picture(src, alt="", cls="", lazy=True, mini=False, mobile=False):
     if mobile and variant(src, "-960.webp"):
         sources.append('<source media="(max-width: 700px)" srcset="%s" type="image/webp">' % esc(variant(src, "-960.webp")))
     webp = (mini and variant(src, "-mini.webp")) or os.path.splitext(src)[0] + ".webp"
-    if not src.endswith(".webp") and os.path.exists(os.path.join(ROOT, webp)):
+    reduced = [f'{esc(src)}.question-{size}.webp {size}w' for size in (352, 640, 960)
+               if responsive and size < w and os.path.isfile(os.path.join(ROOT, f'{src}.question-{size}.webp'))]
+    if reduced:
+        # Use the same candidate for a question and its Focus on the same page.
+        candidates = reduced + ([f'{esc(webp)} {w}w'] if os.path.isfile(os.path.join(ROOT, webp)) else [])
+        if len(candidates) == len(reduced):
+            candidates.append(f'{esc(src)} {w}w')
+        sizes = '(max-width: 599px) 90vw, (max-width: 1000px) 43vw, 35vw'
+        sources.append('<source srcset="%s" sizes="%s" type="image/webp">' % (', '.join(candidates), sizes))
+    elif not src.endswith(".webp") and os.path.exists(os.path.join(ROOT, webp)):
         sources.append('<source srcset="%s" type="image/webp">' % esc(webp))
     return "<picture>%s%s</picture>" % ("".join(sources), img)
 
@@ -623,7 +633,7 @@ def headcount(members, number, english=False):
     return f'<span data-team-count="{number}">{label}</span>'
 
 
-def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None):
+def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None, news=()):
     """Pair each team's official name with its research question on both pages."""
     rows = []
     for t in teams:
@@ -640,7 +650,8 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
             summary = (summaries_en or {}).get(str(num), {}).get("summary") if english else t.get("resume")
             if summary:
                 text = f'<p class="question-summary">{esc(summary)}</p>' + text
-            media = picture(illu(t), "", "question-illustration")
+            visual = team_media.visual(t, 'visuel_question', news, english)
+            media = team_media.figure(visual, picture, english, where='home')
         destination = "team" if english else "equipe"
         link = question or ("Meet the team" if english else "Découvrir l’équipe")
         name = f'<span class="question-team">{esc(t["titre"])}</span>'
@@ -1517,7 +1528,7 @@ def news_cards(news, count=3, english=False, today=None, *, wrap=True):
     out = ['<div class="news-grid">']
     for i, n in enumerate(selection[:count]):
         src = n.get("image_accueil") or n.get("image")
-        art = (picture(src, n.get("alt", "")) if src else
+        art = (picture(src, n.get("alt", ""), responsive=not wrap) if src else
                f'<img src="{n.get("category_image", "assets/actualites/teams.svg")}" width="600" height="360" alt="" loading="lazy">')
         credit = f'<small>{esc(n["credit_image"])}</small>' if n.get("credit_image") else ""
         day = date.fromisoformat(n["date"])
@@ -1581,7 +1592,7 @@ def key_figures(teams, members, catalogue, english=False):
             f'<h2 id="figures">{title}</h2><ul>{links}</ul></div></section>')
 
 
-def english_team(team, copy, members, catalogue, stories, job_rows):
+def english_team(team, copy, members, catalogue, stories, job_rows, question='', scene=''):
     n = team["num"]
     group = active_members(members, n)
     leads = "".join(f'<a href="{profile_en(m)}">{avatar(m)}{esc(academic_title(m["grade"], True))} {esc(m["nom_complet"])}</a>'
@@ -1597,6 +1608,7 @@ def english_team(team, copy, members, catalogue, stories, job_rows):
   </div>
   {picture(illu(team), lazy=False)}
 </div></section>
+{question}
 <section class="block"><div class="container team-topics">
   <div class="t{n}"><h2 id="axes">Research themes</h2>{topics}</div>
   <aside class="team-apply t{n}"><h2>Work with us</h2>
@@ -1609,6 +1621,7 @@ def english_team(team, copy, members, catalogue, stories, job_rows):
     {giving.support(n, True)}
   </aside>
 </div></section>
+{scene}
 {team_sections(team, group, stories)}
 {team_funding(team, english=True)}
 {team_recruitment(job_rows, n, True)}
@@ -2711,7 +2724,7 @@ def build():
     english_teams = [dict(t, titre=team_copy[str(t["num"])]["title"]) for t in teams]
     def homepage(items, english=False):
         card = lambda n: news_cards([n], english=english, wrap=False)
-        return home.render(items, articles, picture, card, write, english)
+        return home.render(items, articles, lambda src, alt: picture(src, alt, responsive=True), card, write, english)
 
     def reports(items, english=False):
         # The agenda and the research selection have their own places on the page.
@@ -2755,8 +2768,8 @@ def build():
         ),
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
-        "equipes:accueil": team_features(teams, members, questions),
-        "equipes:accueil:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy),
+        "equipes:accueil": team_features(teams, members, questions, news=news),
+        "equipes:accueil:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy, news=news),
         "equipes:unite": team_features(teams, members, questions, link_profiles=True),
         "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
@@ -2792,9 +2805,13 @@ def build():
     feeds = {t["num"]: recent(catalogue, t["num"]) for t in teams}
     for t in teams:
         n = t["num"]
-        blocks[f"team-{n}:en"] = english_team(t, team_copy[str(n)], members, catalogue, translated, job_rows)
+        def scene(en):
+            return team_media.figure(team_media.visual(t, 'scene_equipe', news, en), picture, en, where='scene')
+        question_fr = team_media.question(t, questions.get(str(n)), t.get('resume'), news, picture)
+        question_en = team_media.question(t, questions_en.get(str(n)), team_copy[str(n)].get('summary'), news, picture, True)
+        blocks[f"team-{n}:en"] = english_team(t, team_copy[str(n)], members, catalogue, translated, job_rows, question_en, scene(True))
         blocks[f"equipe-{n}:recrutement"] = team_recruitment(job_rows, n, False)
-        blocks["membres:equipe-%d" % n] = team_members(members, n)
+        blocks["membres:equipe-%d" % n] = scene(False) + team_members(members, n)
         blocks["axes:equipe-%d" % n] = axes_block(t, members)
         blocks["equipe-%d:vie" % n] = team_life(t, news)
         blocks[f"equipe-{n}:financements"] = team_funding(t)
@@ -2804,7 +2821,7 @@ def build():
                    % (esc(article["date"]), esc(article["titre"]), esc(article.get("revue")), esc(article["lien"]))
                    for article in feed_articles if re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", ""))]
         blocks["equipe-%d:fil-publications" % n] = '<template id="fil-publications">%s</template>' % "".join(reperes[:3])
-        blocks["equipe-%d:entete" % n] = team_hero(t, members)
+        blocks["equipe-%d:entete" % n] = team_hero(t, members) + question_fr
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p", t.get("illustrations", []))
         blocks["equipe-%d:encart" % n] = team_aside(t, members)
         blocks["equipe-%d:onglets" % n] = team_tabs(t, read("equipe-%d.html" % n))

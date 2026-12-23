@@ -81,6 +81,15 @@ for (const [langue, sujets] of Object.entries(attendu.lecture)) {
     egal('lecture ' + id + ' ' + langue, images(R.lecture(fiche, notice.doi || notice.pmid ? [notice] : [], lecture, langue === 'en')), images(html));
   }
 }
+const question = fs.readFileSync(path.join(racine, 'partials/question.html'), 'utf8').trim();
+const visuel = html => html.replace(/<picture>.*?<\/picture>/gs, extrait => images(extrait) + extrait.match(/ alt="[^"]*"/)?.[0]);
+for (const [num, textes, options, en, blocs] of attendu.questions) {
+  const t = R.equipe({...lire('content/equipes/equipe-' + num + '.json'), ...options});
+  const rendu = R.planche(t, textes, news, question, en);
+  for (const [cle, valeur] of Object.entries(blocs)) {
+    egal('équipe ' + num + ' ' + cle + (en ? ' EN' : ' FR'), visuel(rendu[cle]), visuel(valeur));
+  }
+}
 const serie = attendu.serie;
 egal('série dans le calendrier d’équipe', R.vieEquipe({num: 1}, [serie.fiche]), serie.vie);
 egal('série dans la page Actualités', ctxActus.newsList([serie.fiche]), serie.liste);

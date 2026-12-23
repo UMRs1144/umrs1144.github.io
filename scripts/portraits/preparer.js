@@ -36,6 +36,7 @@ async function main() {
     photos.add(source);
   }
   for (const fichier of photos) await preparer(fichier);
+  await require('./questions.js')(racine);
   console.log(photos.size + ' portrait(s) et miniature(s) préparés.');
 }
 

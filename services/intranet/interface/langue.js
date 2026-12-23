@@ -64,6 +64,47 @@ Pour publier un Focus, indiquez la revue, son année et le lien PubMed ou DOI.|T
 Catalogue momentanément indisponible. Gardez le brouillon et réessayez.|The catalogue is temporarily unavailable. Keep the draft and try again.
 La référence doit correspondre à une seule publication du catalogue. Vous pouvez conserver un brouillon.|The reference must match a single paper in the catalogue. You can keep a draft.
 Vérifiez l’année du numéro et la date de première publication en ligne.|Check the issue year and the first online publication date.
+Question et images de l’équipe|Team question and images
+La direction modifie les questions dans les pages d’accueil de l’unité.|The unit management team can edit questions on the French and English homepages.
+Question sur la page de l’équipe|Question on the team page
+Liens vers les ressources|Resource links
+Résultat associé|Related result
+Dernier résultat de cette équipe|Latest result from this team
+Résultat indisponible|Result unavailable
+Image de la question|Research question image
+Scène auprès des membres|Team photograph by the list of members
+Visibilité|Visibility
+Image utilisée|Selected image
+Image importée|Uploaded image
+Type d’image|Image type
+Schéma|Diagram
+Vie de l’équipe|Team life
+Gauche|Left
+Droite|Right
+Utilisez une copie autorisée sans donnée personnelle. Un changement d’image efface ses légendes et crédits dans le brouillon.|Use a copy cleared for publication with no personal data. Changing the image clears its captions and credits in the draft.
+Seules les images de contexte peuvent être recadrées. Vérifiez les deux langues avant de publier.|Only context photographs can be cropped. Check both languages before publishing.
+Description accessible (FR)|Alt text (FR)
+Description accessible (EN)|Alt text (EN)
+Légende (FR)|Caption (FR)
+Légende (EN)|Caption (EN)
+Crédit public|Public credit
+Source ou DOI en HTTPS|Source or DOI over HTTPS
+Licence publique|Public licence
+Question et accueil (FR)|Question and homepage (FR)
+Question et accueil (EN)|Question and homepage (EN)
+Page de l’équipe|Team page
+La page a changé pendant votre absence.|The page has changed since your last visit.
+Gardez la version en ligne ou reprenez vos changements après vérification.|Keep the published version or restore your changes after review.
+Garder la version en ligne|Keep published version
+Reprendre ces champs|Restore these fields
+Remplacer|Replace
+Résumés et liens de la question|Summaries and question links
+Un champ vide reprend le texte de la carte ou le libellé habituel.|Leave a field empty to use the card text or default link label.
+Résumé (FR)|Summary (FR)
+Résumé (EN)|Summary (EN)
+Libellé (FR)|Link text (FR)
+Libellé (EN)|Link text (EN)
+Plateaux|Facilities
 Résultat et source|Result and source
 Choisissez Résultats. Utilisez deux phrases validées, une référence vérifiée et une image autorisée. La direction choisit la mise en avant.|Choose Results. Use two approved sentences, a verified reference and an image cleared for use. Unit management selects the featured result.
 Revue scientifique|Journal

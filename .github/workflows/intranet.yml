@@ -16,6 +16,8 @@ on:
       - "scripts/focus.py"
       - "content/publications-focus.json"
       - "partials/lecture.html"
+      - "scripts/team_media.py"
+      - "partials/question.html"
       - "partials/resultat.html"
       - "scripts/portraits/**"
       - "assets/js/agenda-data.js"

@@ -87,4 +87,25 @@ for langue, lignes in (("fr", news), ("en", list(b.english_news(news)))):
         row = b.focus.match(n.get('lien_article'), sources)
         photo = b.picture(n['image'], n.get('alt', '')) if n.get('image') else ''
         sortie["lecture"][langue][n["id"]] = [row, b.focus.detail(n, langue == "en", row, photo)]
+sortie["questions"] = []
+exemple = dict(image="assets/img/met-vaisseau.jpg", alt="Essai", alt_en="Test", legende="Image & test",
+               legende_en="Picture & test", credit="Atelier", licence="CC0", source="https://example.org", cadre="haut")
+for t in equipes:
+    num = str(t["num"])
+    questions = dict(fr=json.loads(b.read("content/questions-equipes.json"))[num],
+                     en=json.loads(b.read("content/questions-equipes-en.json"))[num],
+                     resume_en=json.loads(b.read("content/teams-en.json"))[num].get("summary"))
+    for options in ({}, dict(visuel_question=dict(exemple, type="donnees"), scene_equipe=dict(exemple, type="contexte"),
+                             liens_question="off", focus_question="off"),
+                    dict(parcours_question=[dict(cible="annuaire"), dict(cible="axes", affichage="off"),
+                                                dict(cible="contact", fr="Contacter", en="Get in touch")], texte_question_en="Test"),
+                    dict(visuel_question=dict(affichage="off"), affichage_question="off")):
+        fiche = dict(t, **options)
+        for en in (True, False):
+            texte = questions["en" if en else "fr"]
+            resume = questions["resume_en"] if en else fiche.get("resume")
+            question = b.team_media.question(fiche, texte, resume, news, b.picture, en)
+            carte = b.team_media.figure(b.team_media.visual(fiche, "visuel_question", news, en), b.picture, en, where="home")
+            scene = b.team_media.figure(b.team_media.visual(fiche, "scene_equipe", news, en), b.picture, en, where="scene")
+            sortie["questions"].append([num, questions, options, en, dict(question=question, carte=carte, scene=scene)])
 json.dump(sortie, sys.stdout, ensure_ascii=True)

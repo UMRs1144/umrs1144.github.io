@@ -19,3 +19,5 @@ assets/img/**/*.portrait-mini.webp
 /jobs/
 /offres.xml
 /jobs.xml
+
+assets/img/**/*.question-*.webp

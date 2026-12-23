@@ -1968,3 +1968,34 @@ html:has(.toc-sheet[open]) { overflow: hidden; }
 @media print {
   .toc-sheet, .toc-open, .section-tabs { display: none !important; }
 }
+
+/* Une question, sa figure et le résultat de l’équipe. */
+.team-question { scroll-margin-block-start: calc(var(--header-h, 90px) + 1rem); overflow-wrap: anywhere; }
+.team-question .container { display: grid; grid-template-columns: minmax(0,1.58fr) minmax(0,1fr); align-items: start; gap: clamp(2rem,5vw,5rem); padding-block: 2rem; border-top: 1px solid var(--line); }
+.team-question h2 { color: var(--team); text-wrap: pretty; margin: 0 0 .8rem; font: 400 clamp(1.7rem,2.4vw,2.45rem)/1.14 var(--serif); }
+.team-question p { margin: 0; line-height: 1.48; }
+.team-question .question-path { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin-top: 1.1rem; font-size: .96rem; font-weight: 600; }
+.team-question .question-path:empty, .team-evidence:empty { display: none; }
+.team-inquiry:only-child, .team-inquiry:has(+ .team-evidence:empty) { grid-column: 1 / -1; max-width: 72ch; }
+.team-evidence { border-inline-start: 2px solid var(--team); padding-left: 1.45rem; }
+.team-evidence .team-finding { font: 400 1.45rem/1.2 var(--serif); }
+.team-evidence .team-finding span { display: block; font: 700 .8rem/1.3 var(--font); text-transform: uppercase; letter-spacing: .075em; margin-bottom: .5rem; color: var(--team); }
+.team-evidence .team-finding a { color: var(--ink); text-underline-offset: .15em; text-decoration-thickness: 1px; }
+.team-evidence .team-finding a:hover { color: var(--accent); }
+.team-evidence .field-view + .team-finding { margin-top: 1.25rem; }
+.field-view { margin: 0; overflow-wrap: anywhere; }
+.field-view picture { display: block; }
+.field-view img { display: block; margin-inline: auto; width: 100%; max-height: 24rem; height: auto; object-fit: contain; }
+.field-view figcaption, .team-evidence .field-view p { color: var(--ink-soft); font: 400 .94rem/1.45 var(--font); }
+.field-view figcaption { margin-top: .6rem; }
+.field-view[class*="frame-"] img { aspect-ratio: 16 / 9; object-fit: cover; }
+.field-view.frame-haut img { object-position: top; }
+.field-view.frame-bas img { object-position: bottom; }
+.field-view.frame-gauche img { object-position: left; }
+.field-view.frame-droite img { object-position: right; }
+.field-view.field-scene { max-width: min(91%,45rem); margin: 1rem auto 1.75rem; }
+.team-question a:focus-visible { scroll-margin-block: calc(var(--header-h,90px) + 1rem) 1rem; }
+@media (max-width: 760px) {
+  .team-question .container { grid-template-columns: minmax(0,1fr); gap: 1.4rem; padding-block: 1.35rem; }
+  .team-evidence { padding-left: 1rem; }
+}
