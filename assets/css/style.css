@@ -631,7 +631,6 @@ html:not(.js) .js-only { display: none; }
 .link-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
 .link-list a { display: block; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; font-weight: 600; background: #fff; }
 .link-list a:hover { border-color: var(--brand); background: var(--accent-soft); }
-.link-list a::after { content: " ↗"; font-weight: 400; }
 .formations-grid { margin: 1.6rem 0; gap: 2rem; }
 .formations-grid h2 { margin-top: 0; }
 .wide-illu { margin: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 21 / 7; }
@@ -1080,9 +1079,25 @@ html:has(.section-tabs) { scroll-padding-top: calc(var(--header-h, 73px) + 64px)
 /* ---------------------------------------------------------------------------
    Audit UX (2026-11-30)
    --------------------------------------------------------------------------- */
+/* Les polices de certains appareils ne proposent pas la flèche diagonale. */
+:where(.mbx-orcid, .thx-link, .pubx-links a, .link-list a, .formation-links a, .research-more, .degree-more, .degree-links a, .mention h4 a)::after {
+  content: ""; display: inline-block; flex: none; width: .78em; height: .78em;
+  margin-inline-start: .32em; background: currentColor;
+  clip-path: polygon(0 86%, 70% 16%, 19% 16%, 19% 0, 100% 0, 100% 81%, 84% 81%, 84% 30%, 14% 100%);
+}
+.mbx-orcid::after { margin-inline-start: 0; }
+@media (forced-colors: active) {
+  :where(.mbx-orcid, .thx-link, .pubx-links a, .link-list a, .formation-links a, .research-more, .degree-more, .degree-links a, .mention h4 a)::after {
+    background: LinkText; forced-color-adjust: none;
+  }
+}
+.aside-card > .support-team, .aside-card > .support-team + p > a {
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+
 /* Liens vers l'extérieur : la flèche reste à droite au lieu de passer seule à la ligne */
 .link-list a { position: relative; padding-right: 2.4rem; }
-.link-list a::after { content: "\2197"; position: absolute; right: .95rem; top: .75rem; font-weight: 400; }
+.link-list a::after { position: absolute; right: .95rem; top: 1.15rem; }
 
 /* Textes de moins de 12 px portés à 12-12,5 px */
 .badge { font-size: .75rem; }

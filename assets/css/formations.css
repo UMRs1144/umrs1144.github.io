@@ -64,7 +64,6 @@
 /* Liens officiels en bas de section */
 .formation-links { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin: 1.5rem 0 0; font-size: .92rem; }
 .formation-links a, .research-more, .degree-more { font-weight: 600; text-decoration: none; }
-.formation-links a::after, .research-more::after, .degree-more::after { content: " \2197"; font-weight: 400; }
 .formation-links a:hover, .research-more:hover, .degree-more:hover { text-decoration: underline; }
 
 /* Recherche pendant les études */
@@ -79,7 +78,6 @@
 .degree-links { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
 .degree-links a { display: block; padding: .5rem 0; border-top: 1px solid var(--line); font-size: .9rem; font-weight: 600; text-decoration: none; }
 .degree-links li:first-child a { border-top: 0; }
-.degree-links a::after { content: " \2197"; font-weight: 400; }
 .degree-links a:hover { text-decoration: underline; }
 
 /* Masters mis en avant et écoles doctorales : cartes-liens de style.css */
@@ -97,7 +95,7 @@
 .mention { padding: 1.15rem 1.3rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface, var(--bg)); }
 .mention h4 { margin: 0 0 .7rem; font: 600 1.05rem/1.3 var(--serif); }
 .mention h4 a { color: var(--navy); text-decoration: none; }
-.mention h4 a::after { content: " \2197"; font-family: var(--font); font-weight: 400; color: var(--accent); }
+.mention h4 a::after { color: var(--accent); }
 .mention h4 a:hover { text-decoration: underline; }
 .mention-level { margin: .8rem 0 .3rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .mention ul { list-style: none; margin: 0; padding: 0; }
