@@ -3,6 +3,48 @@
   'use strict';
   const cle = 'umrs1144-langue';
   const lexique = new Map(`
+Sélection de l’accueil|Homepage selection
+Résultat principal|Featured result
+Première carte|First card
+Deuxième carte|Second card
+Troisième carte|Third card
+Afficher les collaborations|Show collaborations
+Question avant le résumé|Question before the summary
+Lien vers le Focus|Focus link
+Nature de l’illustration|Purpose of the image
+Lien vers les coauteurs|Co-author link
+Titre des collaborations|Collaborations heading
+Périmètre des auteurs|Authors included
+Lien vers la constellation|Link to the constellation
+Adresse des collaborations|Collaborations URL
+Titre de la sélection|Highlights heading
+Lien vers les résultats|Results link
+Adresse des résultats|Results URL
+Automatique par date du Focus|Automatic by Focus date
+Masquer cet emplacement|Hide this slot
+Afficher|Show
+Masquer|Hide
+Indisponible, sélection automatique|Unavailable, automatic selection
+Les emplacements automatiques suivent la date du Focus. Masquer un emplacement conserve la fiche. Modifiez le texte, la source et la photo dans les actualités de son équipe.|Automatic slots follow the Focus date. Hiding a slot preserves the article. Edit its text, source and image under the team’s news.
+La sélection est en cours de publication. Rouvrez la page dans quelques instants.|The selection is being published. Reopen this page shortly.
+Résultat et source|Result and source
+Choisissez Résultats. Utilisez deux phrases validées, une référence vérifiée et une image autorisée. La direction choisit la mise en avant.|Choose Results. Use two approved sentences, a verified reference and an image cleared for use. Unit management selects the featured result.
+Revue scientifique|Journal
+Lien PubMed ou DOI|PubMed or DOI link
+Image distincte de l’accueil|Separate homepage image
+Par défaut, la photo de l’actualité.|Defaults to the news image.
+Conservez les échelles et les annotations.|Keep scale bars and annotations visible.
+Description de l’image distincte|Separate homepage image description in French
+Retrait de l’image distincte|Remove the separate homepage image
+Retrait de la référence|Remove the reference
+Légende de contexte|Context caption in French
+Crédit de l’image|Image credit
+Aperçu du résultat en français|Preview the result in French
+Aperçu du résultat en anglais|Preview the result in English
+Aperçu des actualités|Preview news
+État de publication|Publication status
+Retiré du site, fiche conservée|Unpublished, record retained
+Questions des équipes|Team questions
 Aller au contenu principal|Skip to main content
 Pendant 90 jours. À réserver à votre appareil personnel.|For 90 days. Only use this on your personal device.
 Actualités de l’unité|Unit news

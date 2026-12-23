@@ -1,0 +1,18 @@
+{
+  "principal": "auto",
+  "carte1": "auto",
+  "carte2": "auto",
+  "carte3": "auto",
+  "collaborations": "oui",
+  "question": "Qu’a observé l’équipe ?",
+  "lire": "Lire le Focus",
+  "contexte": "Image de contexte",
+  "repere": "Qui a signé ce travail ?",
+  "titre": "Collaborations",
+  "auteurs": "Coauteurs identifiés dans l’annuaire",
+  "explorer": "Explorer les collaborations",
+  "destination": "membres.html#constellation",
+  "selection": "Résultats marquants",
+  "archives": "Tous les résultats",
+  "catalogue": "actualites.html?categorie=scope"
+}

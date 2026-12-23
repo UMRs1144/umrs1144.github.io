@@ -25,8 +25,8 @@ $verifier = static function ($ok, string $raison): void {
 };
 $fiche = 'content/membres/lou-essai.json';
 $source = [
-  'index.html' => '<main><section><h2>Accueil</h2></section></main>',
-  'en.html' => '<main><section><h2>Home</h2></section></main>',
+  'index.html' => '<main><div data-home="principal"></div><section><h2>Accueil</h2></section></main>',
+  'en.html' => '<main><div data-home="principal"></div><section><h2>Home</h2></section></main>',
   'content/questions-equipes.json' => Equipe::json(array_fill(1, 5, 'Question ?')),
   'content/questions-equipes-en.json' => Equipe::json(array_fill(1, 5, 'Question?')),
   'content/adresses.json' => Equipe::json(['adresses' => ['test@example.org']]),
@@ -35,6 +35,21 @@ $source = [
     'presentation_en' => 'Original', 'champ_inconnu' => 42]),
   'content/membres/autre.json' => Equipe::json(['equipe' => '2', 'nom' => 'Autre']),
 ];
+$resultat = 'content/actualites/essai.json';
+$source[$resultat] = Equipe::json(['equipe' => '1', 'titre' => 'Focus · Essai', 'titre_en' => 'Focus · Example',
+  'date' => '2025-01-03', 'categorie' => 'Résultats', 'resume' => 'Exemple.', 'resume_en' => 'Example.',
+  'alt' => 'Illustration', 'alt_en' => 'Example', 'image' => 'assets/img/met-vaisseau.jpg',
+  'revue_article' => 'Revue fictive', 'annee_article' => '2024', 'lien_article' => 'https://doi.org/10.0000/exemple',
+  'evenement' => FALSE, 'inconnu' => 42]);
+$source['content/actualites/non-publie.json'] = Equipe::json(['equipe' => '2', 'statut' => 'brouillon']);
+$source['content/actualites/futur.json'] = Equipe::json(['equipe' => '2', 'date' => '2999-01-03']);
+foreach (['fr', 'en'] as $langue) {
+  $chemin = "content/accueil-$langue.json";
+  $configuration = json_decode(file_get_contents(getenv('GITHUB_WORKSPACE') . '/' . $chemin), TRUE, 64, JSON_THROW_ON_ERROR);
+  $source[$chemin] = Equipe::json(['inconnu' => 31, 'principal' => 'auto'] + $configuration);
+  $source["assets/data/selection-$langue.json"] = Equipe::json(['grille' => '', 'collaboration' => '',
+    'choix' => ['essai' => ['titre' => 'Exemple', 'sha' => sha1($source[$resultat])]]]);
+}
 $tete = sha1(serialize($source));
 $versions = [$tete => $source];
 $objets = [];
@@ -129,6 +144,17 @@ try {
   $modifier = static fn($etat, $champs) => ['commit' => $etat['commit'], 'membres' => [
     ['id' => 'lou-essai', 'sha' => $etat['membres'][0]['sha'], 'fiche' => $champs],
   ]];
+  $verifier(array_column($initial['actualites'], 'id') === ['essai'], 'Brouillon ou publication future hors équipe.');
+  $actualite = static fn($etat, $champs) => ['commit' => $etat['commit'], 'actualites' => [
+    ['id' => 'essai', 'sha' => $etat['actualites'][0]['sha'], 'fiche' => $champs],
+  ]];
+  $unite = new Unite();
+  $verifier($unite->donnees(Request::create('/', 'GET', ['page' => 'index.html']))->getStatusCode() === 403
+    && $unite->publier($requete([]))->getStatusCode() === 403, 'Accès global accordé à une équipe.');
+  foreach ([['principal' => 'essai'], ['equipe' => '2'], ['lien_article' => 'http://example.org'], ['statut' => 'secret']] as $refus) {
+    $lot = $actualite($initial, $refus) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
+    $verifier($equipe->publier($requete($lot), 1)->getStatusCode() === 422, 'Lot non autorisé accepté.');
+  }
   $autre = $modifier($initial, ['presentation' => 'Interdit']);
   $autre['membres'][0]['id'] = 'autre';
   $verifier($equipe->publier($requete($autre), 1)->getStatusCode() === 422, 'Autre équipe acceptée.');
@@ -137,6 +163,8 @@ try {
   $demande = $requete($modifier($initial, ['presentation' => 'Interdit']));
   $verifier($equipe->publier($demande, 1)->getStatusCode() === 403, 'Délégation étendue aux fiches.');
   $db->delete('umrs1144_delegue')->condition('uid', $comptes['delegue']->id())->execute();
+  $verifier($equipe->donnees(1)->getStatusCode() === 403
+    && $equipe->publier($requete($actualite($initial, ['legende' => 'Refus'])), 1)->getStatusCode() === 403, 'Délégation révoquée ignorée.');
   $verifier(!Equipe::accesEquipe($comptes['delegue'], 1)->isAllowed() && count($versions) === 1 && !$objets, 'Écriture ou accès après refus.');
   $changer->switchBack();
 
@@ -148,11 +176,32 @@ try {
     $fin = array_search('Fin de page', array_column($donnees['ajouts'], 'titre'), TRUE);
     $verifier($fin !== FALSE, 'Emplacement de fin de page absent.');
     $position = array_keys($donnees['ajouts'])[$fin];
-    $envoi = $requete(['page' => $page, 'version' => $donnees['version'], 'champs' => [], 'retraits' => [],
-      'rubriques' => [], 'ajouts' => [['position' => $position, 'titre' => $titre]]]);
+    $langue = $page === 'index.html' ? 'fr' : 'en';
+    $ligne = $donnees['rubriques']['accueil']['lignes'][0];
+    $ligne['principal'] = 'essai';
+    $ligne['carte2'] = 'off';
+    $ligne['question'] = $titre . ' ?';
+    $questions = $donnees['rubriques']['questions']['lignes'];
+    $questions[0]['q1'] = $titre . ' 1 ?';
+    $lot = ['page' => $page, 'version' => $donnees['version'], 'champs' => [], 'retraits' => [],
+      'revision' => $donnees['revision'], 'revisionAccueil' => $donnees['revisionAccueil'],
+      'rubriques' => ['accueil' => [$ligne], 'questions' => $questions], 'ajouts' => [['position' => $position, 'titre' => $titre]]];
+    $avant = $tete;
+    foreach (['principal' => 'non-publie', 'carte1' => 'essai', 'destination' => 'https://example.org/', 'code' => 'inconnu'] as $cle => $valeur) {
+      $invalide = $lot;
+      $invalide['rubriques']['accueil'][0][$cle] = $valeur;
+      $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Rubrique invalide acceptée.');
+    }
+    $envoi = $requete($lot);
     $lire($unite->publier($envoi));
     $verifier($unite->publier($envoi)->getStatusCode() === 409, 'Source concurrente écrasée.');
     $relue = $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
+    $verifier($relue['rubriques']['accueil']['lignes'][0] === $ligne
+      && $relue['rubriques']['questions']['lignes'][0]['q1'] === $titre . ' 1 ?'
+      && json_decode($versions[$tete]["content/accueil-$langue.json"], TRUE)['inconnu'] === 31, 'Réglage perdu.');
+    $lot['revisionAccueil'] = $relue['revisionAccueil'];
+    $lot['rubriques'] = ['accueil' => [['carte3' => 'off'] + $ligne]];
+    $lot['ajouts'] = [];
     $verifier(str_contains($relue['html'], $titre), 'Section absente à la réouverture.');
   }
   $changer->switchBack();
@@ -162,17 +211,25 @@ try {
   imagejpeg($pixel);
   $photo = base64_encode(ob_get_clean());
   $modif = $modifier($initial, ['presentation' => 'Biographie', 'photo' => 'nouvelle:portrait']);
+  $modif += $actualite($initial, ['legende' => 'Essai autorisé', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
   $modif['images'] = ['nouvelle:portrait' => $photo];
   $lire($equipe->publier($requete($modif), 1));
   $apres = $lire($equipe->donnees(1));
+  $focus = $apres['actualites'][0]['fiche'];
+  $verifier($focus['legende'] === 'Essai autorisé' && $focus['resume_en'] === 'Example.' && $focus['inconnu'] === 42
+    && $focus['image_accueil'] !== $focus['image'] && isset($versions[$tete][$focus['image_accueil']]), 'Image ou texte de résultat perdu.');
   $f = $apres['membres'][0]['fiche'];
   $verifier($f['presentation'] === 'Biographie' && $f['presentation_en'] === 'Original' && $f['champ_inconnu'] === 42
     && base64_encode($versions[$tete][$f['photo']]) === $photo, 'Fiche ou portrait altéré.');
   $changer->switchBack();
   $changer->switchTo($comptes['direction']);
   $avant = $tete;
+  $verifier($unite->publier($requete($lot))->getStatusCode() === 409 && $tete === $avant, 'Référence modifiée sans relecture.');
   $verifier($equipe->publier($demande, 1)->getStatusCode() === 409 && $tete === $avant, 'Conflit de fiche ignoré.');
-  $lire($equipe->publier($requete($modifier($apres, ['photo' => ''])), 1));
+  $retrait = $modifier($apres, ['photo' => '']) + $actualite($apres, ['image_accueil' => '', 'statut' => 'brouillon']);
+  $lire($equipe->publier($requete($retrait), 1));
+  $retire = $lire($equipe->donnees(1))['actualites'][0]['fiche'];
+  $verifier($retire['statut'] === 'brouillon' && empty($retire['image_accueil']) && $retire['image'] === $focus['image'], 'Retrait incomplet.');
   $final = $lire($equipe->donnees(1))['membres'][0]['fiche'];
   $verifier($final['photo'] === '' && $final['presentation'] === 'Biographie'
     && str_contains($versions[$tete]['index.html'], 'Repère') && str_contains($versions[$tete]['en.html'], 'Landmark'), 'Retrait ou conservation des autres contributions incorrect.');

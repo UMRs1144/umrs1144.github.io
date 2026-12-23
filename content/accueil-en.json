@@ -1,0 +1,18 @@
+{
+  "principal": "auto",
+  "carte1": "auto",
+  "carte2": "auto",
+  "carte3": "auto",
+  "collaborations": "oui",
+  "question": "What did the team observe?",
+  "lire": "Read the Focus",
+  "contexte": "Context image",
+  "repere": "Who wrote this paper?",
+  "titre": "Collaborations",
+  "auteurs": "Co-authors listed in our directory",
+  "explorer": "Explore collaborations (in French)",
+  "destination": "membres.html#constellation",
+  "selection": "Research highlights",
+  "archives": "All results",
+  "catalogue": "news.html?categorie=scope"
+}

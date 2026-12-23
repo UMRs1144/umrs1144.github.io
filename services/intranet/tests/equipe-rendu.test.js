@@ -66,6 +66,14 @@ egal('onglet de financement', essai.teamTabs(financeurs, false), attendu.finance
 egal('aucun financement', essai.teamFunding(R.equipe({num: 2, financements: [{}]})), '');
 egal('actualités liste', images(ctxActus.newsList(news)), images(attendu.actualites.liste));
 egal('actualités filtres', ctxActus.newsFilters(news), attendu.actualites.filtres);
+const modele = fs.readFileSync(path.join(racine, 'partials/resultat.html'), 'utf8').trim();
+for (const [langue, sujets] of Object.entries(attendu.focus)) {
+  const mots = lire('content/accueil-' + langue + '.json');
+  for (const [id, html] of Object.entries(sujets)) {
+    const fiche = lire('content/actualites/' + id + '.json');
+    egal(id + ' ' + langue, images(R.resultat(fiche, id, mots, modele, langue === 'en')), images(html));
+  }
+}
 const serie = attendu.serie;
 egal('série dans le calendrier d’équipe', R.vieEquipe({num: 1}, [serie.fiche]), serie.vie);
 egal('série dans la page Actualités', ctxActus.newsList([serie.fiche]), serie.liste);

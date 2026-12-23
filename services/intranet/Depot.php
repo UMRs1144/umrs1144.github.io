@@ -159,11 +159,7 @@ final class Depot {
     if (!self::configure()) {
       throw new \RuntimeException('La publication n’est pas encore activée : l’administrateur doit enregistrer le jeton GitHub.');
     }
-    // Les blobs d'images ne dépendent pas de la tête de branche : créés une fois.
     $blobs = [];
-    foreach ($images as $chemin => $octets) {
-      $blobs[$chemin] = self::api('POST', '/git/blobs', ['content' => base64_encode($octets), 'encoding' => 'base64'])['sha'];
-    }
     for ($essai = 1; $essai <= 4; $essai++) {
       $tete = self::tete();
       // Vérifie que rien n'a bougé depuis la lecture de l'éditeur (un appel par dossier).
@@ -177,6 +173,10 @@ final class Depot {
         if (($actuel[$chemin] ?? '') !== $empreinte) {
           throw new ConflitException($chemin);
         }
+      }
+      // Vérifier le lot et toutes ses références avant de transférer une image.
+      foreach ($images as $chemin => $octets) {
+        $blobs[$chemin] ??= self::api('POST', '/git/blobs', ['content' => base64_encode($octets), 'encoding' => 'base64'])['sha'];
       }
       $arbre = [];
       foreach ($ecrire as $chemin => $contenu) {

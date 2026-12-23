@@ -70,4 +70,9 @@ texte = "Début **gras**.\n\n- A\n- B\n\nFin."
 axe = {"num": 4, "axes": [{"titre": "Biologie", "texte": texte, "illustrations": figures}]}
 sortie["images"] = {"texte": texte, "figures": figures, "fiche": axe, "axes": b.axes_block(axe),
                     "presentation": b.md(texte, "lead-p", figures)}
+sortie["focus"] = {}
+for langue, lignes in (("fr", news), ("en", list(b.english_news(news)))):
+    labels = json.loads(b.read("content/accueil-" + langue + ".json"))
+    options = b.home.options_for(lignes, [], labels, b.picture, lambda n: "", langue == "en")
+    sortie["focus"][langue] = {k: v["principal"] for k, v in options.items()}
 json.dump(sortie, sys.stdout, ensure_ascii=True)

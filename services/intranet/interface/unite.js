@@ -66,7 +66,12 @@
       ...Object.keys(d.champs).map(id => original.champs[id].groupe + ' · ' + original.champs[id].libelle),
       ...d.ajouts.map(ajout => 'Ajout · ' + (ajout.titre || ajout.alt || 'Sans titre')),
       ...d.retraits.map(id => 'Retrait · ' + reperes.get(id)?.textContent.trim().slice(0, 70)),
-      ...Object.keys(d.rubriques).map(id => original.rubriques[id].titre),
+      ...Object.keys(d.rubriques).flatMap(id => {
+        const r = original.rubriques[id];
+        if (id !== 'accueil') return [r.titre];
+        return Object.entries(d.rubriques[id][0]).filter(([k, v]) => v !== r.lignes[0][k])
+          .map(([k, v]) => r.champs[k] + ' · ' + (r.options[k]?.[v] || v));
+      }),
     ];
   }
 
@@ -263,12 +268,49 @@
     return image;
   }
 
+  // Les fragments du générateur ne contiennent que des fiches publiées.
+  // Les valeurs du formulaire sont toujours affectées comme texte ou adresse locale.
+  function apercuAccueil(doc, ligne) {
+    const {choix, grille, collaboration} = original.selection;
+    const places = ['principal', 'carte1', 'carte2', 'carte3'].map(nom => ligne[nom]);
+    const libres = Object.keys(choix).filter(id => !places.includes(id));
+    const [une, ...suite] = places.map(id => id === 'off' ? null : choix[id] || choix[libres.shift()]);
+    const afficher = ligne.collaborations !== 'off';
+    function inserer(cle, html) {
+      const emplacement = doc.querySelector('[data-home="' + cle + '"]');
+      if (!emplacement) return null;
+      const modele = doc.createElement('template');
+      modele.innerHTML = html;
+      emplacement.replaceChildren(modele.content);
+      emplacement.dataset.champ = 'accueil0';
+      return emplacement;
+    }
+    const principal = inserer('principal', une?.principal || '');
+    const reseau = inserer('collaboration', afficher ? collaboration : '');
+    if (afficher && reseau) reseau.querySelector('[data-authors]').innerHTML = une?.auteurs || '';
+    const lien = principal?.querySelector('a.read-on');
+    if (!afficher) lien?.remove();
+    else if (lien && !une.auteurs) lien.dataset.link = 'destination';
+    const cartes = suite.map(item => item?.carte || '').join('');
+    inserer('selection', cartes ? grille.replace('{cards}', () => cartes) : '');
+    doc.querySelectorAll('[data-home] [data-label]').forEach(n => {
+      if (Object.hasOwn(ligne, n.dataset.label)) n.textContent = ligne[n.dataset.label];
+    });
+    doc.querySelectorAll('[data-home] [data-link]').forEach(n => {
+      const url = ligne[n.dataset.link];
+      if (/^[a-z0-9-]+\.html(?:[?#][a-zA-Z0-9=&%#_-]+)?$/.test(url)) n.setAttribute('href', url);
+      else n.removeAttribute('href');
+    });
+  }
+
   function apercuRubrique(cle) {
     const doc = cadre.contentDocument;
     const lignes = brouillon.rubriques[cle];
+    if (cle === 'accueil') return apercuAccueil(doc, lignes[0]);
     if (cle === 'questions') {
       doc.querySelectorAll('.question-row h3 a').forEach((lien, i) => {
         lien.textContent = lignes[0]['q' + (i + 1)];
+        lien.setAttribute('aria-label', (lien.getAttribute('aria-label') || '').split(' — ')[0] + ' — ' + lien.textContent);
         lien.dataset.champ = 'q' + (i + 1);
       });
       return;
@@ -387,6 +429,7 @@
   function rubrique(cle, modele) {
     const liste = brouillon.rubriques[cle];
     const section = carte(modele.titre + (modele.bouton ? ' · ' + liste.length : ''));
+    if (modele.aide) section.append(element('p', 'eq-aide', modele.aide));
     const choix = {'': 'Choisir dans l’annuaire public'};
     for (const [id, membre] of Object.entries(original.membres || {})) choix[id] = membre.nom;
     function redessiner(index) {
@@ -407,7 +450,7 @@
       const contenu = modele.bouton ? bloc : section;
       const champs = {};
       for (const [nom, libelle] of Object.entries(modele.champs)) {
-        const type = nom === 'membre' ? 'select' : ['description', 'resume', 'presentation', 'texte'].includes(nom) ? 'long' : nom;
+        const type = modele.options?.[nom] || nom === 'membre' ? 'select' : ['description', 'resume', 'presentation', 'texte'].includes(nom) ? 'long' : nom;
         const {boite, saisie} = champ(libelle, String(ligne[nom] ?? ''), type, valeur => {
           ligne[nom] = valeur;
           if (nom === 'membre' && original.membres[valeur]) {
@@ -418,8 +461,16 @@
           if (modele.bouton) bloc.firstChild.textContent = ligne.nom || ligne.titre || 'Nouvel élément';
           apercuRubrique(cle);
           actualiser();
-          montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
-        }, choix);
+          if (cle === 'accueil') saisie.onfocus();
+          else montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
+        }, modele.options?.[nom] || choix);
+        if (cle === 'accueil') {
+          saisie.onfocus = () => {
+            const cible = ['collaborations', 'titre', 'auteurs', 'destination', 'explorer'].includes(nom) ? 'collaboration'
+              : ['carte1', 'carte2', 'carte3', 'selection', 'archives', 'catalogue'].includes(nom) ? 'selection' : 'principal';
+            montrer(cadre.contentDocument.querySelector('[data-home="' + cible + '"]'));
+          };
+        }
         if (cle === 'questions') {
           controles.set(nom, saisie);
           saisie.onfocus = () => montrer(cadre.contentDocument.querySelector('[data-champ="' + nom + '"]'));
@@ -536,6 +587,7 @@
     controles = new Map();
     edition.replaceChildren();
     ajouterRaccourcis();
+    if (original.attenteAccueil) edition.append(element('p', 'eq-note', 'La sélection est en cours de publication. Rouvrez la page dans quelques instants.'));
     for (const [cle, modele] of Object.entries(original.rubriques || {})) edition.append(rubrique(cle, modele));
     const types = {ecole: 'Ajouter une école doctorale', logo: 'Ajouter une tutelle', partenaire: 'Ajouter un logo à une rubrique', illustration: 'Insérer une image dans le texte', section: 'Ajouter une section', lien: 'Ajouter un lien à une liste'};
     for (const [type, titre] of Object.entries(types)) {
@@ -672,11 +724,11 @@
       trouver('[data-site]').href = config.site + original.page;
       const rubriques = {};
       for (const [cle, r] of Object.entries(original.rubriques || {})) rubriques[cle] = structuredClone(r.lignes);
-      brouillon = {page: page.value, version: original.version, revision: original.revision, champs: {}, ajouts: [], retraits: [], rubriques};
+      brouillon = {page: page.value, version: original.version, revision: original.revision, revisionAccueil: original.revisionAccueil, champs: {}, ajouts: [], retraits: [], rubriques};
       let sauvegarde;
       try { sauvegarde = JSON.parse(sessionStorage.getItem(cle())); } catch { /* Stockage désactivé. */ }
       if (sauvegarde) {
-        if (original.version === sauvegarde.version && original.revision === sauvegarde.revision) {
+        if (original.version === sauvegarde.version && original.revision === sauvegarde.revision && (!sauvegarde.rubriques.accueil || JSON.stringify(original.revisionAccueil) === JSON.stringify(sauvegarde.revisionAccueil))) {
           Object.assign(brouillon, sauvegarde, {rubriques: {...rubriques, ...sauvegarde.rubriques}});
         }
         else {

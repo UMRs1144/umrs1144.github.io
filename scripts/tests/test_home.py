@@ -1,0 +1,51 @@
+"""L’accueil est alimenté par des notices vérifiables, y compris sans scripts."""
+from html import unescape
+import re
+import unittest
+from test_site import ROOT, site, data
+
+
+class HomeTest(unittest.TestCase):
+    def test_positions(self):
+        options = dict.fromkeys(site.home.SLOTS, 'auto')
+        for n in range(6):
+            entries = {str(i): i for i in range(n)}
+            self.assertEqual(site.home.choose(options, entries), (list(range(n)) + [None] * 4)[:4])
+        self.assertEqual(site.home.choose(dict(options, carte1='0', carte2='off'), entries), [1, 0, None, 2])
+        self.assertEqual(site.home.choose(dict(options, principal='absent'), entries), [0, 1, 2, 3])
+        self.assertEqual(site.home.choose(dict(options, principal='off', carte3='1'), entries), [None, 0, 2, 1])
+
+    def test_reference(self):
+        for url in ['https://doi.org/10./', 'https://example.org/1/', 'javascript:1',
+                    'https://pubmed.ncbi.nlm.nih.gov/0/', 'https://pubmed.ncbi.nlm.nih.gov/123/?q=4']:
+            self.assertIsNone(site.home.identifier(url))
+        self.assertEqual(site.home.identifier('https://doi.org/10.0000/Test'), ('doi', '10.0000/test'))
+
+    def test_two_languages(self):
+        for lang, page in [('fr', 'index'), ('en', 'en')]:
+            html = site.read(page + '.html')
+            labels = data('content/accueil-' + lang + '.json')
+            options = data('assets/data/selection-' + lang + '.json')['choix']
+            choice, *cards = site.home.choose(labels, options)
+            expected = [n for n in cards if n]
+            self.assertEqual(html.count('class="focus-label"'), len(expected))
+            self.assertEqual(html.count('class="home-focus"'), int(bool(choice)))
+            self.assertEqual(html.count('id="collaborations"'), int(labels['collaborations'] != 'off'))
+            links = re.findall(r'<a class="news-card" href="([^"]+)"', html)
+            self.assertEqual(len(set(links)), len(links))
+            for n in options:
+                f = data('content/actualites/' + n + '.json')
+                self.assertEqual(f.get('statut', 'publié'), 'publié')
+                self.assertTrue(site.home.identifier(f['lien_article']))
+                self.assertIn(f['lien_article'], unescape(options[n]['principal']))
+                self.assertIn(f['resume_en' if lang == 'en' else 'resume'], unescape(options[n]['principal']))
+                alt = 'alt_accueil' if f.get('image_accueil') and f.get('alt_accueil') else 'alt'
+                self.assertIn(f[alt + ('_en' if lang == 'en' else '')], unescape(options[n]['principal']))
+            if choice:
+                lead = html.split('class="home-focus"', 1)[1].split('</section>', 1)[0]
+                self.assertLess(lead.index('class="focus-answer"'), lead.index('<figure>'))
+                self.assertIn('<figcaption>', lead)
+                self.assertNotIn(re.search('href="([^"]+)"', lead)[1], links)
+                self.assertIn(re.search('href="(https://[^"]+)"', choice['principal'])[1], lead)
+            for block in html.split('class="question-row ')[1:6]:
+                self.assertLess(block.index('<h3><a '), block.index('<span class="question-team">'))

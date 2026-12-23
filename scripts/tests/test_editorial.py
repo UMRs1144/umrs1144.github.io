@@ -159,16 +159,20 @@ class EditorialTest(unittest.TestCase):
             self.assertIn(f'class="hero-teams" href="#{section}"', html)
             self.assertIn(f'id="{section}"', html)
             self.assertIn('assets/img/brand/hero-planet.svg', html)
-            self.assertLess(html.index('class="home-tools"'), html.index('class="audience-links"'))
-            self.assertLess(html.index('class="audience-links"'), html.index('class="inside container"'))
-            self.assertLess(html.index('class="inside container"'), html.index('class="unit-figures"'))
-            self.assertLess(html.index('class="unit-figures"'), html.index('class="questions"'))
-            self.assertLess(html.index('class="questions"'), html.index('class="news-grid"'))
-            self.assertLess(html.index('class="news-grid"'), html.index('class="pub-title"'))
-            self.assertEqual(html.count('class="focus-label"'), 3)
+            lang = "en" if page == "en.html" else "fr"
+            ordre = ['class="home-tools"', 'data-home="principal"', 'class="questions"',
+                     'data-home="collaboration"', 'data-home="selection"', 'class="pub-title"',
+                     f'<!-- news:{lang}:debut', f'<!-- next:{lang}:debut', 'class="audience-links"',
+                     'class="inside container"', 'class="unit-figures"']
+            positions = [html.index(element) for element in ordre]
+            self.assertEqual(positions, sorted(positions))
+            self.assertEqual(html.split('class="home-tools"', 1)[1].split('</nav>', 1)[0].split('<nav', 1)[1].count('<a '), 4)
+            self.assertEqual(html.count('class="focus-label"'), html.split(f'<!-- news:{lang}:debut', 1)[0].count('class="news-card"'))
             archive_news = "news.html" if page == "en.html" else "actualites.html"
             self.assertIn("<umrs-fil-public data-unite>", (ROOT / archive_news).read_text())
-            self.assertEqual(html.count('class="news-card"'), 3)
+            reports = html.split(f'<!-- news:{lang}:debut', 1)[1].split(f'<!-- news:{lang}:fin', 1)[0]
+            self.assertEqual(reports.count('class="news-card"'), 3)
+            self.assertNotIn('class="focus-label"', reports)
             self.assertEqual(html.count('class="pub-title"'), 4)
             self.assertEqual(html.split('class="unit-figures"', 1)[1].split('</section>', 1)[0].count('<strong>'), 4)
             for item in funding:

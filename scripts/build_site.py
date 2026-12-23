@@ -19,6 +19,7 @@ the live site stays as it was. Standard library only.
 """
 import english as en
 import jobs
+import home
 import giving
 import bulletins
 import publication_html
@@ -631,11 +632,13 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
             media = picture(illu(t), "", "question-illustration")
         destination = "team" if english else "equipe"
         link = question or ("Meet the team" if english else "Découvrir l’équipe")
+        name = f'<span class="question-team">{esc(t["titre"])}</span>'
+        anchor = f'<a href="{destination}-{num}.html" aria-label="{team} — {link}">{link}</a>'
+        heading = name + " " + anchor if link_profiles else anchor + " " + name
         rows.append(
             f'<article class="question-row t{num}">{media}<div>'
             f'<p class="eyebrow">{label}</p>'
-            f'<h3><span class="question-team">{esc(t["titre"])}</span> '
-            f'<a href="{destination}-{num}.html" aria-label="{team} — {link}">{link}</a></h3>'
+            f'<h3>{heading}</h3>'
             f'{text}</div><span class="question-arrow" aria-hidden="true">→</span></article>')
     return '<div class="questions">' + "\n".join(rows) + '</div>'
 
@@ -1488,7 +1491,7 @@ def english_news(news):
                        auteurs=("Team " + n["equipe"]) if n["equipe"] else "", alt=n.get("alt_en", ""), lieu=n.get("lieu_en", n.get("lieu", "")))
 
 
-def news_cards(news, count=3, english=False, today=None):
+def news_cards(news, count=3, english=False, today=None, *, wrap=True):
     """Use Paris dates, including explicitly featured upcoming events, at every build."""
     today = today or datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
     def eligible(n):
@@ -1525,7 +1528,7 @@ def news_cards(news, count=3, english=False, today=None):
             f'<div class="thumb">{art}{flag}{credit}</div>'
             f'<div class="meta"><span>{esc(category)}</span>{news_time(n, english, label)}</div>'
             f'<h3>{esc(title)}</h3><span class="story-arrow" aria-hidden="true">→</span></a>')
-    return "\n".join(out + ["</div>"])
+    return "\n".join(out + ["</div>"] if wrap else out[1:])
 
 
 def recent_papers(catalogue, english=False, team=None, count=4):
@@ -2701,7 +2704,17 @@ def build():
     for page in ("publications.html", "publications-en.html"):
         METADATA.graph[page] = [seo.article(a) for a in unit_papers[:20]]
     english_teams = [dict(t, titre=team_copy[str(t["num"])]["title"]) for t in teams]
+    def homepage(items, english=False):
+        card = lambda n: news_cards([n], english=english, wrap=False)
+        return home.render(items, articles, picture, card, write, english)
+
+    def reports(items, english=False):
+        # The agenda and the research selection have their own places on the page.
+        return news_cards([n for n in items if not n.get("evenement")
+                           and n["categorie"] not in ("Résultats", "Results")], english=english)
+
     blocks = {
+        **homepage(news), **homepage(translated, True),
         "unit:teams": en.labels(team_features(english_teams, members, questions_en, english=True, link_profiles=True), en.ROLES),
         "unit:direction": en.labels(organisation_profiles(organisation["direction"], members), en.ROLES),
         "unit:missions": en.labels(organisation_profiles(organisation["missions"], members), en.ROLES),
@@ -2746,8 +2759,8 @@ def build():
         "implantations": implantations(members),
         "next:fr": next_event(),
         "next:en": next_event(english=True),
-        "news:fr": news_cards(news),
-        "news:en": news_cards(translated, english=True),
+        "news:fr": reports(news),
+        "news:en": reports(translated, english=True),
         "news:filters:en": news_filters(stream_en, english=True),
         "news:archive:en": news_list(stream_en, english=True),
         "news:feed:en": "".join(feed_article(n, english=True) for n in translated),

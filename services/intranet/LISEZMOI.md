@@ -58,6 +58,16 @@ Le bouton **Unité**, tout à droite des outils après **Équipe**, ouvre `/unit
 3. Vérifiez le résultat sur ordinateur ou téléphone. Le brouillon de chaque page reste dans l’onglet du navigateur. **Tout annuler** efface uniquement le brouillon de la page ouverte.
 4. Cliquez sur **Publier** et relisez le récapitulatif avant de confirmer. Les textes et les illustrations choisis deviennent publics dans le dépôt et sur le site. Une version modifiée entre-temps doit être relue. L’éditeur conserve le brouillon pour permettre de recopier le texte.
 
+### Publier un résultat sur l’accueil
+
+| Objet et source | Accès et parcours | Vérification et retrait |
+| --- | --- | --- |
+| Focus, illustration, référence et traduction dans `content/actualites/` | Responsable habilité ou délégation active pour les actualités de cette équipe, **Mon équipe → Actualités → Résultats**. Pour la direction, **Unité → Équipes et membres**, puis l’équipe. Pour une actualité générale, **Unité → Actualités**. | Renseignez la revue, son année, le lien HTTPS PubMed ou DOI, le résumé et la description de l’image. Vérifiez les deux aperçus du résultat et celui des actualités. Retirez la photo propre à l’accueil pour réutiliser celle du récit. Choisissez **Retiré du site, fiche conservée** pour dépublier. Le dépôt et son historique restent publics. Ne placez aucune information confidentielle dans une fiche. |
+| Mise en avant, ordre, libellés, liens et visibilité dans `content/accueil-fr.json` et `content/accueil-en.json` | Direction habilitée, **Unité → Accueil · Français** ou **Accueil · Anglais → Sélection de l’accueil** | Choisissez le résultat principal et les trois positions. Chaque sujet ne peut occuper qu’une place. Le mode automatique suit les dates éditoriales et ignore les fiches en attente. Masquer la position conserve la source. Rétablissez le mode automatique pour la réactiver. Les coauteurs viennent de la notice identifiée dans le catalogue et suivent l’ordre de signature. |
+| Questions dans `content/questions-equipes.json` et `content/questions-equipes-en.json` | Direction habilitée, **Unité → Accueil** dans la langue concernée, puis **Questions des équipes** | Vérifiez les cinq liens, puis la page de l’unité qui reprend également ces questions. Les intitulés officiels restent distincts. |
+
+Avant de publier, vérifiez l’aperçu aux deux largeurs et relisez le récapitulatif. Utilisez **Tout annuler** pour abandonner la modification. Après confirmation, attendez la mise en ligne puis rouvrez la page. Si la sélection ou une notice a changé, gardez le texte du brouillon et comparez-le avec la nouvelle version. Une délégation d’équipe ne permet pas de choisir le résultat principal, de modifier les autres équipes ou de changer les droits.
+
 | Pour modifier | Ouvrir |
 | --- | --- |
 | Direction et missions transversales | **L’unité · Recherches, historique, direction et missions**, puis choisir une fiche publique, préciser la fonction et la qualification. Les boutons **Monter** et **Descendre** règlent l’ordre. |
@@ -110,8 +120,7 @@ Bouton « Équipe » de la barre d’outils (visible des seules personnes désig
   « Annuler le retrait » reste disponible en tête de liste jusqu’à « Publier ». Le compte intranet est conservé.
   Pour un changement d’équipe, demander le transfert à l’administrateur.
 - **Actualités** : rédiger, modifier ou retirer les actualités **de l'équipe** (titre, date, rubrique, événement,
-  image, résumé, texte, version anglaise facultative). Elles paraissent sur la page Actualités, l'accueil (les trois plus
-  récentes) et, pour un événement, l'agenda des séminaires. Une mise en forme HTML déjà posée par l'administrateur
+  image, résumé, texte, version anglaise facultative). Elles paraissent sur la page Actualités, l’accueil selon la sélection de l’unité et, pour un événement, l'agenda des séminaires. Une mise en forme HTML déjà posée par l'administrateur
   (références) peut être gardée ou supprimée, pas ajoutée. Les actualités générales se modifient dans **Unité**.
 - **Contacter** : écrire à toute l'équipe ou à un groupe (adresses en copie cachée), ou copier les adresses.
 - **Aperçu** à droite : la vraie page de umrs1144.fr, en version ordinateur ou téléphone, mise à jour à chaque frappe.
