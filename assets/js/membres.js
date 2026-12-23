@@ -87,6 +87,7 @@ async function start() {
     if (!data.membres || !data.membres.length) { throw new Error("vide"); }
   } catch (e) {
     // the directory written by build_site.py stays on the page, with its own filters (main.js)
+    document.querySelector(".mbx-overview").classList.add("is-unavailable");
     root.querySelector(".pubx-status").textContent = "La liste interactive n'a pas pu être chargée ; voici l'annuaire complet.";
     return;
   }
@@ -94,9 +95,7 @@ async function start() {
   const explorer = Explorer(ctx);
   const sky = Constellation(ctx, (id) => explorer.network(id));
   explorer.onChange((match, picked) => sky.update(match, picked));
-  renderFigures(ctx);
   document.querySelector(".mbx-overview").hidden = false;
-  document.querySelector('.directory-shortcuts a[href="#constellation"]').hidden = false;
   sky.draw();
   explorer.start();
   document.querySelector('.directory-shortcuts a[href="#explorateur"]').addEventListener('click', event => {
@@ -158,24 +157,6 @@ function prepare(data) {
 
 // ---------------------------------------------------------------------------
 // KEY FIGURES
-// ---------------------------------------------------------------------------
-function renderFigures(ctx) {
-  const box = document.querySelector(".mbx-figures");
-  const t = ctx.data.totaux;
-  const figures = [
-    [t.equipes, "équipes de recherche", ""],
-    [t.sites, "lieux de travail", "faculté, hôpitaux et instituts"],
-    [t.articles_cosignes, "articles cosignés", "par au moins deux membres, sur " + t.articles_membres + " de la liste des publications"],
-  ];
-  figures.forEach(([n, what, note]) => {
-    const f = el("div", "mbx-figure");
-    f.appendChild(el("span", "mbx-figure-n", String(n)));
-    f.appendChild(el("span", "mbx-figure-what", what));
-    if (note) { f.appendChild(el("span", "mbx-figure-note", note)); }
-    box.appendChild(f);
-  });
-}
-
 // ---------------------------------------------------------------------------
 // THE CONSTELLATION: one star per member in the labelled region of their team, lines for shared articles (solid)
 // and thesis supervision (dashed). The region carries the team (labelled), the shape the position: colour is never
@@ -317,7 +298,10 @@ function Constellation(ctx, onPick) {
       for (let i = 0; i < pts.length; i++) {
         for (let j = i + 1; j < pts.length; j++) {
           const p = pts[i], q = pts[j];
-          const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+          const dx = q.x - p.x, dy = q.y - p.y;
+          // Écarter les paires impossibles avant de calculer la distance exacte.
+          if (Math.abs(dx) >= CONFIG.minGap || Math.abs(dy) >= CONFIG.minGap) continue;
+          const d = Math.hypot(dx, dy);
           if (d < CONFIG.minGap) {
             const push = (CONFIG.minGap - (d || 0.01)) / 2, ux = d ? dx / d : 1, uy = d ? dy / d : 0;
             p.x -= ux * push; p.y -= uy * push; q.x += ux * push; q.y += uy * push;
@@ -898,7 +882,6 @@ function Explorer(ctx) {
     a.appendChild(nom);
     name.appendChild(a);
     identity.append(name, role);
-    header.appendChild(identity);
     const monogramme = () => {
       const badge = el("span", "mbx-portrait initials t" + (m.equipe || "0"), m.initiales);
       badge.setAttribute("aria-hidden", "true");
@@ -914,6 +897,7 @@ function Explorer(ctx) {
       portrait.src = m.vignette;
       header.appendChild(portrait);
     } else { header.appendChild(monogramme()); }
+    header.appendChild(identity);
     body.appendChild(header);
 
     const where = el("p", "mbx-where");
@@ -924,9 +908,8 @@ function Explorer(ctx) {
       where.appendChild(t);
     } else { where.appendChild(el("span", "pubx-tag mbx-tag--none", memberAffiliation(m))); }
     if (m.site) { const s = el("span", "mbx-site"); highlighted(s, m.site, w); where.appendChild(s); }
-    body.appendChild(where);
-
     if (m.fonction) { const f = el("p", "mbx-resp"); highlighted(f, m.fonction, w); body.appendChild(f); }
+    body.appendChild(where);
     if (m.these) {
       const t = el("p", "mbx-thesis");
       t.appendChild(el("span", "mbx-label", "Thèse "));
