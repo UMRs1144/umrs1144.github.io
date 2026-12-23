@@ -334,6 +334,7 @@ try {
     $ligne['etoile1'] = '2';
     $ligne['etoile2'] = '1';
     $ligne['sujet1'] = $titre;
+    $ligne['sujet5'] = $titre . ' 5';
     $ligne['etoile3'] = 'off';
     $ligne['mouvement'] = 'off';
     $ligne['question'] = $titre . ' ?';
@@ -355,6 +356,7 @@ try {
     $relue = $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
     $verifier($relue['rubriques']['accueil']['lignes'][0] === $ligne
       && $relue['rubriques']['questions']['lignes'][0]['q1'] === $titre . ' 1 ?'
+      && $relue['rubriques']['questions']['lignes'][0]['q5'] === $questions[0]['q5']
       && json_decode($versions[$tete]["content/accueil-$langue.json"], TRUE)['inconnu'] === 31, 'Réglage perdu.');
     $lot['revisionAccueil'] = $relue['revisionAccueil'];
     $lot['rubriques'] = ['accueil' => [['carte3' => 'off'] + $ligne]];

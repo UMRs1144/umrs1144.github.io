@@ -639,14 +639,20 @@ def headcount(members, number, english=False):
     return f'<span data-team-count="{number}">{label}</span>'
 
 
-def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None, news=(), sky=False):
+def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None, news=(), topics=None):
     """Pair each team's official name with its research question on both pages."""
     rows = []
     for t in teams:
         num = t["num"]
         question = esc(questions.get(str(num))).replace(" ?", " ?")
         team = f"Team {num}" if english else f"Équipe {num}"
-        label = team + " · " + headcount(members, num, english)
+        count = headcount(members, num, english)
+        sky = topics is not None
+        if sky:
+            subject = ' · ' + esc(topics[str(num)]) if str(num) in topics else ''
+            label = f'<span>{team}<span data-question-topic="{num}">{subject}</span></span> {count}'
+        else:
+            label = team + " · " + count
         if link_profiles:
             text = f'<div class="question-leads">{lead_profiles(leader_names(t, members), members)}</div>'
             media = ""
@@ -2755,7 +2761,13 @@ def build():
 
     def homepage(items, english=False):
         card = lambda n: news_cards([n], english=english, wrap=False)
-        return home.render(items, articles, lambda src, alt: picture(src, alt, responsive=True), card, write, english)
+        lang = 'en' if english else 'fr'
+        labels = json.loads(read(f'content/accueil-{lang}.json'))
+        blocks = home.render(items, articles, lambda src, alt: picture(src, alt, responsive=True), card, write, labels, english)
+        key = 'equipes:accueil:en' if english else 'equipes:accueil'
+        blocks[key] = team_features(english_teams if english else teams, members, questions_en if english else questions,
+                                    english=english, summaries_en=team_copy, news=news, topics=home.sky_topics(labels))
+        return blocks
 
     def reports(items, english=False):
         # The agenda and the research selection have their own places on the page.
@@ -2799,9 +2811,6 @@ def build():
         ),
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
-        "equipes:accueil": team_features(teams, members, questions, news=news, sky=True),
-        "equipes:accueil:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy,
-                                            news=news, sky=True),
         "equipes:liste:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy, news=news),
         "equipes:unite": team_features(teams, members, questions, link_profiles=True),
         "equipes:liste": cards_list(teams, members),

@@ -131,15 +131,23 @@ def fallback(papers, labels, english, today=None):
             f'{esc(labels["questions"])}</a></p>')
 
 
+def sky_topics(labels):
+    """Keep the same topics in the sky and in the questions, including on small screens."""
+    if labels['ciel'] == 'off':
+        return {}
+    teams = (labels[f'etoile{i}'] for i in range(1, 6))
+    return {n: labels['sujet' + n] for n in teams if n in ('1', '2', '3', '4', '5')}
+
+
 def sky(labels, english):
     """The five stars correspond to existing links. No extra stop without scripting."""
-    links, seen = [], set()
+    links, seen, topics = [], set(), sky_topics(labels)
     for pos in range(1, 6):
         team = labels[f'etoile{pos}']
-        if labels['ciel'] == 'off' or team not in ('1', '2', '3', '4', '5') or team in seen:
+        if team not in topics or team in seen:
             continue
         seen.add(team)
-        subject = esc(labels['sujet' + team])
+        subject = esc(topics[team])
         name = 'Team' if english else 'Équipe'
         tab = '-1' if links else '0'
         links.append(f'<a href="#question-{team}" class="star-{pos}" tabindex="{tab}" '
@@ -159,9 +167,8 @@ def still_art(write):
         write(f'assets/img/brand/{name}-still.svg', src.replace('</style>', rules + '</style>'))
 
 
-def render(news, papers, picture, card, write, english=False):
+def render(news, papers, picture, card, write, labels, english=False):
     lang = 'en' if english else 'fr'
-    labels = json.loads((ROOT / f'content/accueil-{lang}.json').read_text(encoding='utf-8'))
     entries = options_for(news, papers, labels, picture, card, english)
     lead, *others = choose(labels, entries)
     html = lead['principal'] if lead else ''

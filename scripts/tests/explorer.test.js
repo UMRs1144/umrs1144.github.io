@@ -26,6 +26,7 @@ test('Classement et navigation identiques dans le navigateur et en HTML sur OVH'
   const ok = guide.filtres === 'oui';
   for (const [en, q, dans = '', equipe = '', page = 1] of [
     [false, 'lithium'], [true, 'stroke'], [false, 'A.V.C.'], [true, 'hearing'],
+    [false, 'memoire'], [true, 'memory disorders'], [false, 'Alzheimer'], [true, 'Alzheimer’s disease'],
     [false, 'barrière hémato-encéphalique'], [true, 'blood brain barrier'], [false, 'Déclèves', 'membres'],
     [false, 'actigraphie', 'membres'], [true, 'addiction', ok ? 'publications' : '', ok ? '2' : '', 2],
     [true, 'BBB', 'pages'], [false, '', 'membres'], [false, '<img src=x>zzqz'],

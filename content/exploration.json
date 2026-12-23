@@ -58,6 +58,16 @@
       "affichage": "oui"
     },
     {
+      "id": "memoire",
+      "titre": "Mémoire",
+      "titre_en": "Memory",
+      "synonymes": "Troubles de la mémoire",
+      "synonymes_en": "Memory disorders",
+      "nature": "theme",
+      "equipe": "5",
+      "affichage": "oui"
+    },
+    {
       "id": "audition",
       "titre": "Audition",
       "titre_en": "Hearing",

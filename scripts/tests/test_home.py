@@ -64,11 +64,16 @@ class HomeTest(unittest.TestCase):
             for n in range(1, 6):
                 team = site.read(('team-' if lang == 'en' else 'equipe-') + str(n) + '.html')
                 item = html.split(f'id="question-{n}"', 1)[1].split('</article>', 1)[0]
+                topic = site.home.sky_topics(labels).get(str(n))
+                value = ' · ' + site.home.esc(topic) if topic else ''
+                self.assertIn(f'<span data-question-topic="{n}">{value}</span>', item)
                 for result in re.findall('<p class="team-finding">.*?</p>', team):
                     self.assertIn(result, item)
             self.assertNotIn('<a ', site.home.sky(dict(labels, ciel='off'), False))
             forced = dict(labels, ciel='oui', etoile1='off', etoile2='1', etoile3='1',
                           etoile4='6', etoile5='off', sujet1='" < &')
+            self.assertEqual(site.home.sky_topics(forced), {'1': forced['sujet1']})
+            self.assertEqual(site.home.sky_topics(dict(forced, ciel='off')), {})
             compact = site.home.sky(forced, False)
             self.assertEqual(compact.count('<a '), 1)
             self.assertIn('class="star-2" tabindex="0"', compact)

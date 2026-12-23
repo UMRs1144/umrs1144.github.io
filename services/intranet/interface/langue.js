@@ -57,7 +57,7 @@ Sujet de l’équipe 3 · 14 caractères|Topic of team 3 · 14 characters
 Sujet de l’équipe 4 · 14 caractères|Topic of team 4 · 14 characters
 Sujet de l’équipe 5 · 14 caractères|Topic of team 5 · 14 characters
 Ordre des étoiles|Star order
-Une étoile par équipe. Sur petit écran, la liste des questions prend le relais. Choisissez le visuel et le résultat dans Mon équipe.|Use one star per team. Small screens use the list of questions. Choose the image and result in My team.
+Le sujet de chaque étoile apparaît aussi au-dessus de la question, même sur téléphone. Masquer une étoile retire son sujet des deux emplacements. Choisissez le visuel et le résultat dans Mon équipe.|The topic of each star also appears above the team’s question, even on phones. Hiding a star removes the topic from both places. Choose the image and result in My team.
 Activer|Enable
 Désactiver|Disable
 Étoiles et mouvement|Stars and motion
