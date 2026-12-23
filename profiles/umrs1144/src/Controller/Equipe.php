@@ -64,7 +64,10 @@ final class Equipe extends ControllerBase {
   /** Champs texte d'une actualité => [longueur maximale, une seule ligne]. */
   const CHAMPS_ACTU = [
     'titre' => [200, TRUE], 'titre_en' => [200, TRUE], 'resume_en' => [400, TRUE], 'auteurs' => [300, TRUE],
-    'alt' => [200, TRUE], 'resume' => [400, TRUE], 'corps' => [15000, FALSE],
+    'alt_accueil' => [200, TRUE], 'alt_accueil_en' => [200, TRUE],
+    'legende' => [400, TRUE], 'legende_en' => [400, TRUE], 'credit_image' => [200, TRUE],
+    'alt_en' => [200, TRUE], 'corps_en' => [15000, FALSE], 'revue_article' => [200, TRUE],
+    'lien_article' => [500, TRUE], 'alt' => [200, TRUE], 'resume' => [400, TRUE], 'corps' => [15000, FALSE],
   ];
 
   const IMAGE_MAX = 4 * 1024 * 1024;
@@ -172,6 +175,7 @@ final class Equipe extends ControllerBase {
           'roles' => self::ROLES,
           'grades' => self::GRADES,
           'categoriesActu' => self::CATEGORIES_ACTU,
+          'modeleFocus' => trim(file_get_contents(dirname(__DIR__, 2) . '/interface/resultat.html')),
         ]],
       ],
     ];
@@ -179,12 +183,19 @@ final class Equipe extends ControllerBase {
 
   // ------------------------------------------------------------------------------------------------ Données
 
+  private function autorise(int $num): bool {
+    return $num ? self::accesEquipe($this->currentUser(), $num)->isAllowed() : Unite::peutModifier($this->currentUser());
+  }
+
   /**
    * Contenu de l'équipe au dernier commit : fiche d'équipe, fiches complètes de ses membres, liste légère des autres
    * membres (liens des responsables d'axe), actualités.
    */
   public function donnees($num): JsonResponse {
     $num = (int) $num;
+    if (!$this->autorise($num)) {
+      return new JsonResponse(['erreur' => 'Accès refusé.'], 403);
+    }
     try {
       $commit = Depot::tete();
       // Même instantané que les fiches. Ne pas transmettre les coordonnées des
@@ -193,6 +204,11 @@ final class Equipe extends ControllerBase {
       $adresses = json_decode($referentiel, TRUE)['adresses'] ?? NULL;
       if (!is_array($adresses) || array_filter($adresses, 'is_string') !== $adresses) {
         throw new \RuntimeException('Référentiel des contacts publics illisible.');
+      }
+      $accueil = [];
+      foreach (['fr', 'en'] as $langue) {
+        [$source] = Depot::source($commit, "content/accueil-$langue.json");
+        $accueil[$langue] = json_decode($source, TRUE, 64, JSON_THROW_ON_ERROR);
       }
       $equipes = $num ? Depot::dossier($commit, 'content/equipes') : [];
       $membres = Depot::dossier($commit, 'content/membres');
@@ -222,10 +238,15 @@ final class Equipe extends ControllerBase {
     $equipeMembres = [];
     $annuaire = [];
     $actus = [];
+    $jour = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y-m-d');
     foreach ($fiches as $chemin => $fiche) {
       if (str_starts_with($chemin, 'content/actualites/')) {
-        $actus[] = ['id' => basename($chemin, '.json'), 'sha' => $chemins[$chemin], 'fiche' => $fiche,
-          'modifiable' => (string) ($fiche['equipe'] ?? '') === ($num ? (string) $num : '')];
+        $modifiable = (string) ($fiche['equipe'] ?? '') === ($num ? (string) $num : '');
+        $date = ($fiche['date_publication'] ?? '') ?: ($fiche['date'] ?? '');
+        if (!$modifiable && (($fiche['statut'] ?? 'publié') !== 'publié' || substr($date, 0, 10) > $jour)) {
+          continue;
+        }
+        $actus[] = ['id' => basename($chemin, '.json'), 'sha' => $chemins[$chemin], 'fiche' => $fiche, 'modifiable' => $modifiable];
         continue;
       }
       if (!str_starts_with($chemin, 'content/membres/')) {
@@ -239,11 +260,11 @@ final class Equipe extends ControllerBase {
     }
     return new JsonResponse([
       'commit' => $commit,
-      'equipe' => ['sha' => $chemins["content/equipes/equipe-$num.json"], 'fiche' => $equipe],
+      'equipe' => ['sha' => $chemins["content/equipes/equipe-$num.json"] ?? '', 'fiche' => $equipe],
       'membres' => $equipeMembres,
       'contactsPublics' => array_values(array_map(static fn($adresse) => hash('sha256', $adresse), $adresses)),
       'annuaire' => $annuaire,
-      'actualites' => $actus,
+      'actualites' => $actus, 'accueil' => $accueil,
     ], 200, ['Cache-Control' => 'no-store']);
   }
 
@@ -259,7 +280,7 @@ final class Equipe extends ControllerBase {
       }
       return new Response($image, 200, ['Content-Type' => $info['mime'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
-    if (!preg_match('#^((equipe-[1-9]|actualites|membres|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
+    if (!preg_match('#^((equipe-[1-9]|index|en|actualites|membres|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
       return new Response('', 404);
     }
     $html = Depot::pagePublique($chemin);
@@ -293,11 +314,17 @@ final class Equipe extends ControllerBase {
    */
   public function publier(Request $requete, $num): JsonResponse {
     $num = (int) $num;
+    if (!$this->autorise($num)) {
+      return new JsonResponse(['erreur' => 'Accès refusé.'], 403);
+    }
     $corps = json_decode((string) $requete->getContent(), TRUE);
     if (!is_array($corps)) {
       return new JsonResponse(['erreur' => 'Requête illisible.'], 400);
     }
     try {
+      if (array_diff_key($corps, array_flip(['commit', 'equipe', 'membres', 'retirer', 'actualites', 'retirer_actualites', 'images']))) {
+        throw new \InvalidArgumentException('Champ hors du périmètre de cet éditeur.');
+      }
       if (!$num && !empty($corps['equipe'])) {
         throw new \InvalidArgumentException('Ouvrez « Mon équipe » pour modifier une équipe.');
       }
@@ -633,16 +660,27 @@ final class Equipe extends ControllerBase {
    * ou supprimé, jamais ajouté.
    */
   private function preparerActualites(int $num, array $corps, string $commit, callable $image, array &$ecrire, array &$supprimer, array &$attendus, array &$resume): void {
-    $modifiees = array_slice((array) ($corps['actualites'] ?? []), 0, 50);
-    $retirees = array_slice((array) ($corps['retirer_actualites'] ?? []), 0, 50);
+    $modifiees = $corps['actualites'] ?? [];
+    $retirees = $corps['retirer_actualites'] ?? [];
+    foreach ([$modifiees, $retirees] as $lot) {
+      if (!is_array($lot) || !array_is_list($lot) || count($lot) > 50) {
+        throw new \InvalidArgumentException('Vérifiez la liste des actualités. Maximum de 50 par opération.');
+      }
+    }
     if (!$modifiees && !$retirees) {
       return;
     }
     $liste = Depot::dossier($commit, 'content/actualites');
     $lire = [];
     foreach (array_merge($modifiees, $retirees) as $a) {
-      $id = (string) ($a['id'] ?? '');
+      if (!is_array($a) || !is_string($a['id'] ?? NULL) || array_diff_key($a, array_flip(['id', 'sha', 'fiche']))) {
+        throw new \InvalidArgumentException('Opération inconnue sur une actualité.');
+      }
+      $id = $a['id'];
       if ($id !== '') {
+        if (isset($lire["content/actualites/$id.json"])) {
+          throw new \InvalidArgumentException('Actualité présente deux fois dans le même envoi.');
+        }
         if (!preg_match('/^[a-z0-9-]{1,100}$/', $id) || !isset($liste["$id.json"])) {
           throw new \InvalidArgumentException("Actualité « $id » introuvable.");
         }
@@ -666,7 +704,12 @@ final class Equipe extends ControllerBase {
       $id = (string) ($a['id'] ?? '');
       $actuelle = $id !== '' ? $verifier($id, $a['sha'] ?? '')
         : ['titre' => '', 'date' => '', 'categorie' => '', 'equipe' => (string) $num, 'auteurs' => '', 'image' => '', 'alt' => '', 'resume' => '', 'evenement' => FALSE, 'corps' => ''];
-      $f = (array) ($a['fiche'] ?? []);
+      $f = $a['fiche'] ?? NULL;
+      $autorises = self::CHAMPS_ACTU + array_flip(['date', 'annee_article', 'categorie', 'evenement', 'heure',
+        'lieu', 'recurrence', 'image', 'image_accueil', 'statut']);
+      if (!is_array($f) || array_diff_key($f, $autorises)) {
+        throw new \InvalidArgumentException('Champ non modifiable dans cette actualité.');
+      }
       $nouvelle = $actuelle;
       $nom = 'Actualité « ' . mb_substr(trim((string) ($f['titre'] ?? $actuelle['titre'] ?? '')), 0, 60) . ' »';
       foreach (self::CHAMPS_ACTU as $champ => [$max, $ligne]) {
@@ -674,6 +717,16 @@ final class Equipe extends ControllerBase {
           preg_match_all('/<[^>]*>/', (string) ($actuelle[$champ] ?? ''), $balises);
           $nouvelle[$champ] = self::texte($f[$champ], $max, "$nom : $champ", $ligne, $balises[0]);
         }
+      }
+      if (array_key_exists('lien_article', $f) && $nouvelle['lien_article'] !== ''
+          && !preg_match('~^https://(?:pubmed\.ncbi\.nlm\.nih\.gov/[1-9][0-9]{0,8}/?|doi\.org/10\.[0-9]{4,9}/[^\s<>"\\\\]+)$~iD', $nouvelle['lien_article'])) {
+        throw new \InvalidArgumentException('Indiquez le lien HTTPS de la notice PubMed ou du DOI.');
+      }
+      if (array_key_exists('statut', $f)) {
+        if (!in_array($f['statut'], ['publié', 'brouillon'], TRUE)) {
+          throw new \InvalidArgumentException('État de publication inconnu.');
+        }
+        $nouvelle['statut'] = $f['statut'];
       }
       if (array_key_exists('date', $f)) {
         $nouvelle['date'] = trim((string) $f['date']);
@@ -727,8 +780,17 @@ final class Equipe extends ControllerBase {
       if (array_key_exists('image', $f)) {
         $nouvelle['image'] = $image($f['image'], array_filter([$actuelle['image'] ?? '']), 'assets/img/actualites', $id, "$nom : image");
       }
-      if (($nouvelle['image'] ?? '') === '') {
-        $nouvelle['alt'] = '';
+      if (array_key_exists('image_accueil', $f)) {
+        $nouvelle['image_accueil'] = $image($f['image_accueil'], array_filter([$actuelle['image_accueil'] ?? '']),
+          'assets/img/actualites', $id . '-accueil', 'Image distincte de l’accueil', TRUE);
+      }
+      if (!empty($nouvelle['image_accueil']) && isset($f['image_accueil']) && empty($nouvelle['alt_accueil'])) {
+        throw new \InvalidArgumentException('Décrivez la photographie distincte de l’accueil.');
+      }
+      if (empty($nouvelle['image']) && empty($nouvelle['image_accueil'])) {
+        if (isset($f['image']) || isset($f['image_accueil'])) {
+          $nouvelle['alt'] = '';
+        }
       }
       elseif (trim((string) ($nouvelle['alt'] ?? '')) === '') {
         $nouvelle['alt'] = $nouvelle['titre'];                // usage du site : le titre décrit l'image

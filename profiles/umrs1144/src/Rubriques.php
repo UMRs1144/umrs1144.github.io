@@ -9,12 +9,92 @@ final class Rubriques {
 
   private const PERSONNE = ['membre' => 'Fiche publique', 'nom' => 'Nom affiché', 'role' => 'Mission ou fonction', 'qualification' => 'Qualification'];
 
+  /** La présentation est propre à chaque langue. Le contenu appartient à l’actualité. */
+  private const ACCUEIL = [
+    'principal' => 'Résultat principal', 'carte1' => 'Première carte', 'carte2' => 'Deuxième carte', 'carte3' => 'Troisième carte',
+    'collaborations' => 'Afficher les collaborations', 'question' => 'Question avant le résumé',
+    'lire' => 'Lien vers le Focus', 'contexte' => 'Nature de l’illustration', 'repere' => 'Lien vers les coauteurs',
+    'titre' => 'Titre des collaborations', 'auteurs' => 'Périmètre des auteurs', 'explorer' => 'Lien vers la constellation',
+    'destination' => 'Adresse des collaborations', 'selection' => 'Titre de la sélection', 'archives' => 'Lien vers les résultats',
+    'catalogue' => 'Adresse des résultats',
+  ];
+  private const PLACES = ['principal', 'carte1', 'carte2', 'carte3'];
+
+  public static function langueAccueil(string $page): ?string {
+    return ['index.html' => 'fr', 'en.html' => 'en'][$page] ?? NULL;
+  }
+
+  public static function accueil(array $source, array $apercu): array {
+    $choix = ['auto' => 'Automatique par date du Focus', 'off' => 'Masquer cet emplacement'];
+    foreach ($apercu['choix'] as $id => $notice) {
+      $choix[$id] = $notice['titre'];
+    }
+    $options = ['collaborations' => ['oui' => 'Afficher', 'off' => 'Masquer']];
+    foreach (self::PLACES as $cle) {
+      $options[$cle] = $choix;
+      // Une référence devenue indisponible ne doit pas disparaître à la réouverture.
+      if (!isset($choix[$source[$cle]])) {
+        $options[$cle][$source[$cle]] = 'Indisponible, sélection automatique';
+      }
+    }
+    return ['titre' => 'Sélection de l’accueil', 'bouton' => '', 'champs' => self::ACCUEIL,
+      'lignes' => [array_intersect_key($source, self::ACCUEIL)], 'options' => $options,
+      'aide' => 'Les emplacements automatiques suivent la date du Focus. Masquer un emplacement conserve la fiche. Modifiez le texte, la source et la photo dans les actualités de son équipe.'];
+  }
+
+  public static function selection(array $source, array $lignes, array $apercu, array &$attendus): array {
+    $ligne = $lignes[0] ?? NULL;
+    if (array_keys($lignes) !== [0] || !is_array($ligne) || array_diff_key($ligne, self::ACCUEIL)
+        || array_diff_key(self::ACCUEIL, $ligne)) {
+      throw new \InvalidArgumentException('Champs inconnus ou incomplets pour la sélection.');
+    }
+    $options = self::accueil($source, $apercu)['options'];
+    $reserves = [];
+    foreach (self::ACCUEIL as $cle => $libelle) {
+      $v = Equipe::texte($ligne[$cle], 240, $libelle, TRUE);
+      if ($v === '' || (isset($options[$cle]) && !isset($options[$cle][$v]))) {
+        throw new \InvalidArgumentException("Choix incorrect pour « $libelle ».");
+      }
+      if (in_array($cle, ['destination', 'catalogue'], TRUE)) {
+        if (!preg_match('~^[a-z0-9-]+\.html(?:[?#][a-zA-Z0-9=&%#_-]+)?$~D', $v)) {
+          throw new \InvalidArgumentException('Choisissez une page du site pour ce lien.');
+        }
+      }
+      if (in_array($cle, self::PLACES, TRUE) && !in_array($v, ['auto', 'off'], TRUE)) {
+        if (isset($reserves[$v])) {
+          throw new \InvalidArgumentException('Choisissez des résultats différents pour chaque emplacement.');
+        }
+        $reserves[$v] = TRUE;
+      }
+      $source[$cle] = $v;
+    }
+    foreach (self::PLACES as $cle) {
+      $v = $source[$cle];
+      if ($v === 'off') {
+        continue;
+      }
+      if (!isset($apercu['choix'][$v])) {
+        $v = array_key_first(array_diff_key($apercu['choix'], $reserves));
+        if ($v === NULL) {
+          break;
+        }
+        $reserves[$v] = TRUE;
+      }
+      if (!preg_match('/^[a-z0-9-]{1,100}$/D', $v)) {
+        throw new \InvalidArgumentException('Référence de résultat invalide.');
+      }
+      $attendus["content/actualites/$v.json"] = $apercu['choix'][$v]['sha'];
+    }
+    return $source;
+  }
+
   public static function chemin(string $page): ?string {
     if (preg_match('/^equipe-[1-5]\.html$/D', $page)) {
       return 'content/equipes/' . basename($page, '.html') . '.json';
     }
     return match ($page) {
       'index.html' => 'content/questions-equipes.json',
+      'en.html' => 'content/questions-equipes-en.json',
       'unite.html' => 'content/organisation.json',
       'appels-offres.html' => 'content/appels-offres.json',
       'intranet.html' => 'content/intranet.json',
@@ -24,7 +104,7 @@ final class Rubriques {
 
   private static function modele(string $page): array {
     return match ($page) {
-      'index.html' => [
+      'index.html', 'en.html' => [
         'questions' => ['Questions des équipes', '', ['q1' => 'Équipe 1', 'q2' => 'Équipe 2', 'q3' => 'Équipe 3', 'q4' => 'Équipe 4', 'q5' => 'Équipe 5']],
       ],
       'unite.html' => [

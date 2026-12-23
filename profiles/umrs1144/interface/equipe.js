@@ -511,7 +511,32 @@ const RenduSite = (function () {
       + '</div></section></umrs-vie-equipe>';
   }
 
-  return {vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
+  /** Même gabarit pour le résultat mis en avant et son aperçu isolé. */
+  function resultat(f, id, labels, modele, anglais, source = valeur => valeur) {
+    const cle = nom => f[anglais ? nom + '_en' : nom];
+    const image = f.image_accueil || f.image;
+    const alt = f.image_accueil && (f.alt_accueil || f.alt_accueil_en) ? cle('alt_accueil') : cle('alt');
+    const url = f.lien_article || '';
+    const pmid = url.match(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/([1-9][0-9]{0,8})\/?$/);
+    const doi = url.match(/^https:\/\/doi\.org\/(10\.[0-9]{4,9}\/[^\s<>"\\]+)$/i);
+    if (f.categorie !== 'Résultats' || f.evenement || (!pmid && !doi) || !image || !cle('titre')
+        || !cle('resume') || !alt || !f.revue_article || !f.annee_article) return '';
+    const valeurs = {
+      team: f.equipe ? ' · ' + (anglais ? 'Team ' : 'Équipe ') + esc(f.equipe) : '',
+      year: esc(f.annee_article), title: esc(cle('titre').replace(/^Focus · /, '')),
+      question: esc(labels.question), answer: esc(cle('resume')),
+      story: (anglais ? 'news/' : 'actualites/') + esc(id) + '.html', lire: esc(labels.lire),
+      url: esc(url), journal: esc(f.revue_article), reference: pmid ? 'PMID ' + pmid[1] : 'DOI ' + esc(doi[1].toLowerCase()),
+      link: '<a class="read-on" href="#collaborations"><span data-label="repere">' + esc(labels.repere)
+        + '</span> <span aria-hidden="true">↓</span></a>',
+      picture: '<picture><img src="' + esc(source(image).replace(/^\//, '')) + '" alt="' + esc(alt) + '"></picture>',
+      contexte: esc(labels.contexte), caption: esc(cle('legende') || alt),
+      credit: f.credit_image ? ' · ' + esc(f.credit_image) : '',
+    };
+    return modele.replace(/\{([a-z]+)\}/g, (mot, nom) => valeurs[nom] ?? mot);
+  }
+
+  return {resultat, vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -526,7 +551,8 @@ if (typeof module !== 'undefined') {
   const R = () => drupalSettings.umrsEquipe;
   const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'illustrations', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
-  const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en'];
+  const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en',
+    'statut', 'revue_article', 'lien_article', 'corps_en', 'image_accueil', 'legende', 'legende_en', 'alt_en', 'credit_image', 'alt_accueil', 'alt_accueil_en'];
   const FREQUENCES = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
   const copie = (x) => JSON.parse(JSON.stringify(x));
   const pareil = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
@@ -597,6 +623,7 @@ if (typeof module !== 'undefined') {
       const d = await reponse.json();
       if (!reponse.ok) throw new Error(d.erreur || 'Lecture impossible.');
       S.commit = d.commit;
+      S.accueil = d.accueil;
       S.empreintes = new Set(d.contactsPublics);
       d.equipe.fiche = normaliser(d.equipe.fiche);
       S.origEquipe = d.equipe;
@@ -641,6 +668,7 @@ if (typeof module !== 'undefined') {
   function normaliserActu(f) {
     f = copie(f);
     for (const k of CHAMPS_ACTU) if (k !== 'evenement' && k !== 'recurrence') f[k] = f[k] ?? '';
+    f.statut ||= 'publié';
     f.recurrence = f.recurrence || null;
     f.evenement = !!f.evenement;
     return f;
@@ -821,7 +849,17 @@ if (typeof module !== 'undefined') {
     const cadre = $('[data-eq-cadre]');
     const titre = $('[data-eq-apercu-titre]');
     let html;
-    if (qui === 'actualites') {
+    if (qui === 'focus-fr' || qui === 'focus-en') {
+      const chemin = qui === 'focus-fr' ? 'index.html' : 'en.html';
+      titre.textContent = qui === 'focus-fr' ? 'Aperçu du résultat en français' : 'Aperçu du résultat en anglais';
+      html = await pagePublique(chemin);
+      if (S.apercu !== qui) return;
+      // Seul le résultat est monté ici. Les scripts de recherche et de navigation exigent la page complète.
+      html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, '<main class="home editorial"><!-- resultat:debut --><!-- resultat:fin --></main>');
+      $('[data-eq-en-ligne]').href = R().site + chemin;
+    }
+    else if (qui === 'actualites') {
       titre.textContent = 'Aperçu : page Actualités';
       html = await pagePublique('actualites.html');
       $('[data-eq-en-ligne]').href = R().site + 'actualites.html';
@@ -901,6 +939,16 @@ if (typeof module !== 'undefined') {
     const ctx = RenduSite.contexte({source: sourceImage, flous: S.flous, contacts});
     const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
+    if (S.apercu === 'focus-fr' || S.apercu === 'focus-en') {
+      const lang = S.apercu.slice(-2);
+      const f = actuDe(S.actuOuverte);
+      const options = S.accueil[lang];
+      let vue = f && RenduSite.resultat(f, S.actuOuverte, options, R().modeleFocus, lang === 'en', sourceImage);
+      if (vue && options.collaborations === 'off') vue = vue.replace(/<a class="read-on".*?<\/a>/, '');
+      const aide = lang === 'en' ? 'Choose Results. Check the translation, journal, year, source, image and description.'
+        : 'Choisissez Résultats. Vérifiez le titre, le résumé, la revue, l’année, la référence, l’image et sa description.';
+      return {resultat: vue || '<p class="container">' + aide + '</p>'};
+    }
     if (S.apercu === 'actualites') {
       // Garder les brèves automatiques du site tant qu’aucune actualité n’est en cours de rédaction.
       const d = differences();
@@ -992,7 +1040,8 @@ if (typeof module !== 'undefined') {
       if (enLigne !== null) S.blocsVus[k] = comparable(enLigne);
     }
     const actu = S.apercu === 'actualites' && S.actuOuverte ? cibleActu(S.actuOuverte) : null;
-    apercu(actu, !!actu);
+    if (S.apercu === 'focus-fr' || S.apercu === 'focus-en') apercu('main');
+    else apercu(actu, !!actu);
   });
 
   // ------------------------------------------------------------------------------------------------- Interface
@@ -1611,6 +1660,7 @@ if (typeof module !== 'undefined') {
 
   function fermerActu() {
     S.actuOuverte = null;
+    if (S.apercu !== 'actualites') ouvrirApercu('actualites');
     dessiner(true);
   }
 
@@ -1653,6 +1703,25 @@ if (typeof module !== 'undefined') {
       options);
   }
 
+  function optionsFocus(f, cible) {
+    return h('details.eq-carte.eq-plie', {open: f.categorie === 'Résultats' || undefined},
+      h('summary', {}, h('h2', {}, 'Résultat et source')),
+      h('p.eq-aide', {}, 'Choisissez Résultats. Utilisez deux phrases validées, une référence vérifiée et une image autorisée. La direction choisit la mise en avant.'),
+      champ('Revue scientifique', f, 'revue_article', {max: 200, cible, facultatif: true}),
+      champ('Lien PubMed ou DOI', f, 'lien_article', {max: 500, cible, facultatif: true}),
+      zoneImage('Image distincte de l’accueil', f, 'image_accueil', 'carte', {retirable: true, cible,
+        vide: 'Par défaut, la photo de l’actualité.', aide: 'Conservez les échelles et les annotations.'}),
+      champ('Description de l’image distincte', f, 'alt_accueil', {max: 200, cible, facultatif: true}),
+      champ('Separate homepage image description', f, 'alt_accueil_en', {max: 200, cible, facultatif: true}),
+      champ('Légende de contexte', f, 'legende', {max: 400, cible, facultatif: true}),
+      champ('Crédit de l’image', f, 'credit_image', {max: 200, cible, facultatif: true}),
+      champ('Image description', f, 'alt_en', {max: 200, cible, facultatif: true}),
+      champ('Context caption', f, 'legende_en', {max: 400, cible, facultatif: true}),
+      h('div.eq-ligne', {}, ...[['fr', 'Aperçu du résultat en français'], ['en', 'Aperçu du résultat en anglais']].map(([langue, nom]) =>
+        h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => ouvrirApercu('focus-' + langue)}, nom)),
+      h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => ouvrirApercu('actualites')}, 'Aperçu des actualités')));
+  }
+
   function vueActu(cle) {
     const f = actuDe(cle);
     if (!f) { S.actuOuverte = null; return vueActus(); }
@@ -1674,6 +1743,7 @@ if (typeof module !== 'undefined') {
           choix('Rubrique', f, 'categorie', rubriques.map((c) => [c, c]), cible)),
         champ('Année de l’article', f, 'annee_article', {max: 4, cible, facultatif: true, placeholder: '2025',
           aide: 'Pour les Focus dans Résultats, indiquez l’année de publication scientifique. La date ci-dessus sert au classement et au calendrier.'}),
+        choix('État de publication', f, 'statut', [['publié', 'Publié'], ['brouillon', 'Retiré du site, fiche conservée']], cible),
         optionsEvenement(f, cible),
         champ('Auteurs ou contact', f, 'auteurs', {max: 300, cible, facultatif: true, placeholder: R().num ? 'Équipe ' + R().num + ', Prénom Nom…' : 'UMR-S 1144…'})),
       carte('Image', null, cible,
@@ -1681,6 +1751,7 @@ if (typeof module !== 'undefined') {
           zoneImage('Image de l’actualité', f, 'image', 'carte', {retirable: true, cible, vide: 'Sans image, le site affiche le pictogramme de la rubrique.',
             aide: 'Paysage conseillé. Vérifiez que vous avez le droit de la publier.'}),
           champ('Description de l’image', f, 'alt', {max: 200, cible, facultatif: true, aide: 'Lue aux personnes malvoyantes. Vide : le titre.'}))),
+      optionsFocus(f, cible),
       carte('Texte', null, cible,
         champ('Résumé', f, 'resume', {lignes: 2, max: 400, facultatif: true, aide: 'Affiché sur les cartes de l’accueil. Vide : le début du texte.'}),
         champ('Texte de l’actualité', f, 'corps', {lignes: 12, max: 15000, markdown: true, cible}),
@@ -1689,7 +1760,8 @@ if (typeof module !== 'undefined') {
         h('summary', {}, h('h2', {}, 'Version anglaise'), h('small', {}, ' facultatif')),
         h('p.eq-aide', {}, 'Pour l’accueil de la version anglaise du site. Les deux champs vont ensemble.'),
         champ('Title', f, 'titre_en', {max: 200}),
-        champ('Summary', f, 'resume_en', {lignes: 2, max: 400})),
+        champ('Summary', f, 'resume_en', {lignes: 2, max: 400}),
+        champ('Article in English', f, 'corps_en', {lignes: 8, max: 15000, markdown: true, cible, facultatif: true})),
       h('div.eq-zone-danger', {},
         nouvelle
           ? h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => { S.actusNouvelles = S.actusNouvelles.filter((a) => a.tmp !== cle); fermerActu(); change(); }}, icone('croix', 16), 'Abandonner ce brouillon')
@@ -1755,7 +1827,13 @@ if (typeof module !== 'undefined') {
     }
     for (const n of d.nouveaux) lignes.push('Nouveau membre : ' + ((n.fiche.prenom || '') + ' ' + (n.fiche.nom || '')).trim());
     for (const id of d.retires) lignes.push('Suppression de la fiche de ' + nomPublie(id));
-    for (const id of Object.keys(d.actus)) lignes.push('Actualité « ' + S.actus.get(id).titre + ' »');
+    for (const [id, fiche] of Object.entries(d.actus)) {
+      const suite = [];
+      if (fiche.statut) suite.push(fiche.statut === 'brouillon' ? 'Retiré du site, fiche conservée' : 'Publié');
+      if (fiche.image_accueil !== undefined) suite.push(fiche.image_accueil ? 'Image distincte de l’accueil' : 'Retrait de l’image distincte');
+      if (fiche.lien_article !== undefined) suite.push(fiche.lien_article || 'Retrait de la référence');
+      lignes.push(['Actualité « ' + S.actus.get(id).titre + ' »', ...suite].join(' · '));
+    }
     for (const a of d.actusNouvelles) lignes.push('Nouvelle actualité : ' + (a.fiche.titre || 'sans titre'));
     for (const id of d.actusRetirees) lignes.push('Actualité retirée : ' + S.actus.get(id).titre);
     return lignes;

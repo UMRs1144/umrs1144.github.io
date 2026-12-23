@@ -98,7 +98,19 @@ final class Unite extends ControllerBase {
     }
   }
 
+  private static function apercuAccueil(string $langue): array {
+    $texte = Depot::pagePublique("assets/data/selection-$langue.json");
+    $valeur = json_decode($texte, TRUE);
+    if (!is_array($valeur['choix'] ?? NULL) || !isset($valeur['grille'], $valeur['collaboration'])) {
+      return [];
+    }
+    return $valeur;
+  }
+
   public function donnees(Request $requete): JsonResponse {
+    if (!self::peutModifier($this->currentUser())) {
+      return new JsonResponse(['erreur' => 'Accès refusé.'], 403);
+    }
     try {
       $page = $requete->query->get('page', '');
       self::verifierPage($page);
@@ -107,6 +119,12 @@ final class Unite extends ControllerBase {
       $commun = isset(self::COMMUNS[$page]);
       $publique = $commun ? '' : Depot::pagePublique($page);
       $donnees = (new PagePublique($texte, $commun))->decrire($publique);
+      // Reprendre les styles déployés même si le gabarit source porte une empreinte ancienne.
+      if ($publique && preg_match_all('~href="(assets/css/[a-z-]+\.css)\?v=([a-f0-9]+)"~', $publique, $styles, PREG_SET_ORDER)) {
+        foreach ($styles as [$balise, $chemin, $version]) {
+          $donnees['html'] = preg_replace('~href="' . preg_quote($chemin, '~') . '\?v=[a-f0-9]+"~', $balise, $donnees['html']);
+        }
+      }
       $donnees['version'] = $sha;
       $donnees['page'] = $page;
       if ($commun) {
@@ -132,6 +150,19 @@ final class Unite extends ControllerBase {
       if ($chemin = Rubriques::chemin($page)) {
         [$source, $donnees['revision']] = Depot::source($commit, $chemin);
         $donnees['rubriques'] = Rubriques::decrire($page, json_decode($source, TRUE, 512, JSON_THROW_ON_ERROR));
+      }
+      $langue = Rubriques::langueAccueil($page);
+      if ($langue && str_contains($texte, 'data-home="principal"')) {
+        $apercu = self::apercuAccueil($langue);
+        if ($apercu) {
+          [$json, $empreinte] = Depot::source($commit, "content/accueil-$langue.json");
+          $donnees['revisionAccueil'] = [$empreinte, hash('sha256', serialize($apercu))];
+          $donnees['selection'] = $apercu;
+          $donnees['rubriques']['accueil'] = Rubriques::accueil(json_decode($json, TRUE, 64, JSON_THROW_ON_ERROR), $apercu);
+        }
+        else {
+          $donnees['attenteAccueil'] = TRUE;
+        }
       }
       if ($page === 'unite.html') {
         $fichiers = [];
@@ -161,6 +192,9 @@ final class Unite extends ControllerBase {
   }
 
   public function publier(Request $requete): JsonResponse {
+    if (!self::peutModifier($this->currentUser())) {
+      return new JsonResponse(['erreur' => 'Accès refusé.'], 403);
+    }
     try {
       $corps = json_decode($requete->getContent(), TRUE, 64, JSON_THROW_ON_ERROR);
       $page = $corps['page'] ?? NULL;
@@ -189,6 +223,25 @@ final class Unite extends ControllerBase {
         if ($texte !== $source) {
           $ecrire[$page] = $texte;
           $attendus[$page] = $sha;
+        }
+      }
+      if (array_key_exists('accueil', $corps['rubriques'])) {
+        $langue = Rubriques::langueAccueil($page);
+        if (!$langue || !is_array($corps['rubriques']['accueil'])) {
+          throw new \InvalidArgumentException('Réglages réservés aux pages d’accueil.');
+        }
+        $chemin = "content/accueil-$langue.json";
+        [$json, $sha] = Depot::source($commit, $chemin);
+        $apercu = self::apercuAccueil($langue);
+        if (!$apercu || ($corps['revisionAccueil'] ?? NULL) !== [$sha, hash('sha256', serialize($apercu))]) {
+          throw new ConflitException($chemin);
+        }
+        $source = json_decode($json, TRUE, 64, JSON_THROW_ON_ERROR);
+        $resultat = Rubriques::selection($source, $corps['rubriques']['accueil'], $apercu, $attendus);
+        unset($corps['rubriques']['accueil']);
+        if ($resultat !== $source) {
+          $ecrire[$chemin] = Equipe::json($resultat);
+          $attendus[$chemin] = $sha;
         }
       }
       if ($corps['rubriques']) {
