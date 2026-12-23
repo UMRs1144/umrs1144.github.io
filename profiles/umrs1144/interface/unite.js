@@ -81,7 +81,7 @@
               return [[i + 1, n.titre, ...valeurs].join(' · ')];
             })];
         }
-        if (!['accueil', 'reseau', 'recherche'].includes(id)) return [r.titre];
+        if (!['accueil', 'reseau', 'recherche', 'science'].includes(id)) return [r.titre];
         return Object.entries(d.rubriques[id][0]).filter(([k, v]) => v !== r.lignes[0][k])
           .map(([k, v]) => r.champs[k] + ' · ' + (r.options[k]?.[v] || v));
       }),
@@ -496,6 +496,32 @@
   function apercuRubrique(cle) {
     const doc = cadre.contentDocument;
     const lignes = brouillon.rubriques[cle];
+    if (cle === 'science') {
+      const en = page.value === 'publications-en.html';
+      const regles = lignes[0];
+      const liste = ScienceOuverte.selection(original.ressources, original.notices, regles);
+      const html = ScienceOuverte.page(liste, regles, en);
+      let annexe = doc.querySelector('.science-preview');
+      if (!annexe) {
+        annexe = element('div', 'science-preview');
+        annexe.dataset.champ = 'science0';
+        doc.querySelector('main').append(annexe);
+      }
+      const liens = doc.querySelector('.pub-views');
+      if (liens) {
+        liens.querySelector('a[href*="science"]')?.remove();
+        if (html) {
+          const lien = element('a', '', (en ? regles.titre_en : regles.titre) + ' →');
+          lien.href = ScienceOuverte.pages[Number(en)];
+          lien.dataset.champ = 'science0';
+          liens.querySelector('fieldset')?.after(lien);
+        }
+      }
+      if (html) annexe.innerHTML = html;
+      else annexe.replaceChildren(element('p', 'container', original.notices ?
+        'Aucune ressource visible. Vérifiez la visibilité et les références.' : 'Catalogue indisponible.'));
+      return;
+    }
     if (cle === 'recherche' || cle === 'sujets') return apercuRecherche(doc);
     if (cle === 'reseau') return apercuReseau(doc, lignes[0]);
     if (cle === 'accueil') return apercuAccueil(doc, lignes[0]);
@@ -663,7 +689,7 @@
           if (modele.bouton) bloc.firstChild.textContent = ligne.nom || ligne.titre || 'Nouvel élément';
           apercuRubrique(cle);
           actualiser();
-          if (['accueil', 'reseau', 'recherche', 'sujets'].includes(cle)) saisie.onfocus();
+          if (['accueil', 'reseau', 'recherche', 'sujets', 'science'].includes(cle)) saisie.onfocus();
           else montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
         }, modele.options?.[nom] || choix);
         if (cle === 'accueil') {
@@ -674,6 +700,13 @@
             const cible = ['collaborations', 'titre', 'auteurs', 'destination', 'explorer'].includes(nom) ? 'collaboration'
               : ['carte1', 'carte2', 'carte3', 'selection', 'archives', 'catalogue'].includes(nom) ? 'selection' : 'principal';
             montrer(cadre.contentDocument.querySelector('[data-home="' + cible + '"]'));
+          };
+        }
+        if (cle === 'science') {
+          if (type !== 'select') saisie.maxLength = nom.startsWith('intro') ? 220 : 96;
+          saisie.onfocus = () => {
+            const annexe = cadre.contentDocument.querySelector('.science-preview');
+            montrer(annexe?.querySelector(/^(titre|intro|affichage)/.test(nom) ? '.page-hero' : '.open-entry') || annexe);
           };
         }
         if (cle === 'recherche' || cle === 'sujets') {

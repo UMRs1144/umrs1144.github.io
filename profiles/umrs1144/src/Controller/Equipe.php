@@ -9,6 +9,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\umrs1144\ConflitException;
 use Drupal\umrs1144\Depot;
+use Drupal\umrs1144\PagePublique;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -215,6 +216,8 @@ final class Equipe extends ControllerBase {
       if (!is_array($adresses) || array_filter($adresses, 'is_string') !== $adresses) {
         throw new \RuntimeException('Référentiel des contacts publics illisible.');
       }
+      [$source] = Depot::source($commit, 'content/science-ouverte.json');
+      $science = json_decode($source, TRUE, 64, JSON_THROW_ON_ERROR)['science'];
       $accueil = $questions = [];
       foreach (['fr', 'en'] as $langue) {
         [$source] = Depot::source($commit, "content/accueil-$langue.json");
@@ -292,7 +295,7 @@ final class Equipe extends ControllerBase {
       'membres' => $equipeMembres,
       'contactsPublics' => array_values(array_map(static fn($adresse) => hash('sha256', $adresse), $adresses)),
       'annuaire' => $annuaire,
-      'actualites' => $actus, 'accueil' => $accueil, 'questions' => $questions,
+      'actualites' => $actus, 'accueil' => $accueil, 'questions' => $questions, 'science' => $science,
     ], 200, ['Cache-Control' => 'no-store']);
   }
 
@@ -436,7 +439,7 @@ final class Equipe extends ControllerBase {
       $f = (array) $corps['equipe']['fiche'];
       $autorises = self::CHAMPS_EQUIPE + array_flip(['financements', 'calendrier', 'illustrations', 'axes',
         'mots_cles', 'services', 'diaporama', 'visuel_question', 'scene_equipe', 'focus_question',
-        'affichage_question', 'liens_question', 'parcours_question']);
+        'affichage_question', 'liens_question', 'parcours_question', 'ressources_ouvertes']);
       if (array_diff_key($f, $autorises)) {
         throw new \InvalidArgumentException('Champ non modifiable dans la page de cette équipe.');
       }
@@ -592,6 +595,9 @@ final class Equipe extends ControllerBase {
           throw new \InvalidArgumentException('Gardez au moins un axe de recherche.');
         }
         $nouvelle['axes'] = $axes;
+      }
+      if (array_key_exists('ressources_ouvertes', $f)) {
+        $nouvelle['ressources_ouvertes'] = self::ressources($f['ressources_ouvertes'], $actuelle['ressources_ouvertes'] ?? [], $num);
       }
       foreach (['mots_cles' => [30, 60], 'services' => [20, 200]] as $champ => [$n, $max]) {
         if (array_key_exists($champ, $f)) {
@@ -1117,6 +1123,78 @@ final class Equipe extends ControllerBase {
       }
     }
     return $valeur;
+  }
+
+  public const CHAMPS_RESSOURCE = [
+    'id' => 60, 'nature' => 16, 'affichage' => 3, 'titre' => 250, 'titre_en' => 250,
+    'description' => 450, 'description_en' => 450, 'url' => 500, 'version' => 64,
+    'pmid' => 9, 'licence' => 90, 'conditions' => 500,
+  ];
+
+  /** Conserver les identifiants de cette équipe et les champs hors formulaire. */
+  private static function ressources($liste, array $original, int $num): array {
+    if (!$num || !is_array($liste) || !array_is_list($liste) || count($liste) > 40) {
+      throw new \InvalidArgumentException('Indiquez au plus quarante ressources de cette équipe.');
+    }
+    $anciennes = array_column($original, NULL, 'id');
+    $resultat = $vues = [];
+    $sources = NULL;
+    foreach ($liste as $i => $saisie) {
+      $nom = 'Ressource ' . ($i + 1);
+      if (!is_array($saisie) || array_diff_key($saisie, self::CHAMPS_RESSOURCE)) {
+        throw new \InvalidArgumentException("$nom. Champ non autorisé.");
+      }
+      $id = $saisie['id'] ?? '';
+      if (!is_string($id) || ($id !== '' && !isset($anciennes[$id]))) {
+        throw new \InvalidArgumentException("$nom. Identifiant inconnu ou répété.");
+      }
+      $r = $anciennes[$id] ?? ['id' => bin2hex(random_bytes(8))];
+      unset($anciennes[$id], $saisie['id']);
+      foreach ($saisie as $k => $v) {
+        $r[$k] = self::texte($v, self::CHAMPS_RESSOURCE[$k], "$nom · $k", TRUE);
+      }
+      $type = $r['nature'] ?? '';
+      if (!in_array($type, ['article', 'logiciel', 'donnees', 'protocole', 'atlas', 'depot'], TRUE)
+          || !in_array($r['affichage'] ?? '', ['oui', 'off'], TRUE)) {
+        throw new \InvalidArgumentException("$nom. Vérifiez la catégorie et la visibilité.");
+      }
+      foreach (['url', 'conditions'] as $champ) {
+        if (($r[$champ] ?? '') !== '' && !str_starts_with(PagePublique::lien($r[$champ]), 'https://')) {
+          throw new \InvalidArgumentException("$nom. Utilisez des liens publics HTTPS.");
+        }
+      }
+      if (empty($r['licence']) !== empty($r['conditions'])) {
+        throw new \InvalidArgumentException("$nom. Indiquez la licence et son lien ou laissez les deux champs vides.");
+      }
+      $pmid = $r['pmid'] ?? '';
+      if ($type === 'article' && !$pmid) {
+        throw new \InvalidArgumentException("$nom. Pour un article, indiquez son PMID. Le lien vient du catalogue.");
+      }
+      if ($type !== 'article' && (empty($r['titre']) || empty($r['titre_en']) || empty($r['version'])
+          || empty($r['description']) || empty($r['description_en']) || empty($r['url']))) {
+        throw new \InvalidArgumentException("$nom. Renseignez les deux titres, les deux descriptions, la version ou date et le lien public.");
+      }
+      $cle = $type === 'article' ? $pmid : $r['url'];
+      if (isset($vues[$cle])) {
+        throw new \InvalidArgumentException("$nom. Cette référence figure déjà dans la sélection.");
+      }
+      $vues[$cle] = TRUE;
+      // Le retrait ou le masquage reste possible si la notice a disparu.
+      if ($pmid !== '' && $r['affichage'] === 'oui') {
+        $sources ??= json_decode(Depot::pagePublique('assets/data/sources-focus.json'), TRUE);
+        if (!is_array($sources)) {
+          throw new \InvalidArgumentException('Catalogue momentanément indisponible. Gardez le brouillon et réessayez.');
+        }
+        $trouvees = array_filter($sources, static fn($s) => $s['pmid'] === $pmid);
+        $p = reset($trouvees);
+        if (!preg_match('/^[1-9][0-9]{0,8}$/D', $pmid) || count($trouvees) !== 1 || empty($p['affilie'])
+            || !in_array($num, $p['equipes'], TRUE) || ($type === 'article' && empty($p['lecture']))) {
+          throw new \InvalidArgumentException("$nom. Vérifiez le PMID, l’affiliation et, pour un article, l’accès au texte.");
+        }
+      }
+      $resultat[] = $r;
+    }
+    return $resultat;
   }
 
   /** Les personnes et les équipes proviennent uniquement des signatures déjà publiques. */

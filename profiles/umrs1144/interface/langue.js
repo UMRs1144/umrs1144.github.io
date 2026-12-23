@@ -104,6 +104,39 @@ Profils et équipes du catalogue|Profiles and teams from the catalogue
 Profils seuls|Profiles only
 Équipes seules|Teams only
 Dans le texte, précisez le contexte, la méthode, la population ou le modèle et le résultat. Utilisez des liens vérifiés pour les ressources.|Describe the background, method, population or model and findings in the body. Use verified links to resources.
+Science ouverte|Open science
+Retirer cette ressource de la sélection ? La publication source sera conservée.|Remove this resource from the selection? The source publication will be preserved.
+Afficher la rubrique|Show section
+Ordre des cinq équipes|Order of the five teams
+Science ouverte · FR|Open science · FR
+Science ouverte · EN|Open science · EN
+Lire l’article · FR|Read article · FR
+Lire l’article · EN|Read article · EN
+Ouvrir la ressource · FR|Open resource · FR
+Ouvrir la ressource · EN|Open resource · EN
+Réutilisation · FR|Reuse · FR
+Réutilisation · EN|Reuse · EN
+Logiciels|Software
+Jeux de données|Datasets
+Protocoles|Protocols
+Dépôts|Repositories
+Ajouter une ressource|Add a resource
+Catégorie de ressource|Resource type
+Logiciel|Software
+Jeu de données|Dataset
+Protocole|Protocol
+Dépôt|Repository
+Ressources (FR)|Resources (FR)
+Ressources (EN)|Resources (EN)
+Lien pérenne HTTPS|Permanent HTTPS link
+Version ou date|Version or date
+PMID de l’article associé|Related article PMID
+Licence et version|Licence and version
+Lien HTTPS vers la licence|HTTPS link to the licence
+Le titre et le lien de lecture proviennent du catalogue.|The catalogue supplies the title and full text link.
+Vérifiez l’attribution à l’équipe et l’accès public. Pour un article, indiquez son PMID. Laissez les deux champs de licence vides si les droits ne sont pas établis.|Check team attribution and public access. Enter the PMID for an article. Leave both licence fields blank if the terms are unknown.
+Aperçu de cette équipe avec les catégories activées dans Unité. La première ressource visible ouvre sa sélection.|Preview of this team with categories enabled in Unit. The first visible resource leads its selection.
+Saisissez les cinq numéros séparés par des espaces. La première équipe visible ouvre la sélection. Modifiez chaque ressource dans Mon équipe. Désactiver la rubrique ou une catégorie conserve ses sources.|Enter all five numbers separated by spaces. The first visible team leads the selection. Edit individual resources in My team. Disabling a section or category preserves its sources.
 Recherche et filtres|Search and filters
 Sujets et synonymes|Topics and synonyms
 Ajouter un sujet|Add a topic

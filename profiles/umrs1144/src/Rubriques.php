@@ -126,6 +126,16 @@ final class Rubriques {
     return $source;
   }
 
+  private const SCIENCE = [
+    'affichage' => 'Afficher la rubrique', 'ordre' => 'Ordre des cinq équipes',
+    'titre' => 'Science ouverte · FR', 'titre_en' => 'Science ouverte · EN',
+    'intro' => 'Introduction · FR', 'intro_en' => 'Introduction · EN',
+    'lire' => 'Lire l’article · FR', 'lire_en' => 'Lire l’article · EN',
+    'ouvrir' => 'Ouvrir la ressource · FR', 'ouvrir_en' => 'Ouvrir la ressource · EN',
+    'usage' => 'Réutilisation · FR', 'usage_en' => 'Réutilisation · EN',
+    'article' => 'Articles', 'logiciel' => 'Logiciels', 'donnees' => 'Jeux de données',
+    'protocole' => 'Protocoles', 'atlas' => 'Atlas', 'depot' => 'Dépôts',
+  ];
   private const RECHERCHE = [
     'affichage' => 'Afficher les sujets', 'filtres' => 'Activer les filtres détaillés',
     'articles' => 'Inclure les articles affiliés et leurs signatures', 'taille' => 'Résultats par page',
@@ -143,6 +153,8 @@ final class Rubriques {
   ];
   private const BASCULE = ['oui' => 'Activer', 'off' => 'Désactiver'];
   private const REGLAGES = [
+    'science' => ['affichage' => self::BASCULE, 'article' => self::BASCULE, 'logiciel' => self::BASCULE,
+      'donnees' => self::BASCULE, 'protocole' => self::BASCULE, 'atlas' => self::BASCULE, 'depot' => self::BASCULE],
     'recherche' => ['affichage' => self::BASCULE, 'filtres' => self::BASCULE, 'articles' => self::BASCULE,
       'ordre_index' => ['az' => 'A → Z', 'za' => 'Z → A'], 'taille' => [10 => '10', 20 => '20', 40 => '40']],
     'sujets' => ['affichage' => self::BASCULE,
@@ -197,6 +209,7 @@ final class Rubriques {
       return 'content/equipes/' . basename($page, '.html') . '.json';
     }
     return match ($page) {
+      'publications.html', 'publications-en.html' => 'content/science-ouverte.json',
       'recherche.html', 'search.html' => 'content/exploration.json',
       'membres.html' => 'content/reseau-fr.json',
       'people.html' => 'content/reseau-en.json',
@@ -211,6 +224,9 @@ final class Rubriques {
 
   private static function modele(string $page): array {
     return match ($page) {
+      'publications.html', 'publications-en.html' => [
+        'science' => ['Science ouverte', '', self::SCIENCE],
+      ],
       'recherche.html', 'search.html' => [
         'recherche' => ['Recherche et filtres', '', self::RECHERCHE],
         'sujets' => ['Sujets et synonymes', 'Ajouter un sujet', self::SUJETS],
@@ -245,7 +261,7 @@ final class Rubriques {
       'questions' => [array_combine(array_map(fn($n) => 'q' . $n, array_keys($source)), $source)],
       'appels' => $source,
       'introduction' => [$source],
-      'depot', 'reseau', 'recherche' => [$source[$cle]],
+      'depot', 'reseau', 'recherche', 'science' => [$source[$cle]],
       'codirection' => array_map(fn($nom) => ['nom' => $nom], $source[$cle] ?? []),
       default => $source[$cle] ?? [],
     };
@@ -264,6 +280,9 @@ final class Rubriques {
         $rubriques[$cle]['aide'] = $cle === 'sujets'
           ? 'Utilisez les termes vérifiés dans les travaux de l’équipe. Séparez les synonymes par des virgules. L’ordre est conservé dans chaque catégorie. Désactiver un sujet retire ses correspondances dans les deux langues.'
           : 'Ces réglages sont communs aux deux langues. Masquer le menu des sujets conserve les synonymes actifs. Les articles proviennent du catalogue public de l’unité.';
+      }
+      if ($cle === 'science') {
+        $rubriques[$cle]['aide'] = 'Saisissez les cinq numéros séparés par des espaces. La première équipe visible ouvre la sélection. Modifiez chaque ressource dans Mon équipe. Désactiver la rubrique ou une catégorie conserve ses sources.';
       }
       if ($cle === 'reseau') {
         $rubriques[$cle]['options'] = self::OPTIONS_RESEAU;
@@ -314,7 +333,7 @@ final class Rubriques {
             $maximum = in_array($champ, ['precision', 'introduction'], TRUE) ? 250 : 96;
           }
           if (isset(self::REGLAGES[$cle])) {
-            $maximum = preg_match('/^(vide|synonymes)/', $champ) ? 220 : 96;
+            $maximum = preg_match('/^(intro|vide|synonymes)/', $champ) ? 220 : 96;
             if (!is_string($valeur) || (isset(self::REGLAGES[$cle][$champ]) && !isset(self::REGLAGES[$cle][$champ][$valeur]))) {
               throw new \InvalidArgumentException("Choix incorrect pour « $label ».");
             }
@@ -377,6 +396,16 @@ final class Rubriques {
         case 'sujets':
           self::verifierSujets($resultat);
           $source[$cle] = $resultat;
+          break;
+
+        case 'science':
+          $ordre = preg_split('/\s+/', trim($resultat[0]['ordre']));
+          $source[$cle] = $resultat[0];
+          $source[$cle]['ordre'] = implode(' ', $ordre);
+          sort($ordre);
+          if ($ordre !== ['1', '2', '3', '4', '5']) {
+            throw new \InvalidArgumentException('Indiquez les cinq équipes une seule fois chacune, avec des espaces.');
+          }
           break;
 
         case 'recherche':
