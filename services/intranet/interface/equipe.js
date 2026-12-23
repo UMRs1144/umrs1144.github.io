@@ -324,6 +324,7 @@ const RenduSite = (function () {
       rows = actifs(rows);
       const parts = ['<a class="support-team" href="soutenir.html?equipe=' + esc(t.num) + '#preparer">Soutenir cette équipe →</a>',
         '<p><a href="publications/equipe-' + esc(t.num) + '.html">Publications de l’équipe →</a></p>'];
+      if (t.science) parts.push('<p><a href="' + esc(t.science_path[0]) + '">' + esc(t.science[0]) + ' →</a></p>');
       if (t.codirection.length) parts.push('  <h3>Co-direction</h3>\n  <p>' + t.codirection.map(esc).join('<br>') + '</p>');
       if (rows.length) {
         const groups = [];
@@ -601,7 +602,7 @@ const RenduSite = (function () {
       && reference(f.lien_article || '', sources).r.auteurs?.some(([, mid]) => mid === id));
   }
 
-  function profil(m, sujets, anglais) {
+  function profil(m, sujets, anglais, notices = []) {
     const lang = anglais ? 'en' : 'fr', titres = titresFiche(m);
     const blocs = [];
     for (const item of rubriques(m)) {
@@ -616,6 +617,12 @@ const RenduSite = (function () {
         if (liens.length) corps = '<ul>' + liens.join('') + '</ul>';
       }
       else corps = md(item['texte_' + lang]);
+      if (cle === 'ressources') {
+        const path = anglais ? 'publications/open-science.html' : 'publications/science-ouverte.html';
+        const ressources = (notices || []).filter(p => p.science && p.auteurs.some(([, id]) => id === m.id)).flatMap(p => p.science);
+        if (ressources.length) corps += '<ul>' + ressources.map(r => '<li><a href="' + path + '#' + esc(r[0]) + '">'
+          + esc(r[anglais ? 2 : 1]) + '</a></li>').join('') + '</ul>';
+      }
       if (corps) blocs.push('<section class="profile-' + cle + '"><h2>' + esc(item[lang]?.trim() || titres[cle][anglais ? 1 : 0])
         + '</h2>' + corps + '</section>');
     }
@@ -667,6 +674,8 @@ const RenduSite = (function () {
     if (doi || refs.doi) liens.push(lien(doi ? url : 'https://doi.org/' + refs.doi, 'DOI ' + (refs.doi || doi)));
     if (/^PMC[0-9]+$/.test(refs.ouvert)) liens.push(lien('https://pmc.ncbi.nlm.nih.gov/articles/' + refs.ouvert + '/', tr('Texte intégral libre', 'Open full text')));
     else if (refs.acces) liens.push(lien(refs.acces, tr('Texte intégral libre', 'Open full text')));
+    for (const [id] of refs.science || []) liens.push(lien(tr('publications/science-ouverte.html', 'publications/open-science.html')
+      + '#' + id, tr('Accès et réutilisation', 'Access and reuse')));
     if (!pmid && !doi && /^https:\/\//.test(url)) liens.push(lien(url, tr('Consulter la source', 'View source')));
     if (f.categorie === 'Résultats' && !f.evenement && (!f.statut || f.statut === 'publié') && f.reseau !== 'off'
         && (!f.relations || f.relations === 'auto') && f.complements !== 'off' && r.auteurs?.length
@@ -739,7 +748,7 @@ if (typeof module !== 'undefined') {
   const MEDIAS = ['visuel_question', 'scene_equipe'];
   const CHAMPS_MEDIA = ['image', 'alt', 'alt_en', 'legende', 'legende_en', 'credit', 'licence', 'source', 'type', 'affichage', 'cadre'];
   const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'illustrations', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements',
-    ...MEDIAS, 'parcours_question', 'texte_question_fr', 'texte_question_en', 'affichage_question', 'liens_question', 'focus_question'];
+    ...MEDIAS, 'ressources_ouvertes', 'parcours_question', 'texte_question_fr', 'texte_question_en', 'affichage_question', 'liens_question', 'focus_question'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'presentation_en', 'parcours_fiche', 'photo'];
   const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en',
     'statut', 'revue_article', 'lien_article', 'corps_en', 'image_accueil', 'legende', 'legende_en', 'alt_en', 'credit_image', 'alt_accueil', 'alt_accueil_en',
@@ -816,6 +825,7 @@ if (typeof module !== 'undefined') {
       if (!reponse.ok) throw new Error(d.erreur || 'Lecture impossible.');
       S.commit = d.commit;
       S.accueil = d.accueil;
+      S.science = d.science;
       S.questions = d.questions || {};
       S.empreintes = new Set(d.contactsPublics);
       d.equipe.fiche = normaliser(d.equipe.fiche);
@@ -856,7 +866,7 @@ if (typeof module !== 'undefined') {
     for (const k of MEDIAS) f[k] = Object.assign({}, f[k]);
     f.axes = (f.axes || []).map((a) => (typeof a === 'string' ? {titre: a, texte: ''} : a));
     f.axes.forEach((a) => { a.texte = a.texte || ''; a.responsables = a.responsables || []; a.illustrations = a.illustrations || []; });
-    for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier', 'financements', 'illustrations']) f[k] = f[k] || [];
+    for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier', 'financements', 'illustrations', 'ressources_ouvertes']) f[k] = f[k] || [];
     return f;
   }
 
@@ -1105,24 +1115,30 @@ if (typeof module !== 'undefined') {
     const cadre = $('[data-eq-cadre]');
     const titre = $('[data-eq-apercu-titre]');
     let html;
-    if (S.ouvert && (qui === S.ouvert || qui === '@fiche-en')) {
+    const science = qui === 'science-fr' || qui === 'science-en';
+    if ((S.ouvert && (qui === S.ouvert || qui === '@fiche-en')) || science
+        || (qui === 'equipe' && S.science && S.equipe.ressources_ouvertes.length)) {
       try { S.sources = JSON.parse(await pagePublique('assets/data/sources-focus.json')); } catch { S.sources = null; }
       if (S.apercu !== qui) return;
     }
-    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en', '@fiche-en'].includes(qui)) {
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en', '@fiche-en'].includes(qui) || science) {
       const lecture = qui.startsWith('lecture-'), planche = qui.startsWith('planche-');
       const chemin = qui.endsWith('-fr') ? 'index.html' : 'en.html';
       titre.textContent = qui.endsWith('-fr') ? 'Aperçu du résultat en français' : 'Aperçu du résultat en anglais';
       if (planche) titre.textContent = qui.endsWith('-fr') ? 'Question et accueil (FR)' : 'Question et accueil (EN)';
       if (qui === '@fiche-en') titre.textContent = 'Rubriques (EN)';
       html = await pagePublique(chemin);
+      if (science) {
+        titre.textContent = qui === 'science-fr' ? 'Ressources (FR)' : 'Ressources (EN)';
+        html = html.replace('</head>', '<link rel="stylesheet" href="assets/css/publications.css"></head>');
+      }
       if (lecture) {
         const res = await pagePublique('assets/data/sources-focus.json');
         try { S.sources = JSON.parse(res); } catch { S.sources = null; }
         html = html.replace('</head>', '<link rel="stylesheet" href="assets/css/news.css"></head>');
       }
       if (S.apercu !== qui) return;
-      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture || planche || qui === '@fiche-en'
+      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture || planche || science || qui === '@fiche-en'
         ? '<main><!-- resultat:debut --><!-- resultat:fin --></main>'
         : '<main class="home editorial"><!-- resultat:debut --><!-- resultat:fin --></main>');
       $('[data-eq-en-ligne]').href = R().site + chemin;
@@ -1211,9 +1227,16 @@ if (typeof module !== 'undefined') {
     const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
     const planche = en => RenduSite.planche(t, S.questions, RenduSite.actusPubliees(actusVisibles()), R().modeleQuestion, en, sourceImage);
+    const selection = () => ScienceOuverte.selection({[n]: t.ressources_ouvertes}, S.sources, S.science);
+    if (S.apercu === 'science-fr' || S.apercu === 'science-en') {
+      const en = S.apercu === 'science-en';
+      if (!Array.isArray(S.sources)) return {resultat: '<p class="container">Catalogue indisponible.</p>'};
+      return {resultat: ScienceOuverte.page(selection(), S.science, en) || '<p class="container">'
+        + (en ? 'No visible resource. Check visibility and references.' : 'Aucune ressource visible. Vérifiez la visibilité et les références.') + '</p>'};
+    }
     if (S.apercu === '@fiche-en') {
       const m = RenduSite.membre(S.ouvert, ficheDe(S.ouvert) || {});
-      const texte = RenduSite.profil(m, sujetsFiche(m.id), true);
+      const texte = RenduSite.profil(m, sujetsFiche(m.id), true, S.sources);
       return {resultat: '<section class="block t' + (n || '0') + '"><div class="container layout-aside"><div class="prose">'
         + (texte || '<p>No profile sections to display.</p>') + '</div></div></section>'};
     }
@@ -1278,6 +1301,11 @@ if (typeof module !== 'undefined') {
       const rows = membresVisibles();
       const page = S.pages['equipe-' + n + '.html'] || '';
       const vue = planche(false);
+      const premiere = S.science && selection()[0];
+      if (premiere) {
+        t.science = [S.science.titre];
+        t.science_path = [ScienceOuverte.pages[0] + '#' + premiere.id];
+      }
       return {
         ['equipe-' + n + ':entete']: ctx.teamHero(t, rows) + vue.question,
         ['equipe-' + n + ':onglets']: ctx.teamTabs(t, page.includes('id="formation"')),
@@ -1293,7 +1321,7 @@ if (typeof module !== 'undefined') {
     if (!fiche) return {};
     const m = RenduSite.membre(S.membres.has(S.apercu) ? S.apercu : 'nouveau', Object.assign({}, fiche, {equipe: String(n || '')}));
     const collegues = membresVisibles().filter((c) => c.id !== S.apercu);
-    const body = RenduSite.profil(m, sujetsFiche(m.id), false) + S.resteFiche;
+    const body = RenduSite.profil(m, sujetsFiche(m.id), false, S.sources) + S.resteFiche;
     return {
       fiche: ctx.memberHero(m, t) + '\n<section class="block t' + n + '"><div class="container layout-aside"><div class="prose">\n' + body + '\n</div>'
         + '<aside class="aside-card aside-static">\n' + ctx.memberFacts(m, t)
@@ -1356,7 +1384,7 @@ if (typeof module !== 'undefined') {
       if (enLigne !== null) S.blocsVus[k] = comparable(enLigne);
     }
     const actu = S.apercu === 'actualites' && S.actuOuverte ? cibleActu(S.actuOuverte) : null;
-    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en', '@fiche-en'].includes(S.apercu)) apercu('main');
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en', '@fiche-en', 'science-fr', 'science-en'].includes(S.apercu)) apercu('main');
     else apercu(actu, !!actu);
   });
 
@@ -1457,11 +1485,11 @@ if (typeof module !== 'undefined') {
     return h('div.eq-champ', {}, h('label', {for: id}, label), zone, opts.aide ? h('small.eq-aide', {}, opts.aide) : null);
   }
 
-  function boutonsOrdre(liste, i, cible) {
+  function boutonsOrdre(liste, i, cible, confirmation) {
     return h('div.eq-ordre', {},
       h('button.eq-mini', {type: 'button', title: 'Monter', disabled: i === 0, onclick: () => { [liste[i - 1], liste[i]] = [liste[i], liste[i - 1]]; dessinerGarde(); change(cible); }}, icone('haut', 16)),
       h('button.eq-mini', {type: 'button', title: 'Descendre', disabled: i === liste.length - 1, onclick: () => { [liste[i + 1], liste[i]] = [liste[i], liste[i + 1]]; dessinerGarde(); change(cible); }}, icone('bas', 16)),
-      h('button.eq-mini.eq-mini--danger', {type: 'button', title: 'Supprimer', onclick: () => { liste.splice(i, 1); dessinerGarde(); change(cible); }}, icone('croix', 16)));
+      h('button.eq-mini.eq-mini--danger', {type: 'button', title: 'Supprimer', onclick: () => { if (confirmation && !confirm(window.UMRSLangue?.t(confirmation) || confirmation)) return; liste.splice(i, 1); dessinerGarde(); change(cible); }}, icone('croix', 16)));
   }
 
   /** Redessine en gardant la position de défilement. */
@@ -1841,10 +1869,45 @@ if (typeof module !== 'undefined') {
       carte('Illustrations de l’équipe', null, null, h('div.eq-ligne.eq-ligne--images', {},
         zoneImage('Image de la carte « Nos équipes »', e, 'illustration', 'carte', {aide: 'Paysage, 1200 px de large au moins.'}),
         zoneImage('Logo', e, 'logo', 'logo', {retirable: true, cible: '.team-hero', vide: 'Pas de logo', aide: 'Affiché à côté du nom de l’équipe.'}))),
+      ressourcesEquipe(e.ressources_ouvertes),
       carte('Mots-clés et services', null, '.aside-card',
         pastilles('Mots-clés', e.mots_cles, {cible: '.aside-card'}),
         pastilles('Services associés', e.services, {cible: '.aside-card', placeholder: 'Service hospitalier, plateforme…'})),
       h('p.eq-note', {}, 'Les publications phares et la codirection se modifient dans « Unité ». Le flux PubMed est automatique.'));
+  }
+
+  function ressourcesEquipe(liste) {
+    const cible = '.open-works';
+    const voir = (nom, vue) => h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: ev => {
+      if (vueEtroite.matches) vueMobile(true, ev.currentTarget);
+      ouvrirApercu(vue);
+    }}, nom);
+    const lignes = liste.map((r, i) => {
+      const article = r.nature === 'article';
+      const options = Object.entries(ScienceOuverte.categories).map(([v, noms]) => [v, noms[0]]);
+      const titre = (S.sources || []).find(p => article && p.pmid === r.pmid)?.titre;
+      const retrait = 'Retirer cette ressource de la sélection ? La publication source sera conservée.';
+      const saisie = (libelle, k, max, facultatif = false) => champ(libelle, r, k, {max, cible, facultatif});
+      return h('fieldset.eq-entree', {}, h('legend', {}, (window.UMRSLangue?.anglais() ? 'Resource ' : 'Ressource ') + (i + 1)),
+        boutonsOrdre(liste, i, cible, retrait),
+        choix('Catégorie de ressource', r, 'nature', options, cible, dessinerGarde),
+        choix('Visibilité', r, 'affichage', [['off', 'Masquer'], ['oui', 'Publier']], cible),
+        article ? h('p.eq-aide', {}, titre || 'Le titre et le lien de lecture proviennent du catalogue.') : h('div', {},
+          saisie('Titre (FR)', 'titre', 250), saisie('Titre (EN)', 'titre_en', 250),
+          saisie('Lien pérenne HTTPS', 'url', 500), saisie('Version ou date', 'version', 64)),
+        saisie('PMID de l’article associé', 'pmid', 9, !article),
+        ...['description', 'description_en'].map(k => champ(k === 'description' ? 'Description (FR)' : 'Description (EN)',
+          r, k, {lignes: 3, max: 450, facultatif: article, cible})),
+        saisie('Licence et version', 'licence', 90, true), saisie('Lien HTTPS vers la licence', 'conditions', 500, true));
+    });
+    return carte('Science ouverte', 'Vérifiez l’attribution à l’équipe et l’accès public. Pour un article, indiquez son PMID. Laissez les deux champs de licence vides si les droits ne sont pas établis.', null,
+      h('p.eq-aide', {}, 'Aperçu de cette équipe avec les catégories activées dans Unité. La première ressource visible ouvre sa sélection.'),
+      h('div.eq-ligne', {}, voir('Ressources (FR)', 'science-fr'), voir('Ressources (EN)', 'science-en')),
+      ...lignes, h('button.eq-bouton.eq-bouton--ajout', {type: 'button', onclick: () => {
+        liste.push({nature: 'article', affichage: 'off'});
+        dessinerGarde();
+        change(cible);
+      }}, icone('plus', 16), 'Ajouter une ressource'));
   }
 
   function financementsEquipe(entrees) {
@@ -2405,10 +2468,18 @@ if (typeof module !== 'undefined') {
       calendrier: 'calendrier', financements: 'financements', services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo',
       visuel_question: 'image de la question', scene_equipe: 'scène auprès des membres', affichage_question: 'affichage de la question',
       parcours_question: 'ordre et libellés des liens', texte_question_fr: 'résumé (FR)', texte_question_en: 'résumé (EN)',
-      liens_question: 'liens vers les ressources', focus_question: 'résultat associé'};
+      ressources_ouvertes: 'science ouverte', liens_question: 'liens vers les ressources', focus_question: 'résultat associé'};
     const nomsM = {prenom: 'prénom', nom: 'nom', grade: 'grade', categorie: 'catégorie', role_equipe: 'groupe', fonction: 'fonction', site: 'lieu',
       email: 'adresse', orcid: 'ORCID', presentation: 'biographie (FR)', presentation_en: 'biographie (EN)', parcours_fiche: 'rubriques de la fiche', photo: 'photo'};
     if (Object.keys(d.equipe).length) lignes.push('Page de l’équipe : ' + Object.keys(d.equipe).map((k) => noms[k]).join(', '));
+    if (d.equipe.ressources_ouvertes) {
+      const liste = d.equipe.ressources_ouvertes;
+      for (const r of S.origEquipe.fiche.ressources_ouvertes) {
+        if (!liste.some(x => x.id === r.id)) lignes.push('Retrait · ' + (r.titre || r.pmid));
+      }
+      liste.forEach((r, i) => lignes.push([i + 1, r.affichage === 'oui' ? 'Publier' : 'Masquer',
+        r.titre || r.pmid, r.url, r.licence, r.conditions].filter(Boolean).join(' · ')));
+    }
     for (const [id, c] of Object.entries(d.membres)) {
       const f = S.membres.get(id);
       lignes.push((f.prenom || '') + ' ' + (f.nom || '') + ' : ' + Object.keys(c).map(k => k === 'photo' ? (f.photo ? 'portrait' : 'retrait du portrait') : nomsM[k]).join(', '));
@@ -2492,6 +2563,10 @@ if (typeof module !== 'undefined') {
       if (!fiche.parcours_fiche) continue;
       fiche.parcours_fiche = fiche.parcours_fiche.map(r => Object.fromEntries(Object.entries(r).filter(([cle]) =>
         ['cible', 'fr', 'en', 'texte_fr', 'texte_en', 'visible_fr', 'visible_en', 'selection'].includes(cle))));
+    }
+    if (d.equipe.ressources_ouvertes) {
+      d.equipe.ressources_ouvertes = d.equipe.ressources_ouvertes.map(r =>
+        Object.fromEntries(Object.entries(r).filter(([k]) => ScienceOuverte.champs.includes(k))));
     }
     if (d.equipe.parcours_question) {
       d.equipe.parcours_question = d.equipe.parcours_question.map(({cible, fr, en, affichage}) => ({cible, fr, en, affichage}));

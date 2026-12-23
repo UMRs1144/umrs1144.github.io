@@ -121,5 +121,23 @@
       "figure_alt": "Fig. 1 de l'article : Associations of each dimensional assessment in association with the four PRSs in multivariable analyses adjusted for age, se, bipolar disorder type, depressive symptoms and the six first components of the population’s ge"
     }
   ],
-  "calendrier": []
+  "calendrier": [],
+  "ressources_ouvertes": [
+    {
+      "id": "pmid-40715078",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "40715078",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "pmid-36290801",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "36290801",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ]
 }

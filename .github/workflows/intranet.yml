@@ -17,6 +17,7 @@ on:
       - "scripts/expertise.py"
       - "assets/js/explorer.js"
       - "scripts/focus.py"
+      - "scripts/open_science.py"
       - "content/publications-focus.json"
       - "partials/lecture.html"
       - "scripts/team_media.py"
@@ -114,6 +115,7 @@ jobs:
       - name: Vérifier l’éditeur Unité, ses droits et la conservation des pages
         working-directory: ../essai
         run: |
+          node --check profiles/umrs1144/interface/science.js
           node --check profiles/umrs1144/interface/unite.js
           node --check profiles/umrs1144/interface/illustrations.js
           for chemin in unite unite/droits 'unite/donnees?page=index.html' unite/actualites unite/actualites/donnees; do

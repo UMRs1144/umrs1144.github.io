@@ -1,0 +1,22 @@
+{
+  "science": {
+    "affichage": "oui",
+    "titre": "Science ouverte",
+    "titre_en": "Open science",
+    "intro": "Les équipes partagent une sélection de leurs travaux. Avant de réutiliser un texte ou une figure, vérifiez sa licence et les crédits des tiers.",
+    "intro_en": "Explore work shared by our teams. Before reusing text or figures, check the licence and any third-party credits.",
+    "lire": "Lire le texte intégral",
+    "lire_en": "Read the full text",
+    "ouvrir": "Ouvrir la ressource",
+    "ouvrir_en": "Open resource",
+    "usage": "Réutilisation",
+    "usage_en": "Reuse",
+    "ordre": "5 2 3 1 4",
+    "article": "oui",
+    "logiciel": "oui",
+    "donnees": "oui",
+    "protocole": "oui",
+    "atlas": "oui",
+    "depot": "oui"
+  }
+}

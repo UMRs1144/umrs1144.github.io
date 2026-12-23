@@ -126,7 +126,7 @@ jobs:
         run: |
           precedente=$(git show FETCH_HEAD:version-site.txt | sed -n '1p')
           if [[ "$precedente" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$precedente^{commit}" 2>/dev/null &&
-             git diff --quiet "$precedente" HEAD -- partials/resultat.html partials/lecture.html partials/question.html services/intranet/{Equipe,Unite,Depot,PagePublique,Rubriques}.php services/intranet/interface/{equipe,unite,langue}.js services/intranet/interface/equipe.css; then
+             git diff --quiet "$precedente" HEAD -- partials/resultat.html partials/lecture.html partials/question.html services/intranet/{Equipe,Unite,Depot,PagePublique,Rubriques}.php services/intranet/interface/{equipe,unite,langue,science}.js services/intranet/umrs1144.libraries.yml services/intranet/interface/equipe.css; then
             echo "Éditeurs inchangés depuis la dernière publication."
             exit 0
           fi
@@ -139,7 +139,8 @@ jobs:
             for fichier in Depot Rubriques PagePublique; do
               git show "FETCH_HEAD:$profil/src/$fichier.php" | cmp - "services/intranet/$fichier.php" || return 1
             done
-            for fichier in equipe unite langue; do
+            git show "FETCH_HEAD:$profil/umrs1144.libraries.yml" | cmp - services/intranet/umrs1144.libraries.yml || return 1
+            for fichier in equipe unite langue science; do
               git show "FETCH_HEAD:$profil/interface/$fichier.js" | cmp - "services/intranet/interface/$fichier.js" || return 1
             done
             git show "FETCH_HEAD:$profil/interface/equipe.css" | cmp - services/intranet/interface/equipe.css || return 1

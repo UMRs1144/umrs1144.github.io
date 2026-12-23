@@ -151,7 +151,7 @@ def enrich(index, articles, teams, members, news, read, text_of, biography):
             n = stories[story[1]]
             kind = 'resultats' if n['categorie'] == 'Résultats' else 'actualites'
             row.update(k=kind, id='story-' + story[1], eq=[n['equipe']] if n.get('equipe') else [])
-        elif path.startswith('publications/') or path.startswith('publications') or path == 'team-2-publications.html':
+        elif row['k'] == 'pages' and (path.startswith('publications') or path == 'team-2-publications.html'):
             row['k'] = 'publications'
             if m := re.search(r'(?:equipe|team)-([1-5])(?:-publications)?\.html$', path):
                 row['eq'] = [m[1]]

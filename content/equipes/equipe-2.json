@@ -200,5 +200,15 @@
       "heure": "14:30",
       "lieu": "Faculté de pharmacie de Paris"
     }
+  ],
+  "ressources_ouvertes": [
+    {
+      "id": "pmid-37242638",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "37242638",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    }
   ]
 }

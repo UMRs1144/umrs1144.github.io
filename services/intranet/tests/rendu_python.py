@@ -74,6 +74,13 @@ with redirect_stdout(sys.stderr):
     publications, _ = b.load_catalogue(membres)
 articles = b.publication_html.public_articles(publications)
 sources = b.focus.sources(articles)
+options_science = json.loads(b.read("content/science-ouverte.json"))["science"]
+choix = b.open_science.select(equipes, sources, news, options_science)
+b.member_sections.attach(membres, [], sources)
+sortie["science"] = dict(config=options_science, notices=[s for s in sources if s.get("affilie")],
+                         pages=[b.open_science.page(choix, options_science, en)[0] for en in (False, True)])
+for equipe in equipes:
+    sortie['equipes'][str(equipe['num'])]['encart'] = b.team_aside(equipe, membres)
 sortie["focus"] = {}
 sortie["lecture"] = {}
 for langue, lignes in (("fr", news), ("en", list(b.english_news(news)))):

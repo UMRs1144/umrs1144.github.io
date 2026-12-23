@@ -25,6 +25,7 @@ import team_media
 import member_sections
 import network
 import expertise
+import open_science
 import giving
 import bulletins
 import publication_html
@@ -908,6 +909,8 @@ def featured(t):
 def team_aside(t, members):
     parts = [giving.support(t["num"], False),
              f'<p><a href="publications/equipe-{t["num"]}.html">Publications de l’équipe →</a></p>']
+    if t.get('science'):
+        parts.append('<p>' + open_science.link(t['science_path'][0], t['science'][0] + ' →') + '</p>')
     if t["codirection"]:
         parts.append("  <h3>Co-direction</h3>\n  <p>%s</p>" % "<br>".join(esc(c) for c in t["codirection"]))
     rows = active_members(members, t["num"])
@@ -1626,6 +1629,7 @@ def english_team(team, copy, members, catalogue, stories, job_rows, question='',
     <a href="facilities.html">Explore our facilities →</a>
     <a href="funding.html">Find a fellowship →</a>
     <a href="publications/team-{n}.html">Team publications →</a>
+    {open_science.link(team['science_path'][1], team['science'][1] + ' →') if team.get('science') else ''}
     {giving.support(n, True)}
   </aside>
 </div></section>
@@ -2726,6 +2730,9 @@ def build():
         for byline in article["auteurs"]:
             byline[0] = quality.SPELLINGS.normalize(byline[0])
     articles = publication_html.public_articles(catalogue)
+    sources = focus.sources(articles)
+    settings = load_json(os.path.join(ROOT, "content/science-ouverte.json"))["science"]
+    resources = open_science.select(teams, sources, news, settings)
     unit_papers = [a for a in articles if a["unite"]]
     years = publication_html.by_year(articles)
     today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
@@ -2855,7 +2862,6 @@ def build():
     changed, index, sitemap, used = [], [], [], set()
     build_jobs(job_rows, header, footer, False, sitemap, index)
     build_jobs(job_rows, english_header, english_footer, True, sitemap, index)
-    sources = focus.sources(articles)
     member_sections.attach(members, news, sources)
     write("assets/data/sources-focus.json", json.dumps(sources, ensure_ascii=False, separators=(',', ':')))
     build_stories(stream, header, footer, False, sitemap, index, sources)
@@ -2882,6 +2888,20 @@ def build():
     directory_data = members_data(members, teams, theses)
     for english, items, head, foot in ((False, news, header, footer), (True, translated, english_header, english_footer)):
         lang = "en" if english else "fr"
+        path, other = open_science.PAGES[english], open_science.PAGES[not english]
+        body, results = open_science.page(resources, settings, english)
+        suffix = '_en' if english else ''
+        title, note = settings['titre' + suffix], settings['intro' + suffix]
+        blocks["science:" + lang] = open_science.link(path, title + ' →') if body else ''
+        if body:
+            METADATA.pair(*open_science.PAGES)
+            extra = '<link rel="stylesheet" href="assets/css/publications.css">\n'
+            write(path, document(path, other, title + " | UMR-S 1144", note, body, head, foot, english, extra=extra, kind="website"))
+            sitemap.append(path)
+            index.append(dict(u=path, lang=lang, t=title, k='ressources', id='open-science', h=[title], x=note))
+            index.extend(results)
+        elif os.path.isfile(os.path.join(ROOT, path)):
+            os.remove(os.path.join(ROOT, path))
         blocks["reseau:" + lang] = network.directory(items, sources, articles, members, mailto, focus.match, english)
         title, note, body = network.catalogue(directory_data, articles, english)
         path, other = network.PAGES[english], network.PAGES[not english]

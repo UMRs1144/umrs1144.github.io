@@ -147,5 +147,23 @@
       "figure_alt": "Figure 4 de l'article : Observed and PBPK model-predicted concentrations in healthy volunteers for different intravenous doses: (a) 0.5 mg/kg; (b) 1 mg/kg; (c) 3 mg/kg. Green dashed curve represents a priori predictions of PK profiles using non"
     }
   ],
-  "logo": "assets/img/equipes/equipe-3-logo-67833c3a93.jpg"
+  "logo": "assets/img/equipes/equipe-3-logo-67833c3a93.jpg",
+  "ressources_ouvertes": [
+    {
+      "id": "pmid-41187618",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "41187618",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "pmid-37631343",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "37631343",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ]
 }

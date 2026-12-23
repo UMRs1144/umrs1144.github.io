@@ -37,7 +37,21 @@ $source = [
     'parcours_fiche' => [['cible' => 'question', 'texte_en' => 'Question?', 'ancien' => 12]]]),
   'content/membres/autre.json' => Equipe::json(['equipe' => '2', 'nom' => 'Autre']),
 ];
-$source['assets/data/sources-focus.json'] = Equipe::json([['annee' => '2024', 'doi' => '10.0000/exemple', 'pmid' => '']]);
+$source['assets/data/sources-focus.json'] = Equipe::json([
+  ['annee' => '2024', 'doi' => '10.0000/exemple', 'pmid' => ''],
+  ['pmid' => '1', 'annee' => '2025', 'doi' => '', 'affilie' => TRUE, 'lecture' => 'https://example.org/a', 'equipes' => [1]],
+  ['pmid' => '2', 'annee' => '2025', 'doi' => '', 'affilie' => TRUE, 'lecture' => 'https://example.org/b', 'equipes' => [2]],
+  ['pmid' => '3', 'annee' => '2025', 'doi' => '', 'affilie' => TRUE, 'equipes' => [1]],
+]);
+$source['publications.html'] = $source['publications-en.html'] = '<main><section><h2>Publications</h2></section></main>';
+$source['content/science-ouverte.json'] = file_get_contents(getenv('GITHUB_WORKSPACE') . '/content/science-ouverte.json');
+$article = ['id' => 'ancien', 'nature' => 'article', 'affichage' => 'oui', 'pmid' => '1'];
+$outil = ['nature' => 'logiciel', 'affichage' => 'oui', 'url' => 'https://example.org/d', 'version' => '1.0',
+  'titre' => 'Essai', 'titre_en' => 'Test', 'description' => 'Exemple', 'description_en' => 'Example',
+  'licence' => 'Exemple', 'conditions' => 'https://example.org/conditions'];
+$cheminEquipe = 'content/equipes/equipe-1.json';
+$source[$cheminEquipe] = Equipe::json(json_decode($source[$cheminEquipe], TRUE) + ['ressources_ouvertes' =>
+  [$article + ['inconnu' => 17], ['id' => 'masque', 'affichage' => 'off'] + $outil]]);
 $resultat = 'content/actualites/essai.json';
 $source[$resultat] = Equipe::json(['equipe' => '1', 'titre' => 'Focus · Essai', 'titre_en' => 'Focus · Example',
   'date' => '2025-01-03', 'categorie' => 'Résultats', 'resume' => 'Exemple.', 'resume_en' => 'Example.',
@@ -164,6 +178,7 @@ try {
   $unite = new Unite();
   $verifier($unite->donnees(Request::create('/', 'GET', ['page' => 'index.html']))->getStatusCode() === 403
     && $unite->donnees(Request::create('/', 'GET', ['page' => 'people.html']))->getStatusCode() === 403
+    && $unite->donnees(Request::create('/', 'GET', ['page' => 'publications.html']))->getStatusCode() === 403
     && $unite->donnees(Request::create('/', 'GET', ['page' => 'search.html']))->getStatusCode() === 403
     && $unite->publier($requete([]))->getStatusCode() === 403, 'Accès global accordé à une équipe.');
   foreach ([['principal' => 'essai'], ['equipe' => '2'], ['lien_article' => 'http://example.org'], ['statut' => 'secret'],
@@ -177,7 +192,14 @@ try {
   $pageEquipe = static fn($etat, $champs) => ['commit' => $etat['commit'],
     'equipe' => ['sha' => $etat['equipe']['sha'], 'fiche' => $champs]];
   $verifier($initial['questions'] === ['fr' => 'Question ?', 'en' => 'Question?', 'resume_en' => 'Example'], 'Question ou langue incorrecte.');
-  foreach ([['sujets' => []], ['recherche' => []], ['questions' => []], ['affichage_question' => 'autre'],
+  foreach ([[$article, $article], [['id' => 'inconnu'] + $article], [['pmid' => '2'] + $article],
+    [['pmid' => '3'] + $article], [['equipe' => '2'] + $article], [['inconnu' => 81] + $article],
+    [['url' => 'http://example.org'] + $outil], [['conditions' => 'https://test:secret@example.org'] + $outil],
+    [['titre_en' => ''] + $outil], [['affichage' => 'auto'] + $outil], [['conditions' => ''] + $outil]] as $refus) {
+    $invalide = $pageEquipe($initial, ['ressources_ouvertes' => $refus]) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
+    $verifier($equipe->publier($requete($invalide), 1)->getStatusCode() === 422, 'Ressource non autorisée acceptée.');
+  }
+  foreach ([['science' => []], ['sujets' => []], ['recherche' => []], ['questions' => []], ['affichage_question' => 'autre'],
     ['parcours_question' => [['cible' => 'hors-site']]], ['parcours_question' => [['cible' => 'axes'], ['cible' => 'axes']]], ['focus_question' => 'non-publie'],
     ['focus_question' => 'futur'], ['scene_equipe' => ['image' => 'a.jpg']], ['visuel_question' => ['image' => 'autre.jpg']],
     ['scene_equipe' => ['source' => 'https://test:exemple@example.org']], ['visuel_question' => ['inconnu' => 42]],
@@ -216,6 +238,22 @@ try {
   $changer->switchTo($comptes['direction']);
   $unite = new Unite();
   $lireRecherche = static fn($page) => $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
+  $science = $lireRecherche('publications.html');
+  $verifier($science['ressources'][1] === [$article], 'Une ressource masquée ou un champ interne est exposé.');
+  $ligne = $science['rubriques']['science']['lignes'][0];
+  $ligne['titre_en'] = 'Open test';
+  $ligne['ordre'] = '3 1 4 5 2';
+  $ligne['atlas'] = 'off';
+  $choix = ['page' => 'publications.html', 'version' => $science['version'], 'revision' => $science['revision'],
+    'champs' => [], 'ajouts' => [], 'retraits' => [], 'rubriques' => ['science' => [$ligne]]];
+  foreach (['ordre' => '1 1 3 4 5', 'article' => 'inconnu', 'titre' => '', 'inconnu' => 'test'] as $cle => $valeur) {
+    $invalide = $choix;
+    $invalide['rubriques']['science'][0][$cle] = $valeur;
+    $verifier($unite->publier($requete($invalide))->getStatusCode() === 422, 'Sélection incorrecte acceptée.');
+  }
+  $lire($unite->publier($requete($choix)));
+  $verifier($lireRecherche('publications-en.html')['rubriques']['science']['lignes'][0] === $ligne
+    && $unite->publier($requete($choix))->getStatusCode() === 409, 'Sélection ou conflit de science ouverte perdu.');
   $donnees = $lireRecherche('recherche.html');
   $regles = $donnees['rubriques']['recherche']['lignes'][0];
   $regles['titre'] = 'Sujets de test';
@@ -338,13 +376,15 @@ try {
     'nature_image' => 'contexte', 'nature_accueil' => 'donnees', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
   $media = ['image' => 'nouvelle:portrait', 'alt' => 'Essai', 'alt_en' => 'Test', 'legende' => 'Exemple',
     'legende_en' => 'Example', 'credit' => 'Atelier', 'source' => 'https://example.org', 'licence' => 'CC0'];
-  $modif += $pageEquipe($initial, ['mots_cles' => ['Essai de recherche'], 'focus_question' => 'essai', 'liens_question' => 'oui',
+  $modif += $pageEquipe($initial, ['ressources_ouvertes' => [$outil, $article], 'mots_cles' => ['Essai de recherche'], 'focus_question' => 'essai', 'liens_question' => 'oui',
     'parcours_question' => [['cible' => 'contact', 'fr' => 'Contacter', 'en' => 'Get in touch'], ['cible' => 'axes']],
     'visuel_question' => $media + ['type' => 'donnees'], 'scene_equipe' => $media + ['type' => 'equipe']]);
   $modif['images'] = ['nouvelle:portrait' => $photo];
   $lire($equipe->publier($requete($modif), 1));
   $apres = $lire($equipe->donnees(1));
   $page = $apres['equipe']['fiche'];
+  $verifier(!empty($page['ressources_ouvertes'][0]['id']) && $page['ressources_ouvertes'][0]['titre_en'] === 'Test'
+    && $page['ressources_ouvertes'][1]['inconnu'] === 17 && $apres['science']['titre_en'] === 'Open test', 'Ressource ou réglage collectif perdu.');
   $verifier($page['mots_cles'] === ['Essai de recherche'], 'Mot-clé de l’équipe perdu.');
   $verifier($page['parcours_question'][0]['en'] === 'Get in touch' && $page['visuel_question']['archive'] === 'intacte' && $page['focus_question'] === 'essai'
     && $page['scene_equipe']['type'] === 'equipe' && $page['visuel_question']['image'] !== $page['scene_equipe']['image']
@@ -366,12 +406,15 @@ try {
   $verifier($equipe->publier($demande, 1)->getStatusCode() === 409 && $tete === $avant, 'Conflit de fiche ignoré.');
   $retrait = $modifier($apres, ['photo' => '', 'parcours_fiche' => [
     ['cible' => 'ressources', 'visible_en' => 'oui'], ['cible' => 'question', 'visible_fr' => 'off']]]) + $actualite($apres, ['image_accueil' => '', 'statut' => 'brouillon']);
-  $retrait += $pageEquipe($apres, ['affichage_question' => 'off', 'focus_question' => 'off',
+  $retrait += $pageEquipe($apres, ['ressources_ouvertes' => [['affichage' => 'off'] + $article], 'affichage_question' => 'off', 'focus_question' => 'off',
     'scene_equipe' => ['image' => '', 'affichage' => 'off'], 'visuel_question' => ['affichage' => 'off']]);
   $lire($equipe->publier($requete($retrait), 1));
   $retire = $lire($equipe->donnees(1))['actualites'][0]['fiche'];
   $verifier($retire['statut'] === 'brouillon' && empty($retire['image_accueil']) && $retire['image'] === $focus['image'], 'Retrait incomplet.');
   $masquee = $lire($equipe->donnees(1));
+  $verifier(count($masquee['equipe']['fiche']['ressources_ouvertes']) === 1
+    && $masquee['equipe']['fiche']['ressources_ouvertes'][0]['affichage'] === 'off'
+    && $masquee['equipe']['fiche']['ressources_ouvertes'][0]['inconnu'] === 17, 'Masquage ou retrait de ressource ignoré.');
   $verifier($masquee['equipe']['fiche']['scene_equipe']['image'] === ''
     && $masquee['equipe']['fiche']['visuel_question']['image'] === $page['visuel_question']['image'], 'Retrait ou masquage incorrect.');
   $lire($equipe->publier($requete($pageEquipe($masquee, ['visuel_question' => ['affichage' => 'oui']])), 1));

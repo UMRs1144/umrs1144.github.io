@@ -28,8 +28,20 @@ function egal(nom, a, b) {
 }
 const news = R.actusPubliees(R.trierActus(fs.readdirSync(path.join(racine, 'content/actualites')).filter((f) => f.endsWith('.json'))
   .map((f) => R.actualite(f.slice(0, -5), lire('content/actualites/' + f)))));
+const Science = require('../interface/science.js');
+const {notices, config, pages} = attendu.science;
+const ressources = Object.fromEntries(Object.keys(attendu.equipes).map(num =>
+  [num, lire('content/equipes/equipe-' + num + '.json').ressources_ouvertes]));
+const selection = Science.selection(ressources, notices, config);
+for (const en of [false, true]) egal('Science ouverte ' + en, Science.page(selection, config, en), pages[Number(en)]);
+egal('Science masquée', Science.page(Science.selection(ressources, notices, {...config, affichage: 'off'}), config, false), '');
 for (const [num, py] of Object.entries(attendu.equipes)) {
   const t = R.equipe(lire('content/equipes/equipe-' + num + '.json'));
+  const premiere = selection.find(x => x.num === num);
+  if (premiere) {
+    t.science = [config.titre];
+    t.science_path = [Science.pages[0] + '#' + premiere.id];
+  }
   const flous = new Set([...py.entete.matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
   const ctx = R.contexte({flous, contacts});
   const rows = R.trier(fiches.filter((m) => m.equipe === num));
@@ -92,7 +104,7 @@ for (const [num, textes, options, en, blocs] of attendu.questions) {
 }
 for (const [id, fiche, sujets, en, html] of attendu.profils) {
   const m = fiche ? R.membre(id, fiche) : fiches.find(m => m.id === id);
-  egal('rubriques ' + id + (en ? ' EN' : ' FR'), R.profil(m, sujets, en), html);
+  egal('rubriques ' + id + (en ? ' EN' : ' FR'), R.profil(m, sujets, en, notices), html);
 }
 const serie = attendu.serie;
 egal('série dans le calendrier d’équipe', R.vieEquipe({num: 1}, [serie.fiche]), serie.vie);

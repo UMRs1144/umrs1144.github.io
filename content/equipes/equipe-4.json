@@ -118,5 +118,23 @@
       "figure_label": "Figure 1",
       "figure_alt": "Figure 1 de l'article : Rats’ and mice’ age correspondence with humans, based on brain and metabolism development, and sexual maturation. The brain developmental period occurs during the first three post-natal weeks, with the main brain growth-"
     }
+  ],
+  "ressources_ouvertes": [
+    {
+      "id": "pmid-38493157",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "38493157",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "pmid-34683918",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "34683918",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    }
   ]
 }

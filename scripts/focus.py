@@ -34,6 +34,12 @@ def sources(papers):
             row['type'] = 'synthese'
         if not row.get('ouvert') and p.get('acces_ouvert', '').startswith('https://'):
             row['acces'] = p['acces_ouvert']
+        if p.get('unite') and p['pmid']:
+            row['affilie'] = True
+            if row.get('ouvert') or row.get('acces'):
+                row.update(titre=p['titre'], revue=p.get('revue_abr') or p.get('revue', ''),
+                           lecture=('https://pmc.ncbi.nlm.nih.gov/articles/' + row['ouvert'] + '/'
+                                    if row.get('ouvert') else row['acces']))
         rows.append(row)
     return rows
 
@@ -77,6 +83,9 @@ def detail(n, english, row, image):
         links.append(link('https://pmc.ncbi.nlm.nih.gov/articles/' + refs['ouvert'] + '/', tr('Texte intégral libre', 'Open full text')))
     elif refs.get('acces'):
         links.append(link(refs['acces'], tr('Texte intégral libre', 'Open full text')))
+    for anchor, fr, en in refs.get('science', []):
+        target = tr('publications/science-ouverte.html', 'publications/open-science.html')
+        links.append(link(target + '#' + anchor, tr('Accès et réutilisation', 'Access and reuse')))
     if url and not key:
         links.append(link(url, tr('Consulter la source', 'View source')))
     network_url = network.address(n, row, english)

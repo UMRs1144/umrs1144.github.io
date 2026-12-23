@@ -99,5 +99,15 @@
       "figure_alt": "Fig. 1 de l'article : Effect of clinical outcomes and sex on the relationship between Alzheimer’s disease CSF biomarkers and malnutritionLogistic regression models odds ratios are adjusted for age, modified CCI score, MMSE score, and presence"
     }
   ],
-  "logo": "assets/img/equipes/equipe-5-logo.png"
+  "logo": "assets/img/equipes/equipe-5-logo.png",
+  "ressources_ouvertes": [
+    {
+      "id": "pmid-40239464",
+      "nature": "article",
+      "affichage": "oui",
+      "pmid": "40239464",
+      "licence": "CC BY 4.0",
+      "conditions": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ]
 }

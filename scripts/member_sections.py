@@ -19,6 +19,8 @@ def attach(members, news, sources):
     by_id = {m['id']: m for m in members}
     for m in members:
         m['focus_lies'] = []
+        m['science'] = [entry for src in sources if src.get('science') and
+                        any(mid == m['id'] for _, mid in src['auteurs']) for entry in src['science']]
     for n in news:
         if n['categorie'] != 'Résultats' or n.get('relations') in ('off', 'equipes'):
             continue
@@ -60,6 +62,10 @@ def sections(m, role, md, english=False):
             body = '<ul>' + ''.join(links) + '</ul>' if links else ''
         else:
             body = md(row.get('texte_' + lang, '').strip())
+        if key == 'ressources' and m.get('science'):
+            path = 'publications/open-science.html' if english else 'publications/science-ouverte.html'
+            body += '<ul>' + ''.join(f'<li><a href="{path}#{entry[0]}">{escape(entry[1 + english])}</a></li>'
+                                     for entry in m['science']) + '</ul>'
         if body:
             label = escape(row.get(lang, '').strip() or titles[key][english])
             result.append(f'<section class="profile-{key}"><h2>{label}</h2>{body}</section>')

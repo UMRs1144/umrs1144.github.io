@@ -151,6 +151,24 @@ final class Unite extends ControllerBase {
         [$source, $donnees['revision']] = Depot::source($commit, $chemin);
         $donnees['rubriques'] = Rubriques::decrire($page, json_decode($source, TRUE, 512, JSON_THROW_ON_ERROR));
       }
+      if (isset($donnees['rubriques']['science'])) {
+        $donnees['ressources'] = [];
+        $notices = json_decode(Depot::pagePublique('assets/data/sources-focus.json'), TRUE);
+        $donnees['notices'] = is_array($notices) ? array_values(array_filter($notices, static fn($n) => !empty($n['affilie']))) : NULL;
+        $equipes = [];
+        foreach (Depot::dossier($commit, 'content/equipes') as $nom => $empreinte) {
+          if (preg_match('/^equipe-[1-5]\.json$/D', $nom)) {
+            $equipes["content/equipes/$nom"] = $empreinte;
+          }
+        }
+        foreach (Depot::lireJson($commit, $equipes) as $equipe) {
+          foreach ($equipe['ressources_ouvertes'] ?? [] as $entree) {
+            if (($entree['affichage'] ?? '') === 'oui') {
+              $donnees['ressources'][$equipe['num']][] = array_intersect_key($entree, Equipe::CHAMPS_RESSOURCE);
+            }
+          }
+        }
+      }
       $langue = Rubriques::langueAccueil($page);
       if ($langue && str_contains($texte, 'data-home="principal"')) {
         $apercu = self::apercuAccueil($langue);
