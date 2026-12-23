@@ -68,7 +68,6 @@
 .pubx-tag--warn { color: #9b1c1c; background: #fde2e2; }
 .pubx-links { display: inline-flex; gap: .9rem; margin-left: auto; padding-left: .6rem; }
 .pubx-links a { font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--accent); text-decoration: none; }
-.pubx-links a::after { content: " ↗"; font-weight: 400; }
 .pubx-links a:hover { text-decoration: underline; }
 .pubx mark { background: color-mix(in srgb, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; padding: 0 .05em; }
 .pubx-empty { display: grid; justify-items: start; gap: .6rem; padding: 2rem 1.5rem; color: var(--ink-soft);
