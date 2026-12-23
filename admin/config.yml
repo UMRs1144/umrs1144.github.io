@@ -214,6 +214,66 @@ collections:
       - { name: flux, label: "Flux RSS PubMed de l'équipe", widget: string, required: false }
       - { name: illustration, label: Illustration, widget: image, hint: "Image horizontale (16/9), 720 px de large environ." }
       - { name: logo, label: "Logo de l'équipe", widget: image, required: false, hint: "Image carrée, 480 px environ." }
+      - name: visuel_question
+        label: Illustration de la question scientifique
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Sur les deux accueils et la page de l’équipe. Sans image, la carte reprend l’illustration principale. Avec une image, renseigner la nature du visuel, les deux descriptions, les deux légendes et le crédit. Ne déposer que des fichiers autorisés."
+        fields:
+          - name: affichage
+            label: Visibilité
+            widget: select
+            required: false
+            options: [{label: Afficher, value: "oui"}, {label: Masquer, value: "off"}]
+          - { name: image, label: Image, widget: image, required: false }
+          - name: type
+            label: Nature
+            widget: select
+            required: false
+            options:
+              - { label: Image de contexte, value: contexte }
+              - { label: Données de l’étude, value: donnees }
+              - { label: Schéma, value: schema }
+              - { label: Vie de l’équipe, value: equipe }
+          - { name: alt, label: Description pour les lecteurs d’écran, widget: string, required: false }
+          - { name: alt_en, label: Description en anglais, widget: string, required: false }
+          - { name: legende, label: Légende, widget: text, required: false }
+          - { name: legende_en, label: Légende en anglais, widget: text, required: false }
+          - { name: credit, label: Crédit, widget: string, required: false }
+          - { name: licence, label: Licence, widget: string, required: false }
+          - { name: source, label: Source publique (HTTPS), widget: string, required: false }
+          - { name: cadre, label: Cadrage des images de contexte, widget: select, required: false, options: [entier, haut, centre, bas, gauche, droite] }
+      - name: scene_equipe
+        label: Vie de l’équipe
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Sur les deux pages de l’équipe. Sans image, ce bloc disparaît. Avec une image, renseigner la nature du visuel, les deux descriptions, les deux légendes et le crédit. Ne déposer que des fichiers autorisés."
+        fields:
+          - name: affichage
+            label: Visibilité
+            widget: select
+            required: false
+            options: [{label: Afficher, value: "oui"}, {label: Masquer, value: "off"}]
+          - { name: image, label: Image, widget: image, required: false }
+          - name: type
+            label: Nature
+            widget: select
+            required: false
+            options:
+              - { label: Image de contexte, value: contexte }
+              - { label: Données de l’étude, value: donnees }
+              - { label: Schéma, value: schema }
+              - { label: Vie de l’équipe, value: equipe }
+          - { name: alt, label: Description pour les lecteurs d’écran, widget: string, required: false }
+          - { name: alt_en, label: Description en anglais, widget: string, required: false }
+          - { name: legende, label: Légende, widget: text, required: false }
+          - { name: legende_en, label: Légende en anglais, widget: text, required: false }
+          - { name: credit, label: Crédit, widget: string, required: false }
+          - { name: licence, label: Licence, widget: string, required: false }
+          - { name: source, label: Source publique (HTTPS), widget: string, required: false }
+          - { name: cadre, label: Cadrage des images de contexte, widget: select, required: false, options: [entier, haut, centre, bas, gauche, droite] }
       - name: publications_phares
         label: Publications phares
         label_singular: Publication
