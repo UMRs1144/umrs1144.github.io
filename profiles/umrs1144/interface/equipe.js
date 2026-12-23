@@ -149,6 +149,20 @@ const RenduSite = (function () {
 
   const memberUrl = (m) => 'membres/' + m.id + '.html';
 
+  // Les coordonnées saisies restent dans la fiche. Seuls les liens de l'aperçu
+  // suivent la liste publique utilisée par load_members() sur la même révision.
+  async function contactsPublics(membres, empreintes) {
+    const adresses = new Set(membres.map(m => m.email).filter(Boolean));
+    const publics = new Set();
+    if (!globalThis.crypto?.subtle || !empreintes?.size) return publics;
+    await Promise.all([...adresses].map(async adresse => {
+      const octets = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(adresse));
+      const empreinte = Array.from(new Uint8Array(octets), n => n.toString(16).padStart(2, '0')).join('');
+      if (empreintes.has(empreinte)) publics.add(adresse);
+    }));
+    return publics;
+  }
+
   /** Fabrique les fonctions de rendu pour un contexte : portraits de l'équipe, résolution des images. */
   function contexte(opts) {
     const actifs = rows => rows.filter(m => !['these-soutenue', 'doctorat-annonce'].includes(m.categorie));
@@ -163,7 +177,7 @@ const RenduSite = (function () {
       return '<span class="' + cls + '" aria-hidden="true">' + esc(initials(m)) + '</span>';
     }
 
-    const mailLink = (m) => m.email
+    const mailLink = (m) => opts.contacts?.has(m.email)
       ? '<a class="person-mail" href="mailto:' + esc(m.email) + '">' + SVG(COURRIER) + '<span>Contacter</span></a>' : '';
     const orcidLink = (m) => m.orcid
       ? '<a class="orcid" href="https://orcid.org/' + m.orcid + '" aria-label="Profil ORCID de ' + esc(m.nom_complet) + '">' + ORCID_ICON + '<span>ORCID</span></a>' : '';
@@ -340,9 +354,10 @@ const RenduSite = (function () {
       if (m.grade && CATEGORIES[m.categorie]) eyebrow += ' · ' + CATEGORIES[m.categorie];
       const src = m.photo;
       const photo = m.photo ? pic(m.photo, 'Photo de ' + m.nom_complet, false) : src ? pic(src, '', false) : '<span class="member-initials" aria-hidden="true">' + esc(initials(m)) + '</span>';
-      const email = m.email || 'secretariat.u1144@inserm.fr?subject=' + encodeURIComponent('À l’attention de ' + m.nom_complet).replace(/'/g, '%27');
+      const direct = opts.contacts?.has(m.email);
+      const email = direct ? m.email : 'secretariat.u1144@inserm.fr?subject=' + encodeURIComponent('À l’attention de ' + m.nom_complet).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
       const buttons = ['<a class="btn btn-accent btn-contact" href="mailto:' + esc(email) + '">' + SVG(COURRIER)
-        + (m.email ? 'Contacter' : 'Écrire via le secrétariat') + '</a>'];
+        + (direct ? 'Contacter' : 'Écrire via le secrétariat') + '</a>'];
       if (m.orcid) buttons.push('<a class="btn btn-outline" href="https://orcid.org/' + m.orcid + '">' + ORCID_ICON + 'Profil ORCID</a>');
       const fonction = m.fonction && !m.fonction.startsWith('Thèse : ');
       return '<section class="page-hero member-hero t' + (m.equipe || '0') + '"><div class="container member-hero-grid">\n'
@@ -496,7 +511,7 @@ const RenduSite = (function () {
       + '</div></section></umrs-vie-equipe>';
   }
 
-  return {vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
+  return {vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -582,6 +597,7 @@ if (typeof module !== 'undefined') {
       const d = await reponse.json();
       if (!reponse.ok) throw new Error(d.erreur || 'Lecture impossible.');
       S.commit = d.commit;
+      S.empreintes = new Set(d.contactsPublics);
       d.equipe.fiche = normaliser(d.equipe.fiche);
       S.origEquipe = d.equipe;
       S.origMembres = new Map(d.membres.map((m) => [m.id, m]));
@@ -881,8 +897,8 @@ if (typeof module !== 'undefined') {
   const icones = (html) => html.replace(/(href=")(?:\.\.\/)?assets\/img\/navigation\.svg#/g, '$1#');
 
   /** Blocs de la page affichée, rendus à partir du brouillon. */
-  function blocs() {
-    const ctx = RenduSite.contexte({source: sourceImage, flous: S.flous});
+  function blocs(contacts) {
+    const ctx = RenduSite.contexte({source: sourceImage, flous: S.flous, contacts});
     const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
     if (S.apercu === 'actualites') {
@@ -924,9 +940,13 @@ if (typeof module !== 'undefined') {
   }
 
   /** Envoie au cadre les blocs qui ont changé ; `cible` : zone à montrer (sélecteur dans la page). */
-  function apercu(cible, defiler = true) {
+  let versionApercu = 0;
+  async function apercu(cible, defiler = true) {
     if (!S.cadrePret) return;
-    const tous = blocs();
+    const version = ++versionApercu;
+    const contacts = S.apercu === 'actualites' ? null : await RenduSite.contactsPublics(membresVisibles(), S.empreintes);
+    if (!S.cadrePret || version !== versionApercu) return;
+    const tous = blocs(contacts);
     const changes = {};
     for (const [k, v] of Object.entries(tous)) {
       const forme = comparable(v);

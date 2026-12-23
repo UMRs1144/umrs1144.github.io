@@ -69,7 +69,9 @@ final class DoubleEtape {
 
   public static function reconnu(UserInterface $u, Request $r): bool {
     $valeur = (string) $r->cookies->get(self::APPAREIL);
-    $fin = (int) $valeur;
+    // Le point sépare deux champs. Convertir le tout peut faire interpréter
+    // la suite comme une décimale ou un exposant et changer la date.
+    $fin = (int) explode('.', $valeur, 2)[0];
     return $fin > time() && $fin <= time() + Connexion::DUREE && hash_equals(self::jeton($u, $fin), $valeur);
   }
 
