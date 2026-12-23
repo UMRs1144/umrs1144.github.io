@@ -197,3 +197,9 @@ python3 -m http.server 8123 --bind 127.0.0.1 --directory ../relecture
 Examiner sur [la copie locale](http://127.0.0.1:8123/) les deux langues, la fiche, l’annuaire et la page d’équipe. Les champs absents du lot gardent leur valeur. Pour simuler un retrait, utiliser `"photo": ""` ou `"visuel_question": {}`. Le champ `scene_equipe` accepte les mêmes clés que `visuel_question`. Les natures reconnues sont `donnees`, `schema`, `contexte` et `equipe`.
 
 Ce dossier de travail contient les propositions et les sources. Garder la copie privée. Après validation des textes, des droits de diffusion et des crédits, publier les seuls éléments retenus depuis [l’administration](admin/LISEZMOI.md#ajouter-les-médias-au-fil-de-la-collecte) ou « Mon équipe ».
+
+### Compter les publications communes
+
+Dans la constellation, les signatures sont les identifiants de l’annuaire présents à la fois dans la liste d’auteurs et parmi les fiches associées à la notice. Une paire de personnes ne reçoit qu’un lien par article, même si plusieurs sources le décrivent. Chaque arc entre équipes indique un nombre de publications distinctes, quel que soit le nombre de cosignataires. Une publication de trois équipes alimente trois arcs. Les additions d’arcs ne donnent donc pas le total du catalogue.
+
+Le nombre `articles_cosignes` dans `assets/data/membres.json` correspond aux notices publiques comptant au moins deux signatures identifiées, y compris au sein d’une seule équipe. `articles_rattaches` inclut les autres rapprochements de fiches. Ces notices restent accessibles dans [la liste complète](https://umrs1144.fr/publications/reseau.html). Une affiliation à l’unité et un rattachement actuel à une équipe sont deux informations distinctes. Les directions de thèse ont leur propre source et leur propre tracé.

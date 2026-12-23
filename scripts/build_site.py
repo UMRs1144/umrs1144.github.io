@@ -2204,14 +2204,19 @@ def members_data(members, teams, theses):
                 continue
             if len(authors) >= 2:
                 ref = dict(lien=publication_link(a), **{key: a[key] for key in
-                           ("pmid", "titre", "revue_abr", "date", "membres", "ancre", "unite")})
-                signed_ids = [mid for _, mid, _ in a["auteurs"] if mid in authors]
-                if set(signed_ids) != set(authors):
+                           ("pmid", "titre", "revue_abr", "date", "ancre", "unite")})
+                # Preserve all catalogue links in the reading list. Only identified
+                # bylines establish co-authorship, regardless of the number of sources.
+                signed_ids = list(dict.fromkeys(mid for _, mid, _ in a["auteurs"] if mid in authors))
+                ref["membres"] = signed_ids + [mid for mid in authors if mid not in signed_ids]
+                if len(signed_ids) < len(authors):
                     ref["signataires"] = signed_ids
                 references.append(ref)
-            for x in range(len(authors)):
-                for y in range(x + 1, len(authors)):
-                    pairs[(authors[x], authors[y])] = pairs.get((authors[x], authors[y]), 0) + 1
+                # Key pairs independently of the order on the paper.
+                signed_ids = sorted(signed_ids)
+                for x, first in enumerate(signed_ids):
+                    for other in signed_ids[x + 1:]:
+                        pairs[(first, other)] = pairs.get((first, other), 0) + 1
     except (OSError, ValueError, AttributeError, TypeError):
         pubs, pairs, references, signed, pubs_date = {}, {}, [], 0, ""
     coauthors = {}
@@ -2262,7 +2267,8 @@ def members_data(members, teams, theses):
         "mis_a_jour": {"publications": pubs_date, "theses": str((theses or {}).get("mis_a_jour", ""))[:10]},
         "totaux": {"membres": len(out), "doctorants": sum(m["categorie"] == "doctorant" for m in members),
                    "equipes": len({e["equipe"] for e in out if e["equipe"]}),
-                   "sites": len({s for e in out for s in e["sites"]}), "articles_cosignes": len(references),
+                   "sites": len({s for e in out for s in e["sites"]}), "articles_rattaches": len(references),
+                   "articles_cosignes": sum(len(r.get("signataires", r["membres"])) >= 2 for r in references),
                    "articles_membres": signed},
         "membres": out,
         "references": references,

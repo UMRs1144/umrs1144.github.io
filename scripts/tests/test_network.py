@@ -1,4 +1,6 @@
 """Public and reversible article selections. No cross-reference by name."""
+from collections import Counter
+from itertools import combinations
 from unittest.mock import patch
 import re
 import unittest
@@ -80,15 +82,22 @@ class NetworkTest(unittest.TestCase):
         members = {m['id'] for m in graph['membres']}
         refs = graph['references']
         self.assertEqual(len(refs), len({r['ancre'] for r in refs}))
-        self.assertEqual(len(refs), graph['totaux']['articles_cosignes'])
+        self.assertEqual(len(refs), graph['totaux']['articles_rattaches'])
+        co = Counter()
+        cosigned = 0
         for ref in refs:
             record = records[ref['ancre']]
             linked = members.intersection(record['membres'])
             self.assertGreaterEqual(len(linked), 2)
             self.assertEqual(linked, set(ref['membres']))
-            signed = {mid for _, mid, _ in record['auteurs'] if mid in linked}
-            self.assertEqual(set(ref.get('signataires', ref['membres'])), signed)
+            signed = list(dict.fromkeys(mid for _, mid, _ in record['auteurs'] if mid in linked))
+            self.assertEqual(ref.get('signataires', ref['membres']), signed)
+            cosigned += len(signed) >= 2
+            co.update(combinations(sorted(signed), 2))
+        self.assertEqual(cosigned, graph['totaux']['articles_cosignes'])
         for m in graph['membres']:
+            expected = {other: co[tuple(sorted([m['id'], other]))] for other in members}
+            self.assertEqual(m['coauteurs'], {k: v for k, v in expected.items() if v})
             self.assertNotIn('email', m)
             self.assertNotIn('photo', m)
             self.assertNotIn(m['id'], m['coauteurs'])

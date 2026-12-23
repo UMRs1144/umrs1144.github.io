@@ -142,29 +142,32 @@
 <div class="mbx-figures">
   <div class="mbx-figure"><span class="mbx-figure-n"><!-- effectif:equipes:debut --><!-- effectif:equipes:fin --></span><span class="mbx-figure-what">équipes de recherche</span></div>
   <div class="mbx-figure"><span class="mbx-figure-n"><!-- effectif:sites:debut --><!-- effectif:sites:fin --></span><span class="mbx-figure-what">lieux de travail</span><span class="mbx-figure-note">faculté, hôpitaux et instituts</span></div>
-  <div class="mbx-figure"><span class="mbx-figure-n"><!-- effectif:articles_cosignes:debut --><!-- effectif:articles_cosignes:fin --></span><span class="mbx-figure-what">articles cosignés</span><span class="mbx-figure-note">par au moins deux membres, sur <!-- effectif:articles_membres:debut --><!-- effectif:articles_membres:fin --> de la liste des publications</span></div>
+  <div class="mbx-figure"><span class="mbx-figure-n"><!-- effectif:articles_cosignes:debut --><!-- effectif:articles_cosignes:fin --></span><span class="mbx-figure-what">articles cosignés</span><span class="mbx-figure-note">avec au moins deux signatures identifiées, sur <!-- effectif:articles_membres:debut --><!-- effectif:articles_membres:fin --> de la liste des publications</span></div>
 </div>
 <section class="mbx-overview" aria-labelledby="mbx-const-titre" hidden>
   <figure class="mbx-const">
     <figcaption class="mbx-const-cap">
       <div>
         <h2 id="mbx-const-titre">La constellation de l’unité</h2>
-        <p class="mbx-const-lead">Chaque étoile représente une personne. Un trait relie deux membres dès leur premier article cosigné.</p>
+        <p class="mbx-const-lead">Une étoile par personne. Choisissez un nombre sur un arc pour lire les articles communs aux deux équipes.</p>
       </div>
     </figcaption>
     <div class="mbx-atlas">
       <div class="mbx-chart">
-        <svg class="mbx-const-svg" viewBox="0 0 720 490" role="group" aria-labelledby="mbx-const-titre" aria-describedby="mbx-const-aide"></svg>
+        <svg class="mbx-const-svg" viewBox="0 0 760 512" role="group" aria-labelledby="mbx-const-titre" aria-describedby="mbx-const-aide"></svg>
       </div>
       <aside class="mbx-evidence" aria-labelledby="mbx-evidence-title">
         <h3 id="mbx-evidence-title">Publications communes</h3>
         <label for="mbx-scope">Collaboration entre équipes</label>
         <select id="mbx-scope"></select>
-        <p class="mbx-paper-count"></p>
+        <div class="mbx-totals">
+          <p class="mbx-paper-count" role="status"></p>
+          <select class="mbx-year" aria-label="Année de publication"></select>
+        </div>
         <div class="mbx-paper" aria-live="polite"></div>
         <div class="mbx-paging" hidden>
           <button type="button" class="mbx-prev" aria-label="Publication précédente">←</button>
-          <span class="mbx-page"></span>
+          <span class="mbx-page" aria-live="polite"></span>
           <button type="button" class="mbx-next" aria-label="Publication suivante">→</button>
         </div>
       </aside>
@@ -175,15 +178,16 @@
         <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" class="mbx-key-fill"/><circle cx="12" cy="12" r="9.5" class="mbx-key-halo"/></svg>Co-direction d’équipe</li>
         <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" class="mbx-key-ring"/></svg>Doctorant</li>
         <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><path class="mbx-key-manager" d="M12 3 Q13.5 10 20 12 Q13.5 14 12 21 Q10.5 14 4 12 Q10.5 10 12 3Z"/></svg>Gestionnaire de l’unité</li>
-        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-co"/></svg>Co-publication</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-co"/></svg>Cosignature</li>
         <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-sup"/></svg>Direction de thèse</li>
-        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-scope"/></svg>Collaboration sélectionnée</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-scope"/></svg>Sélection</li>
       </ul>
-      <p class="mbx-const-how">Survolez une étoile pour lire son nom. Sélectionnez-la pour explorer ses coauteurs et leurs articles.</p>
+      <p class="mbx-const-how">Sélectionnez une étoile pour explorer ses coauteurs et ses directions de thèse.</p>
     </div>
     <details class="mbx-reading">
-      <summary>Rattachements sur la carte</summary>
-      <p>Les deux étoiles dorées autour du logo représentent les gestionnaires de l’unité, <a href="membres/meryam-taghi.html">Méryam Taghi</a> et <a href="membres/ariane-tersac.html">Ariane Tersac</a>. Méryam compte aussi dans l’effectif de l’équipe 3.</p>
+      <summary>Comment lire les chiffres ?</summary>
+      <p>Le nombre à côté du nom d’une équipe indique les fiches de l’annuaire. Un arc compte une fois chaque article dont au moins une signature a été identifiée dans chacune des deux équipes. Un article qui réunit trois équipes apparaît sur trois arcs. Les équipes sont celles de l’annuaire actuel. Les cercles dorés signalent les signataires de l’article affiché.</p>
+      <p>La sélection « Toutes les équipes » inclut les articles cosignés au sein d’une seule équipe. Les rattachements sans signature identifiée restent consultables dans la <a href="publications/reseau.html">liste complète</a>.</p>
     </details>
     <p class="visually-hidden" id="mbx-const-aide">Flèches : passer d’une étoile à la plus proche dans cette direction ; Entrée : afficher son réseau dans la liste ; Échap : effacer la sélection. La liste « Réseau d’un membre », dans les filtres, donne le même résultat.</p>
     <p class="mbx-const-status" aria-live="polite" hidden></p>
