@@ -13,7 +13,7 @@
   },
   "actualites.html": {
     "date": "2026-12-23",
-    "hash": "6b414d4075ab32ff630763ce3a31e130eab5fe554332fe3b7527640b0e2b87ee"
+    "hash": "8b67c5ee866d690ca46b59c00196fa30c98546fca5403995a540ad56484bb404"
   },
   "actualites/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-19",
@@ -212,8 +212,8 @@
     "hash": "527ea30661463c486ab59e8f8f9dbf0312f97671318df3196f3fcec3dd061452"
   },
   "actualites/publications-2014-06.html": {
-    "date": "2026-12-19",
-    "hash": "c77791a793719512c0750c9379acaf470d6192f15501b1a53248887dd1db9205"
+    "date": "2026-12-23",
+    "hash": "d51c9d5bd83be71e8b6b7088940769d2394981179978400437fc135a7233cf70"
   },
   "actualites/publications-2014-07.html": {
     "date": "2026-12-19",
@@ -336,8 +336,8 @@
     "hash": "49f6dd0819c3cf81b0002f15cf8a3fb6afc186c193b835dc0a7f397d5bd5304e"
   },
   "actualites/publications-2017-01.html": {
-    "date": "2026-12-19",
-    "hash": "c7b8d2f1514bbd194b7afc7071366991d4adce75a5846b62128cce41e93fcecf"
+    "date": "2026-12-23",
+    "hash": "dc65ae11bff0f1bd6e5a418848aa520cb198305c7271c1377bc57a79c1bdfa5e"
   },
   "actualites/publications-2017-02.html": {
     "date": "2026-12-19",
@@ -1073,7 +1073,7 @@
   },
   "equipe-5.html": {
     "date": "2026-12-23",
-    "hash": "f732e7081c3757e2f0d3ca9c79fb345a2b8fc80ecef204e1a5bbba61679fd39d"
+    "hash": "b9c655f9b15b3415c1feb72a82483426ee7096b6a5cb3281a78ed85020a91f2b"
   },
   "equipes.html": {
     "date": "2026-12-22",
@@ -1113,11 +1113,11 @@
   },
   "membres.html": {
     "date": "2026-12-23",
-    "hash": "bbde3aeeabda6ab1cb668435c71b8fa3cab6ba154459ee1ab74040b2d68b4752"
+    "hash": "13e2dedb2e6448559e3941060b4a29e731fe73e4c3902f538bdb704bbd69c249"
   },
   "membres/abdelhakim-hacil.html": {
     "date": "2026-12-23",
-    "hash": "d71552aacfedeb3b27ff99bc58669f3c7a00b203384ae8d3e5db61489b8faf1f"
+    "hash": "1c2e720f48c2dbe0147e09cd38235567c38925beebf57ca5bb90f988f6f5af6f"
   },
   "membres/ada-orefice.html": {
     "date": "2026-12-19",
@@ -1125,11 +1125,11 @@
   },
   "membres/agathe-raynaud-simon.html": {
     "date": "2026-12-23",
-    "hash": "85b210217f592592a01e9c239935d6d6fb02749bdd404daffedcfcb5bc9e614e"
+    "hash": "bd250e7ad172fea6924fddf22e5abb9648a03971018345baa3a3a53d3a6f43e7"
   },
   "membres/agathe-vrillon.html": {
     "date": "2026-12-23",
-    "hash": "7b2f4a7df508332d3c9de7d796d0370fd92cc4d7a3438c311db607a8f0453226"
+    "hash": "8c930295135b400b05c389c861b475e129b99f4db7d43700377f4964339a7322"
   },
   "membres/alexander-balcerac-dagneau-de-richecour.html": {
     "date": "2026-12-19",
@@ -1233,7 +1233,7 @@
   },
   "membres/caroline-papeix.html": {
     "date": "2026-12-23",
-    "hash": "d86a37e179a1fd2bd9932e65435bc18eda6e181da43028184e46c8f61840e1a0"
+    "hash": "9ba5b347605ae9ec730b1342e921037ea174f8539417023f23cb8015d5df317a"
   },
   "membres/cedric-mwamba.html": {
     "date": "2026-12-22",
@@ -1277,7 +1277,7 @@
   },
   "membres/claire-paquet.html": {
     "date": "2026-12-23",
-    "hash": "37ffe1f92c188993283fc1eea601e6047e053b3bba5579740d95acf50a29e426"
+    "hash": "ff3fa21dd956f3a0b71d5bf6a2a2a468e2296838432f64db38cdb9f9770fcf7f"
   },
   "membres/clara-eskenazi.html": {
     "date": "2026-12-19",
@@ -1345,15 +1345,15 @@
   },
   "membres/elodie-amar-bouaziz.html": {
     "date": "2026-12-23",
-    "hash": "73e6a5c3c6681f024ae57fc8531dd3d02bc612496eda8931184cb435c0537601"
+    "hash": "df81dba127afb4329b3bdd98bd1289e74abd6d775d2e3680d63b42ec734bc28b"
   },
   "membres/emmanuel-cognat.html": {
     "date": "2026-12-23",
-    "hash": "58d6d2a3f114a215df9a2b6308a2f2b0b2162ea0890ac3074d405e3362cd79b3"
+    "hash": "2e7100f1a3abf0f0a7c29e22aa30e927dcad314661f67a400fa9905515286080"
   },
   "membres/eric-pautas.html": {
-    "date": "2026-12-19",
-    "hash": "e5812718480717cdb68617f00f238eab8b294bfda652d9dcf013f9f06e12a7ea"
+    "date": "2026-12-23",
+    "hash": "21c4cd55a1e2fd8b6e473631cb55b436861240980024848a1b2b30b9caa241d7"
   },
   "membres/esteban-munoz-musat.html": {
     "date": "2026-12-23",
@@ -1377,7 +1377,7 @@
   },
   "membres/francois-mouton-liger.html": {
     "date": "2026-12-23",
-    "hash": "ccae2910b9f0db49a396ae7bdf7fb7125788a76a70240edfac99a617fe066a3e"
+    "hash": "8c0fec41d97ae945d7955b974b2563afc583a4ddb0bef9e528eb73fe311ca9ec"
   },
   "membres/frank-bellivier.html": {
     "date": "2026-12-22",
@@ -1401,7 +1401,7 @@
   },
   "membres/jacques-hugon.html": {
     "date": "2026-12-23",
-    "hash": "cc1087e8ce942767c973cb94c2adf4c12af6b4a1b6d551284922458b51689f83"
+    "hash": "e3c9fc739076bc90f4df1ce79bdcccd8d6a4a412f556000643f729062778c7a1"
   },
   "membres/jean-philippe-desilles.html": {
     "date": "2026-12-19",
@@ -1485,7 +1485,7 @@
   },
   "membres/maribel-pino.html": {
     "date": "2026-12-23",
-    "hash": "bd22a4055072d029d8419631da181af2e11cf53a637cb7e89b5130365e3be5ce"
+    "hash": "e37f23f66554cd6dba94b322d5c6b7f1fe832b64a07aeabc3416db97a15995ad"
   },
   "membres/marie-charlotte-bourrienne.html": {
     "date": "2026-12-19",
@@ -1505,7 +1505,7 @@
   },
   "membres/matthieu-lilamand.html": {
     "date": "2026-12-23",
-    "hash": "88fcd7f122fd9ab96ded631b7b12dd7c3840a21eec89d73ec40297cbbe165bf9"
+    "hash": "199719931449206d7e2d551be373b11d034a09f89bac11892badcdef95f306f4"
   },
   "membres/matthieu-piccoli.html": {
     "date": "2026-12-23",
@@ -1557,7 +1557,7 @@
   },
   "membres/olivier-hanon.html": {
     "date": "2026-12-23",
-    "hash": "ce724e7088d00e43f30f153173452d464d942b701453e3656e8b12ee64c7e750"
+    "hash": "ea4ea75fcff2e67fbf03fb1acf66bfcd8f0cff217befbaf3687bfd0c5936771b"
   },
   "membres/pascal-houze.html": {
     "date": "2026-12-19",
@@ -1697,7 +1697,7 @@
   },
   "news.html": {
     "date": "2026-12-23",
-    "hash": "8e624a4bc0205a1f4f30dfe1cbf63b0a93b93131cb71aa983076d1e788e6ed4d"
+    "hash": "61320c466638f4640ea348298c42beb198c6c3e71d961fe1b5769e43dd23225c"
   },
   "news/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-19",
@@ -1896,8 +1896,8 @@
     "hash": "a6a23c964391e84b2555d2aea703b817c072db0bf187db973ba8ad8ee2b2aaa7"
   },
   "news/publications-2014-06.html": {
-    "date": "2026-12-19",
-    "hash": "edb66faf22a7c8b27b69f1af199e78667cd8afddc458eae0f1d18e5a3d303fe4"
+    "date": "2026-12-23",
+    "hash": "7a16f017b87c0011c0ad1eea2ba2a94832935469c6ea7ce225834f5cf52f3114"
   },
   "news/publications-2014-07.html": {
     "date": "2026-12-19",
@@ -2020,8 +2020,8 @@
     "hash": "58c5164fd20c2b98d85befefe256796a9d3313ce60af7ad9e1e95ead527bd8fc"
   },
   "news/publications-2017-01.html": {
-    "date": "2026-12-19",
-    "hash": "ed45428fcb1d9a3a5ca350e1aad20255e45790b75c4b47e1db11c2326d6216de"
+    "date": "2026-12-23",
+    "hash": "63e28d9f883e223e316470c6a44e0d68e09a96258ab085c41ea29a720d198547"
   },
   "news/publications-2017-02.html": {
     "date": "2026-12-19",
@@ -2733,23 +2733,23 @@
   },
   "people.html": {
     "date": "2026-12-23",
-    "hash": "1742a8a4f636ec90f831b230eea06e54b55b9ee991031ebcf60ba11e23764a70"
+    "hash": "f1feec54d599b8cc8a47f0c8419502ab8585a44d7a5412c8daa2190ab6d7ef89"
   },
   "people/abdelhakim-hacil.html": {
-    "date": "2026-12-19",
-    "hash": "f1448359a14ad8c9fa1168c4a8f99d6116fa68270b6fe7b8ebe90aec780d8312"
+    "date": "2026-12-23",
+    "hash": "e034968253ca74f0563723b97273056d42c29f0d016906629f956c1dadef622b"
   },
   "people/ada-orefice.html": {
     "date": "2026-12-19",
     "hash": "66da5cd7bb4705bd17e62512984e93673b377d95873de286f0da701853a36eb8"
   },
   "people/agathe-raynaud-simon.html": {
-    "date": "2026-12-19",
-    "hash": "3a1dcb590b0741f5f81b5fc2eecc8c0299a6793f489813c8bfbb452f37c566c1"
+    "date": "2026-12-23",
+    "hash": "03d738ba2ae92e29a18a31db66e9ffce89a1f64362d1228bd7349e43c698d5fd"
   },
   "people/agathe-vrillon.html": {
-    "date": "2026-12-22",
-    "hash": "afe75972b2b5a0a2160e7deeb03cec71c0b85d343b3e9f71cd22c155a505409f"
+    "date": "2026-12-23",
+    "hash": "ba7a15eb882e704c9752110baa1bed136785224363b8c48b4011ae76ed04b81c"
   },
   "people/alexander-balcerac-dagneau-de-richecour.html": {
     "date": "2026-12-19",
@@ -2852,8 +2852,8 @@
     "hash": "4ef25c43e87f0502409e525872ec3161e78f781fdff16aee681e3e91dfcd5baf"
   },
   "people/caroline-papeix.html": {
-    "date": "2026-12-22",
-    "hash": "6ca90c8d5d18aac8b19a639819779a35afd2f1c98680ba40eaee8fd33616ece0"
+    "date": "2026-12-23",
+    "hash": "7073383e8558c5e10fa2d9c6453cc9fc04ddfa996156dd53112abc0429a61eda"
   },
   "people/cedric-mwamba.html": {
     "date": "2026-12-19",
@@ -2896,8 +2896,8 @@
     "hash": "ed53b329b764173dc852689204522775263492f85702b60ef102569013892c46"
   },
   "people/claire-paquet.html": {
-    "date": "2026-12-19",
-    "hash": "025fdff83906fd4a929979ff8603d6372e7f73ccc82b5130f0478ce98954c47f"
+    "date": "2026-12-23",
+    "hash": "3a67370277bceed18116b33e648bfa521159c642da601008b196ebce73313675"
   },
   "people/clara-eskenazi.html": {
     "date": "2026-12-19",
@@ -2964,16 +2964,16 @@
     "hash": "e6a1dcfc96593bcf0a3e3d9e43e39024ab70d9a10b2d69fc1c356a7ef4da3bdf"
   },
   "people/elodie-amar-bouaziz.html": {
-    "date": "2026-12-19",
-    "hash": "ac542d626a0631ccd20952bfd7ba070911a06a4196dfea73529686e758ecede0"
+    "date": "2026-12-23",
+    "hash": "cf6623698c5056ff85020654187d5adc0d2a51c1b483082db9dd2ad5ea3a1d8e"
   },
   "people/emmanuel-cognat.html": {
-    "date": "2026-12-20",
-    "hash": "c1bac7515efd88f0e01465d15b46e4a4e4826de34d6e7ac93b03dda1c094c020"
+    "date": "2026-12-23",
+    "hash": "c0a65789fab5c9a6059544e84eb007f0b4870c96a83c8503a8b209a007dc1ffc"
   },
   "people/eric-pautas.html": {
-    "date": "2026-12-19",
-    "hash": "13e2c80b6eb0c0167fecce20a8904f9595e527e8d722d930f663c780086b7488"
+    "date": "2026-12-23",
+    "hash": "1b391713183a6decd20a200e1a387b61f4372af8b17495542b8ff39dd90c9956"
   },
   "people/esteban-munoz-musat.html": {
     "date": "2026-12-19",
@@ -2996,8 +2996,8 @@
     "hash": "d729b62ea5f8865584f9762bdd33f2fcf8989b749745c5ca518225da37605ba8"
   },
   "people/francois-mouton-liger.html": {
-    "date": "2026-12-19",
-    "hash": "ad0b7775bb91f1d68127a50e269acc579d36de70e915ea2a0197746010396c37"
+    "date": "2026-12-23",
+    "hash": "ba9976e37328b133175875a52e632cc61748dbb6272d76b120d3acafcb27b627"
   },
   "people/frank-bellivier.html": {
     "date": "2026-12-22",
@@ -3021,7 +3021,7 @@
   },
   "people/jacques-hugon.html": {
     "date": "2026-12-23",
-    "hash": "8c6ac1258bfa142207febd6c75a003aba4a5c213000229e1af569222c2cea695"
+    "hash": "12fd97e8460dd71438138844c28b3f0e068e79e1f28372d8fe9c67cea5805719"
   },
   "people/jean-philippe-desilles.html": {
     "date": "2026-12-19",
@@ -3104,8 +3104,8 @@
     "hash": "8ff600aca99a69691b6c77821a1dd16e68f425c7d87eacf43b667c5cb1fdf833"
   },
   "people/maribel-pino.html": {
-    "date": "2026-12-22",
-    "hash": "20e09693353327a0515d67c28f76350e3c4df26a2538e15a4f1be8aab8ca22a3"
+    "date": "2026-12-23",
+    "hash": "43261e32271496a87168e72ec15ad23e6d0f9089c70de19ea3d67f913cee708d"
   },
   "people/marie-charlotte-bourrienne.html": {
     "date": "2026-12-19",
@@ -3124,8 +3124,8 @@
     "hash": "3a1523283a511670debe7c12d8ec147af0e99ea96fedbf945563a97d30629d87"
   },
   "people/matthieu-lilamand.html": {
-    "date": "2026-12-21",
-    "hash": "f319fcac5595a1aac15a6e31a2350021079414409a2e8d1bf9079d88ca62ae2a"
+    "date": "2026-12-23",
+    "hash": "d28e58f5b80f5ca5de412f701ca728ab5766588a8481ae6987b422c412baf2cc"
   },
   "people/matthieu-piccoli.html": {
     "date": "2026-12-19",
@@ -3176,8 +3176,8 @@
     "hash": "7bbd54178f283157bd958d83c11e7e8bcd33ffea5531171d7d64f54e127818a2"
   },
   "people/olivier-hanon.html": {
-    "date": "2026-12-19",
-    "hash": "b9dd7734ffa6dc3ab7a1747d20374ef03be1cbf7a84a7e6a50f5e897bc397518"
+    "date": "2026-12-23",
+    "hash": "2582f16f2d1badb916ee78c81ee869a02b673a53d6d911dc7138e5f8512b4a3d"
   },
   "people/pascal-houze.html": {
     "date": "2026-12-19",
@@ -3620,12 +3620,12 @@
     "hash": "bd6aebdd48a4fde557521e0643c1a90a1f974e0d14bcc8df720dd076237a474d"
   },
   "publications/2014-en.html": {
-    "date": "2026-12-22",
-    "hash": "cb431040ffebcdd5a53f5be934dfeead14a853e61d112ffad0d41615386b0a23"
+    "date": "2026-12-23",
+    "hash": "8c9fb335c3c5a208618c6ffb3c9da0ce6b6269973cd834b8a8d897c45a022e9a"
   },
   "publications/2014.html": {
-    "date": "2026-12-22",
-    "hash": "11ada3fdd696768636709090e15dd74fcd0048b43649f8bb258b963cb70028b8"
+    "date": "2026-12-23",
+    "hash": "07c69ecd1e47d85c262a8c08eedd52eaea8669629b21340c83d5bf15359f7c61"
   },
   "publications/2015-en.html": {
     "date": "2026-12-22",
@@ -3636,20 +3636,20 @@
     "hash": "3cc46e311d036083c960b3d7d8235b1aaf0730ba995ef93a7598a8ed60ba91c3"
   },
   "publications/2016-en.html": {
-    "date": "2026-12-22",
-    "hash": "f74dddc7fef52e7545cd41af0c711d02c051c6fd9d0476d4416ee906f328de17"
+    "date": "2026-12-23",
+    "hash": "7a766d9b6863b5edbe148bb921f854afb9f6c49f2f1721f53a64feb1ae5b8ab6"
   },
   "publications/2016.html": {
-    "date": "2026-12-22",
-    "hash": "ea336eba5bb1806a8a5e7d96639a20ba7974a22007e3de71f89d51f5bdc8d67e"
+    "date": "2026-12-23",
+    "hash": "251a774bd00954aafe3b27f83e3334e1fe84d4140c08d8047bf3bec60f440bac"
   },
   "publications/2017-en.html": {
-    "date": "2026-12-22",
-    "hash": "762e496445aff98e470fe64fec067683920b2edfc0898aeff2d3a55e4784fa5b"
+    "date": "2026-12-23",
+    "hash": "47d22a6a010c74bbda8f16858a009b0368f04736c3154999f567e9e0b5011edb"
   },
   "publications/2017.html": {
-    "date": "2026-12-22",
-    "hash": "b1e4b27cbc0e73118d84d52269f76bb4c8f2029e00f4880198461b74f7908f8a"
+    "date": "2026-12-23",
+    "hash": "8b69fbe53fe02d0a7e064c5e7dff6150f2f562a35dc1dea1945001f0106961ad"
   },
   "publications/2018-en.html": {
     "date": "2026-12-22",
@@ -3684,44 +3684,44 @@
     "hash": "bb0319ce9d86cd68f5cabc3041141d690c055ba9a73a01b094b5846cf05b1285"
   },
   "publications/2022-en.html": {
-    "date": "2026-12-22",
-    "hash": "66f752cbc302e9fb24b819b5c505446e03d5dd9bbbe1aa302001c7efd719e0fe"
+    "date": "2026-12-23",
+    "hash": "060ca7679f0681636c6b21a1121611501ba22134bc4966b731e6e614f383532e"
   },
   "publications/2022.html": {
-    "date": "2026-12-22",
-    "hash": "da2393fae28daaa0d4053953d83576fa9aa86b03c192a86d69532e6076daf36a"
+    "date": "2026-12-23",
+    "hash": "78f7d6ccaa9500fa8ffba047fd40786ae6aa517ace1b6e643902cf531dde2edb"
   },
   "publications/2023-en.html": {
-    "date": "2026-12-22",
-    "hash": "4f3fd0f2fd52d770adb391685ccac96deebd54cfd0fd9f2bb04329b449c549d0"
+    "date": "2026-12-23",
+    "hash": "7210ebf795397ec1aa4cb1c1049a05dc4fc2dad1af5e59df637938d7214aeec9"
   },
   "publications/2023.html": {
-    "date": "2026-12-22",
-    "hash": "b01317d61be00644fbb2b66b9d3aefcab25f500ed2b802cad477fee02f2c1198"
+    "date": "2026-12-23",
+    "hash": "2e171cc30528e21033de3dc68e0c1f6d0aede4c70b066d0aa11837a404aaf54e"
   },
   "publications/2024-en.html": {
-    "date": "2026-12-22",
-    "hash": "87fea94babb7678b82a19de88f37cdfd64450c21a5441b5673713f63cb7832ab"
+    "date": "2026-12-23",
+    "hash": "4bd1adba59601acb4ada9c60cbdc765c3c4efed90b64db21b2b94a516e88514e"
   },
   "publications/2024.html": {
-    "date": "2026-12-22",
-    "hash": "bed0939d90e74fa458c9bef761bdb681b13f67b0f89a8a5092c27fa6f3cdb9aa"
+    "date": "2026-12-23",
+    "hash": "e43eb94bf4a10c26fe0e8f75737993ff95ca984715365a6a6217370a6bfdb593"
   },
   "publications/2025-en.html": {
-    "date": "2026-12-22",
-    "hash": "f799a1da06e47a99a6b320620ca967b2d34111b6927cce54c8fcbdd8597c0398"
+    "date": "2026-12-23",
+    "hash": "edf62aab4dfe84fb086d5b8757710981d38047dae4340522b9b9dfdea91b5515"
   },
   "publications/2025.html": {
-    "date": "2026-12-22",
-    "hash": "0693efcbed373f2e486d0ac5cc1c7545cf9528911befef3b07f85235abe698c8"
+    "date": "2026-12-23",
+    "hash": "40dd29f70f3633f0b63a584bb7126bf5665e9962e7a6ea9031f415d78be61e2e"
   },
   "publications/2026-en.html": {
-    "date": "2026-12-22",
-    "hash": "ccd96bcbdf701a1f7de7818cabbf17639eca500cd4bf0c20b5d366439cfadc84"
+    "date": "2026-12-23",
+    "hash": "be52a6cfc7466e4cad365c3c0d1a8a6f29211fd1697c9823d684cd360493bead"
   },
   "publications/2026.html": {
-    "date": "2026-12-22",
-    "hash": "94aa6de3f85c7c3cb7d7b1dc9e69dc5151987efc3a7088898e7ea069db0987cd"
+    "date": "2026-12-23",
+    "hash": "164fd4253b79574f4087b54c01776243c6484b11d0c0192c728f2e105a83b228"
   },
   "publications/2027-en.html": {
     "date": "2026-12-22",
@@ -3740,8 +3740,8 @@
     "hash": "0414dd912c606581e77bba216d61f8daaadbef577cb9292c1399b87b5ba2c509"
   },
   "publications/equipe-2.html": {
-    "date": "2026-12-22",
-    "hash": "b27f28bfa0a09d59131c337cd8c76923b5573bd6b178b90e9b54bda4fc76702d"
+    "date": "2026-12-23",
+    "hash": "6995c0f7337e41d69ab387547eae3bbc2064e4e27f4eef3324a25e9a60230786"
   },
   "publications/equipe-3.html": {
     "date": "2026-12-22",
@@ -3752,8 +3752,8 @@
     "hash": "203c6d461a0ef9a75658c7ebeb40d1c0a12ea640e44571de5a085015b8e5925e"
   },
   "publications/equipe-5.html": {
-    "date": "2026-12-20",
-    "hash": "e92e4301426ff3224365cd15111342a5e03fd02caf3c39a2ba0ae7a12950742d"
+    "date": "2026-12-23",
+    "hash": "daf5bb7fa6d615e1117606ec2be964179aaebfcd4079c392f70e8a03da5a24a2"
   },
   "publications/figures.html": {
     "date": "2026-12-22",
@@ -3772,8 +3772,8 @@
     "hash": "4913ffbdb1f6d3c910756be8ba73edd45c2084d46db8c92a9d7f9918dc6670fe"
   },
   "publications/team-2.html": {
-    "date": "2026-12-22",
-    "hash": "899f68ea022896c267904459941b78ae05dee93d0f553e98095f3f95067f65f2"
+    "date": "2026-12-23",
+    "hash": "6d535518e3be5fd0a70ffeb71051b2d3bc065c42fc9a9deefc618874132143a6"
   },
   "publications/team-3.html": {
     "date": "2026-12-22",
@@ -3784,8 +3784,8 @@
     "hash": "270ce64a75b441218bf83332a91a61e3dae0d00f5833eb0dbf99b6a198235979"
   },
   "publications/team-5.html": {
-    "date": "2026-12-20",
-    "hash": "3d346e138a85cbaa5bcd5ed7534cba208423f84b972795a10ac2e904105ac847"
+    "date": "2026-12-23",
+    "hash": "5fc815b2ebbe4f5d28e6a170820498d5f9aee85775ce87d013e5d9ce9ea73dfc"
   },
   "recherche.html": {
     "date": "2026-12-23",
