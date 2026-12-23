@@ -10,8 +10,8 @@
   "repere": "Who wrote this paper?",
   "titre": "Collaborations",
   "auteurs": "Co-authors listed in our directory",
-  "explorer": "Explore collaborations (in French)",
-  "destination": "membres.html#constellation",
+  "explorer": "Explore collaborations",
+  "destination": "people.html#constellation",
   "selection": "Research highlights",
   "archives": "All results",
   "catalogue": "news.html?categorie=scope",
@@ -32,5 +32,6 @@
   "etoile4": "4",
   "sujet4": "Stroke",
   "etoile5": "5",
-  "sujet5": "Hearing"
+  "sujet5": "Hearing",
+  "cible_reseau": "article"
 }

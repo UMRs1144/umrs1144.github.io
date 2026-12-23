@@ -1,0 +1,21 @@
+{
+  "reseau": {
+    "selection": "auto",
+    "choix": "oui",
+    "ordre": "date",
+    "contacts": "oui",
+    "titre": "Choisir un résultat de recherche",
+    "auteurs": "Signataires dans l’annuaire",
+    "precision": "Les équipes sont celles de l’annuaire actuel. Les affiliations sont celles déclarées dans l’article.",
+    "contact": "Contact",
+    "retour": "Toutes les collaborations",
+    "liste": "Publications communes et directions de thèse",
+    "introduction": "Chaque article renvoie à sa notice et aux fiches qui lui sont rattachées. Un article peut précéder l’arrivée d’une personne dans l’unité. La direction de thèse est une relation distincte.",
+    "theses": "Directions de thèse",
+    "interaction": "oui",
+    "signature": "Signature de l’article",
+    "incomplet": "Noms disponibles",
+    "unique": "Une seule signature reliée à l’annuaire.",
+    "lecture": "Lire le résultat"
+  }
+}

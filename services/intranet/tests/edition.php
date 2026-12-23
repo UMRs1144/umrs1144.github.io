@@ -47,6 +47,11 @@ $source[$resultat] = Equipe::json(['equipe' => '1', 'titre' => 'Focus · Essai',
 $source['content/actualites/non-publie.json'] = Equipe::json(['equipe' => '2', 'statut' => 'brouillon']);
 $source['content/actualites/futur.json'] = Equipe::json(['equipe' => '2', 'date' => '2999-01-03']);
 foreach (['fr', 'en'] as $langue) {
+  $source[$langue === 'fr' ? 'membres.html' : 'people.html'] = '<main><section><h2>Annuaire</h2></section></main>';
+  $carte = "content/reseau-$langue.json";
+  $configuration = json_decode(file_get_contents(getenv('GITHUB_WORKSPACE') . '/' . $carte), TRUE, 64, JSON_THROW_ON_ERROR);
+  $configuration['reseau']['inconnu'] = 35;
+  $source[$carte] = Equipe::json($configuration);
   $chemin = "content/accueil-$langue.json";
   $configuration = json_decode(file_get_contents(getenv('GITHUB_WORKSPACE') . '/' . $chemin), TRUE, 64, JSON_THROW_ON_ERROR);
   $source[$chemin] = Equipe::json(['inconnu' => 31, 'principal' => 'auto'] + $configuration);
@@ -153,9 +158,11 @@ try {
   ]];
   $unite = new Unite();
   $verifier($unite->donnees(Request::create('/', 'GET', ['page' => 'index.html']))->getStatusCode() === 403
+    && $unite->donnees(Request::create('/', 'GET', ['page' => 'people.html']))->getStatusCode() === 403
     && $unite->publier($requete([]))->getStatusCode() === 403, 'Accès global accordé à une équipe.');
   foreach ([['principal' => 'essai'], ['equipe' => '2'], ['lien_article' => 'http://example.org'], ['statut' => 'secret'],
     ['date_en_ligne' => '2024-02-31'], ['date_en_ligne' => '2025-01-04'], ['annee_article' => '2013'],
+    ['reseau' => 'non'], ['libelle_reseau_en' => str_repeat('a', 91)],
     ['nature_image' => 'photo'], ['relations' => 'autre'], ['type_travail' => 'rapport'],
     ['lien_article' => 'https://doi.org/10.0000/inconnu']] as $refus) {
     $lot = $actualite($initial, $refus) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
@@ -202,6 +209,30 @@ try {
   // Une modification de l’accueil ne doit pas invalider une fiche indépendante.
   $changer->switchTo($comptes['direction']);
   $unite = new Unite();
+  foreach (['membres.html' => 'fr', 'people.html' => 'en'] as $page => $langue) {
+    $lireCarte = static fn() => $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
+    $donnees = $lireCarte();
+    $ligne = $donnees['rubriques']['reseau']['lignes'][0];
+    $ligne['ordre'] = 'inverse';
+    $ligne['interaction'] = $ligne['contacts'] = $ligne['choix'] = $ligne['selection'] = 'off';
+    $ligne['titre'] = $langue === 'fr' ? 'Choix' : 'Selection';
+    $lot = ['page' => $page, 'version' => $donnees['version'], 'revision' => $donnees['revision'],
+      'champs' => [], 'ajouts' => [], 'retraits' => [], 'rubriques' => ['reseau' => [$ligne]]];
+    $avant = $tete;
+    foreach (['origine' => NULL, 'ordre' => 'autre', 'interaction' => 'faux', 'contacts' => 'libres', 'titre' => '',
+      'contact' => str_repeat('a', 97), 'ajout' => 'non'] as $cle => $valeur) {
+      $invalide = $lot;
+      $invalide['rubriques']['reseau'][0][$cle] = $valeur;
+      $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Réglage du réseau incorrect accepté.');
+    }
+    $invalide = $lot;
+    unset($invalide['rubriques']['reseau'][0]['auteurs']);
+    $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $tete === $avant, 'Réglage incomplet accepté.');
+    $lire($unite->publier($requete($lot)));
+    $verifier($lireCarte()['rubriques']['reseau']['lignes'][0] === $ligne
+      && json_decode($versions[$tete]["content/reseau-$langue.json"], TRUE)['reseau']['inconnu'] === 35, 'Réglage des collaborations perdu.');
+    $verifier($unite->publier($requete($lot))->getStatusCode() === 409, 'Conflit de réseau ignoré.');
+  }
   foreach (['index.html' => 'Repère', 'en.html' => 'Landmark'] as $page => $titre) {
     $donnees = $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
     $fin = array_search('Fin de page', array_column($donnees['ajouts'], 'titre'), TRUE);
@@ -211,6 +242,7 @@ try {
     $ligne = $donnees['rubriques']['accueil']['lignes'][0];
     $ligne['principal'] = 'essai';
     $ligne['carte2'] = 'off';
+    $ligne['cible_reseau'] = 'rubrique';
     $ligne['etoile1'] = '2';
     $ligne['etoile2'] = '1';
     $ligne['sujet1'] = $titre;
@@ -224,7 +256,7 @@ try {
       'rubriques' => ['accueil' => [$ligne], 'questions' => $questions], 'ajouts' => [['position' => $position, 'titre' => $titre]]];
     $avant = $tete;
     foreach (['etoile1' => '6', 'etoile2' => '2', 'sujet1' => str_repeat('é', 15), 'ciel' => 'non',
-      'principal' => 'non-publie', 'carte1' => 'essai', 'destination' => 'https://example.org/', 'code' => 'inconnu'] as $cle => $valeur) {
+      'cible_reseau' => 'externe', 'principal' => 'non-publie', 'carte1' => 'essai', 'destination' => 'https://example.org/', 'code' => 'inconnu'] as $cle => $valeur) {
       $invalide = $lot;
       $invalide['rubriques']['accueil'][0][$cle] = $valeur;
       $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Rubrique invalide acceptée.');
@@ -251,6 +283,7 @@ try {
     'parcours_fiche' => [['cible' => 'question', 'texte_fr' => 'Question de test ?', 'fr' => 'Sujet'],
       ['cible' => 'ressources', 'texte_fr' => '[Essai](https://example.org)', 'texte_en' => 'Test', 'visible_en' => 'off']]]);
   $modif += $actualite($initial, ['legende' => 'Essai autorisé', 'date_en_ligne' => '2023-12-01',
+    'reseau' => 'off', 'libelle_reseau' => 'Explorer', 'libelle_reseau_en' => 'Explore',
     'limites' => 'Limite de test', 'limites_en' => 'Test limitation', 'type_travail' => 'revue', 'relations' => 'auteurs',
     'nature_image' => 'contexte', 'nature_accueil' => 'donnees', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
   $media = ['image' => 'nouvelle:portrait', 'alt' => 'Essai', 'alt_en' => 'Test', 'legende' => 'Exemple',
@@ -266,6 +299,7 @@ try {
     && $page['scene_equipe']['type'] === 'equipe' && $page['visuel_question']['image'] !== $page['scene_equipe']['image']
     && isset($versions[$tete][$page['visuel_question']['image']], $versions[$tete][$page['scene_equipe']['image']]), 'Images ou champ ancien perdus.');
   $focus = $apres['actualites'][0]['fiche'];
+  $verifier($focus['reseau'] === 'off' && $focus['libelle_reseau'] === 'Explorer' && $focus['libelle_reseau_en'] === 'Explore', 'Lien du résultat perdu.');
   $verifier($focus['relations'] === 'auteurs' && $focus['limites'] === 'Limite de test' && $focus['limites_en'] === 'Test limitation'
     && $focus['date_en_ligne'] === '2023-12-01' && $focus['legende'] === 'Essai autorisé' && $focus['resume_en'] === 'Example.' && $focus['inconnu'] === 42
     && $focus['image_accueil'] !== $focus['image'] && isset($versions[$tete][$focus['image_accueil']]), 'Image ou texte de résultat perdu.');

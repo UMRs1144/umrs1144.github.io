@@ -43,7 +43,7 @@
         '#candidature': en ? 'Apply' : 'Candidature spontanée', '#titre-formation': 'Se former'};
     } else if (main.querySelector('.mbx-block')) {
       sections = {'#constellation': 'Constellation', '#mbx-evidence-title': 'Collaborations',
-        '#explorateur': 'Annuaire', '#mbx-join-titre': 'Nous rejoindre'};
+        '#explorateur': en ? 'Directory' : 'Annuaire', '#mbx-join-titre': 'Nous rejoindre'};
     } else if (main.querySelector('.thx-block')) {
       sections = {'#thx-def-titre': 'Soutenances', '#vues-des-theses': 'Frise et arbre doctoral',
         '#explorateur': 'Toutes les thèses', '#thx-join-titre': 'Préparer une thèse', '#listes-ancien-site': 'Archives'};

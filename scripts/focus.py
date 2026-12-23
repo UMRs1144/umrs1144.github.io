@@ -3,6 +3,7 @@ from datetime import date
 from html import escape as esc
 import json
 import re
+import network
 
 from home import ROOT, identifier
 
@@ -22,6 +23,7 @@ def sources(papers):
             continue
         row = {k: p[k] for k in ('pmid', 'doi', 'equipes')}
         row['annee'] = p['date'][:4]
+        row['ancre'] = p.get('ancre', '')
         row['auteurs'] = [[name, mid] for name, mid, _ in p['auteurs']
                           if mid and mid in p['membres'] and re.fullmatch('[a-z0-9-]+', mid)]
         rec = records.get(p['pmid'])
@@ -77,6 +79,10 @@ def detail(n, english, row, image):
         links.append(link(refs['acces'], tr('Texte intégral libre', 'Open full text')))
     if url and not key:
         links.append(link(url, tr('Consulter la source', 'View source')))
+    network_url = network.address(n, row, english)
+    if network_url:
+        text = n.get(tr('libelle_reseau', 'libelle_reseau_en')) or tr('Explorer les collaborations', 'Explore collaborations')
+        links.append(link(network_url, text))
     online = n.get('date_en_ligne') or refs.get('en_ligne', '')
     stamp = ''
     if online:

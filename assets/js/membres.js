@@ -33,7 +33,39 @@ const CONFIG = {
 };
 
 const root = document.getElementById("explorateur");
-if (root && window.fetch) { start(); }
+const english = document.documentElement.lang === "en";
+const tr = (fr, en) => english ? en : fr;
+const reader = document.querySelector(".co-reader");
+const interactive = reader?.dataset.chart !== "off";
+
+function selectedPaper() {
+  const key = location.hash.slice(1);
+  if (!/^co-pub-(?:pmid-[1-9][0-9]{0,8}|[a-f0-9]{20})$/.test(key)) return null;
+  const item = document.getElementById(key);
+  return reader?.contains(item) && item.classList.contains("co-story") ? item : null;
+}
+
+function sharedAddress() {
+  const language = document.querySelector(".utility-links .lang");
+  if (location.hash.startsWith("#co-") && !selectedPaper()) {
+    history.replaceState(null, "", location.pathname + location.search + "#constellation");
+    document.getElementById("constellation")?.scrollIntoView();
+  }
+  if (language) language.hash = selectedPaper() || location.hash === "#constellation" ? location.hash : "";
+}
+
+if (root && window.fetch) {
+  sharedAddress();
+  addEventListener("hashchange", sharedAddress);
+  if (english && !interactive) document.querySelector(".mbx-overview").classList.add("is-unavailable");
+  else if (english && !selectedPaper() && location.hash !== "#constellation" && window.IntersectionObserver) {
+    // The existing English list works without the graph or its dataset.
+    const lazy = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { lazy.disconnect(); start(); }
+    }, { rootMargin: "480px" });
+    lazy.observe(document.getElementById("constellation"));
+  } else start();
+}
 
 // ---------------------------------------------------------------------------
 // SMALL HELPERS
@@ -88,15 +120,31 @@ async function start() {
   } catch (e) {
     // the directory written by build_site.py stays on the page, with its own filters (main.js)
     document.querySelector(".mbx-overview").classList.add("is-unavailable");
-    root.querySelector(".pubx-status").textContent = "La liste interactive n'a pas pu être chargée ; voici l'annuaire complet.";
+    if (!english) root.querySelector(".pubx-status").textContent = "La liste interactive n'a pas pu être chargée ; voici l'annuaire complet.";
     return;
   }
   const ctx = prepare(data);
+  if (english) {
+    let picked = "";
+    const sky = Constellation(ctx, id => {
+      picked = picked === id ? "" : id;
+      sky.update(() => true, picked);
+    });
+    document.querySelector(".mbx-overview").hidden = false;
+    sky.draw();
+    sky.update(() => true, "");
+    addEventListener("hashchange", () => {
+      if (picked) { picked = ""; sky.update(() => true, picked); }
+    });
+    return;
+  }
   const explorer = Explorer(ctx);
-  const sky = Constellation(ctx, (id) => explorer.network(id));
-  explorer.onChange((match, picked) => sky.update(match, picked));
-  document.querySelector(".mbx-overview").hidden = false;
-  sky.draw();
+  if (interactive) {
+    const sky = Constellation(ctx, (id) => explorer.network(id));
+    explorer.onChange((match, picked) => sky.update(match, picked));
+    document.querySelector(".mbx-overview").hidden = false;
+    sky.draw();
+  }
   explorer.start();
   document.querySelector('.directory-shortcuts a[href="#explorateur"]').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -107,7 +155,7 @@ async function start() {
 }
 
 function memberAffiliation(m) {
-  return m.equipe ? "Équipe " + m.equipe : "UMR-S 1144";
+  return m.equipe ? tr("Équipe ", "Team ") + m.equipe : "UMR-S 1144";
 }
 
 /**
@@ -179,19 +227,35 @@ function PublicationPanel(ctx, figure, changeScope) {
     paging.hidden = articles.length < 2;
     const ref = articles[index];
     if (!ref) {
-      paper.appendChild(el("p", "", "Aucune publication commune recensée pour cette sélection."));
+      paper.appendChild(el("p", "", select.value === "focus"
+        ? tr("Aucun lien de cosignature interne établi pour cet article.", "No internal co-authorship established for this paper.")
+        : tr("Aucune publication commune recensée pour cette sélection.", "No shared publications for this selection.")));
       return;
     }
     const meta = [ref.date.slice(0, 4), ref.revue_abr].filter(Boolean).join(" · ");
     paper.appendChild(el("p", "mbx-paper-meta", meta));
     paper.appendChild(el("h4", "mbx-paper-title", ref.titre));
+    paper.appendChild(el("p", "mbx-affiliation", ref.unite
+      ? tr("UMR-S 1144 citée en affiliation", "UMR-S 1144 listed in the affiliations")
+      : tr("Affiliation à l’UMR-S 1144 non établie", "UMR-S 1144 affiliation unconfirmed")));
     const authors = el("details", "mbx-byline");
-    authors.appendChild(el("summary", "", "Membres signataires (" + ref.membres.length + ")"));
-    authors.appendChild(el("p", "", ref.membres.map((id) => ctx.byId.get(id)?.nomComplet).filter(Boolean).join(", ")));
+    authors.appendChild(el("summary", "", tr("Fiches associées", "Linked profiles") + " (" + ref.membres.length + ")"));
+    const names = el("ul", "mbx-credits");
+    for (const id of ref.membres) {
+      const m = ctx.byId.get(id);
+      if (!m) continue;
+      const item = el("li");
+      const link = el("a", "", m.nomComplet);
+      link.href = tr("membres/", "people/") + id + ".html";
+      item.append(link);
+      if (ref.signataires && !ref.signataires.includes(id)) item.append(tr(" · Rattachement au catalogue", " · Catalogue association"));
+      names.append(item);
+    }
+    authors.append(names);
     paper.appendChild(authors);
-    const source = el("a", "mbx-paper-source", ref.pmid ? "Lire la notice PubMed" : "Voir la publication");
+    const source = el("a", "mbx-paper-source", ref.pmid ? tr("Lire la notice PubMed", "View PubMed record") : tr("Voir la publication", "View publication"));
     source.href = ref.lien || "https://pubmed.ncbi.nlm.nih.gov/" + ref.pmid + "/";
-    if (ref.pmid) { source.setAttribute("aria-label", "Lire la notice PubMed " + ref.pmid); }
+    if (ref.pmid) { source.setAttribute("aria-label", source.textContent + " " + ref.pmid); }
     paper.appendChild(source);
     previous.disabled = index === 0;
     next.disabled = index === articles.length - 1;
@@ -201,7 +265,12 @@ function PublicationPanel(ctx, figure, changeScope) {
   function applyScope() {
     const value = select.value;
     let highlights;
-    if (member) {
+    const story = selectedPaper();
+    if (story && value === "focus") {
+      const group = new Set(story.dataset.people.split(" ").filter(id => ctx.byId.has(id)));
+      articles = refs.filter(ref => "co-" + ref.ancre === story.id);
+      highlights = (a, b) => group.has(a) && group.has(b);
+    } else if (member) {
       articles = refs.filter((ref) => ref.membres.includes(member) && (!value || ref.membres.includes(value)));
       highlights = (a, b) => (a === member && (!value || b === value)) || (b === member && (!value || a === value));
     } else {
@@ -210,7 +279,8 @@ function PublicationPanel(ctx, figure, changeScope) {
       articles = refs.filter((ref) => !value || teams.every((t) => ref.membres.some((id) => ctx.byId.get(id)?.equipe === t)));
       highlights = (a, b) => !!value && teamPair(ctx.byId.get(a).equipe, ctx.byId.get(b).equipe) === value;
     }
-    panel.querySelector(".mbx-paper-count").textContent = plural(articles.length, "publication", "publications");
+    panel.querySelector(".mbx-paper-count").textContent = value === "focus"
+      ? tr("Article sélectionné", "Selected paper") : plural(articles.length, "publication", "publications");
     index = 0;
     changeScope(highlights);
     showPaper();
@@ -220,18 +290,25 @@ function PublicationPanel(ctx, figure, changeScope) {
     if (member === id) { return; }
     member = id;
     select.replaceChildren();
-    panel.querySelector("label").textContent = id ? "Coauteur de " + ctx.byId.get(id).nomComplet : "Collaboration entre équipes";
-    select.add(new Option(id ? "Tous les coauteurs" : "Toutes les équipes", ""));
+    panel.querySelector("label").textContent = id ? tr("Coauteur de ", "Co-author of ") + ctx.byId.get(id).nomComplet : tr("Collaboration entre équipes", "Collaboration between teams");
+    select.add(new Option(id ? tr("Tous les coauteurs", "All co-authors") : tr("Toutes les équipes", "All teams"), ""));
     if (id) {
       Object.keys(ctx.byId.get(id).coauteurs || {}).map((key) => ctx.byId.get(key)).filter(Boolean)
         .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
         .forEach((m) => select.add(new Option(m.nomComplet, m.id)));
     } else {
-      Array.from(pairs).sort().forEach((key) => select.add(new Option("Équipes " + key.replace("-", " et "), key)));
+      Array.from(pairs).sort().forEach((key) => select.add(new Option(tr("Équipes ", "Teams ") + key.replace("-", tr(" et ", " and ")), key)));
       select.value = teamScope;
+      if (selectedPaper() && reader.dataset.mode === "auto") {
+        select.add(new Option(tr("Article sélectionné", "Selected paper"), "focus"));
+        select.value = "focus";
+      }
     }
     applyScope();
   }
+  addEventListener("hashchange", () => {
+    if (!member) { member = undefined; setMember(""); }
+  });
   select.addEventListener("change", applyScope);
   previous.addEventListener("click", () => { index--; showPaper(); });
   next.addEventListener("click", () => { index++; showPaper(); });
@@ -316,6 +393,10 @@ function Constellation(ctx, onPick) {
     return pts;
   }
 
+  function roleLabel(m) {
+    if (!english) return m.role_label || "Statut non renseigné";
+    return { chef: "Team leadership", doctorant: "PhD student", gestionnaire: "Unit manager" }[m.role] || "Directory profile";
+  }
   function draw() {
     const compact = narrow.matches;
     W = compact ? 408 : 720;
@@ -363,7 +444,7 @@ function Constellation(ctx, onPick) {
       g.appendChild(svg("circle", { cx: reg.cx, cy: reg.cy, r: reg.r, fill: `url(#mbx-cloud-${reg.n})` }, "mbx-region-disc"));
       g.appendChild(svg("circle", { cx: reg.cx, cy: reg.cy, r: reg.r + 5 }, "mbx-region-orbit"));
       const label = svg("text", { x: reg.cx, y: reg.cy + reg.r + 25 }, "mbx-region-label t" + reg.n);
-      label.textContent = "Équipe " + reg.n;
+      label.textContent = tr("Équipe ", "Team ") + reg.n;
       const count = svg("tspan", { dx: 5 }, "mbx-region-count");
       count.textContent = "· " + reg.count;
       label.appendChild(count);
@@ -423,8 +504,8 @@ function Constellation(ctx, onPick) {
     ctx.members.forEach((m) => {
       const n = nodes.get(m.id);
       const g = svg("g", { transform: "translate(" + n.x.toFixed(1) + " " + n.y.toFixed(1) + ")", tabindex: first ? 0 : -1, role: "button",
-        "aria-label": m.nomComplet + ", " + (m.role_label || "statut non renseigné") + ", " + memberAffiliation(m) +
-          ", " + (m.links ? plural(m.links, "lien", "liens") : "aucun lien") }, "mbx-node t" + m.equipe + (m.role === "doctorant" ? " is-doc" : "") + (m.role === "chef" ? " is-chef" : ""));
+        "aria-label": m.nomComplet + ", " + roleLabel(m) + ", " + memberAffiliation(m) +
+          ", " + (m.links ? plural(m.links, tr("lien", "link"), tr("liens", "links")) : tr("aucun lien", "no links")) }, "mbx-node t" + m.equipe + (m.role === "doctorant" ? " is-doc" : "") + (m.role === "chef" ? " is-chef" : ""));
       first = false;
       g.dataset.id = m.id;
       g.appendChild(svg("circle", { r: CONFIG.hitR }, "mbx-hit"));
@@ -493,12 +574,13 @@ function Constellation(ctx, onPick) {
     const n = nodes.get(id), m = n.m;
     tip.textContent = "";
     tip.appendChild(el("strong", "", m.nomComplet));
-    tip.appendChild(el("span", "mbx-tip-role", (m.role_label || "Statut non renseigné") + " · " + memberAffiliation(m)));
-    if (m.publications > 0) { tip.appendChild(el("span", "", plural(m.publications, "publication", "publications") + " dans la liste des publications de l'unité")); }
+    tip.appendChild(el("span", "mbx-tip-role", roleLabel(m) + " · " + memberAffiliation(m)));
+    if (m.publications > 0) { tip.appendChild(el("span", "", plural(m.publications, "publication", "publications") + tr(" dans la liste des publications de l'unité", " in the publication catalogue"))); }
     const sups = ctx.sup.filter(([a, b]) => a === id || b === id).length;
     tip.appendChild(el("span", "mbx-tip-links", m.links
-      ? plural(m.links, "lien", "liens") + " dans la constellation" + (sups ? " (dont " + plural(sups, "direction de thèse", "directions de thèse") + ")" : "")
-      : "Aucun lien recensé"));
+      ? plural(m.links, tr("lien", "link"), tr("liens", "links")) + tr(" dans la constellation", " in the network")
+        + (sups ? tr(" (dont ", " (including ") + plural(sups, tr("direction de thèse", "PhD supervision"), tr("directions de thèse", "PhD supervisions")) + ")" : "")
+      : tr("Aucun lien recensé", "No recorded links")));
     tip.hidden = false;
     const fig = figure.getBoundingClientRect(), r = n.g.getBoundingClientRect();
     const half = Math.min(150, fig.width / 2 - 8);
@@ -543,6 +625,14 @@ function Constellation(ctx, onPick) {
     statusLine.hidden = !picked;
     if (picked) {
       const who = ctx.byId.get(picked);
+      if (english) {
+        const profile = el("a", "mbx-linkbtn", who.nomComplet);
+        profile.href = "people/" + who.id + ".html";
+        const clear = button("mbx-linkbtn mbx-linkbtn--ghost", "Clear selection");
+        clear.addEventListener("click", () => onPick(picked));
+        statusLine.append(profile, " · " + plural(who.links, "link", "links") + " ", clear);
+        return;
+      }
       statusLine.appendChild(el("strong", "", "Réseau de " + who.nomComplet));
       statusLine.appendChild(document.createTextNode(" : " + plural(who.links, "membre relié", "membres reliés") + ", affichés avec cette personne dans la liste. "));
       const see = button("mbx-linkbtn", "Voir la liste");
@@ -938,7 +1028,7 @@ function Explorer(ctx) {
       const x = el("a", "mbx-link");
       x.href = "theses.html?dir=" + encodeURIComponent("m:" + m.id);
       x.textContent = plural(m.supervised, "thèse dirigée", "thèses dirigées") + (m.encadrement.en_cours ? " · " + m.encadrement.en_cours + " en cours" : "");
-      x.setAttribute("aria-label", plural(m.supervised, "thèse dirigée", "thèses dirigées") + " par " + m.nomComplet + (m.encadrement.en_cours ? ", dont " + m.encadrement.en_cours + " en cours" : ""));
+      x.setAttribute("aria-label", x.textContent + " · " + m.nomComplet);
       links.appendChild(x);
     }
     if (m.publications > 0) {
@@ -949,7 +1039,7 @@ function Explorer(ctx) {
     }
     if (m.links) {
       const x = button("mbx-netbtn", "Réseau · " + m.links);
-      x.setAttribute("aria-label", "Afficher le réseau de " + m.nomComplet + " (" + plural(m.links, "membre relié", "membres reliés") + ")");
+      x.setAttribute("aria-label", x.textContent + (m.links === 1 ? " membre relié à " : " membres reliés à ") + m.nomComplet);
       x.addEventListener("click", () => { state.reseau = m.id; changed(true); scrollToEl(root, "start"); });
       links.appendChild(x);
     }
@@ -1078,7 +1168,7 @@ function Explorer(ctx) {
       root.querySelector(".pubx-main").insertBefore(line, root.querySelector(".pubx-method"));
       const constellationAnchor = location.hash === "#constellation";
       const directoryAnchor = location.hash === "#explorateur";
-      keepHash = !!hash || constellationAnchor || directoryAnchor;
+      keepHash = !!hash || constellationAnchor || directoryAnchor || !!selectedPaper();
       render(false);
       keepHash = false;
       followRail();
@@ -1090,12 +1180,18 @@ function Explorer(ctx) {
           target.classList.add("is-picked");
           setTimeout(() => target.classList.remove("is-picked"), CONFIG.pickedMs);
         });
+      } else if (selectedPaper()) {
+        scrollToEl(selectedPaper(), "start", true);
       } else if (constellationAnchor) {
         scrollToEl(document.getElementById("constellation"), "start", true);
       } else if (directoryAnchor || state.q || state.eq.length) {
         scrollToEl(root, "start", true);
       }
-      addEventListener("popstate", () => { state = readAddress(); sync(); render(false); });
+      addEventListener("popstate", () => {
+        keepHash = true;
+        state = readAddress(); sync(); render(false);
+        keepHash = false;
+      });
     },
   };
 }

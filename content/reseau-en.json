@@ -1,0 +1,21 @@
+{
+  "reseau": {
+    "selection": "auto",
+    "choix": "oui",
+    "ordre": "date",
+    "contacts": "oui",
+    "titre": "Choose a research story",
+    "auteurs": "Authors in the directory",
+    "precision": "Teams reflect the current directory. Affiliations are those reported in the article.",
+    "contact": "Contact",
+    "retour": "All collaborations",
+    "liste": "Shared publications and PhD supervision",
+    "introduction": "Each article links to its record and the profiles associated with it. An article can predate a person’s arrival at the unit. PhD supervision is a separate relationship.",
+    "theses": "PhD supervision",
+    "interaction": "oui",
+    "signature": "Article byline",
+    "incomplet": "Available names",
+    "unique": "Only one author matched to the directory.",
+    "lecture": "Read the story"
+  }
+}

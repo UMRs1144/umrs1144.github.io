@@ -1,5 +1,6 @@
 """Public homepage selections. No drafts or full directory data in the preview."""
 import hashlib
+import network
 from datetime import datetime
 from html import escape as esc
 import json
@@ -108,6 +109,7 @@ def options_for(news, papers, labels, picture, card, english, today=None):
         sha = hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
         entries[n['id']] = {
             'titre': n['titre'], 'sha': sha, 'principal': feature(n, labels, picture, english),
+            'reseau': network.address(n, paper, english),
             'carte': card(n), 'auteurs': related(dict(paper, url=n['lien_article']), labels, english),
         }
     return entries
@@ -168,8 +170,12 @@ def render(news, papers, picture, card, write, english=False):
         html = alternative
     authors = lead['auteurs'] if lead else ''
     link = esc(labels['destination'])
-    if not authors:
+    if lead and lead['reseau'] and labels.get('cible_reseau') == 'article':
+        html = html.replace('href="#collaborations"', f'href="{esc(lead["reseau"])}"')
+    elif not authors:
         html = html.replace('href="#collaborations"', f'href="{link}"')
+    if 'href="#collaborations"' not in html:
+        html = html.replace('aria-hidden="true">↓', 'aria-hidden="true">→')
     if labels['collaborations'] == 'off':
         html = re.sub('<a class="read-on".*?</a>', '', html)
     collab = (f'<section class="home-collab" id="collaborations"><div class="container"><div>'

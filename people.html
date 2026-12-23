@@ -25,6 +25,8 @@
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <link rel="stylesheet" href="assets/css/style.css?v=327b74e542">
 <link rel="stylesheet" href="assets/css/editorial.css?v=560b96c5bb">
+<link rel="stylesheet" href="assets/css/membres.css">
+<script type="module" src="assets/js/membres.js"></script>
 <!-- seo:debut -->
 <link rel="alternate" hreflang="fr" href="https://umrs1144.fr/membres.html">
 <link rel="alternate" hreflang="en" href="https://umrs1144.fr/people.html">
@@ -125,8 +127,9 @@
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="en.html">Home</a> / Laboratory / People</nav>
   <h1>People</h1>
   <p>Find a colleague, contact a team leader or explore a researcher’s publications.</p>
+  <a class="read-on" href="#constellation">Explore collaborations ↓</a>
 </div></section>
-<section class="block" id="explorateur" aria-label="Staff and student directory"><div class="container">
+<section class="block" id="explorateur" data-src="assets/data/membres.json" aria-label="Staff and student directory"><div class="container">
 <!-- people:en:debut -->
 <div class="member-tools js-only">
   <div class="tool-fields"><label>Search by name, role or site<input type="search" id="f-texte" placeholder="e.g. Bellivier" autocomplete="off"></label>
@@ -275,6 +278,52 @@
 <li class="member" id="m-david-weisenburger" data-tags="doctorant" data-equipe="4" data-search="david weisenburger phd student team 4"><span class="avatar t4" aria-hidden="true">DW</span><div class="member-body"><h2 class="member-name">David WEISENBURGER</h2><p class="member-meta">PhD student</p><p class="member-site"></p></div><div class="member-links"><a class="team-chip t4" href="team-4.html">Team 4</a><a href="mailto:secretariat.u1144@inserm.fr?subject=%C3%80%20l%E2%80%99attention%20de%20David%20WEISENBURGER">Email via the unit office</a><a href="people/david-weisenburger.html">Profile</a></div></li></ul></div>
 <!-- people:en:fin -->
 </div></section>
+<section id="constellation" class="container container-wide mbx-block">
+<!-- reseau:en:debut -->
+<!-- reseau:en:fin -->
+<section class="mbx-overview" aria-labelledby="mbx-const-titre" hidden>
+  <figure class="mbx-const">
+    <figcaption class="mbx-const-cap">
+      <div>
+        <h2 id="mbx-const-titre">The unit’s constellation</h2>
+        <p class="mbx-const-lead">Each star represents one person. Solid lines show publications linked to two people. Dashed lines show doctoral supervision.</p>
+      </div>
+    </figcaption>
+    <div class="mbx-atlas">
+      <div class="mbx-chart">
+        <svg class="mbx-const-svg" viewBox="0 0 720 490" role="group" aria-labelledby="mbx-const-titre" aria-describedby="mbx-const-aide"></svg>
+      </div>
+      <aside class="mbx-evidence" aria-labelledby="mbx-evidence-title">
+        <h3 id="mbx-evidence-title">Shared publications</h3>
+        <label for="mbx-scope">Collaboration between teams</label>
+        <select id="mbx-scope"></select>
+        <p class="mbx-paper-count"></p>
+        <div class="mbx-paper" aria-live="polite"></div>
+        <div class="mbx-paging" hidden>
+          <button type="button" class="mbx-prev" aria-label="Previous publication">←</button>
+          <span class="mbx-page"></span>
+          <button type="button" class="mbx-next" aria-label="Next publication">→</button>
+        </div>
+      </aside>
+    </div>
+    <div class="mbx-atlas-foot">
+      <ul class="mbx-legend">
+        <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" class="mbx-key-fill"/></svg>Member</li>
+        <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.5" class="mbx-key-fill"/><circle cx="12" cy="12" r="9.5" class="mbx-key-halo"/></svg>Team leadership</li>
+        <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" class="mbx-key-ring"/></svg>PhD student</li>
+        <li><svg class="mbx-key" viewBox="0 0 24 24" aria-hidden="true"><path class="mbx-key-manager" d="M12 3 Q13.5 10 20 12 Q13.5 14 12 21 Q10.5 14 4 12 Q10.5 10 12 3Z"/></svg>Unit manager</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-co"/></svg>Co-authorship</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-sup"/></svg>PhD supervision</li>
+        <li><svg class="mbx-key mbx-key--line" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 12h32" class="mbx-key-scope"/></svg>Selected collaboration</li>
+      </ul>
+      <p class="mbx-const-how">Focus a star to see a name. Select it to explore the person’s network and papers.</p>
+    </div>
+    <p class="visually-hidden" id="mbx-const-aide">Arrow keys move between people. Press Enter to select a person and Escape to clear.</p>
+    <p class="mbx-const-status" aria-live="polite" hidden></p>
+    <div class="mbx-tip" role="tooltip" hidden></div>
+  </figure>
+</section>
+</section>
 </main>
 <!-- pied:debut -->
 <footer class="site-footer">

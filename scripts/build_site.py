@@ -23,6 +23,7 @@ import home
 import focus
 import team_media
 import member_sections
+import network
 import giving
 import bulletins
 import publication_html
@@ -2195,9 +2196,17 @@ def members_data(members, teams, theses):
             authors = sorted(set(a.get("membres") or []) & ids)
             for i in authors:
                 pubs[i] = pubs.get(i, 0) + 1
+            # Keep the existing catalogue totals. Only displayable records can be explored.
             signed += 1 if authors else 0
+            if a.get("profil_uniquement") or a.get("retire"):
+                continue
             if len(authors) >= 2:
-                references.append(dict(lien=publication_link(a), **{key: a[key] for key in ("pmid", "titre", "revue_abr", "date", "membres")}))
+                ref = dict(lien=publication_link(a), **{key: a[key] for key in
+                           ("pmid", "titre", "revue_abr", "date", "membres", "ancre", "unite")})
+                signed_ids = [mid for _, mid, _ in a["auteurs"] if mid in authors]
+                if set(signed_ids) != set(authors):
+                    ref["signataires"] = signed_ids
+                references.append(ref)
             for x in range(len(authors)):
                 for y in range(x + 1, len(authors)):
                     pairs[(authors[x], authors[y])] = pairs.get((authors[x], authors[y]), 0) + 1
@@ -2865,6 +2874,16 @@ def build():
         if write(path, json.dumps(data, ensure_ascii=False, separators=(",", ":"))):
             changed.append(path)
     directory_data = members_data(members, teams, theses)
+    for english, items, head, foot in ((False, news, header, footer), (True, translated, english_header, english_footer)):
+        lang = "en" if english else "fr"
+        blocks["reseau:" + lang] = network.directory(items, sources, articles, members, mailto, focus.match, english)
+        title, note, body = network.catalogue(directory_data, articles, english)
+        path, other = network.PAGES[english], network.PAGES[not english]
+        METADATA.pair(*network.PAGES)
+        extra = '<link rel="stylesheet" href="assets/css/membres.css">\n'
+        write(path, document(path, other, title + " | UMR-S 1144", note, body, head, foot, english, extra=extra, kind="website"))
+        sitemap.append(path)
+        index.append({"u": path, "lang": lang, "t": title, "h": [title], "x": note})
     for key in ("equipes", "sites", "articles_cosignes", "articles_membres"):
         blocks["effectif:" + key] = str(directory_data["totaux"][key])
     os.makedirs(os.path.join(ROOT, "membres"), exist_ok=True)

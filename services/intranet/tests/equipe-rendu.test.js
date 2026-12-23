@@ -99,5 +99,12 @@ egal('série dans le calendrier d’équipe', R.vieEquipe({num: 1}, [serie.fiche
 egal('série dans la page Actualités', ctxActus.newsList([serie.fiche]), serie.liste);
 // Cas limites de la mise en forme (rendus par Python dans rendu_python.py).
 for (const [texte, html] of attendu.cas) egal('cas ' + JSON.stringify(texte), R.md(texte), html);
+const noticeReseau = {pmid: '123', ancre: 'pub-pmid-123', doi: '', auteurs: [['Test', 'exemple']]};
+const articleReseau = {categorie: 'Résultats', lien_article: 'https://pubmed.ncbi.nlm.nih.gov/123/', libelle_reseau_en: 'Our <paper>'};
+const lienReseau = (champs, anglais) => R.lecture({...articleReseau, ...champs}, [noticeReseau], lecture, anglais);
+egal('collaboration sur la notice', String(lienReseau({}, true).includes('href="people.html#co-pub-pmid-123">Our &lt;paper&gt;')), 'true');
+for (const exception of [{statut: 'brouillon'}, {reseau: 'off'}, {relations: 'equipes'}, {complements: 'off'}]) {
+  egal('lien masqué ' + JSON.stringify(exception), String(lienReseau(exception, false).includes('#co-pub-')), 'false');
+}
 console.log(essais + ' blocs comparés, ' + echecs + ' écart(s).');
 process.exitCode = echecs ? 1 : 0;

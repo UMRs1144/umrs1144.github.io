@@ -68,6 +68,7 @@ final class Equipe extends ControllerBase {
   const CHAMPS_ACTU = [
     'titre' => [200, TRUE], 'titre_en' => [200, TRUE], 'resume_en' => [400, TRUE], 'auteurs' => [300, TRUE],
     'alt_accueil' => [200, TRUE], 'alt_accueil_en' => [200, TRUE],
+    'reseau' => [10, TRUE], 'libelle_reseau' => [90, TRUE], 'libelle_reseau_en' => [90, TRUE],
     'type_travail' => [20, TRUE], 'date_en_ligne' => [10, TRUE], 'relations' => [20, TRUE],
     'nature_image' => [20, TRUE], 'nature_accueil' => [20, TRUE], 'complements' => [10, TRUE],
     'credit_article' => [200, TRUE], 'limites' => [600, TRUE], 'limites_en' => [600, TRUE],
@@ -1121,6 +1122,7 @@ final class Equipe extends ControllerBase {
   /** Les personnes et les équipes proviennent uniquement des signatures déjà publiques. */
   private static function verifierResultat(array $n, array $champs): void {
     foreach ([
+      'reseau' => ['auto', 'off'],
       'relations' => ['auto', 'auteurs', 'equipes', 'off'], 'complements' => ['auto', 'off'],
       'type_travail' => ['auto', 'article', 'revue', 'meta', 'synthese', 'autre'],
       'nature_image' => ['contexte', 'donnees'], 'nature_accueil' => ['contexte', 'donnees'],
@@ -1134,7 +1136,7 @@ final class Equipe extends ControllerBase {
       throw new \InvalidArgumentException('Vérifiez la première mise en ligne. Elle doit précéder ou coïncider avec la date du Focus.');
     }
     if ($n['categorie'] !== 'Résultats' || ($n['statut'] ?? 'publié') === 'brouillon'
-        || !array_intersect(['lien_article', 'annee_article', 'revue_article', 'date_en_ligne', 'statut', 'categorie', 'relations'], array_keys($champs))) {
+        || !array_intersect(['lien_article', 'annee_article', 'revue_article', 'date_en_ligne', 'statut', 'categorie', 'relations', 'reseau'], array_keys($champs))) {
       return;
     }
     $url = $n['lien_article'] ?? '';
