@@ -55,8 +55,11 @@ final class Equipe extends ControllerBase {
     'site' => 200, 'email' => 120, 'orcid' => 19, 'presentation' => 8000, 'photo' => 200,
   ];
 
+  private const REFERENCE = '~^https://(?:pubmed\.ncbi\.nlm\.nih\.gov/[1-9][0-9]{0,8}/?|doi\.org/10\.[0-9]{4,9}/[^\s<>"\\\\]+)$~iD';
+
   /** Champs simples de la fiche d'équipe => longueur maximale (axes, diaporama, listes : traités à part). */
-  const CHAMPS_EQUIPE = ['titre' => 220, 'resume' => 700, 'presentation' => 10000, 'illustration' => 200, 'logo' => 200];
+  const CHAMPS_EQUIPE = ['titre' => 220, 'resume' => 700, 'presentation' => 10000, 'illustration' => 200, 'logo' => 200,
+    'texte_question_fr' => 700, 'texte_question_en' => 700];
 
   /** Rubriques des actualités proposées aux équipes (filtres de la page Actualités du site). */
   const CATEGORIES_ACTU = ['Vie de l’unité', 'Résultats', 'Offre de stage', 'Congrès scientifiques', 'Appels d’offres', 'Publications et médias', 'Annonce', 'Hommage'];
@@ -181,6 +184,7 @@ final class Equipe extends ControllerBase {
           'categoriesActu' => self::CATEGORIES_ACTU,
           'modeleFocus' => trim(file_get_contents(dirname(__DIR__, 2) . '/interface/resultat.html')),
           'modeleLecture' => trim(file_get_contents(dirname(__DIR__, 2) . '/interface/lecture.html')),
+          'modeleQuestion' => trim(file_get_contents(dirname(__DIR__, 2) . '/interface/question.html')),
         ]],
       ],
     ];
@@ -210,10 +214,19 @@ final class Equipe extends ControllerBase {
       if (!is_array($adresses) || array_filter($adresses, 'is_string') !== $adresses) {
         throw new \RuntimeException('Référentiel des contacts publics illisible.');
       }
-      $accueil = [];
+      $accueil = $questions = [];
       foreach (['fr', 'en'] as $langue) {
         [$source] = Depot::source($commit, "content/accueil-$langue.json");
         $accueil[$langue] = json_decode($source, TRUE, 64, JSON_THROW_ON_ERROR);
+        if ($num) {
+          $suffixe = $langue === 'fr' ? '' : '-en';
+          [$source] = Depot::source($commit, "content/questions-equipes$suffixe.json");
+          $questions[$langue] = json_decode($source, TRUE, 64, JSON_THROW_ON_ERROR)[$num] ?? '';
+        }
+      }
+      if ($num) {
+        [$source] = Depot::source($commit, 'content/teams-en.json');
+        $questions['resume_en'] = json_decode($source, TRUE, 64, JSON_THROW_ON_ERROR)[$num]['summary'] ?? '';
       }
       $equipes = $num ? Depot::dossier($commit, 'content/equipes') : [];
       $membres = Depot::dossier($commit, 'content/membres');
@@ -269,7 +282,7 @@ final class Equipe extends ControllerBase {
       'membres' => $equipeMembres,
       'contactsPublics' => array_values(array_map(static fn($adresse) => hash('sha256', $adresse), $adresses)),
       'annuaire' => $annuaire,
-      'actualites' => $actus, 'accueil' => $accueil,
+      'actualites' => $actus, 'accueil' => $accueil, 'questions' => $questions,
     ], 200, ['Cache-Control' => 'no-store']);
   }
 
@@ -411,6 +424,12 @@ final class Equipe extends ControllerBase {
         throw new ConflitException($cheminEquipe);
       }
       $f = (array) $corps['equipe']['fiche'];
+      $autorises = self::CHAMPS_EQUIPE + array_flip(['financements', 'calendrier', 'illustrations', 'axes',
+        'mots_cles', 'services', 'diaporama', 'visuel_question', 'scene_equipe', 'focus_question',
+        'affichage_question', 'liens_question', 'parcours_question']);
+      if (array_diff_key($f, $autorises)) {
+        throw new \InvalidArgumentException('Champ non modifiable dans la page de cette équipe.');
+      }
       $nouvelle = $actuelle;
       foreach (self::CHAMPS_EQUIPE as $champ => $max) {
         if (array_key_exists($champ, $f)) {
@@ -425,6 +444,62 @@ final class Equipe extends ControllerBase {
       $nouvelle['illustration'] = $image($nouvelle['illustration'] ?? '', $dejaLa, 'assets/img/equipes', "equipe-$num-carte", 'Illustration');
       if ($nouvelle['illustration'] === '') {
         throw new \InvalidArgumentException('L’illustration principale de l’équipe est obligatoire.');
+      }
+      foreach (['affichage_question', 'liens_question'] as $cle) {
+        if (array_key_exists($cle, $f)) {
+          if (!in_array($f[$cle], ['oui', 'off'], TRUE)) {
+            throw new \InvalidArgumentException('Affichage de la question invalide.');
+          }
+          $nouvelle[$cle] = $f[$cle];
+        }
+      }
+      if (array_key_exists('parcours_question', $f)) {
+        $liens = $f['parcours_question'];
+        if (!is_array($liens) || !array_is_list($liens) || count($liens) > 6) {
+          throw new \InvalidArgumentException('Vérifiez la liste des liens de la question.');
+        }
+        $precedents = array_column($actuelle['parcours_question'] ?? [], NULL, 'cible');
+        $nouvelle['parcours_question'] = [];
+        foreach ($liens as $lien) {
+          $cle = $lien['cible'] ?? NULL;
+          if (!is_array($lien) || array_diff_key($lien, array_flip(['cible', 'fr', 'en', 'affichage']))
+              || !in_array($cle, ['axes', 'membres', 'publications', 'plateaux', 'contact', 'annuaire'], TRUE)
+              || !in_array($lien['affichage'] ?? 'oui', ['oui', 'off'], TRUE)
+              || in_array($cle, array_column($nouvelle['parcours_question'], 'cible'), TRUE)) {
+            throw new \InvalidArgumentException('Une destination manque, se répète ou n’est pas autorisée.');
+          }
+          $donnees = $precedents[$cle] ?? ['cible' => $cle];
+          foreach (['fr', 'en', 'affichage'] as $champ) {
+            if (array_key_exists($champ, $lien)) {
+              $donnees[$champ] = self::texte($lien[$champ], 90, 'Lien de la question', TRUE);
+            }
+          }
+          $nouvelle['parcours_question'][] = $donnees;
+        }
+      }
+      foreach (['visuel_question', 'scene_equipe'] as $cle) {
+        if (array_key_exists($cle, $f)) {
+          $nouvelle[$cle] = self::mediaEquipe($f[$cle], $actuelle[$cle] ?? [], $image, $dejaLa, $num, $cle);
+        }
+      }
+      if (array_key_exists('focus_question', $f)) {
+        $id = self::texte($f['focus_question'], 100, 'Résultat', TRUE);
+        if (!in_array($id, ['auto', 'off'], TRUE)) {
+          $liste = Depot::dossier($commit, 'content/actualites');
+          if (!preg_match('/^[a-z0-9-]+$/D', $id) || !isset($liste["$id.json"])) {
+            throw new \InvalidArgumentException('Résultat introuvable.');
+          }
+          $chemin = "content/actualites/$id.json";
+          $notice = Depot::lireJson($commit, [$chemin => $liste["$id.json"]])[$chemin];
+          $jour = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y-m-d');
+          if ((string) ($notice['equipe'] ?? '') !== (string) $num || ($notice['categorie'] ?? '') !== 'Résultats'
+              || !empty($notice['evenement']) || !preg_match(self::REFERENCE, $notice['lien_article'] ?? '') || empty($notice['annee_article'])
+              || ($notice['statut'] ?? 'publié') !== 'publié' || (($notice['date_publication'] ?? '') ?: ($notice['date'] ?? '9999-12-31')) > $jour) {
+            throw new \InvalidArgumentException('Choisissez un résultat publié par cette équipe.');
+          }
+          $attendus[$chemin] = $liste["$id.json"];
+        }
+        $nouvelle['focus_question'] = $id;
       }
       if (array_key_exists('logo', $f)) {
         $nouvelle['logo'] = $image($nouvelle['logo'], $dejaLa, 'assets/img/equipes', "equipe-$num-logo", 'Logo');
@@ -724,7 +799,7 @@ final class Equipe extends ControllerBase {
         }
       }
       if (array_key_exists('lien_article', $f) && $nouvelle['lien_article'] !== ''
-          && !preg_match('~^https://(?:pubmed\.ncbi\.nlm\.nih\.gov/[1-9][0-9]{0,8}/?|doi\.org/10\.[0-9]{4,9}/[^\s<>"\\\\]+)$~iD', $nouvelle['lien_article'])) {
+          && !preg_match(self::REFERENCE, $nouvelle['lien_article'])) {
         throw new \InvalidArgumentException('Indiquez le lien HTTPS de la notice PubMed ou du DOI.');
       }
       if (array_key_exists('statut', $f)) {
@@ -913,6 +988,45 @@ final class Equipe extends ControllerBase {
       ];
     }
     return $resultat;
+  }
+
+  /** Ne jamais accepter de fichier extérieur à l’équipe ni de balisage dans les légendes. */
+  private static function mediaEquipe($champs, array $avant, callable $image, array $disponibles, int $num, string $cle): array {
+    $limites = ['legende' => 450, 'legende_en' => 450, 'alt' => 220, 'alt_en' => 220, 'credit' => 220,
+      'source' => 500, 'licence' => 120, 'type' => 12, 'affichage' => 4, 'cadre' => 10];
+    if (!is_array($champs) || array_diff_key($champs, $limites + ['image' => TRUE])) {
+      throw new \InvalidArgumentException('Champ non reconnu dans la photographie.');
+    }
+    $valeur = $avant;
+    foreach ($limites as $nom => $max) {
+      if (array_key_exists($nom, $champs)) {
+        $valeur[$nom] = self::texte($champs[$nom], $max, 'Illustration · ' . $nom, TRUE);
+      }
+    }
+    if (isset($champs['image'])) {
+      $disponibles[] = $avant['image'] ?? '';
+      $prefixe = $cle === 'scene_equipe' ? 'scene' : 'question';
+      $valeur['image'] = $image($champs['image'], $disponibles, 'assets/img/equipes', "equipe-$num-$prefixe", 'Photographie', TRUE);
+    }
+    foreach (['type' => ['contexte', 'donnees', 'schema', 'equipe'], 'affichage' => ['oui', 'off'],
+              'cadre' => ['entier', 'centre', 'haut', 'bas', 'gauche', 'droite']] as $nom => $options) {
+      if (!empty($valeur[$nom]) && !in_array($valeur[$nom], $options, TRUE)) {
+        throw new \InvalidArgumentException('Vérifiez la nature, le cadrage et la visibilité du visuel.');
+      }
+    }
+    $url = $valeur['source'] ?? '';
+    if ($url !== '' && (!filter_var($url, FILTER_VALIDATE_URL) || !str_starts_with($url, 'https://')
+        || parse_url($url, PHP_URL_USER) !== NULL || parse_url($url, PHP_URL_PASS) !== NULL)) {
+      throw new \InvalidArgumentException('Indiquez une source publique en HTTPS sans identifiants.');
+    }
+    if (!empty($valeur['image'])) {
+      foreach (['alt', 'alt_en', 'legende', 'legende_en', 'credit', 'type'] as $nom) {
+        if (empty($valeur[$nom])) {
+          throw new \InvalidArgumentException('Précisez le type, le crédit, les descriptions et les légendes dans les deux langues.');
+        }
+      }
+    }
+    return $valeur;
   }
 
   /** Les personnes et les équipes proviennent uniquement des signatures déjà publiques. */

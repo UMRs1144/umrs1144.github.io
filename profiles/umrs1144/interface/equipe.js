@@ -511,6 +511,73 @@ const RenduSite = (function () {
       + '</div></section></umrs-vie-equipe>';
   }
 
+  function parcours() {
+    return ['axes', 'membres', 'publications', 'plateaux', 'contact', 'annuaire']
+      .map(cible => ({cible, affichage: cible === 'annuaire' ? 'off' : 'oui'}));
+  }
+
+  function resultatEquipe(item, num) {
+    return item.equipe === String(num) && item.categorie === 'Résultats' && !item.evenement && item.annee_article
+      && /^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov\/[1-9][0-9]{0,8}\/?|doi\.org\/10\.[0-9]{4,9}\/[^\s<>"\\]+)$/i.test(item.lien_article);
+  }
+
+  /** Même source que scripts/team_media.py, seuls les visuels de l’équipe sont réutilisables. */
+  function planche(t, questions, news, modele, en, source = valeur => valeur) {
+    const tr = (fr, an) => en ? an : fr;
+    const n = String(t.num);
+    const lien = (url, nom) => '<a href="' + esc(url) + '">' + esc(nom) + '</a>';
+    const articles = news.filter(a => a.equipe === n);
+    function figure(cle, lieu) {
+      const m = t[cle] || {};
+      const image = m.image || (cle === 'visuel_question' && t.illustration);
+      if (!image || m.affichage === 'off') return '';
+      const existante = (t.diaporama || []).find(x => x.image === image) || {};
+      const article = articles.find(x => x.image === image) || {};
+      const alt = tr('alt', 'alt_en'), legende = tr('legende', 'legende_en');
+      const description = m.image ? m[alt] || '' : (existante[alt] || article[alt] || existante[legende] || '');
+      const titre = m.image ? m[legende] || '' : (existante[legende] || article[alt] || '');
+      const role = {contexte: tr('Image de contexte', 'Context image'), donnees: tr('Données de l’étude', 'Study data'),
+        schema: tr('Schéma', 'Diagram'), equipe: tr('Vie de l’équipe', 'Team life')}[m.type];
+      const thumb = lieu === 'home';
+      const url = source(image);
+      const infos = (thumb && !m.type ? [] : [role, titre]).concat([m.credit, m.licence]).filter(Boolean).map(esc);
+      if (!thumb) {
+        infos.push(lien(url, tr('Agrandir l’image', 'View full image')));
+        if (m.source?.startsWith('https://')) infos.push(lien(m.source, 'Source'));
+      }
+      const cadre = m.type === 'contexte' && ['haut','centre','bas','gauche','droite'].includes(m.cadre) ? ' frame-' + m.cadre : '';
+      const reprise = lieu === 'detail' && (en ? t.illustration === image : existante.image === image);
+      const tag = reprise ? 'div' : 'figure', sub = reprise ? 'p' : 'figcaption';
+      const art = reprise ? '' : '<picture><img class="' + (thumb ? 'question-illustration' : 'field-image')
+        + '" src="' + esc(url) + '" alt="' + esc(description) + '"></picture>';
+      return '<' + tag + ' class="field-view field-' + lieu + cadre + '">' + art
+        + (infos.length ? '<' + sub + '>' + infos.join(' · ') + '</' + sub + '>' : '') + '</' + tag + '>';
+    }
+    const a = articles.find(item => resultatEquipe(item, n) && ['auto', item.id].includes(t.focus_question || 'auto')
+      && (!en || (item.titre_en && item.resume_en)));
+    const focus = a ? '<p class="team-finding"><span>Focus · ' + esc(a.annee_article) + '</span>'
+      + lien(tr('actualites/', 'news/') + a.id + '.html', (en ? a.titre_en : a.titre).replace(/^Focus · /, '')) + '</p>' : '';
+    const destinations = {
+      axes: ['#axes', tr('Axes de recherche', 'Research themes')], membres: ['#membres', tr('Membres', 'People')],
+      publications: ['publications/' + tr('equipe-', 'team-') + n + '.html', 'Publications'],
+      plateaux: [tr('plateaux.html', 'facilities.html'), tr('Plateaux', 'Facilities')],
+      contact: [tr('contact.html', 'contact-en.html'), 'Contact'],
+      annuaire: [tr('membres.html', 'people.html') + '?equipe=' + n, tr('Annuaire', 'Directory')],
+    };
+    const chemins = t.parcours_question || parcours();
+    const paths = chemins.filter(l => l.affichage !== 'off' && Object.hasOwn(destinations, l.cible)).map(l => {
+      const [url, label] = destinations[l.cible];
+      return lien(url, l[tr('fr', 'en')] || label);
+    }).join('');
+    const text = en ? questions.en : questions.fr;
+    const resume = t[tr('texte_question_fr', 'texte_question_en')] || (en ? questions.resume_en : t.resume);
+    const valeurs = {number: esc(n), question: esc(text).replace(/ \?/g, ' ?'), summary: resume ? '<p>' + esc(resume) + '</p>' : '',
+      paths: t.liens_question === 'off' ? '' : paths,
+      figure: figure('visuel_question', 'detail'), focus};
+    return {question: !text || t.affichage_question === 'off' ? '' : modele.replace(/\{([a-z]+)\}/g, (mot, nom) => valeurs[nom] ?? mot),
+      carte: figure('visuel_question', 'home'), scene: figure('scene_equipe', 'scene')};
+  }
+
   function lecture(f, sources, modele, anglais, source = valeur => valeur) {
     const tr = (fr, en) => anglais ? en : fr;
     const cle = nom => f[anglais ? nom + '_en' : nom];
@@ -582,7 +649,7 @@ const RenduSite = (function () {
     return modele.replace(/\{([a-z]+)\}/g, (mot, nom) => valeurs[nom] ?? mot);
   }
 
-  return {lecture, resultat, vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
+  return {parcours, planche, resultatEquipe, lecture, resultat, vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -595,7 +662,10 @@ if (typeof module !== 'undefined') {
   if (typeof Drupal === 'undefined' || typeof document === 'undefined') return;
 
   const R = () => drupalSettings.umrsEquipe;
-  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'illustrations', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements'];
+  const MEDIAS = ['visuel_question', 'scene_equipe'];
+  const CHAMPS_MEDIA = ['image', 'alt', 'alt_en', 'legende', 'legende_en', 'credit', 'licence', 'source', 'type', 'affichage', 'cadre'];
+  const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'illustrations', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements',
+    ...MEDIAS, 'parcours_question', 'texte_question_fr', 'texte_question_en', 'affichage_question', 'liens_question', 'focus_question'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
   const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en',
     'statut', 'revue_article', 'lien_article', 'corps_en', 'image_accueil', 'legende', 'legende_en', 'alt_en', 'credit_image', 'alt_accueil', 'alt_accueil_en',
@@ -671,6 +741,7 @@ if (typeof module !== 'undefined') {
       if (!reponse.ok) throw new Error(d.erreur || 'Lecture impossible.');
       S.commit = d.commit;
       S.accueil = d.accueil;
+      S.questions = d.questions || {};
       S.empreintes = new Set(d.contactsPublics);
       d.equipe.fiche = normaliser(d.equipe.fiche);
       S.origEquipe = d.equipe;
@@ -705,6 +776,8 @@ if (typeof module !== 'undefined') {
   /** Même forme pour l'origine et le brouillon (listes présentes, axes en objets) : pas de fausse modification. */
   function normaliser(f) {
     f = copie(f);
+    f.parcours_question ||= RenduSite.parcours();
+    for (const k of MEDIAS) f[k] = Object.assign({}, f[k]);
     f.axes = (f.axes || []).map((a) => (typeof a === 'string' ? {titre: a, texte: ''} : a));
     f.axes.forEach((a) => { a.texte = a.texte || ''; a.responsables = a.responsables || []; a.illustrations = a.illustrations || []; });
     for (const k of ['mots_cles', 'services', 'diaporama', 'calendrier', 'financements', 'illustrations']) f[k] = f[k] || [];
@@ -763,6 +836,8 @@ if (typeof module !== 'undefined') {
       return;
     }
     // Une suppression ne doit pas être reportée sur une version différente de la fiche.
+    d.versionEquipe = S.origEquipe.sha;
+    d.avant = Object.fromEntries(Object.keys(d.equipe).map(k => [k, S.origEquipe.fiche[k]]));
     d.versionsRetraits = Object.fromEntries(d.retires.map((id) => [id, S.origMembres.get(id).sha]));
     const utilisees = JSON.stringify(d).match(/nouvelle:[a-z0-9]+/g) || [];
     const images = Object.fromEntries(utilisees.map((k) => [k, S.images[k]]).filter(([, v]) => v));
@@ -781,7 +856,21 @@ if (typeof module !== 'undefined') {
     if (!b || !b.d) return;
     let retraitIgnore = false;
     Object.assign(S.images, b.images || {});
-    for (const [k, v] of Object.entries(b.d.equipe || {})) S.equipe[k] = v;
+    const conflits = {};
+    for (const [k, v] of Object.entries(b.d.equipe || {})) {
+      if (b.d.versionEquipe && b.d.versionEquipe !== S.origEquipe.sha && !pareil(S.equipe[k], b.d.avant?.[k])
+          && !pareil(S.equipe[k], v)) conflits[k] = v;
+      else S.equipe[k] = v;
+    }
+    if (Object.keys(conflits).length) {
+      dialogue('La page a changé pendant votre absence.', [
+        h('p', {}, 'Gardez la version en ligne ou reprenez vos changements après vérification.'),
+        ...Object.keys(conflits).map(k => h('p', {}, h('strong', {}, k), h('br'),
+          JSON.stringify(S.equipe[k] ?? ''), h('br'), '→ ', JSON.stringify(conflits[k]))),
+      ], [['Garder la version en ligne', sauver, 'plein'], ['Reprendre ces champs', () => {
+        Object.assign(S.equipe, conflits); dessinerGarde(); change('#question');
+      }]]);
+    }
     if ($('[data-onglet="membres"]')) {
       for (const [id, champs] of Object.entries(b.d.membres || {})) {
         if (S.membres.has(id)) Object.assign(S.membres.get(id), champs);
@@ -868,7 +957,7 @@ if (typeof module !== 'undefined') {
       var t=document.createElement('template');t.innerHTML=html;var premier=t.content.firstElementChild;b[1].parentNode.insertBefore(t.content,b[1]);return premier;}
     function eclairer(el){if(!el)return;el.classList.add('eq-apercu-modifie');setTimeout(function(){el.classList.remove('eq-apercu-modifie');},1400);}
     var st=document.createElement('style');st.textContent='.eq-apercu-modifie{outline:3px solid rgba(226,63,106,.55);outline-offset:6px;border-radius:6px;transition:outline-color 1s}'
-      +'html{scroll-behavior:smooth}';document.head.appendChild(st);
+      +'main{scroll-margin-block-start:calc(var(--header-h,90px) + 1rem)}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}';document.head.appendChild(st);
     window.addEventListener('message',function(e){if(e.source!==parent)return;var d=e.data||{};
       if(d.type==='blocs'){var dernier=null;for(var k in d.blocs){var el=remplacer(k,d.blocs[k]);if(el){eclairer(el);dernier=el;}}
         var c=d.cible?document.querySelector(d.cible):dernier;if(c&&d.defiler!==false)c.scrollIntoView({block:'start'});}
@@ -896,10 +985,11 @@ if (typeof module !== 'undefined') {
     const cadre = $('[data-eq-cadre]');
     const titre = $('[data-eq-apercu-titre]');
     let html;
-    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en'].includes(qui)) {
-      const lecture = qui.startsWith('lecture-');
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en'].includes(qui)) {
+      const lecture = qui.startsWith('lecture-'), planche = qui.startsWith('planche-');
       const chemin = qui.endsWith('-fr') ? 'index.html' : 'en.html';
       titre.textContent = qui.endsWith('-fr') ? 'Aperçu du résultat en français' : 'Aperçu du résultat en anglais';
+      if (planche) titre.textContent = qui.endsWith('-fr') ? 'Question et accueil (FR)' : 'Question et accueil (EN)';
       html = await pagePublique(chemin);
       if (lecture) {
         const res = await pagePublique('assets/data/sources-focus.json');
@@ -907,9 +997,9 @@ if (typeof module !== 'undefined') {
         html = html.replace('</head>', '<link rel="stylesheet" href="assets/css/news.css"></head>');
       }
       if (S.apercu !== qui) return;
-      // Seul le résultat est monté ici. Les scripts de recherche et de navigation exigent la page complète.
+      // Seul le bloc choisi est monté ici. Les scripts de recherche et de navigation exigent la page complète.
       html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture
+      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture || planche
         ? '<main><!-- resultat:debut --><!-- resultat:fin --></main>'
         : '<main class="home editorial"><!-- resultat:debut --><!-- resultat:fin --></main>');
       $('[data-eq-en-ligne]').href = R().site + chemin;
@@ -994,6 +1084,26 @@ if (typeof module !== 'undefined') {
     const ctx = RenduSite.contexte({source: sourceImage, flous: S.flous, contacts});
     const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
+    const planche = en => RenduSite.planche(t, S.questions, RenduSite.actusPubliees(actusVisibles()), R().modeleQuestion, en, sourceImage);
+    if (S.apercu === 'planche-fr' || S.apercu === 'planche-en') {
+      const en = S.apercu === 'planche-en', vue = planche(en);
+      const extrait = document.createElement('template');
+      extrait.innerHTML = S.pages[en ? 'en.html' : 'index.html'];
+      const bloc = extrait.content.querySelector('.question-row.t' + n);
+      if (bloc) {
+        bloc.querySelector(':scope > .field-home, :scope > picture')?.remove();
+        bloc.insertAdjacentHTML('afterbegin', vue.carte);
+        const resume = en ? S.questions.resume_en : t.resume;
+        bloc.querySelector('.question-summary')?.remove();
+        if (resume) bloc.querySelector('h3').after(h('p.question-summary', {}, resume));
+        const lien = bloc.querySelector('h3 a');
+        lien.textContent = en ? S.questions.en : S.questions.fr;
+        lien.removeAttribute('aria-label');
+        if (!en) bloc.querySelector('.question-team').textContent = t.titre;
+      }
+      return {resultat: vue.question + '<div class="container">' + vue.scene + '</div>'
+        + '<div class="home editorial"><div class="container questions">' + (bloc?.outerHTML || '') + '</div></div>'};
+    }
     if (S.apercu === 'lecture-fr' || S.apercu === 'lecture-en') {
       const en = S.apercu === 'lecture-en';
       const f = actuDe(S.actuOuverte);
@@ -1033,12 +1143,13 @@ if (typeof module !== 'undefined') {
       if (!n) return {};
       const rows = membresVisibles();
       const page = S.pages['equipe-' + n + '.html'] || '';
+      const vue = planche(false);
       return {
-        ['equipe-' + n + ':entete']: ctx.teamHero(t, rows),
+        ['equipe-' + n + ':entete']: ctx.teamHero(t, rows) + vue.question,
         ['equipe-' + n + ':onglets']: ctx.teamTabs(t, page.includes('id="formation"')),
         ['equipe-' + n + ':presentation']: RenduSite.md(t.presentation || '', 'lead-p', t.illustrations, sourceImage),
         ['axes:equipe-' + n]: ctx.axesBlock(t, annuaire()),
-        ['membres:equipe-' + n]: ctx.teamMembers(rows, n),
+        ['membres:equipe-' + n]: vue.scene + ctx.teamMembers(rows, n),
         ['equipe-' + n + ':encart']: ctx.teamAside(t, rows),
         ['equipe-' + n + ':vie']: RenduSite.vieEquipe(t, RenduSite.actusPubliees(actusVisibles())),
         ['equipe-' + n + ':financements']: ctx.teamFunding(t),
@@ -1111,7 +1222,7 @@ if (typeof module !== 'undefined') {
       if (enLigne !== null) S.blocsVus[k] = comparable(enLigne);
     }
     const actu = S.apercu === 'actualites' && S.actuOuverte ? cibleActu(S.actuOuverte) : null;
-    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en'].includes(S.apercu)) apercu('main');
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en'].includes(S.apercu)) apercu('main');
     else apercu(actu, !!actu);
   });
 
@@ -1394,6 +1505,7 @@ if (typeof module !== 'undefined') {
     const choisirImage = h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => entree.click()});
     const recadrer = h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => choisir(null)}, icone('recadrer', 16), 'Recadrer');
     const retirer = h('button.eq-bouton.eq-bouton--petit.eq-bouton--discret', {type: 'button', onclick: () => {
+      if (opts.retrait) return opts.retrait();
       obj[cle] = '';
       portraitsEnCours.delete(obj);
       rendre();
@@ -1442,6 +1554,96 @@ if (typeof module !== 'undefined') {
   }
 
   // ------------------------------------------------------------------------------------------------- Onglet Page
+  function reglagesQuestion(e) {
+    const cible = '#question';
+    const afficher = [['oui', 'Afficher'], ['off', 'Masquer']];
+    const resultats = [['auto', 'Dernier résultat de cette équipe'], ['off', 'Masquer']];
+    for (const a of RenduSite.actusPubliees(actusVisibles())) {
+      if (S.origActus.has(a.id) && RenduSite.resultatEquipe(a, R().num)) resultats.push([a.id, a.titre]);
+    }
+    if (e.focus_question && !resultats.some(([id]) => id === e.focus_question)) {
+      resultats.push([e.focus_question, 'Résultat indisponible']);
+    }
+    function media(cle, titre) {
+      const o = e[cle], scene = cle === 'scene_equipe';
+      const ancre = scene ? '.field-scene' : cible;
+      const boite = h('details.eq-plie', {'data-media': cle}, h('summary', {}, titre));
+      const images = S.origEquipe.fiche;
+      const choixImages = [['auto', scene ? 'Aucune image' : 'Image de la carte « Nos équipes »']];
+      for (const d of [...(images.diaporama || []), {image: images.illustration}].filter(d => d.image)) {
+        if (!choixImages.some(([src]) => src === d.image)) choixImages.push([d.image, d.legende || d.image.split('/').pop()]);
+      }
+      if (o.image && !choixImages.some(([src]) => src === o.image)) choixImages.push([o.image, 'Image importée']);
+      function changerImage(image) {
+        for (const k of CHAMPS_MEDIA) o[k] = '';
+        Object.assign(o, {image, type: image ? scene ? 'equipe' : 'contexte' : '', cadre: 'entier', affichage: 'oui'});
+        remplir();
+        boite.querySelector('select').focus({preventScroll: true});
+        change(ancre);
+      }
+      function remplir() {
+        const liste = choixImages.filter(([src]) => !src.startsWith('nouvelle:') || src === o.image);
+        if (o.image && !liste.some(([src]) => src === o.image)) liste.push([o.image, 'Image importée']);
+        const nature = [['contexte', 'Image de contexte'], ['donnees', 'Données de l’étude'], ['schema', 'Schéma'], ['equipe', 'Vie de l’équipe']];
+        const cadre = [['entier', 'Image entière'], ['centre', 'Centre'], ['haut', 'Haut'], ['bas', 'Bas'], ['gauche', 'Gauche'], ['droite', 'Droite']];
+        const cadrage = choix('Cadrage', o, 'cadre', cadre, ancre);
+        cadrage.hidden = o.type !== 'contexte';
+        const saisie = (label, nom, max, facultatif = false) => champ(label, o, nom, {max, facultatif, cible: ancre});
+        const importer = zoneImage(titre, o, 'image', 'carte', {retirable: true, cible: ancre,
+          vide: scene ? 'Aucune image' : 'Image de la carte « Nos équipes »',
+          retrait: () => changerImage(''), apres: () => changerImage(o.image)});
+        boite.replaceChildren(h('summary', {}, titre),
+          choix('Visibilité', o, 'affichage', afficher, ancre),
+          choix('Image utilisée', {src: o.image || 'auto'}, 'src', liste, ancre, valeur => changerImage(valeur === 'auto' ? '' : valeur)),
+          h('p.eq-aide', {}, 'Utilisez une copie autorisée sans donnée personnelle. Un changement d’image efface ses légendes et crédits dans le brouillon.'),
+          importer,
+          o.image ? h('div', {},
+            choix('Type d’image', o, 'type', nature, ancre, valeur => { cadrage.hidden = valeur !== 'contexte'; }), cadrage,
+            h('p.eq-aide', {}, 'Seules les images de contexte peuvent être recadrées. Vérifiez les deux langues avant de publier.'),
+            saisie('Description accessible (FR)', 'alt', 220), saisie('Description accessible (EN)', 'alt_en', 220),
+            saisie('Légende (FR)', 'legende', 450), saisie('Légende (EN)', 'legende_en', 450),
+            saisie('Crédit public', 'credit', 220), saisie('Source ou DOI en HTTPS', 'source', 500, true),
+            saisie('Licence publique', 'licence', 120, true)) : null);
+      }
+      remplir();
+      return boite;
+    }
+    const voir = (nom, vue) => h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: ev => {
+      if (vueEtroite.matches) vueMobile(true, ev.currentTarget);
+      ouvrirApercu(vue);
+    }}, nom);
+    const noms = {axes: 'Axes de recherche', membres: 'Membres', publications: 'Publications', plateaux: 'Plateaux', contact: 'Contact', annuaire: 'Annuaire'};
+    const liste = h('div');
+    function editerLiens() {
+      liste.replaceChildren(...e.parcours_question.map((lien, i, liens) => {
+        const deplacer = (sens, nom) => h('button.eq-mini', {type: 'button', title: nom, disabled: !liens[i + sens], onclick: () => {
+          liens.splice(i + sens, 0, liens.splice(i, 1)[0]);
+          editerLiens();
+          liste.children[i + sens].querySelector('select').focus();
+          change(cible);
+        }}, icone(sens < 0 ? 'haut' : 'bas', 16));
+        return h('fieldset', {}, h('legend', {}, noms[lien.cible]),
+          h('div.eq-ligne', {}, choix('Visibilité', lien, 'affichage', afficher, cible),
+            deplacer(-1, 'Monter'), deplacer(1, 'Descendre')),
+          champ('Libellé (FR)', lien, 'fr', {max: 90, cible, facultatif: true}),
+          champ('Libellé (EN)', lien, 'en', {max: 90, cible, facultatif: true}));
+      }));
+    }
+    editerLiens();
+    return carte('Question et images de l’équipe', 'La direction modifie les questions dans les pages d’accueil de l’unité.', cible,
+      h('p', {lang: 'fr'}, S.questions.fr), h('p', {lang: 'en'}, S.questions.en),
+      choix('Question sur la page de l’équipe', e, 'affichage_question', afficher, cible),
+      h('details.eq-plie', {}, h('summary', {}, 'Résumés et liens de la question'),
+        h('p.eq-aide', {}, 'Un champ vide reprend le texte de la carte ou le libellé habituel.'),
+        champ('Résumé (FR)', e, 'texte_question_fr', {lignes: 3, max: 700, cible, facultatif: true, placeholder: e.resume}),
+        champ('Résumé (EN)', e, 'texte_question_en', {lignes: 3, max: 700, cible, facultatif: true, placeholder: S.questions.resume_en}),
+        choix('Liens vers les ressources', e, 'liens_question', afficher, cible), liste),
+      choix('Résultat associé', e, 'focus_question', resultats, cible),
+      media('visuel_question', 'Image de la question'), media('scene_equipe', 'Scène auprès des membres'),
+      h('div.eq-ligne', {}, voir('Question et accueil (FR)', 'planche-fr'), voir('Question et accueil (EN)', 'planche-en'),
+        voir('Page de l’équipe', 'equipe')));
+  }
+
   function vuePage() {
     const e = S.equipe;
     e.axes = e.axes || [];
@@ -1496,6 +1698,7 @@ if (typeof module !== 'undefined') {
         champ('Nom de l’équipe', e, 'titre', {max: 220, cible: '.team-hero', large: true}),
         champ('Présentation', e, 'presentation', {lignes: 7, max: 10000, cible: '#presentation', markdown: true, illustrer: true, aide: 'Le premier paragraphe est mis en valeur en haut de la page.'}),
         champ('Résumé pour la carte de l’équipe', e, 'resume', {lignes: 3, max: 700, facultatif: true, aide: 'Affiché sur la page « Nos équipes ».'})),
+      reglagesQuestion(e),
       calendrierEquipe(e.calendrier),
       financementsEquipe(e.financements),
       carte('Axes de recherche', 'Ouvrez un axe pour le modifier ; les flèches changent l’ordre.', '#axes', ...axes,
@@ -1905,7 +2108,10 @@ if (typeof module !== 'undefined') {
     const d = differences();
     const lignes = [];
     const noms = {titre: 'nom de l’équipe', resume: 'résumé', presentation: 'présentation', illustrations: 'images dans la présentation', axes: 'axes de recherche', mots_cles: 'mots-clés',
-      calendrier: 'calendrier', financements: 'financements', services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo'};
+      calendrier: 'calendrier', financements: 'financements', services: 'services associés', diaporama: 'bandeau d’images', illustration: 'image de la carte', logo: 'logo',
+      visuel_question: 'image de la question', scene_equipe: 'scène auprès des membres', affichage_question: 'affichage de la question',
+      parcours_question: 'ordre et libellés des liens', texte_question_fr: 'résumé (FR)', texte_question_en: 'résumé (EN)',
+      liens_question: 'liens vers les ressources', focus_question: 'résultat associé'};
     const nomsM = {prenom: 'prénom', nom: 'nom', grade: 'grade', categorie: 'catégorie', role_equipe: 'groupe', fonction: 'fonction', site: 'lieu',
       email: 'adresse', orcid: 'ORCID', presentation: 'biographie', photo: 'photo'};
     if (Object.keys(d.equipe).length) lignes.push('Page de l’équipe : ' + Object.keys(d.equipe).map((k) => noms[k]).join(', '));
@@ -1988,6 +2194,14 @@ if (typeof module !== 'undefined') {
       retirer_actualites: d.actusRetirees.map((id) => ({id, sha: S.origActus.get(id).sha})),
       images: {},
     };
+    if (d.equipe.parcours_question) {
+      d.equipe.parcours_question = d.equipe.parcours_question.map(({cible, fr, en, affichage}) => ({cible, fr, en, affichage}));
+    }
+    for (const k of MEDIAS) {
+      const valeurs = corps.equipe?.fiche[k];
+      if (valeurs) corps.equipe.fiche[k] = Object.fromEntries(Object.entries(valeurs)
+        .filter(([cle, valeur]) => CHAMPS_MEDIA.includes(cle) && valeur !== S.origEquipe.fiche[k][cle]));
+    }
     for (const cle of new Set(JSON.stringify(corps).match(/nouvelle:[a-z0-9]+/g) || [])) {
       if (!S.images[cle]) {
         dialogue('Image à rajouter', [h('p', {}, 'Une image ajoutée lors d’une session précédente n’a pas pu être gardée dans le brouillon. Choisissez-la de nouveau.')], [['Compris', null]]);
