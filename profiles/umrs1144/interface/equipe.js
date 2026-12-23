@@ -997,8 +997,6 @@ if (typeof module !== 'undefined') {
         html = html.replace('</head>', '<link rel="stylesheet" href="assets/css/news.css"></head>');
       }
       if (S.apercu !== qui) return;
-      // Seul le bloc choisi est monté ici. Les scripts de recherche et de navigation exigent la page complète.
-      html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
       html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture || planche
         ? '<main><!-- resultat:debut --><!-- resultat:fin --></main>'
         : '<main class="home editorial"><!-- resultat:debut --><!-- resultat:fin --></main>');
@@ -1036,6 +1034,8 @@ if (typeof module !== 'undefined') {
       cadre.srcdoc = '<p style="font:16px sans-serif;padding:2rem;color:#6b535a">La page en ligne n’a pas pu être lue. L’aperçu reviendra au prochain essai.</p>';
       return;
     }
+    // L’aperçu est statique. Seul SCRIPT_APERCU est autorisé par la politique de sécurité.
+    html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     S.blocsVus = {};
     // Le cadre isolé ne peut pas lire le jeu d'icônes d'un autre site : il est intégré à la page.
     if (S.sprite === undefined) S.sprite = (await pagePublique('assets/img/navigation.svg')).replace(/<\?xml[^>]*>/, '');
