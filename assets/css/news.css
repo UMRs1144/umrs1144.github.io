@@ -17,6 +17,15 @@
 .news-year article[hidden], .story-filters[hidden], .story-nav[hidden] { display: none; }
 .story-body img[src*="assets/actualites/"] { max-width: 22rem; width: 100%; height: auto; }
 
+/* Au clavier, le bandeau fixe doit laisser voir la cible et son contour. */
+html:has(.story-body):focus-within { scroll-behavior: auto; }
+main:has(.story-body) :focus-visible {
+  scroll-margin-block: calc(var(--header-h, 90px) + 1rem) 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.story-body) { scroll-behavior: auto; }
+}
+
 /* Le texte et la planche partagent la même première vue. Conserver le cadre de la figure. */
 .focus-story { max-width: 70rem; padding-block-start: clamp(1.75rem,4vw,3.5rem); }
 .focus-spread { display: grid; align-items: start; gap: 1.75rem; }
