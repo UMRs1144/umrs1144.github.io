@@ -33,5 +33,16 @@
   "sujet4": "Stroke",
   "etoile5": "5",
   "sujet5": "Memory",
-  "cible_reseau": "article"
+  "cible_reseau": "article",
+  "chiffre1": "teams",
+  "chiffre2": "people",
+  "chiffre3": "degree",
+  "chiffre4": "book",
+  "chiffres_titre": "The unit in numbers",
+  "chiffres_teams": "Research teams",
+  "chiffres_people": "Current members",
+  "chiffres_degree": "Current PhD students",
+  "chiffres_book": "Publications listing the unit as an affiliation",
+  "chiffres_precision": "oui",
+  "chiffres_note": "PhD students are included in the current headcount. Select a figure to see the records behind it."
 }

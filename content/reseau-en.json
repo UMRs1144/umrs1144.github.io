@@ -17,5 +17,17 @@
     "incomplet": "Available names",
     "unique": "Only one author matched to the directory.",
     "lecture": "Read the story"
+  },
+  "effectif": {
+    "liens": "oui",
+    "ordre": "actuel",
+    "explication": "oui",
+    "titre": "How are members counted?",
+    "actuel": "Current members",
+    "doctorant": "PhD students",
+    "these-soutenue": "PhD completed",
+    "doctorat-annonce": "Incoming PhD students",
+    "total": "All profiles",
+    "intro": "Current members include PhD students. Profiles marked “PhD completed” or “Incoming PhD student” are listed separately. Anyone who remains in a post after their defence is still counted."
   }
 }

@@ -81,7 +81,7 @@
               return [[i + 1, n.titre, ...valeurs].join(' · ')];
             })];
         }
-        if (!['accueil', 'reseau', 'recherche', 'science'].includes(id)) return [r.titre];
+        if (!['accueil', 'effectif', 'reseau', 'recherche', 'science'].includes(id)) return [r.titre];
         return Object.entries(d.rubriques[id][0]).filter(([k, v]) => v !== r.lignes[0][k])
           .map(([k, v]) => r.champs[k] + ' · ' + (r.options[k]?.[v] || v));
       }),
@@ -342,8 +342,54 @@
     zone.replaceChildren(ciel, bouton);
   }
 
+  function apercuChiffres(doc, ligne) {
+    const bloc = doc.querySelector('.unit-figures');
+    if (!bloc) return;
+    const items = Array.from(bloc.querySelectorAll('[data-indicator]'));
+    if (!items.length) return;
+    const ordre = [1, 2, 3, 4].map(i => ligne['chiffre' + i]);
+    const rang = el => ordre.includes(el.dataset.indicator) ? ordre.indexOf(el.dataset.indicator) : 4;
+    for (const item of items.sort((a, b) => rang(a) - rang(b))) {
+      item.hidden = rang(item) === 4;
+      item.querySelector('span').textContent = ligne['chiffres_' + item.dataset.indicator];
+      item.parentNode.append(item);
+    }
+    bloc.hidden = items.every(item => item.hidden);
+    const emphase = doc.createElement('em');
+    const titre = ligne.chiffres_titre || '';
+    const fin = titre.lastIndexOf(' ') + 1;
+    emphase.textContent = titre.slice(fin);
+    bloc.querySelector('h2').replaceChildren(titre.slice(0, fin), emphase);
+    const note = bloc.querySelector('.figure-note');
+    note.textContent = ligne.chiffres_note;
+    note.hidden = ligne.chiffres_precision !== 'oui';
+  }
+
+  function apercuEffectif(doc, ligne) {
+    const bloc = doc.querySelector('.staff-scope');
+    if (!bloc) return;
+    const nav = bloc.querySelector('nav');
+    nav.hidden = ligne.liens !== 'oui';
+    nav.setAttribute('aria-label', ligne.titre);
+    const details = bloc.querySelector('details');
+    details.hidden = ligne.explication !== 'oui';
+    const autres = ['these-soutenue', 'doctorat-annonce'];
+    const ordre = ligne.ordre === 'actuel' ? ['actuel', ...autres] : [...autres, 'actuel'];
+    for (const key of [...ordre, 'doctorant']) {
+      const lien = nav.querySelector('[data-group="' + key + '"]');
+      if (lien) nav.append(lien);
+    }
+    for (const el of doc.querySelectorAll('[data-scope]')) {
+      if (Object.hasOwn(ligne, el.dataset.scope)) el.textContent = ligne[el.dataset.scope];
+    }
+    doc.querySelectorAll('.member-tools [data-filtre]').forEach(el => {
+      if (Object.hasOwn(ligne, el.dataset.filtre)) el.textContent = ligne[el.dataset.filtre];
+    });
+  }
+
   function apercuAccueil(doc, ligne) {
     apercuCiel(doc, ligne);
+    apercuChiffres(doc, ligne);
     const {choix, grille, collaboration} = original.selection;
     const places = ['principal', 'carte1', 'carte2', 'carte3'].map(nom => ligne[nom]);
     const libres = Object.keys(choix).filter(id => !places.includes(id));
@@ -526,6 +572,7 @@
       return;
     }
     if (cle === 'recherche' || cle === 'sujets') return apercuRecherche(doc);
+    if (cle === 'effectif') return apercuEffectif(doc, lignes[0]);
     if (cle === 'reseau') return apercuReseau(doc, lignes[0]);
     if (cle === 'accueil') return apercuAccueil(doc, lignes[0]);
     if (cle === 'questions') {
@@ -671,14 +718,16 @@
       bloc.classList.add('eq-entree');
       const contenu = modele.bouton ? bloc : section;
       const champs = {};
-      let ciel;
+      let ciel, chiffres;
       if (cle === 'accueil') {
+        chiffres = carte('Chiffres clés');
+        chiffres.append(element('p', 'eq-aide', 'Chaque chiffre ouvre ses données. Les dates, les valeurs et les destinations sont calculées. Masquer un indicateur conserve sa source.'));
         ciel = carte('Étoiles et mouvement');
         const ordre = element('ol');
         ordre.dataset.ordreCiel = '';
         ordre.setAttribute('aria-label', 'Ordre des étoiles');
         ciel.append(element('p', 'eq-aide', 'Le sujet de chaque étoile apparaît aussi au-dessus de la question, même sur téléphone. Masquer une étoile retire son sujet des deux emplacements. Choisissez le visuel et le résultat dans Mon équipe.'), ordre);
-        contenu.append(ciel);
+        contenu.append(ciel, chiffres);
       }
       for (const [nom, libelle] of Object.entries(modele.champs)) {
         const type = modele.options?.[nom] || nom === 'membre' ? 'select' : ['description', 'resume', 'presentation', 'texte'].includes(nom) ? 'long' : nom;
@@ -692,18 +741,28 @@
           if (modele.bouton) bloc.firstChild.textContent = ligne.nom || ligne.titre || 'Nouvel élément';
           apercuRubrique(cle);
           actualiser();
-          if (['accueil', 'reseau', 'recherche', 'sujets', 'science'].includes(cle)) saisie.onfocus();
+          if (['accueil', 'effectif', 'reseau', 'recherche', 'sujets', 'science'].includes(cle)) saisie.onfocus();
           else montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
         }, modele.options?.[nom] || choix);
         if (cle === 'accueil') {
           if (reglageCiel(nom)) controles.set(nom, saisie);
           if (nom.startsWith('sujet')) saisie.maxLength = 14;
+          if (nom.startsWith('chiffres_') && type !== 'select') saisie.maxLength = nom === 'chiffres_note' ? 240 : 96;
           saisie.onfocus = () => {
+            if (nom.startsWith('chiffre')) return montrer(cadre.contentDocument.querySelector('.unit-figures'));
             if (nom.startsWith('sujet')) return montrer(cadre.contentDocument.getElementById('question-' + nom.slice(-1)));
             if (reglageCiel(nom)) return montrer(cadre.contentDocument.querySelector('.hero'));
             const cible = ['collaborations', 'titre', 'auteurs', 'destination', 'explorer'].includes(nom) ? 'collaboration'
               : ['carte1', 'carte2', 'carte3', 'selection', 'archives', 'catalogue'].includes(nom) ? 'selection' : 'principal';
             montrer(cadre.contentDocument.querySelector('[data-home="' + cible + '"]'));
+          };
+        }
+        if (cle === 'effectif') {
+          if (type !== 'select') saisie.maxLength = nom === 'intro' ? 220 : 96;
+          saisie.onfocus = () => {
+            const bloc = cadre.contentDocument.querySelector('.staff-scope');
+            if (bloc && ['intro', 'titre'].includes(nom)) bloc.querySelector('details').open = true;
+            montrer(bloc);
           };
         }
         if (cle === 'science') {
@@ -737,6 +796,7 @@
         }
         champs[nom] = saisie;
         if (ciel && reglageCiel(nom)) ciel.append(boite);
+        else if (chiffres && nom.startsWith('chiffre')) chiffres.append(boite);
         else contenu.append(boite);
       }
       controles.set(cle + i, champs.principal || Object.values(champs)[0]);

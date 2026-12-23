@@ -33,5 +33,16 @@
   "sujet4": "AVC",
   "etoile5": "5",
   "sujet5": "Mémoire",
-  "cible_reseau": "article"
+  "cible_reseau": "article",
+  "chiffre1": "teams",
+  "chiffre2": "people",
+  "chiffre3": "degree",
+  "chiffre4": "book",
+  "chiffres_titre": "Chiffres clés",
+  "chiffres_teams": "Équipes de recherche",
+  "chiffres_people": "Membres actuels",
+  "chiffres_degree": "Doctorants en cours de thèse",
+  "chiffres_book": "Publications mentionnant l’affiliation à l’unité",
+  "chiffres_precision": "oui",
+  "chiffres_note": "Les doctorants font partie de l’effectif actuel. Sélectionnez un chiffre pour retrouver les données correspondantes."
 }

@@ -17,5 +17,17 @@
     "incomplet": "Noms disponibles",
     "unique": "Une seule signature reliée à l’annuaire.",
     "lecture": "Lire le résultat"
+  },
+  "effectif": {
+    "liens": "oui",
+    "ordre": "actuel",
+    "explication": "oui",
+    "titre": "Qui est compté dans l’effectif ?",
+    "actuel": "Membres actuels",
+    "doctorant": "Doctorants",
+    "these-soutenue": "Thèses soutenues",
+    "doctorat-annonce": "Arrivées annoncées",
+    "total": "Toutes les fiches",
+    "intro": "Les doctorants font partie des membres actuels. Les fiches « Thèse soutenue » et « Arrivée annoncée » restent consultables à part. Une personne en poste après sa soutenance reste comptée."
   }
 }

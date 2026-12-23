@@ -51,7 +51,7 @@ function sharedAddress() {
     history.replaceState(null, "", location.pathname + location.search + "#constellation");
     document.getElementById("constellation")?.scrollIntoView();
   }
-  if (language) language.hash = selectedPaper() || location.hash === "#constellation" ? location.hash : "";
+  if (language) language.hash = selectedPaper() || location.hash === "#constellation" || location.hash.startsWith("#vue-") ? location.hash : "";
 }
 
 if (root && window.fetch) {
@@ -656,6 +656,8 @@ function Explorer(ctx) {
   const contacts = new Map(Array.from(root.querySelectorAll(".mbx-fallback .member"), row =>
     [row.id.slice(2), row.querySelector('a[href^="mailto:"]')]));
   const { members, byId, roles, siteNames, nb } = ctx;
+  const activeLabel = root.querySelector('[data-scope="actuel"]')?.textContent || "Membres actuels";
+  const isCurrent = m => m.actuel ?? !["these-soutenue", "doctorat-annonce"].includes(m.categorie);
   const $ = (s) => root.querySelector(s);
   const top = $(".pubx-top"), q = $("#pubx-q"), sortSel = $("#pubx-tri"), rail = $(".pubx-rail");
   const roleBox = $(".mbx-roles"), teamBox = $(".pubx-teams"), siteBox = $(".mbx-sites");
@@ -679,7 +681,7 @@ function Explorer(ctx) {
     const p = new URLSearchParams(location.search), s = defaults();
     s.q = p.get("q") || "";
     const st = p.get("statut");
-    s.statut = st === "nr" || roles.some((r) => r.key === st) ? st : "";
+    s.statut = st === "actuel" || st === "nr" || roles.some((r) => r.key === st) ? st : "";
     s.eq = (p.get("eq") || p.get("equipe") || "").split(",").filter((x) => x !== "").map(Number).filter((n) => teams.includes(n));
     s.site = p.get("site") === "nr" || siteNames.has(p.get("site")) ? p.get("site") : "";
     s.orcid = p.get("orcid") === "1";
@@ -706,7 +708,11 @@ function Explorer(ctx) {
   const words = () => fold(state.q).split(/[\s’'-]+/).filter(Boolean);
   function passes(m, skip, w) {
     skip = skip || {};
-    if (!skip.statut && state.statut && (state.statut === "nr" ? !(m.statut_non_renseigne || !m.role) : m.role !== state.statut)) { return false; }
+    if (!skip.statut && state.statut) {
+      const match = state.statut === "actuel" ? isCurrent(m)
+        : state.statut === "nr" ? m.statut_non_renseigne || !m.role : m.role === state.statut;
+      if (!match) return false;
+    }
     if (!skip.eq && state.eq.length && !state.eq.includes(m.equipe)) { return false; }
     if (!skip.site && state.site && (state.site === "nr" ? m.siteKeys.length > 0 : !m.siteKeys.includes(state.site))) { return false; }
     if (!skip.orcid && state.orcid && !m.orcid) { return false; }
@@ -744,6 +750,7 @@ function Explorer(ctx) {
   function build() {
     // status (groups of the team sidebar, only those present, then "Non renseigné")
     roleBox.appendChild(typeRow("mbx-type--all", "", "Tous les statuts"));
+    roleBox.appendChild(typeRow("", "actuel", activeLabel));
     roles.filter((r) => members.some((m) => m.role === r.key)).forEach((r) => roleBox.appendChild(typeRow("", r.key, r.many)));
     roleBox.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-value]");
@@ -867,7 +874,12 @@ function Explorer(ctx) {
     const role = {}, team = {}, site = {};
     let roleTotal = 0, teamTotal = 0, siteTotal = 0, orcidN = 0, respN = 0;
     members.forEach((m) => {
-      if (passes(m, { statut: true }, w)) { roleTotal++; const k = m.role || "nr"; role[k] = (role[k] || 0) + 1; }
+      if (passes(m, { statut: true }, w)) {
+        roleTotal++;
+        const k = m.role || "nr";
+        role[k] = (role[k] || 0) + 1;
+        if (isCurrent(m)) role.actuel = (role.actuel || 0) + 1;
+      }
       if (passes(m, { eq: true }, w)) { teamTotal++; team[m.equipe] = (team[m.equipe] || 0) + 1; }
       if (passes(m, { site: true }, w)) {
         siteTotal++;
@@ -901,7 +913,7 @@ function Explorer(ctx) {
   function pills() {
     const out = [];
     if (state.q) { out.push(["q", "« " + state.q + " »"]); }
-    if (state.statut) { const r = roles.find((x) => x.key === state.statut); out.push(["statut", r ? r.many : "Statut non renseigné"]); }
+    if (state.statut) { const r = roles.find((x) => x.key === state.statut); out.push(["statut", state.statut === "actuel" ? activeLabel : r ? r.many : "Statut non renseigné"]); }
     state.eq.slice().sort().forEach((n) => out.push(["eq" + n, n ? "Équipe " + n : "Rattachement à l’unité"]));
     if (state.site) { out.push(["site", state.site === "nr" ? "Lieu non renseigné" : siteNames.get(state.site)]); }
     if (state.orcid) { out.push(["orcid", "Avec ORCID"]); }
@@ -1095,7 +1107,7 @@ function Explorer(ctx) {
     }
     status.textContent = "";
     status.appendChild(el("strong", "pubx-status-n", String(shown.length)));
-    status.appendChild(document.createTextNode(shown.length > 1 ? " membres" : " membre"));
+    status.appendChild(document.createTextNode(shown.length > 1 ? " fiches" : " fiche"));
     if (shown.length !== members.length) { status.appendChild(el("span", "pubx-status-of", " sur " + members.length)); }
     writeAddress(push, keepHash);
     const ids = new Set(shown.map((m) => m.id));
@@ -1167,7 +1179,7 @@ function Explorer(ctx) {
         " ; theses.fr, mis à jour le " + frDate(up.theses) + ".");
       root.querySelector(".pubx-main").insertBefore(line, root.querySelector(".pubx-method"));
       const constellationAnchor = location.hash === "#constellation";
-      const directoryAnchor = location.hash === "#explorateur";
+      const directoryAnchor = location.hash === "#explorateur" || location.hash.startsWith("#vue-");
       keepHash = !!hash || constellationAnchor || directoryAnchor || !!selectedPaper();
       render(false);
       keepHash = false;
@@ -1184,7 +1196,7 @@ function Explorer(ctx) {
         scrollToEl(selectedPaper(), "start", true);
       } else if (constellationAnchor) {
         scrollToEl(document.getElementById("constellation"), "start", true);
-      } else if (directoryAnchor || state.q || state.eq.length) {
+      } else if (directoryAnchor || state.q || state.eq.length || state.statut) {
         scrollToEl(root, "start", true);
       }
       addEventListener("popstate", () => {

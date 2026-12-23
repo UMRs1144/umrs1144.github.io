@@ -199,7 +199,7 @@ try {
     $invalide = $pageEquipe($initial, ['ressources_ouvertes' => $refus]) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
     $verifier($equipe->publier($requete($invalide), 1)->getStatusCode() === 422, 'Ressource non autorisée acceptée.');
   }
-  foreach ([['science' => []], ['sujets' => []], ['recherche' => []], ['questions' => []], ['affichage_question' => 'autre'],
+  foreach ([['effectif' => []], ['science' => []], ['sujets' => []], ['recherche' => []], ['questions' => []], ['affichage_question' => 'autre'],
     ['parcours_question' => [['cible' => 'hors-site']]], ['parcours_question' => [['cible' => 'axes'], ['cible' => 'axes']]], ['focus_question' => 'non-publie'],
     ['focus_question' => 'futur'], ['scene_equipe' => ['image' => 'a.jpg']], ['visuel_question' => ['image' => 'autre.jpg']],
     ['scene_equipe' => ['source' => 'https://test:exemple@example.org']], ['visuel_question' => ['inconnu' => 42]],
@@ -301,12 +301,22 @@ try {
     $lireCarte = static fn() => $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
     $donnees = $lireCarte();
     $ligne = $donnees['rubriques']['reseau']['lignes'][0];
+    $effectif = $donnees['rubriques']['effectif']['lignes'][0];
+    $effectif['ordre'] = 'archives';
+    $effectif['liens'] = 'off';
+    $effectif['actuel'] = $langue === 'fr' ? 'En poste' : 'On staff';
     $ligne['ordre'] = 'inverse';
     $ligne['interaction'] = $ligne['contacts'] = $ligne['choix'] = $ligne['selection'] = 'off';
     $ligne['titre'] = $langue === 'fr' ? 'Choix' : 'Selection';
     $lot = ['page' => $page, 'version' => $donnees['version'], 'revision' => $donnees['revision'],
-      'champs' => [], 'ajouts' => [], 'retraits' => [], 'rubriques' => ['reseau' => [$ligne]]];
+      'champs' => [], 'ajouts' => [], 'retraits' => [], 'rubriques' => ['reseau' => [$ligne], 'effectif' => [$effectif]]];
     $avant = $tete;
+    foreach (['origine' => NULL, 'ordre' => 'complet', 'liens' => 'avec', 'titre' => '', 'total' => '',
+      'nombre' => '1', 'url' => 'https://example.org/', 'intro' => str_repeat('é', 221)] as $cle => $valeur) {
+      $invalide = $lot;
+      $invalide['rubriques']['effectif'][0][$cle] = $valeur;
+      $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Effectif incorrect accepté.');
+    }
     foreach (['origine' => NULL, 'ordre' => 'autre', 'interaction' => 'faux', 'contacts' => 'libres', 'titre' => '',
       'contact' => str_repeat('a', 97), 'ajout' => 'non'] as $cle => $valeur) {
       $invalide = $lot;
@@ -317,6 +327,7 @@ try {
     unset($invalide['rubriques']['reseau'][0]['auteurs']);
     $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $tete === $avant, 'Réglage incomplet accepté.');
     $lire($unite->publier($requete($lot)));
+    $verifier($lireCarte()['rubriques']['effectif']['lignes'][0] === $effectif, 'Réglage des effectifs perdu.');
     $verifier($lireCarte()['rubriques']['reseau']['lignes'][0] === $ligne
       && json_decode($versions[$tete]["content/reseau-$langue.json"], TRUE)['reseau']['inconnu'] === 35, 'Réglage des collaborations perdu.');
     $verifier($unite->publier($requete($lot))->getStatusCode() === 409, 'Conflit de réseau ignoré.');
@@ -335,6 +346,10 @@ try {
     $ligne['etoile2'] = '1';
     $ligne['sujet1'] = $titre;
     $ligne['sujet5'] = $titre . ' 5';
+    $ligne['chiffre1'] = 'off';
+    $ligne['chiffre3'] = 'teams';
+    $ligne['chiffres_note'] = $titre;
+    $ligne['chiffres_precision'] = 'off';
     $ligne['etoile3'] = 'off';
     $ligne['mouvement'] = 'off';
     $ligne['question'] = $titre . ' ?';
@@ -344,7 +359,8 @@ try {
       'revision' => $donnees['revision'], 'revisionAccueil' => $donnees['revisionAccueil'],
       'rubriques' => ['accueil' => [$ligne], 'questions' => $questions], 'ajouts' => [['position' => $position, 'titre' => $titre]]];
     $avant = $tete;
-    foreach (['etoile1' => '6', 'etoile2' => '2', 'sujet1' => str_repeat('é', 15), 'ciel' => 'non',
+    foreach (['chiffre1' => 'people', 'chiffre2' => 'nombre', 'chiffres_precision' => 'autre',
+      'chiffres_titre' => str_repeat('a', 97), 'etoile1' => '6', 'etoile2' => '2', 'sujet1' => str_repeat('é', 15), 'ciel' => 'non',
       'cible_reseau' => 'externe', 'principal' => 'non-publie', 'carte1' => 'essai', 'destination' => 'https://example.org/', 'code' => 'inconnu'] as $cle => $valeur) {
       $invalide = $lot;
       $invalide['rubriques']['accueil'][0][$cle] = $valeur;

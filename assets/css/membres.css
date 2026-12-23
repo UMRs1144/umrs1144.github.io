@@ -290,3 +290,24 @@ html:has(.section-tabs) .co-story { scroll-margin-block-start: .65rem; }
   .co-story li a { min-height: 36px; }
   html:has(.toc-mobile) .co-story { scroll-margin-block-start: 3.2rem; }
 }
+
+/* Each count also opens a filtered, directly readable HTML list. */
+.staff-scope { margin-top: .65rem; max-width: 62rem; }
+.staff-scope nav:not([hidden]) { display: flex; flex-wrap: wrap; column-gap: 1.4rem; }
+.staff-scope a { display: inline-flex; gap: .4em; align-items: center; min-height: 44px; font-size: 1rem; }
+.staff-scope b { font-variant-numeric: tabular-nums; }
+.staff-scope details { font-size: 1rem; }
+.staff-scope summary { cursor: pointer; min-height: 44px; padding-block: .62rem; width: fit-content; }
+.page-hero .staff-scope p { font-size: 1rem; margin-block: .25rem .55rem; }
+.staff-filter { display: none; scroll-margin-top: calc(var(--header-h,90px) + 4rem); }
+@supports selector(:has(*)) {
+  #explorateur:not(.is-ready):not(:has(.staff-ready)) .staff-filter:target { display: block; }
+  #explorateur:not(.is-ready):has(#vue-actuel:target) #annuaire-liste:not(.staff-ready) .member:not([data-tags~="actuel"]),
+  #explorateur:not(.is-ready):has(#vue-doctorant:target) #annuaire-liste:not(.staff-ready) .member:not([data-tags~="doctorant"]),
+  #explorateur:not(.is-ready):has(#vue-these-soutenue:target) #annuaire-liste:not(.staff-ready) .member:not([data-tags~="these-soutenue"]),
+  #explorateur:not(.is-ready):has(#vue-doctorat-annonce:target) #annuaire-liste:not(.staff-ready) .member:not([data-tags~="doctorat-annonce"]),
+  #explorateur:has(#vue-actuel:target) #annuaire-liste section:not(:has([data-tags~="actuel"])),
+  #explorateur:has(#vue-doctorant:target) #annuaire-liste section:not(:has([data-tags~="doctorant"])),
+  #explorateur:has(#vue-these-soutenue:target) #annuaire-liste section:not(:has([data-tags~="these-soutenue"])),
+  #explorateur:has(#vue-doctorat-annonce:target) #annuaire-liste section:not(:has([data-tags~="doctorat-annonce"])) { display: none; }
+}

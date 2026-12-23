@@ -23,6 +23,7 @@ import home
 import focus
 import team_media
 import member_sections
+import figures
 import network
 import expertise
 import open_science
@@ -626,7 +627,7 @@ def lead_profiles(labels, members):
 
 
 def active_members(members, number=None):
-    return [m for m in members if m["categorie"] not in ("these-soutenue", "doctorat-annonce")
+    return [m for m in members if figures.active(m)
             and (number is None or m["equipe"] == str(number))]
 
 
@@ -652,7 +653,7 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
             subject = ' · ' + esc(topics[str(num)]) if str(num) in topics else ''
             label = f'<span>{team}<span data-question-topic="{num}">{subject}</span></span> {count}'
         else:
-            label = team + " · " + count
+            label = team + " · " + count if link_profiles else f'<span>{team}</span> {count}'
         if link_profiles:
             text = f'<div class="question-leads">{lead_profiles(leader_names(t, members), members)}</div>'
             media = ""
@@ -1034,6 +1035,7 @@ def directory(members, teams):
 
     def card(m):
         tags = " ".join(k for k in ("permanent", "direction", "doc") if m[k])
+        tags = " ".join(filter(None, [tags, m["categorie"], "actuel" if figures.active(m) else ""]))
         search = norm(" ".join([m["prenom"], m["nom"], m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m["fonction"], m["site"],
                                 CATEGORIES.get(m["categorie"], ""), "equipe " + m["equipe"] if m["equipe"] else ""]))
         team = ('<a class="team-chip t%s" href="equipe-%s.html" title="%s">Équipe %s</a>'
@@ -1591,24 +1593,6 @@ def recent_papers(catalogue, english=False, team=None, count=4):
             f'<p class="pubfeed-updated">{updated} {esc(last_update)}</p></div>')
 
 
-def key_figures(teams, members, catalogue, english=False):
-    people = "people.html" if english else "membres.html"
-    papers = sum(bool(a["unite"]) and not a.get("profil_uniquement") for a in catalogue["articles"])
-    rows = [
-        ("teams", len(teams), "Research teams" if english else "Équipes de recherche", "teams.html" if english else "equipes.html"),
-        ("people", len(active_members(members)), "Current members" if english else "Membres actuels", people),
-        ("degree", sum(m["categorie"] == "doctorant" for m in members),
-         "Current PhD students" if english else "Doctorants en cours de thèse", people + "?statut=doctorant#explorateur"),
-        ("book", papers, "Publications citing the unit as an affiliation" if english else "Publications mentionnant l’unité en affiliation",
-         "publications-en.html?unite=1" if english else "publications.html?unite=1")
-    ]
-    title = "The unit in <em>numbers</em>" if english else "Chiffres <em>clés</em>"
-    links = "".join(f'<li><a href="{href}">{section_icon(icon)}<strong>{value}</strong><span>{label}</span></a></li>'
-                    for icon, value, label, href in rows)
-    return (f'<section class="unit-figures" aria-labelledby="figures"><div class="container">'
-            f'<h2 id="figures">{title}</h2><ul>{links}</ul></div></section>')
-
-
 def english_team(team, copy, members, catalogue, stories, job_rows, question='', scene=''):
     n = team["num"]
     group = active_members(members, n)
@@ -1746,9 +1730,11 @@ def english_register(registry):
         "Direction : ": "Supervision · ", "Équipe ": "Team ", "Registre des thèses indisponible pour le moment.": "The thesis register is currently unavailable."}))
 
 
-def english_people(members, teams, profiles):
+def english_people(members, teams, profiles, scopes):
     options = "".join(f'<option value="{t["num"]}">Team {t["num"]}</option>' for t in teams)
-    filters = [("", "Everyone"), ("chef", "Team leaders"), ("doctorant", "PhD students"), ("postdoc", "Postdocs")]
+    filters = [("", "Everyone"), ("actuel", esc(scopes["actuel"])), ("chef", "Team leaders"),
+               ("doctorant", esc(scopes["doctorant"])), ("postdoc", "Postdocs")]
+    filters.extend((k, esc(scopes[k])) for k in figures.OUTSIDE if any(m["categorie"] == k for m in members))
     buttons = "".join(f'<button class="chip" type="button" aria-pressed="{str(not key).lower()}" data-filtre="{key}">{label}</button>'
                       for key, label in filters)
     rows = []
@@ -1768,7 +1754,8 @@ def english_people(members, teams, profiles):
         if profiles.get(mid):
             links.append(f'<a href="publications-en.html?membre={esc(mid)}">Publications</a>')
         links.append(f'<a href="{profile_en(m)}">Profile</a>')
-        rows.append(f'<li class="member" id="m-{esc(mid)}" data-tags="{role}" data-equipe="{num}" data-search="{esc(norm(search))}">'
+        tags = role + (' actuel' if figures.active(m) else '')
+        rows.append(f'<li class="member" id="m-{esc(mid)}" data-tags="{tags}" data-equipe="{num}" data-search="{esc(norm(search))}">'
                     f'{avatar(m)}<div class="member-body"><h2 class="member-name"><a tabindex="-1" href="{profile_en(m)}">{esc(m["nom_complet"])}</a></h2>'
                     f'<p class="member-meta">{esc(job)}</p><p class="member-site">{esc(m["site"])}</p></div>'
                     f'<div class="member-links">{team}{"".join(links)}</div></li>')
@@ -2245,7 +2232,7 @@ def members_data(members, teams, theses):
         entry = {
             "id": m["id"], "prenom": m["prenom"], "nom": m["nom"], "url": member_url(m),
             "equipe": int(m["equipe"]) if m["equipe"].isdigit() else 0,
-            "categorie": m["categorie"], "role": role, "role_label": TEAM_ROLES[role][0],
+            "categorie": m["categorie"], "actuel": figures.active(m), "role": role, "role_label": TEAM_ROLES[role][0],
             **({"statut_non_renseigne": True} if role == "autre" and not (m["categorie"] or m["grade"] or m["role_equipe"]) else {}),
             "grade": m["grade"], "grade_label": m.get("libelle_grade") or GRADES.get(m["grade"], ""),
             "fonction": "" if thesis else m["fonction"], "these": thesis,
@@ -2757,6 +2744,12 @@ def build():
     for page in ("publications.html", "publications-en.html"):
         METADATA.graph[page] = [seo.article(a) for a in unit_papers[:20]]
     english_teams = [dict(t, titre=team_copy[str(t["num"])]["title"]) for t in teams]
+    staff = figures.counts(members, theses)
+    dates = dict(annuaire=figures.source_date(), theses=(theses or {}).get('mis_a_jour', ''),
+                 publications=catalogue.get('mis_a_jour', ''))
+    totals = dict(teams=len(teams), people=staff['actuel'], degree=staff['doctorant'],
+                  book=sum(bool(a['unite']) for a in articles))
+    scopes = {lang: json.loads(read(f'content/reseau-{lang}.json'))['effectif'] for lang in ('fr', 'en')}
     home.still_art(write)
 
     def homepage(items, english=False):
@@ -2764,6 +2757,7 @@ def build():
         lang = 'en' if english else 'fr'
         labels = json.loads(read(f'content/accueil-{lang}.json'))
         blocks = home.render(items, articles, lambda src, alt: picture(src, alt, responsive=True), card, write, labels, english)
+        blocks['figures:' + lang] = figures.homepage(labels, totals, dates, section_icon, english)
         key = 'equipes:accueil:en' if english else 'equipes:accueil'
         blocks[key] = team_features(english_teams if english else teams, members, questions_en if english else questions,
                                     english=english, summaries_en=team_copy, news=news, topics=home.sky_topics(labels))
@@ -2793,14 +2787,12 @@ def build():
         "appels:archives": news_list(funding_news),
         "appels:en": funding_calls(english=True),
         "candidature:en": read("partials/candidature-en.html").strip(),
-        "people:en": english_people(members, teams, profiles),
+        "people:en": english_people(members, teams, profiles, scopes["en"]),
         "seminars:programme": seminar_programme(),
         "seminaires:programme": seminar_programme(False),
         "theses:agenda": seminar_programme(False, True),
         "papers:fr": recent_papers(catalogue),
         "papers:en": recent_papers(catalogue, english=True),
-        "figures:fr": key_figures(teams, members, catalogue),
-        "figures:en": key_figures(teams, members, catalogue, english=True),
         "appels:liste": funding_calls(),
         "fil:modele:en": read("partials/fil-actualites-en.html").strip(),
         "fil:modele": read("partials/fil-actualites.html").strip(),
@@ -2815,7 +2807,9 @@ def build():
         "equipes:unite": team_features(teams, members, questions, link_profiles=True),
         "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),
-        "annuaire:doctorants": str(sum(m["categorie"] == "doctorant" for m in members)),
+        "annuaire:actuels": str(staff["actuel"]),
+        "annuaire:doctorants": (f'{staff["doctorant"]} doctorants recensés par l’unité. '
+                                 f'Parmi eux, {staff["matched"]} sont identifiés comme'),
         "implantations": implantations(members),
         "next:fr": next_event(),
         "next:en": next_event(english=True),
@@ -2911,6 +2905,7 @@ def build():
             index.extend(results)
         elif os.path.isfile(os.path.join(ROOT, path)):
             os.remove(os.path.join(ROOT, path))
+        blocks["effectif:" + lang], blocks["effectif:filtres:" + lang] = figures.directory(staff, scopes[lang], dates, english)
         blocks["reseau:" + lang] = network.directory(items, sources, articles, members, mailto, focus.match, english)
         title, note, body = network.catalogue(directory_data, articles, english)
         path, other = network.PAGES[english], network.PAGES[not english]
