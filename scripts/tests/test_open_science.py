@@ -1,6 +1,7 @@
 """Private fixtures, no network lookup and no inference from a publication title."""
 from test_site import data, site
 import unittest
+from unittest.mock import patch
 
 
 class OpenScienceTest(unittest.TestCase):
@@ -44,6 +45,16 @@ class OpenScienceTest(unittest.TestCase):
         self.assertIn('indicate changes', html)
         self.item['conditions'] = 'javascript:example()'
         self.assertFalse(self.pick())
+
+    def test_pmc_requires_both_identifiers(self):
+        record = '{"123":{"doi":"10.0000/exemple","ouvert":"PMC123","en_ligne":"2024-01-03","type":"article"}}'
+        with patch("pathlib.Path.read_text", return_value=record):
+            body, _ = site.open_science.page(self.pick(), self.opts, True)
+            self.assertIn('href="https://pmc.ncbi.nlm.nih.gov/articles/PMC123/"', body)
+            self.assertIn('href="https://doi.org/10.0000/exemple"', body)
+            for different in (dict(doi='10.0000/autre'), dict(pmid='321')):
+                body, _ = site.open_science.page(self.pick([self.p | different]), self.opts, True)
+                self.assertNotIn('PMC123', body)
 
     def test_related_works_and_order(self):
         rows = site.focus.sources([self.p])

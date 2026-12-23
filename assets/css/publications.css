@@ -321,5 +321,8 @@ html[data-theme=dark] .pubx-team[aria-pressed="true"] .pubx-team-sub { color: #6
 .open-use .eyebrow { margin:1.3rem 0 0; }
 @media (max-width:760px) {
   .open-entry { grid-template-columns:minmax(0, 1fr); gap:1.2rem; }
-  .open-works nav { gap:.15rem 1.1rem; }
+  .open-works nav { gap:.15rem clamp(.35rem,1.8vw,.9rem); font-size:clamp(.875rem,3.8vw,1rem); }
+}
+@media (max-width:366px) {
+  .open-works nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

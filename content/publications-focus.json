@@ -25,5 +25,41 @@
     "en_ligne": "2025-04-15",
     "type": "article",
     "ouvert": "PMC12020895"
+  },
+  "41187618": {
+    "doi": "10.1016/j.ebiom.2025.105989",
+    "en_ligne": "2025-11-03",
+    "type": "article",
+    "ouvert": "PMC12677076"
+  },
+  "40715078": {
+    "doi": "10.1038/s41398-025-03466-5",
+    "en_ligne": "2025-07-25",
+    "type": "article",
+    "ouvert": "PMC12297605"
+  },
+  "38493157": {
+    "doi": "10.1186/s13046-024-03001-2",
+    "en_ligne": "2024-03-16",
+    "type": "article",
+    "ouvert": "PMC10944607"
+  },
+  "37631343": {
+    "doi": "10.3390/pharmaceutics15082129",
+    "en_ligne": "2023-08-14",
+    "type": "article",
+    "ouvert": "PMC10459442"
+  },
+  "36290801": {
+    "doi": "10.3390/antiox11102078",
+    "en_ligne": "2022-10-21",
+    "type": "synthese",
+    "ouvert": "PMC9598168"
+  },
+  "34683918": {
+    "doi": "10.3390/pharmaceutics13101624",
+    "en_ligne": "2021-10-06",
+    "type": "synthese",
+    "ouvert": "PMC8537402"
   }
 }
