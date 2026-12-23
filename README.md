@@ -156,3 +156,7 @@ Le rapprochement utilise PMID, DOI et, sous conditions, le titre normalisé. Les
 | Surveillance publique après déploiement et chaque jour | Pages clés, dernière révision de `main` en tête de `version-site.txt`, plan de site et quatre flux RSS | Après les nouvelles tentatives automatiques, comparer la version servie aux deux workflows, examiner les erreurs HTTP et vérifier les flux. |
 
 Les contrôles locaux se lancent après `python3 scripts/build_site.py` avec `python3 -m unittest discover -s scripts/tests` et `node --test scripts/tests/*.test.js`. Le rapport de fraîcheur est accessible par `python3 scripts/freshness.py`. La date de bas de page suit la dernière modification du HTML public, ressources versionnées comprises. Le calcul exclut la date elle-même. La reconstruction quotidienne ne change donc pas la date d’une page identique.
+
+### Revoir la constellation avant publication
+
+Après la génération, servir la racine du site sur un port local. Avec Playwright pour Python et Chromium installés, lancer par exemple `python3 scripts/tests/visuels.py http://127.0.0.1:8000 ../captures`. Ce contrôle facultatif conserve quatre captures de l’annuaire (ordinateur et téléphone, français en clair et anglais en sombre). Il vérifie le clavier, les filtres de publications, la pagination et l’accès aux notices sans JavaScript. Garder les captures hors du dépôt.

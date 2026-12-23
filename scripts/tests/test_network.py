@@ -71,3 +71,25 @@ class NetworkTest(unittest.TestCase):
                 if page not in pages:
                     pages[page] = set(re.findall(r'id="(pub-[^"]+)"', site.read(page)))
                 self.assertIn(anchor, pages[page])
+
+    def test_graph_integrity(self):
+        """Une notice par ancre. Une fiche rattachée ne vaut pas nécessairement signature."""
+        graph = data('assets/data/membres.json')
+        records = {p['ancre']: p for p in data('assets/data/publications.json')['articles']
+                   if not p.get('retire') and not p.get('profil_uniquement')}
+        members = {m['id'] for m in graph['membres']}
+        refs = graph['references']
+        self.assertEqual(len(refs), len({r['ancre'] for r in refs}))
+        self.assertEqual(len(refs), graph['totaux']['articles_cosignes'])
+        for ref in refs:
+            record = records[ref['ancre']]
+            linked = members.intersection(record['membres'])
+            self.assertGreaterEqual(len(linked), 2)
+            self.assertEqual(linked, set(ref['membres']))
+            signed = {mid for _, mid, _ in record['auteurs'] if mid in linked}
+            self.assertEqual(set(ref.get('signataires', ref['membres'])), signed)
+        for m in graph['membres']:
+            self.assertNotIn('email', m)
+            self.assertNotIn('photo', m)
+            self.assertNotIn(m['id'], m['coauteurs'])
+            self.assertTrue(set(m['coauteurs']) <= members)
