@@ -303,3 +303,23 @@ html[data-theme=dark] .pubx-team[aria-pressed="true"] .pubx-team-sub { color: #6
 .pub-stats td { text-align:right; }
 .pubx [hidden] { display:none; }
 .pubx-layout:has(.pubx-rail[hidden]) { grid-template-columns:minmax(0,1fr); }
+
+/* Science ouverte. Le filet relie chaque texte à ses conditions de réutilisation. */
+.open-works { padding-block: 1.4rem 3rem; overflow-wrap: anywhere; }
+.open-works nav { display:flex; flex-wrap:wrap; gap:.3rem 1.4rem; margin-bottom:.8rem; }
+.open-works nav a { display:inline-flex; align-items:center; min-height:44px; font-weight:650; }
+.open-entry { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:clamp(2rem,4vw,4rem);
+  border-top:1px solid var(--line); padding-block:clamp(1.5rem,3vw,2.7rem); align-items:start;
+  scroll-margin-top:calc(var(--header-h, 90px) + 1rem); }
+.open-entry:target { border-color:var(--team); }
+.open-entry .eyebrow { color:var(--team); margin:0 0 .75rem; line-height:1.55; }
+.open-entry .eyebrow a { color:inherit; }
+.open-entry h2 { font-size:clamp(1.4rem,2.15vw,2rem); line-height:1.17; margin:0 0 1rem; text-wrap:pretty; }
+.open-entry p { margin:.6rem 0 0; line-height:1.7; }
+.open-use { border-inline-start:3px solid var(--team); padding-inline-start:clamp(1rem,2vw,2rem); }
+.open-use .btn { min-height:44px; white-space:normal; }
+.open-use .eyebrow { margin:1.3rem 0 0; }
+@media (max-width:760px) {
+  .open-entry { grid-template-columns:minmax(0, 1fr); gap:1.2rem; }
+  .open-works nav { gap:.15rem 1.1rem; }
+}
