@@ -27,6 +27,7 @@ final class Rubriques {
     'sujet4' => 'Sujet de l’équipe 4 · 14 caractères',
     'sujet5' => 'Sujet de l’équipe 5 · 14 caractères',
     'principal' => 'Résultat principal', 'carte1' => 'Première carte', 'carte2' => 'Deuxième carte', 'carte3' => 'Troisième carte',
+    'cible_reseau' => 'Destination du lien vers les coauteurs',
     'collaborations' => 'Afficher les collaborations', 'question' => 'Question avant le résumé',
     'lire' => 'Lien vers le Focus', 'contexte' => 'Nature de l’illustration', 'repere' => 'Lien vers les coauteurs',
     'titre' => 'Titre des collaborations', 'auteurs' => 'Périmètre des auteurs', 'explorer' => 'Lien vers la constellation',
@@ -46,6 +47,7 @@ final class Rubriques {
       $choix[$id] = $notice['titre'];
     }
     $options = [
+      'cible_reseau' => ['article' => 'Ouvrir l’article dans l’annuaire', 'rubrique' => 'Aller à la rubrique de l’accueil'],
       'collaborations' => ['oui' => 'Afficher', 'off' => 'Masquer'],
       'ciel' => ['oui' => 'Activer', 'off' => 'Désactiver'],
       'mouvement' => ['oui' => 'Activer', 'off' => 'Désactiver'],
@@ -124,11 +126,32 @@ final class Rubriques {
     return $source;
   }
 
+  private const RESEAU = [
+    'selection' => 'Sélection dans la constellation', 'choix' => 'Menu des résultats',
+    'ordre' => 'Ordre des résultats et des années', 'contacts' => 'Contacts directs autorisés',
+    'interaction' => 'Activer la constellation interactive',
+    'signature' => 'Signature complète', 'incomplet' => 'Signature incomplète',
+    'unique' => 'Une seule fiche associée', 'lecture' => 'Lien de retour au résultat',
+    'titre' => 'Titre du menu des résultats', 'auteurs' => 'Titre des signataires',
+    'precision' => 'Note sur les affiliations', 'contact' => 'Lien de contact',
+    'retour' => 'Retour à la constellation', 'liste' => 'Titre de la liste complète',
+    'introduction' => 'Présentation de la liste', 'theses' => 'Titre des directions de thèse',
+  ];
+  private const OPTIONS_RESEAU = [
+    'interaction' => ['oui' => 'Activer', 'off' => 'Désactiver'],
+    'selection' => ['auto' => 'Présélectionner l’article', 'off' => 'Garder la vue générale'],
+    'choix' => ['oui' => 'Afficher', 'off' => 'Masquer'],
+    'ordre' => ['date' => 'Plus récents en premier', 'inverse' => 'Plus anciens en premier'],
+    'contacts' => ['oui' => 'Afficher', 'off' => 'Masquer'],
+  ];
+
   public static function chemin(string $page): ?string {
     if (preg_match('/^equipe-[1-5]\.html$/D', $page)) {
       return 'content/equipes/' . basename($page, '.html') . '.json';
     }
     return match ($page) {
+      'membres.html' => 'content/reseau-fr.json',
+      'people.html' => 'content/reseau-en.json',
       'index.html' => 'content/questions-equipes.json',
       'en.html' => 'content/questions-equipes-en.json',
       'unite.html' => 'content/organisation.json',
@@ -140,6 +163,9 @@ final class Rubriques {
 
   private static function modele(string $page): array {
     return match ($page) {
+      'membres.html', 'people.html' => [
+        'reseau' => ['Collaborations et constellation', '', self::RESEAU],
+      ],
       'index.html', 'en.html' => [
         'questions' => ['Questions des équipes', '', ['q1' => 'Équipe 1', 'q2' => 'Équipe 2', 'q3' => 'Équipe 3', 'q4' => 'Équipe 4', 'q5' => 'Équipe 5']],
       ],
@@ -167,7 +193,7 @@ final class Rubriques {
       'questions' => [array_combine(array_map(fn($n) => 'q' . $n, array_keys($source)), $source)],
       'appels' => $source,
       'introduction' => [$source],
-      'depot' => [$source['depot']],
+      'depot', 'reseau' => [$source[$cle]],
       'codirection' => array_map(fn($nom) => ['nom' => $nom], $source[$cle] ?? []),
       default => $source[$cle] ?? [],
     };
@@ -181,6 +207,10 @@ final class Rubriques {
         $lignes[] = ['origine' => $i] + array_intersect_key($ligne, $champs);
       }
       $rubriques[$cle] = compact('titre', 'bouton', 'champs', 'lignes');
+      if ($cle === 'reseau') {
+        $rubriques[$cle]['options'] = self::OPTIONS_RESEAU;
+        $rubriques[$cle]['aide'] = 'Modifiez chaque résultat et son lien dans Mon équipe. Les signatures proviennent du catalogue et les contacts des fiches publiques.';
+      }
     }
     return $rubriques;
   }
@@ -202,6 +232,9 @@ final class Rubriques {
         if (!is_array($saisie) || ($index !== NULL && (!is_int($index) || !isset($originaux[$index])))) {
           throw new \InvalidArgumentException("Élément inconnu dans « $titre ».");
         }
+        if ($cle === 'reseau' && ($index !== 0 || array_diff_key($saisie, $champs + ['origine' => 0]) || array_diff_key($champs, $saisie))) {
+          throw new \InvalidArgumentException('Champs inconnus ou incomplets pour les collaborations.');
+        }
         // Garder les champs hors formulaire (figures, crédits, icônes, etc.).
         $ligne = $originaux[$index] ?? [];
         unset($originaux[$index]);
@@ -211,7 +244,14 @@ final class Rubriques {
             continue;
           }
           $long = in_array($champ, ['presentation', 'texte', 'resume', 'description'], TRUE);
-          $valeur = Equipe::texte($valeur, $long ? 15000 : 1000, $label, !$long);
+          $maximum = $long ? 15000 : 1000;
+          if ($cle === 'reseau') {
+            $maximum = in_array($champ, ['precision', 'introduction'], TRUE) ? 250 : 96;
+          }
+          $valeur = Equipe::texte($valeur, $maximum, $label, !$long);
+          if ($cle === 'reseau' && isset(self::OPTIONS_RESEAU[$champ]) && !isset(self::OPTIONS_RESEAU[$champ][$valeur])) {
+            throw new \InvalidArgumentException("Choix incorrect pour « $label ».");
+          }
           if ($valeur === '' && $cle !== 'publications_phares') {
             throw new \InvalidArgumentException("$titre — Renseignez le champ « $label ».");
           }
@@ -261,7 +301,8 @@ final class Rubriques {
           break;
 
         case 'depot':
-          $source['depot'] = $resultat[0];
+        case 'reseau':
+          $source[$cle] = $resultat[0];
           break;
 
         case 'codirection':

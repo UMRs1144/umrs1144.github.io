@@ -104,6 +104,36 @@ Profils et équipes du catalogue|Profiles and teams from the catalogue
 Profils seuls|Profiles only
 Équipes seules|Teams only
 Dans le texte, précisez le contexte, la méthode, la population ou le modèle et le résultat. Utilisez des liens vérifiés pour les ressources.|Describe the background, method, population or model and findings in the body. Use verified links to resources.
+Collaborations et constellation|Collaborations and constellation
+Destination du lien vers les coauteurs|Where the co-author link leads
+Ouvrir l’article dans l’annuaire|Open the article in the directory
+Aller à la rubrique de l’accueil|Go to the homepage section
+Sélection dans la constellation|Selection in the constellation
+Activer la constellation interactive|Enable the interactive constellation
+Signature complète|Full byline
+Signature incomplète|Partial byline
+Une seule fiche associée|Only one linked profile
+Lien de retour au résultat|Link back to the story
+Menu des résultats|Research story menu
+Ordre des résultats et des années|Order of stories and years
+Contacts directs autorisés|Approved direct contacts
+Titre du menu des résultats|Research story menu title
+Titre des signataires|Authors heading
+Note sur les affiliations|Note on affiliations
+Lien de contact|Contact link
+Retour à la constellation|Back to the constellation
+Titre de la liste complète|Title of the full list
+Présentation de la liste|List introduction
+Titre des directions de thèse|PhD supervision heading
+Présélectionner l’article|Preselect the paper
+Garder la vue générale|Keep the overview
+Plus récents en premier|Newest first
+Plus anciens en premier|Oldest first
+Modifiez chaque résultat et son lien dans Mon équipe. Les signatures proviennent du catalogue et les contacts des fiches publiques.|Edit individual stories and their links in My team. The catalogue supplies the bylines and public profiles supply the contacts.
+Collaboration dans l’annuaire|Collaboration in the directory
+Si la signature et les liens sont confirmés|If authorship and links are confirmed
+Lien vers la collaboration (FR)|Collaboration link (FR)
+Lien vers la collaboration (EN)|Collaboration link (EN)
 Limites (FR)|Limitations (FR)
 Limites (EN)|Limitations (EN)
 Question suivante (FR)|Next question (FR)

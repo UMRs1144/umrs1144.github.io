@@ -668,6 +668,11 @@ const RenduSite = (function () {
     if (/^PMC[0-9]+$/.test(refs.ouvert)) liens.push(lien('https://pmc.ncbi.nlm.nih.gov/articles/' + refs.ouvert + '/', tr('Texte intégral libre', 'Open full text')));
     else if (refs.acces) liens.push(lien(refs.acces, tr('Texte intégral libre', 'Open full text')));
     if (!pmid && !doi && /^https:\/\//.test(url)) liens.push(lien(url, tr('Consulter la source', 'View source')));
+    if (f.categorie === 'Résultats' && !f.evenement && (!f.statut || f.statut === 'publié') && f.reseau !== 'off'
+        && (!f.relations || f.relations === 'auto') && f.complements !== 'off' && r.auteurs?.length
+        && /^pub-(?:pmid-[1-9][0-9]{0,8}|[a-f0-9]{20})$/.test(r.ancre)) {
+      liens.push(lien(tr('membres.html#co-', 'people.html#co-') + r.ancre, cle('libelle_reseau') || tr('Explorer les collaborations', 'Explore collaborations')));
+    }
     const date = f.date_en_ligne || refs.en_ligne || '';
     const role = f.nature_image === 'donnees' ? tr('Données de l’étude', 'Study data') : tr('Image de contexte', 'Context image');
     const words = [role, (!f.image_accueil && cle('legende')) || cle('alt'), f.image_accueil ? f.credit_article : f.credit_image].filter(Boolean);
@@ -738,6 +743,7 @@ if (typeof module !== 'undefined') {
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'presentation_en', 'parcours_fiche', 'photo'];
   const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en',
     'statut', 'revue_article', 'lien_article', 'corps_en', 'image_accueil', 'legende', 'legende_en', 'alt_en', 'credit_image', 'alt_accueil', 'alt_accueil_en',
+    'reseau', 'libelle_reseau', 'libelle_reseau_en',
     'type_travail', 'date_en_ligne', 'relations', 'complements', 'nature_image', 'nature_accueil', 'credit_article', 'limites', 'limites_en', 'suite', 'suite_en'];
   const FREQUENCES = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
   const copie = (x) => JSON.parse(JSON.stringify(x));
@@ -2279,6 +2285,8 @@ if (typeof module !== 'undefined') {
       choix('Compléments bibliographiques', f, 'complements', [['auto', 'Selon la notice'], ['off', 'Source saisie uniquement']], cible),
       choix('Liens vers les signataires', f, 'relations', [['auto', 'Profils et équipes du catalogue'], ['auteurs', 'Profils seuls'],
         ['equipes', 'Équipes seules'], ['off', 'Masquer']], cible),
+      choix('Collaboration dans l’annuaire', f, 'reseau', [['auto', 'Si la signature et les liens sont confirmés'], ['off', 'Masquer']], cible),
+      ...detail('Lien vers la collaboration', 'libelle_reseau', 90),
       h('p.eq-aide', {}, 'Dans le texte, précisez le contexte, la méthode, la population ou le modèle et le résultat. Utilisez des liens vérifiés pour les ressources.'),
       ...detail('Limites', 'limites', 600), ...detail('Question suivante', 'suite', 400),
       choix('Image du Focus', f, 'nature_image', nature, cible),
@@ -2411,7 +2419,7 @@ if (typeof module !== 'undefined') {
       const suite = [];
       if (fiche.statut) suite.push(fiche.statut === 'brouillon' ? 'Retiré du site, fiche conservée' : 'Publié');
       if (fiche.image_accueil !== undefined) suite.push(fiche.image_accueil ? 'Image distincte de l’accueil' : 'Retrait de l’image distincte');
-      if (fiche.relations !== undefined || fiche.complements !== undefined) suite.push('Liens vers les signataires et la source');
+      if (fiche.relations !== undefined || fiche.complements !== undefined || fiche.reseau !== undefined) suite.push('Liens vers les signataires et la source');
       if (fiche.date_en_ligne) suite.push(fiche.date_en_ligne);
       if (fiche.lien_article !== undefined) suite.push(fiche.lien_article || 'Retrait de la référence');
       lignes.push(['Actualité « ' + S.actus.get(id).titre + ' »', ...suite].join(' · '));

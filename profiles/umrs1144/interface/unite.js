@@ -68,7 +68,7 @@
       ...d.retraits.map(id => 'Retrait · ' + reperes.get(id)?.textContent.trim().slice(0, 70)),
       ...Object.keys(d.rubriques).flatMap(id => {
         const r = original.rubriques[id];
-        if (id !== 'accueil') return [r.titre];
+        if (!['accueil', 'reseau'].includes(id)) return [r.titre];
         return Object.entries(d.rubriques[id][0]).filter(([k, v]) => v !== r.lignes[0][k])
           .map(([k, v]) => r.champs[k] + ' · ' + (r.options[k]?.[v] || v));
       }),
@@ -152,6 +152,20 @@
     doc.addEventListener('click', evenement => {
       evenement.preventDefault();
       if (conflit || envoi) return;
+      const menu = evenement.target.closest('.co-choice');
+      if (menu) {
+        const lien = evenement.target.closest('a');
+        if (lien) {
+          const article = doc.getElementById(lien.hash.slice(1));
+          if (article?.matches('.co-story')) {
+            doc.querySelector('.co-preview')?.classList.remove('co-preview');
+            article.classList.add('co-preview');
+            montrer(article);
+          }
+        }
+        else menu.open = !menu.open;
+        return;
+      }
       // Un paragraphe peut contenir plusieurs fragments séparés par un lien.
       const {clientX: x, clientY: y} = evenement;
       const texte = doc.caretPositionFromPoint?.(x, y)?.offsetNode ?? doc.caretRangeFromPoint?.(x, y)?.startContainer;
@@ -334,7 +348,10 @@
     if (afficher && reseau) reseau.querySelector('[data-authors]').innerHTML = une?.auteurs || '';
     const lien = principal?.querySelector('a.read-on');
     if (!afficher) lien?.remove();
-    else if (lien && !une.auteurs) lien.dataset.link = 'destination';
+    else if (lien && ligne.cible_reseau === 'article' && /^(membres|people)\.html#co-pub-(pmid-[1-9][0-9]{0,8}|[a-f0-9]{20})$/.test(une?.reseau)) {
+      lien.setAttribute('href', une.reseau);
+    }
+    else if (lien && !une?.auteurs) lien.dataset.link = 'destination';
     const cartes = suite.map(item => item?.carte || '').join('');
     inserer('selection', cartes ? grille.replace('{cards}', () => cartes) : '');
     doc.querySelectorAll('[data-home] [data-label]').forEach(n => {
@@ -345,11 +362,58 @@
       if (/^[a-z0-9-]+\.html(?:[?#][a-zA-Z0-9=&%#_-]+)?$/.test(url)) n.setAttribute('href', url);
       else n.removeAttribute('href');
     });
+    const fleche = lien?.querySelector('[aria-hidden]');
+    if (fleche && lien.getAttribute('href') !== '#collaborations') fleche.textContent = '→';
+  }
+
+  function apercuReseau(doc, ligne) {
+    const lecteur = doc.querySelector('.co-reader');
+    if (!lecteur) return;
+    lecteur.dataset.champ = 'reseau0';
+    lecteur.dataset.mode = ligne.selection;
+    lecteur.dataset.chart = ligne.interaction;
+    const choix = lecteur.querySelector('.co-choice');
+    if (choix) {
+      choix.hidden = ligne.choix === 'off';
+      const liste = choix.querySelector('ol');
+      if (lecteur.dataset.order !== ligne.ordre) liste.append(...Array.from(liste.children).reverse());
+      lecteur.dataset.order = ligne.ordre;
+    }
+    if (!lecteur.querySelector('.co-preview')) lecteur.querySelector('.co-story')?.classList.add('co-preview');
+    lecteur.querySelectorAll('[data-contact]').forEach(place => {
+      let lien = place.querySelector('.co-mail');
+      if (!lien) {
+        const mail = doc.getElementById('m-' + place.dataset.contact)?.querySelector('a[href^="mailto:"]');
+        if (!mail) return;
+        lien = doc.createElement('a');
+        lien.className = 'co-mail';
+        lien.href = mail.href;
+        place.append(lien);
+      }
+      lien.hidden = ligne.contacts === 'off';
+      lien.textContent = ligne.contact;
+      lien.setAttribute('aria-label', ligne.contact + ' · ' + place.parentNode.querySelector('a').textContent);
+    });
+    let extrait = lecteur.querySelector('.co-list');
+    if (!extrait) {
+      extrait = doc.createElement('section');
+      extrait.className = 'co-list';
+      for (const [balise, cle] of [['h2', 'liste'], ['p', 'introduction'], ['h3', 'theses']]) {
+        const noeud = doc.createElement(balise);
+        noeud.dataset.network = cle;
+        extrait.append(noeud);
+      }
+      lecteur.append(extrait);
+    }
+    lecteur.querySelectorAll('[data-network]').forEach(n => {
+      if (Object.hasOwn(ligne, n.dataset.network)) n.textContent = ligne[n.dataset.network];
+    });
   }
 
   function apercuRubrique(cle) {
     const doc = cadre.contentDocument;
     const lignes = brouillon.rubriques[cle];
+    if (cle === 'reseau') return apercuReseau(doc, lignes[0]);
     if (cle === 'accueil') return apercuAccueil(doc, lignes[0]);
     if (cle === 'questions') {
       doc.querySelectorAll('.question-row h3 a').forEach((lien, i) => {
@@ -514,7 +578,7 @@
           if (modele.bouton) bloc.firstChild.textContent = ligne.nom || ligne.titre || 'Nouvel élément';
           apercuRubrique(cle);
           actualiser();
-          if (cle === 'accueil') saisie.onfocus();
+          if (cle === 'accueil' || cle === 'reseau') saisie.onfocus();
           else montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
         }, modele.options?.[nom] || choix);
         if (cle === 'accueil') {
@@ -525,6 +589,15 @@
             const cible = ['collaborations', 'titre', 'auteurs', 'destination', 'explorer'].includes(nom) ? 'collaboration'
               : ['carte1', 'carte2', 'carte3', 'selection', 'archives', 'catalogue'].includes(nom) ? 'selection' : 'principal';
             montrer(cadre.contentDocument.querySelector('[data-home="' + cible + '"]'));
+          };
+        }
+        if (cle === 'reseau') {
+          const liste = ['precision', 'introduction'].includes(nom);
+          if (type !== 'select') saisie.maxLength = liste ? 250 : 96;
+          saisie.onfocus = () => {
+            const cible = ['liste', 'introduction', 'theses'].includes(nom) ? '.co-list'
+              : ['ordre', 'choix', 'titre'].includes(nom) ? '.co-nav' : '.co-preview';
+            montrer(cadre.contentDocument.querySelector(cible) || cadre.contentDocument.querySelector('.co-nav'));
           };
         }
         if (cle === 'questions') {
