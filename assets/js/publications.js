@@ -222,14 +222,14 @@
   function buildTeams() {
     var all = button("pubx-team pubx-team--all");
     all.dataset.team = "0";
-    all.innerHTML = '<span class="pubx-team-name">' + tr("Toutes les équipes", "All teams") + '</span><span class="pubx-team-n"></span>';
+    all.innerHTML = '<span class="pubx-team-name">' + tr("Toutes les équipes", "All teams") + '</span><span class="pubx-team-n"></span><span class="pubx-team-unit visually-hidden"></span>';
     teamBox.appendChild(all);
     CONFIG.teams.forEach(function (n) {
       var b = button("pubx-team t" + n);
       b.dataset.team = String(n);
       b.innerHTML = '<span class="pubx-team-swatch" aria-hidden="true">' + n + '</span>' +
         '<span class="pubx-team-text"><span class="pubx-team-name">' + teamLabel + n + '</span><span class="pubx-team-sub"></span></span>' +
-        '<span class="pubx-team-n"></span><span class="pubx-team-share" aria-hidden="true"><span></span></span>';
+        '<span class="pubx-team-n"></span><span class="pubx-team-unit visually-hidden"></span><span class="pubx-team-share" aria-hidden="true"><span></span></span>';
       b.querySelector(".pubx-team-sub").textContent = teamNames[n] || "";
       if (teamNames[n]) { b.title = teamLabel + n + " · " + teamNames[n]; }
       teamBox.appendChild(b);
@@ -643,7 +643,7 @@
       b.querySelector(".pubx-team-n").textContent = count;
       if (n) { b.style.setProperty("--share", (count / maxTeam).toFixed(3)); }
       b.setAttribute("aria-pressed", String(n === 0 ? state.eq.length === 0 : state.eq.indexOf(n) >= 0));
-      b.setAttribute("aria-label", (n ? teamLabel + n : tr("Toutes les équipes", "All teams")) + " · " + plural(count, "publication", "publications"));
+      b.querySelector(".pubx-team-unit").textContent = count === 1 ? " publication" : " publications";
     });
     var maxYear = 0, peak = null;
     years.forEach(function (y) { maxYear = Math.max(maxYear, perYear[y] || 0); });
@@ -806,6 +806,7 @@
     }
     window.addEventListener("popstate", function () { state = readAddress(); syncControls(); render(false); });
   }).catch(function () {
+    root.classList.add("is-static");             // the space kept for the controls (publications.css) is released
     status.textContent = tr("Les filtres sont indisponibles. Retrouvez les publications par année ci-dessous.", "Filters are unavailable. Browse the publications by year below.");
   });
 })();

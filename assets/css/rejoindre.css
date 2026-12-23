@@ -25,7 +25,7 @@
   padding-block: clamp(3rem, 4.2vw, 5rem) var(--space);
 }
 .join-opening .ciel-voyage { right: 37%; width: 25%; opacity: .8; }
-.join-opening .breadcrumb { position: absolute; top: 1.2rem; left: 0; font-size: .82rem; }
+.join-opening .breadcrumb { position: absolute; top: 1.2rem; left: 0; font-size: max(var(--texte-min, 0px), .82rem); }
 .join-intro { padding-top: 1.7rem; }
 .join-intro h1 { font-size: clamp(4.5rem, 7.6vw, 8rem); line-height: .96; letter-spacing: -.055em; }
 .join-intro h1 em { display: block; }
@@ -65,7 +65,7 @@
   mask: url("../img/faculte/iris.svg") center / contain no-repeat;
   transform: rotate(-12deg);
 }
-.join-album figcaption { margin-top: 1.15rem; color: var(--muted); line-height: 1.55; font-size: .83rem; text-wrap: pretty; }
+.join-album figcaption { margin-top: 1.15rem; color: var(--muted); line-height: 1.55; font-size: max(var(--texte-min, 0px), .83rem); text-wrap: pretty; }
 .join-album figcaption a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); }
 .join-album figcaption a:hover { color: var(--accent); }
 
@@ -156,7 +156,7 @@
 .join-form .dossier-contact { margin-top: -.25rem; }
 .join-form .formation-button { border-radius: .45rem; font-size: 1rem; }
 .join-form #dossier-status:not(:empty) { margin-top: 1rem; color: var(--navy); font-weight: 600; }
-.join-privacy { margin: 1rem 0 0; color: var(--muted); font-size: .86rem; }
+.join-privacy { margin: 1rem 0 0; color: var(--muted); font-size: max(var(--texte-min, 0px), .86rem); }
 .join-privacy a { color: inherit; }
 .join-training {
   display: grid;
@@ -166,7 +166,7 @@
 }
 .join-training figure { margin: 0; }
 .join-training img { width: 100%; border-radius: 2px; }
-.join-training figcaption { margin-top: .75rem; font-size: .85rem; color: var(--muted); }
+.join-training figcaption { margin-top: .75rem; font-size: max(var(--texte-min, 0px), .85rem); color: var(--muted); }
 .join-training p { max-width: 58ch; margin-block: 1.25rem; }
 .join-form:has(#dossier[hidden]) .join-privacy { display: none; }
 .join-training nav a {
@@ -204,14 +204,14 @@
   .join-training figure { order: 2; }
   .join-opening, .join-offers, .join-layout, .join-training { grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
   .join-opening { padding-block: 3.6rem 2.2rem; }
-  .join-opening .breadcrumb { font-size: .76rem; max-width: 70%; }
+  .join-opening .breadcrumb { font-size: max(var(--texte-min, 0px), .76rem); max-width: 70%; }
   .join-intro h1 { font-size: clamp(2.75rem, 11vw, 4.8rem); }
   .join-intro h1 em { display: inline; }
   .join-lead { margin: 1rem 0 1.3rem; font-size: 1.02rem; }
   .join-actions { gap: .5rem 1.3rem; }
   .join-actions .read-on { font-size: .9rem; gap: .45rem; }
   .join-album { width: min(100%, 29rem); margin-inline: auto; }
-  .join-album figcaption { font-size: .77rem; margin-top: .9rem; }
+  .join-album figcaption { font-size: max(var(--texte-min, 0px), .77rem); margin-top: .9rem; }
   .join-form { grid-area: auto; }
   .join-tips { padding-top: 1.5rem; }
   .join-offers .link-cards a { gap: .6rem; }

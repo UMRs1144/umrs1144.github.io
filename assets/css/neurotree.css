@@ -44,7 +44,7 @@
 .nt-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .85rem;
   padding-bottom: .7rem; border-bottom: 1px solid var(--nt-rule); }
 .nt-panel h3 { margin: 0; font: 600 1.14rem/1.3 var(--serif); color: var(--ink-soft); }
-.nt-caption span { margin-left: auto; font-size: .68rem; }
+.nt-caption span { margin-left: auto; font-size: max(var(--texte-min, 0px), .68rem); }
 .nt-panel ul { list-style: none; padding: 0; margin: 0; }
 .nt-panel .nt-lineage li { position: relative; margin: 0; padding: 0; }
 .nt-index > .nt-lineage { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
@@ -57,7 +57,7 @@
 .nt-index > ul > li > .nt-node a { color: var(--navy); font-size: 1.19rem; font-weight: 650; }
 .nt-index > ul > li > .nt-node .nt-generation { border: 1px solid var(--nt-rule); border-radius: 50%; }
 .nt-node a:hover, .nt-related a:hover { color: var(--accent); text-decoration-color: currentColor; }
-.nt-node small { display: block; color: var(--muted); font-size: .79rem; line-height: 1.45; }
+.nt-node small { display: block; color: var(--muted); font-size: max(var(--texte-min, 0px), .79rem); line-height: 1.45; }
 .nt-panel .nt-lineage .nt-lineage { margin-left: .72rem; }
 .nt-lineage .nt-lineage > li { padding-left: clamp(.55rem,1.5vw,.95rem); }
 .nt-lineage .nt-lineage > li::before, .nt-lineage .nt-lineage > li::after {
@@ -68,7 +68,7 @@
   border: solid var(--nt-rule); border-width: 0 0 1px 1px; border-bottom-left-radius: .5rem; }
 .nt-related { margin-top: .8rem; }
 .nt-panel .nt-related ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .35rem; }
-.nt-panel .nt-note, .nt-source small { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.nt-panel .nt-note, .nt-source small { color: var(--muted); font-size: max(var(--texte-min, 0px), .82rem); line-height: 1.5; }
 .nt-panel .nt-source { margin-top: 1.2rem; padding: .8rem 0 0; border-top: 1px solid var(--line); background: transparent; }
 .nt-source > a { color: var(--accent); font-weight: 650; }
 .nt-source small { display: block; margin-top: .3rem; }
@@ -107,12 +107,12 @@
 .nt-reader { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 3.5rem;
   padding: .6rem 0; border-top: 1px solid var(--nt-rule); }
 .nt-selected-name { font: 650 1.12rem/1.35 var(--serif); color: var(--navy); text-decoration-color: var(--nt-rule); }
-.nt-selected-detail { display: block; margin-top: .13rem; color: var(--muted); font: 400 .8rem/1.4 var(--font); }
+.nt-selected-detail { display: block; margin-top: .13rem; color: var(--muted); font: 400 max(var(--texte-min, 0px), .8rem)/1.4 var(--font); }
 .nt-step { flex: none; display: flex; }
 .nt-step button { background: transparent; border: 0; color: var(--accent); font-size: 1.2rem; cursor: pointer; width: 44px; height: 44px; }
 .nt-step button:hover, .nt-step button:focus-visible { background: var(--bg); }
 .nt-index { padding-top: .45rem; border-top: 1px solid var(--line); }
-.nt-index summary { padding: .45rem 0; color: var(--ink-soft); cursor: pointer; width: fit-content; font-size: .87rem; }
+.nt-index summary { padding: .45rem 0; color: var(--ink-soft); cursor: pointer; width: fit-content; font-size: max(var(--texte-min, 0px), .87rem); }
 [data-theme="dark"] .nt-plate { --nt-wood: #b89d79; --nt-root: #aa9274; --nt-selected: #e0b085; }
 @media (forced-colors: active) {
   .nt-blade { fill: Canvas; stroke: CanvasText; }
@@ -120,7 +120,7 @@
   .nt-trunk, .nt-rootwood, .nt-leaf-name { fill: CanvasText; }
   .nt-specimen[aria-pressed="true"] .nt-blade { stroke: Highlight; stroke-width: 2; }
 }
-.nt-panel .nt-key { margin: 0; padding: 0 .35rem .5rem; color: var(--muted); font: italic .82rem/1.35 var(--serif); text-align: center; }
+.nt-panel .nt-key { margin: 0; padding: 0 .35rem .5rem; color: var(--muted); font: italic max(var(--texte-min, 0px), .82rem)/1.35 var(--serif); text-align: center; }
 .nt-canvas { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .nt-zoom { position: absolute; z-index: 1; right: 0; top: .15rem; display: grid; place-items: center;
   width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--ink-soft); background: transparent; cursor: zoom-in; }
@@ -142,5 +142,5 @@
 .nt-students ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); column-gap: 1.5rem; }
 .nt-students li { padding: .65rem 0; border-bottom: 1px solid var(--line); }
 .nt-student-name { color: var(--navy); font: 600 1.06rem/1.35 var(--serif); }
-.nt-student-sources { display: block; margin-top: .25rem; color: var(--muted); font-size: .8rem; }
+.nt-student-sources { display: block; margin-top: .25rem; color: var(--muted); font-size: max(var(--texte-min, 0px), .8rem); }
 .nt-student-sources a { color: inherit; text-underline-offset: .15em; }

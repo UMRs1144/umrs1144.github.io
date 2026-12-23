@@ -1,7 +1,7 @@
-.story-filters:not([hidden]), .story-nav:not([hidden]), .story-share {
+.story-filters:not([hidden]), .js .story-filters[hidden], .story-nav:not([hidden]), .story-share {
   display: flex; align-items: center; flex-wrap: wrap; gap: .9rem 1.5rem; margin-block: 1.5rem;
 }
-.story-filters:not([hidden]) { align-items: end; padding: 1.25rem; border-block: 1px solid var(--line); background: var(--bg-soft); }
+.story-filters:not([hidden]), .js .story-filters[hidden] { align-items: end; padding: 1.25rem; border-block: 1px solid var(--line); background: var(--bg-soft); }
 .story-filters label { flex: 1 1 10rem; font-weight: 600; min-width: 0; }
 .story-filters label:first-child { flex-basis: 18rem; }
 .story-filters select { display: block; width: 100%; padding: .65rem; margin-top: .35rem; border-radius: .4rem; border: 1px solid currentColor; background: var(--bg); color: var(--ink); font: inherit; }
@@ -15,6 +15,13 @@
 .news-year h2 { margin-top: 2rem; color: var(--accent); }
 .news-year h3 { font: 550 clamp(1.35rem,2.4vw,2rem)/1.16 var(--serif); margin-block: .6rem; }
 .news-year article[hidden], .story-filters[hidden], .story-nav[hidden] { display: none; }
+/* Avec script, news.js active ces commandes après l'affichage : leur place est réservée pour que la liste ne saute pas. */
+.js .story-filters[hidden] { visibility: hidden; }
+.js .year-jump { display: none; }
+.js #news-count { min-height: 1.65em; }
+a:is([href="news.xml"], [href="actualites.xml"]) { display: inline-block; padding-block: .2rem; }
+.js #agenda-actualites umrs-fil-public { min-height: 26rem; }
+@media (max-width: 720px) { .js #agenda-actualites umrs-fil-public { min-height: 43.5rem; } }
 .story-body img[src*="assets/actualites/"] { max-width: 22rem; width: 100%; height: auto; }
 
 /* Au clavier, le bandeau fixe doit laisser voir la cible et son contour. */
