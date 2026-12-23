@@ -11,6 +11,21 @@ final class Rubriques {
 
   /** La présentation est propre à chaque langue. Le contenu appartient à l’actualité. */
   private const ACCUEIL = [
+    'ciel' => 'Activer les étoiles sur grand écran',
+    'titre_ciel' => 'Nom accessible des étoiles',
+    'mouvement' => 'Animer le ciel à l’ouverture',
+    'pause_ciel' => 'Commande pour arrêter le ciel',
+    'reprise_ciel' => 'Commande pour relancer le ciel',
+    'etoile1' => 'Étoile 1 · Destination',
+    'etoile2' => 'Étoile 2 · Destination',
+    'etoile3' => 'Étoile 3 · Destination',
+    'etoile4' => 'Étoile 4 · Destination',
+    'etoile5' => 'Étoile 5 · Destination',
+    'sujet1' => 'Sujet de l’équipe 1 · 14 caractères',
+    'sujet2' => 'Sujet de l’équipe 2 · 14 caractères',
+    'sujet3' => 'Sujet de l’équipe 3 · 14 caractères',
+    'sujet4' => 'Sujet de l’équipe 4 · 14 caractères',
+    'sujet5' => 'Sujet de l’équipe 5 · 14 caractères',
     'principal' => 'Résultat principal', 'carte1' => 'Première carte', 'carte2' => 'Deuxième carte', 'carte3' => 'Troisième carte',
     'collaborations' => 'Afficher les collaborations', 'question' => 'Question avant le résumé',
     'lire' => 'Lien vers le Focus', 'contexte' => 'Nature de l’illustration', 'repere' => 'Lien vers les coauteurs',
@@ -30,7 +45,18 @@ final class Rubriques {
     foreach ($apercu['choix'] as $id => $notice) {
       $choix[$id] = $notice['titre'];
     }
-    $options = ['collaborations' => ['oui' => 'Afficher', 'off' => 'Masquer']];
+    $options = [
+      'collaborations' => ['oui' => 'Afficher', 'off' => 'Masquer'],
+      'ciel' => ['oui' => 'Activer', 'off' => 'Désactiver'],
+      'mouvement' => ['oui' => 'Activer', 'off' => 'Désactiver'],
+    ];
+    $equipes = ['off' => 'Masquer'];
+    for ($i = 1; $i <= 5; $i++) {
+      $equipes[$i] = 'Équipe ' . $i;
+    }
+    for ($i = 1; $i <= 5; $i++) {
+      $options['etoile' . $i] = $equipes;
+    }
     foreach (self::PLACES as $cle) {
       $options[$cle] = $choix;
       // Une référence devenue indisponible ne doit pas disparaître à la réouverture.
@@ -50,11 +76,20 @@ final class Rubriques {
       throw new \InvalidArgumentException('Champs inconnus ou incomplets pour la sélection.');
     }
     $options = self::accueil($source, $apercu)['options'];
-    $reserves = [];
+    $reserves = $equipes = [];
     foreach (self::ACCUEIL as $cle => $libelle) {
       $v = Equipe::texte($ligne[$cle], 240, $libelle, TRUE);
       if ($v === '' || (isset($options[$cle]) && !isset($options[$cle][$v]))) {
         throw new \InvalidArgumentException("Choix incorrect pour « $libelle ».");
+      }
+      if (str_starts_with($cle, 'sujet') && mb_strlen($v) > 14) {
+        throw new \InvalidArgumentException("« $libelle » dépasse la place disponible.");
+      }
+      if (str_starts_with($cle, 'etoile') && $v !== 'off') {
+        if (isset($equipes[$v])) {
+          throw new \InvalidArgumentException("Deux étoiles pointent vers l’équipe $v. Choisissez une seule étoile par équipe.");
+        }
+        $equipes[$v] = TRUE;
       }
       if (in_array($cle, ['destination', 'catalogue'], TRUE)) {
         if (!preg_match('~^[a-z0-9-]+\.html(?:[?#][a-zA-Z0-9=&%#_-]+)?$~D', $v)) {
