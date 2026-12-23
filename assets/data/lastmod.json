@@ -12,8 +12,8 @@
     "hash": "eca2685cd401a61b2e5c07c59ddd9320dcde256aa3999150c6f9b52293d1f9ac"
   },
   "actualites.html": {
-    "date": "2026-12-22",
-    "hash": "2f815020dd081f83720276e047facaff4c647c5c88e3d12aadb550b7f285234a"
+    "date": "2026-12-23",
+    "hash": "76d4766de8f80f062be0577f1248779289855dfa585a9da13279526434459d97"
   },
   "actualites/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -150,6 +150,10 @@
   "actualites/congres-eacpt-sfpt-lille-2027.html": {
     "date": "2026-12-21",
     "hash": "b51f1160734f58b0b62617e4c72aa394078f4235817d4d9e5eefbd7d79c115d3"
+  },
+  "actualites/encephale-paris-2027.html": {
+    "date": "2026-12-23",
+    "hash": "6e0fde16564aed5e14354e96dd3d1d65d8a5a55ae8675f2a197996754b2c96a5"
   },
   "actualites/focus-1-sommeil.html": {
     "date": "2026-12-17",
@@ -1028,8 +1032,8 @@
     "hash": "02df88703999b107b35cced0fc5970881cb92018bce2708f2258e72da971a3c9"
   },
   "actualites/webinaires-fondation-alzheimer-2027.html": {
-    "date": "2026-12-21",
-    "hash": "30deff67b5e6afabe60069996e22f6d1e61471dd891657b6eb565873ffc7c95b"
+    "date": "2026-12-23",
+    "hash": "e12e0d549f31a89a2123d1b74ae8f20efa432aa827aad67d95df29680941d5ab"
   },
   "appels-offres.html": {
     "date": "2026-12-22",
@@ -1048,8 +1052,8 @@
     "hash": "c0a6a5a8e996847c5da30c6e0dd6947af388b75001155d7359b4d505fe6c8936"
   },
   "en.html": {
-    "date": "2026-12-21",
-    "hash": "d080f0f97cd1c50cddb2a19d3fc46ce07609b3269faf2a13505b6a686f63b28b"
+    "date": "2026-12-23",
+    "hash": "b4711c63f9ccab47daa10247cf6384e4921918707df82a4f19edbe33fb30743d"
   },
   "equipe-1.html": {
     "date": "2026-12-17",
@@ -1088,8 +1092,8 @@
     "hash": "50e574432347d0c63cf73d551eff811559ed3606b234cb4fafe9304e8a34c2c3"
   },
   "index.html": {
-    "date": "2026-12-21",
-    "hash": "eafd3c03740c3acb8c6c1a5761303583191e0b5b4c7846fbeeb57866bebbbdd8"
+    "date": "2026-12-23",
+    "hash": "f5a11c4230949cf9cd8be21bebc45a57d802209143e9d9db3665e9c2c1acfdd4"
   },
   "intranet.html": {
     "date": "2026-12-17",
@@ -1668,8 +1672,8 @@
     "hash": "f59a3a3e7bb222dda4b7f04332ef1d626e0a9704fa2462a7ab5fd7dfc0f83b72"
   },
   "news.html": {
-    "date": "2026-12-21",
-    "hash": "2d500845fff1b0cde72052f1d2bf6311b8913fffde858abff655f7159d14929a"
+    "date": "2026-12-23",
+    "hash": "959b5f272ae215ec196ec31ccb622d0f50399dc2562d63a41efb5b247b6506d3"
   },
   "news/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -1806,6 +1810,10 @@
   "news/congres-eacpt-sfpt-lille-2027.html": {
     "date": "2026-12-21",
     "hash": "0524a57a8bfa5e7f4eacab66665ff8a712014986be32f3fd744b4fc754fc3bea"
+  },
+  "news/encephale-paris-2027.html": {
+    "date": "2026-12-23",
+    "hash": "6ee2196b29fdf51d3813a8d8209bb0b407fb17d0eda74f1580b1e1d06a93192b"
   },
   "news/focus-1-sommeil.html": {
     "date": "2026-12-17",
@@ -2684,8 +2692,8 @@
     "hash": "68960256fb93881a49215c42c6132ca9ed68bba83dfe58747d4e9389da8ab9b0"
   },
   "news/webinaires-fondation-alzheimer-2027.html": {
-    "date": "2026-12-21",
-    "hash": "c43a2669c532f50b91e353a332c55c2b24d53aa3e981f7871b9cd5ccc31812f2"
+    "date": "2026-12-23",
+    "hash": "3d38ac0d00ed35cb5d5851f03f717b8039fd143adf6b0c9ee1d7b03d8a49b38a"
   },
   "participate.html": {
     "date": "2026-12-17",
@@ -3732,24 +3740,24 @@
     "hash": "0a357729c3d5deac5cfd829193e5e177861fe226571ad7a0cf7d8213c928125e"
   },
   "recherche.html": {
-    "date": "2026-12-21",
-    "hash": "8102dc7089d203e50ecda2de68a8a7327176cb392bd66ef373b60a48ffac27a8"
+    "date": "2026-12-23",
+    "hash": "ec43872b6c5bbc3376b6c88ef9ce41bf6c27fdc30ad1e510a83107e05d55218a"
   },
   "rejoindre.html": {
     "date": "2026-12-17",
     "hash": "5ba5d39096ef635138bc4e0cd9037f56a66aba001e05f9b7a63c21e7ed1f42f2"
   },
   "search.html": {
-    "date": "2026-12-21",
-    "hash": "e391419474886a0900c8e1b793b1a405b716efffaeb008e168fe57ecac385ed5"
+    "date": "2026-12-23",
+    "hash": "e22673cf2962340c22570fd4346c2d2481fb89bd8a67c51f6623caa1cddca3af"
   },
   "seminaires.html": {
-    "date": "2026-12-21",
-    "hash": "59923288c1f8c42550e37e9c47e2fc52d598862e55f70250acd09c57e515c531"
+    "date": "2026-12-23",
+    "hash": "590a033004d8b11ac1e87641ac73b0d06a584d3c1176a473cbe8394aa49e8693"
   },
   "seminars.html": {
-    "date": "2026-12-21",
-    "hash": "045d7caacf74b3481df7cce125fce7b901f0263b7bce92c767352cecf3df57ca"
+    "date": "2026-12-23",
+    "hash": "681547db1372bf999382eb512f4c65f34e800976c602d784422efc1b2a3a71fa"
   },
   "soutenir.html": {
     "date": "2026-12-17",
