@@ -482,6 +482,15 @@
     const note = doc.getElementById('search-count');
     note.textContent = [regles.taille + (en ? ' results per page' : ' résultats par page'),
       regles.articles === 'oui' ? 'Publications' : '', texte('vide')].filter(Boolean).join(' · ');
+    let annexe = doc.querySelector('.index-preview');
+    if (!annexe) {
+      annexe = element('div', 'index-preview');
+      annexe.dataset.champ = 'recherche0';
+      note.after(annexe);
+    }
+    annexe.hidden = regles.articles !== 'oui';
+    annexe.replaceChildren(element('h2', '', texte('titre_index')),
+      element('p', '', regles.ordre_index === 'za' ? 'Z → A' : 'A → Z'));
   }
 
   function apercuRubrique(cle) {
@@ -671,7 +680,8 @@
           if (type !== 'select') saisie.maxLength = /^(synonymes|vide)/.test(nom) ? 220 : 96;
           saisie.onfocus = () => {
             const cible = cle === 'sujets' ? '[data-champ="sujets' + i + '"]'
-              : /^(taille|articles|vide)/.test(nom) ? '#search-count' : /^(titre|affichage)/.test(nom) ? '.search-paths' : '.search-form';
+              : nom.includes('_index') ? '.index-preview'
+                : /^(taille|articles|vide)/.test(nom) ? '#search-count' : /^(titre|affichage)/.test(nom) ? '.search-paths' : '.search-form';
             montrer(cadre.contentDocument.querySelector(cible));
           };
         }
