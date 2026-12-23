@@ -129,6 +129,34 @@ def fallback(papers, labels, english, today=None):
             f'{esc(labels["questions"])}</a></p>')
 
 
+def sky(labels, english):
+    """The five stars correspond to existing links. No extra stop without scripting."""
+    links, seen = [], set()
+    for pos in range(1, 6):
+        team = labels[f'etoile{pos}']
+        if labels['ciel'] == 'off' or team not in ('1', '2', '3', '4', '5') or team in seen:
+            continue
+        seen.add(team)
+        subject = esc(labels['sujet' + team])
+        name = 'Team' if english else 'Équipe'
+        tab = '-1' if links else '0'
+        links.append(f'<a href="#question-{team}" class="star-{pos}" tabindex="{tab}" '
+                     f'aria-label="{name} {team} · {subject}" aria-describedby="ask-{team}">'
+                     f'<span>{team} · {subject}</span></a>')
+    toolbar = (f'<div class="sky-links" role="toolbar" aria-label="{esc(labels["titre_ciel"])}">'
+               f'{"".join(links)}</div>') if links else ''
+    return (toolbar + f'<button type="button" class="sky-motion" hidden data-start="{labels["mouvement"]}" '
+            f'data-stop="{esc(labels["pause_ciel"])}" data-play="{esc(labels["reprise_ciel"])}"></button>')
+
+
+def still_art(write):
+    """Separate, on-demand still images preserve the original artwork and animation."""
+    for name in ('hero-planet', 'courtyard-light'):
+        src = (ROOT / f'assets/img/brand/{name}.svg').read_text(encoding='utf-8')
+        rules = '*{animation:none!important}.lamp.still{opacity:.9}'
+        write(f'assets/img/brand/{name}-still.svg', src.replace('</style>', rules + '</style>'))
+
+
 def render(news, papers, picture, card, write, english=False):
     lang = 'en' if english else 'fr'
     labels = json.loads((ROOT / f'content/accueil-{lang}.json').read_text(encoding='utf-8'))
@@ -158,6 +186,6 @@ def render(news, papers, picture, card, write, english=False):
     preview = {'choix': entries, 'collaboration': collab, 'grille': grid, 'alternative': alternative}
     write(f'assets/data/selection-{lang}.json', json.dumps(preview, ensure_ascii=False))
     cards = ''.join(item['carte'] for item in others if item)
-    return {f'principal:{lang}': html,
+    return {f'ciel:{lang}': sky(labels, english), f'principal:{lang}': html,
             f'collaboration:{lang}': collab if labels['collaborations'] != 'off' else '',
             f'selection:{lang}': grid.replace('{cards}', cards) if cards else ''}

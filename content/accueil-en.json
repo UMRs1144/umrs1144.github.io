@@ -17,5 +17,20 @@
   "catalogue": "news.html?categorie=scope",
   "donnees": "Study data",
   "publication": "Unit publication",
-  "questions": "Explore the teams’ questions"
+  "questions": "Explore the teams’ questions",
+  "ciel": "oui",
+  "titre_ciel": "Team questions",
+  "pause_ciel": "Pause the sky animation",
+  "reprise_ciel": "Resume the sky animation",
+  "mouvement": "oui",
+  "etoile1": "1",
+  "sujet1": "Relapse",
+  "etoile2": "2",
+  "sujet2": "Addiction",
+  "etoile3": "3",
+  "sujet3": "Medicines",
+  "etoile4": "4",
+  "sujet4": "Stroke",
+  "etoile5": "5",
+  "sujet5": "Hearing"
 }

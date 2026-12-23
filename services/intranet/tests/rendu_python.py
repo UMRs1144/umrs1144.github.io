@@ -107,7 +107,7 @@ for t in equipes:
             question = b.team_media.question(fiche, texte, resume, news, b.picture, en)
             carte = b.team_media.figure(b.team_media.visual(fiche, "visuel_question", news, en), b.picture, en, where="home")
             scene = b.team_media.figure(b.team_media.visual(fiche, "scene_equipe", news, en), b.picture, en, where="scene")
-            sortie["questions"].append([num, questions, options, en, dict(question=question, carte=carte, scene=scene)])
+            sortie["questions"].append([num, questions, options, en, dict(question=question, carte=carte, scene=scene, focus=b.team_media.result(fiche, news, en))])
 sortie["profils"] = []
 exemple = dict(id="test", grade="TCH", role_equipe="", categorie="permanent", fonction="", equipe="1",
                presentation="Exemple", presentation_en="Example", parcours_fiche=[

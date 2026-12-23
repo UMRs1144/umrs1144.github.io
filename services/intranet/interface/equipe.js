@@ -575,7 +575,7 @@ const RenduSite = (function () {
       paths: t.liens_question === 'off' ? '' : paths,
       figure: figure('visuel_question', 'detail'), focus};
     return {question: !text || t.affichage_question === 'off' ? '' : modele.replace(/\{([a-z]+)\}/g, (mot, nom) => valeurs[nom] ?? mot),
-      carte: figure('visuel_question', 'home'), scene: figure('scene_equipe', 'scene')};
+      focus, carte: figure('visuel_question', 'home'), scene: figure('scene_equipe', 'scene')};
   }
 
   function titresFiche(m) {
@@ -1219,6 +1219,8 @@ if (typeof module !== 'undefined') {
       if (bloc) {
         bloc.querySelector(':scope > .field-home, :scope > picture')?.remove();
         bloc.insertAdjacentHTML('afterbegin', vue.carte);
+        bloc.querySelector('.team-finding')?.remove();
+        bloc.querySelector('h3').parentNode.insertAdjacentHTML('beforeend', vue.focus);
         const resume = en ? S.questions.resume_en : t.resume;
         bloc.querySelector('.question-summary')?.remove();
         if (resume) bloc.querySelector('h3').after(h('p.question-summary', {}, resume));

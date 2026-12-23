@@ -270,7 +270,50 @@
 
   // Les fragments du générateur ne contiennent que des fiches publiées.
   // Les valeurs du formulaire sont toujours affectées comme texte ou adresse locale.
+  const reglageCiel = nom => /^(ciel|mouvement|[a-z]+_ciel|etoile[1-5]|sujet[1-5])$/.test(nom);
+
+  function apercuCiel(doc, ligne) {
+    const zone = doc.querySelector('[data-home="ciel"]');
+    if (!zone) return;
+    const ciel = doc.createElement('div'), barre = doc.createElement('div');
+    ciel.className = 'ciel-voyage ciel-fixe';
+    zone.closest('.hero').classList.add('depart-voyage');
+    const ordre = edition.querySelector('[data-ordre-ciel]');
+    ordre.replaceChildren();
+    barre.className = 'sky-links';
+    barre.setAttribute('role', 'toolbar');
+    barre.setAttribute('aria-label', ligne.titre_ciel);
+    for (let i = 1; i <= 5 && ligne.ciel === 'oui'; i++) {
+      const n = ligne['etoile' + i];
+      if (!/^[1-5]$/.test(n)) continue;
+      const lien = doc.createElement('a'), texte = doc.createElement('span');
+      lien.className = 'star-' + i;
+      lien.href = '#question-' + n;
+      lien.dataset.champ = 'etoile' + i;
+      texte.textContent = n + ' · ' + ligne['sujet' + n];
+      lien.append(texte);
+      barre.append(lien);
+      const item = element('li');
+      item.value = i;
+      item.append(element('span', '', texte.textContent));
+      ordre.append(item);
+    }
+    ordre.hidden = !barre.childElementCount;
+    if (barre.childElementCount) {
+      ciel.classList.add('sky-map');
+      ciel.append(barre);
+    }
+    const bouton = doc.createElement('button');
+    bouton.className = 'sky-motion';
+    bouton.dataset.paused = String(ligne.mouvement === 'off');
+    bouton.title = ligne.mouvement === 'off' ? ligne.reprise_ciel : ligne.pause_ciel;
+    bouton.setAttribute('aria-label', bouton.title);
+    bouton.dataset.champ = 'mouvement';
+    zone.replaceChildren(ciel, bouton);
+  }
+
   function apercuAccueil(doc, ligne) {
+    apercuCiel(doc, ligne);
     const {choix, grille, collaboration} = original.selection;
     const places = ['principal', 'carte1', 'carte2', 'carte3'].map(nom => ligne[nom]);
     const libres = Object.keys(choix).filter(id => !places.includes(id));
@@ -450,6 +493,15 @@
       bloc.classList.add('eq-entree');
       const contenu = modele.bouton ? bloc : section;
       const champs = {};
+      let ciel;
+      if (cle === 'accueil') {
+        ciel = carte('Étoiles et mouvement');
+        const ordre = element('ol');
+        ordre.dataset.ordreCiel = '';
+        ordre.setAttribute('aria-label', 'Ordre des étoiles');
+        ciel.append(element('p', 'eq-aide', 'Une étoile par équipe. Sur petit écran, la liste des questions prend le relais. Choisissez le visuel et le résultat dans Mon équipe.'), ordre);
+        contenu.append(ciel);
+      }
       for (const [nom, libelle] of Object.entries(modele.champs)) {
         const type = modele.options?.[nom] || nom === 'membre' ? 'select' : ['description', 'resume', 'presentation', 'texte'].includes(nom) ? 'long' : nom;
         const {boite, saisie} = champ(libelle, String(ligne[nom] ?? ''), type, valeur => {
@@ -466,7 +518,10 @@
           else montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
         }, modele.options?.[nom] || choix);
         if (cle === 'accueil') {
+          if (reglageCiel(nom)) controles.set(nom, saisie);
+          if (nom.startsWith('sujet')) saisie.maxLength = 14;
           saisie.onfocus = () => {
+            if (reglageCiel(nom)) return montrer(cadre.contentDocument.querySelector('.hero'));
             const cible = ['collaborations', 'titre', 'auteurs', 'destination', 'explorer'].includes(nom) ? 'collaboration'
               : ['carte1', 'carte2', 'carte3', 'selection', 'archives', 'catalogue'].includes(nom) ? 'selection' : 'principal';
             montrer(cadre.contentDocument.querySelector('[data-home="' + cible + '"]'));
@@ -477,9 +532,10 @@
           saisie.onfocus = () => montrer(cadre.contentDocument.querySelector('[data-champ="' + nom + '"]'));
         }
         champs[nom] = saisie;
-        contenu.append(boite);
+        if (ciel && reglageCiel(nom)) ciel.append(boite);
+        else contenu.append(boite);
       }
-      controles.set(cle + i, Object.values(champs)[0]);
+      controles.set(cle + i, champs.principal || Object.values(champs)[0]);
       if (!modele.bouton) return;
       const actions = element('div', 'unite-actions');
       for (const [sens, texte] of [[-1, 'Monter'], [1, 'Descendre']]) {

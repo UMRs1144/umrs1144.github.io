@@ -41,6 +41,26 @@ Ressources|Resources
 Sans sélection, tous les résultats signés sont inclus. Masquez la rubrique pour ne rien afficher.|Leave the selection empty to include all signed results. Hide this section to display none.
 Aucun Focus associé à cette fiche.|No Focus articles linked to this profile.
 Catalogue indisponible.|Catalogue unavailable.
+Activer les étoiles sur grand écran|Enable stars on large screens
+Nom accessible des étoiles|Accessible name of the stars
+Animer le ciel à l’ouverture|Animate the sky on page load
+Commande pour arrêter le ciel|Pause control label
+Commande pour relancer le ciel|Resume control label
+Étoile 1 · Destination|Star 1 · Target
+Étoile 2 · Destination|Star 2 · Target
+Étoile 3 · Destination|Star 3 · Target
+Étoile 4 · Destination|Star 4 · Target
+Étoile 5 · Destination|Star 5 · Target
+Sujet de l’équipe 1 · 14 caractères|Topic of team 1 · 14 characters
+Sujet de l’équipe 2 · 14 caractères|Topic of team 2 · 14 characters
+Sujet de l’équipe 3 · 14 caractères|Topic of team 3 · 14 characters
+Sujet de l’équipe 4 · 14 caractères|Topic of team 4 · 14 characters
+Sujet de l’équipe 5 · 14 caractères|Topic of team 5 · 14 characters
+Ordre des étoiles|Star order
+Une étoile par équipe. Sur petit écran, la liste des questions prend le relais. Choisissez le visuel et le résultat dans Mon équipe.|Use one star per team. Small screens use the list of questions. Choose the image and result in My team.
+Activer|Enable
+Désactiver|Disable
+Étoiles et mouvement|Stars and motion
 Sélection de l’accueil|Homepage selection
 Résultat principal|Featured result
 Première carte|First card

@@ -17,5 +17,20 @@
   "catalogue": "actualites.html?categorie=scope",
   "donnees": "Données de l’étude",
   "publication": "Publication de l’unité",
-  "questions": "Voir les questions des équipes"
+  "questions": "Voir les questions des équipes",
+  "ciel": "oui",
+  "titre_ciel": "Questions des équipes",
+  "pause_ciel": "Arrêter le mouvement du ciel",
+  "reprise_ciel": "Relancer le mouvement du ciel",
+  "mouvement": "oui",
+  "etoile1": "1",
+  "sujet1": "Trajectoires",
+  "etoile2": "2",
+  "sujet2": "Addictions",
+  "etoile3": "3",
+  "sujet3": "Médicaments",
+  "etoile4": "4",
+  "sujet4": "AVC",
+  "etoile5": "5",
+  "sujet5": "Audition"
 }

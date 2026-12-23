@@ -48,4 +48,30 @@ class HomeTest(unittest.TestCase):
                 self.assertNotIn(re.search('href="([^"]+)"', lead)[1], links)
                 self.assertIn(re.search('href="(https://[^"]+)"', choice['principal'])[1], lead)
             for block in html.split('class="question-row ')[1:6]:
-                self.assertLess(block.index('<h3><a '), block.index('<span class="question-team">'))
+                self.assertRegex(block, r'<h3 id="ask-[1-5]"><a [^>]+>.+?</a> <span class="question-team">')
+
+    def test_sky(self):
+        self.assertNotIn('id="question-1"', site.read('teams.html'))
+        for lang, page in [('fr', 'index'), ('en', 'en')]:
+            html = site.read(page + '.html')
+            labels = data('content/accueil-' + lang + '.json')
+            links = site.home.sky(labels, lang == 'en')
+            self.assertIn(links, html)
+            self.assertEqual(links.count('tabindex="0"'), int('class="sky-links"' in links))
+            for n in re.findall('href="#question-([1-5])"', links):
+                self.assertIn('id="question-' + n + '" tabindex="-1"', html)
+                self.assertIn('id="ask-' + n + '"', html)
+            for n in range(1, 6):
+                team = site.read(('team-' if lang == 'en' else 'equipe-') + str(n) + '.html')
+                item = html.split(f'id="question-{n}"', 1)[1].split('</article>', 1)[0]
+                for result in re.findall('<p class="team-finding">.*?</p>', team):
+                    self.assertIn(result, item)
+            self.assertNotIn('<a ', site.home.sky(dict(labels, ciel='off'), False))
+            forced = dict(labels, ciel='oui', etoile1='off', etoile2='1', etoile3='1',
+                          etoile4='6', etoile5='off', sujet1='" < &')
+            compact = site.home.sky(forced, False)
+            self.assertEqual(compact.count('<a '), 1)
+            self.assertIn('class="star-2" tabindex="0"', compact)
+            self.assertIn('&quot; &lt; &amp;', compact)
+        for src in ('hero-planet', 'courtyard-light'):
+            self.assertIn('*{animation:none!important}', site.read('assets/img/brand/' + src + '-still.svg'))

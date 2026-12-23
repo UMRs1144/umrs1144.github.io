@@ -21,3 +21,7 @@ assets/img/**/*.portrait-mini.webp
 /jobs.xml
 
 assets/img/**/*.question-*.webp
+
+# Versions immobiles du ciel, générées à partir des deux planches originales.
+/assets/img/brand/hero-planet-still.svg
+/assets/img/brand/courtyard-light-still.svg

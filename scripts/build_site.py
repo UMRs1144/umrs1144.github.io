@@ -636,7 +636,7 @@ def headcount(members, number, english=False):
     return f'<span data-team-count="{number}">{label}</span>'
 
 
-def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None, news=()):
+def team_features(teams, members, questions, *, link_profiles=False, english=False, summaries_en=None, news=(), sky=False):
     """Pair each team's official name with its research question on both pages."""
     rows = []
     for t in teams:
@@ -660,11 +660,14 @@ def team_features(teams, members, questions, *, link_profiles=False, english=Fal
         name = f'<span class="question-team">{esc(t["titre"])}</span>'
         anchor = f'<a href="{destination}-{num}.html" aria-label="{team} — {link}">{link}</a>'
         heading = name + " " + anchor if link_profiles else anchor + " " + name
+        attrs = '' if not sky else f' id="question-{num}" tabindex="-1"'
+        heading_id = '' if not sky else f' id="ask-{num}"'
+        finding = team_media.result(t, news, english) if sky else ''
         rows.append(
-            f'<article class="question-row t{num}">{media}<div>'
+            f'<article class="question-row t{num}"{attrs}>{media}<div>'
             f'<p class="eyebrow">{label}</p>'
-            f'<h3>{heading}</h3>'
-            f'{text}</div><span class="question-arrow" aria-hidden="true">→</span></article>')
+            f'<h3{heading_id}>{heading}</h3>'
+            f'{text}{finding}</div><span class="question-arrow" aria-hidden="true">→</span></article>')
     return '<div class="questions">' + "\n".join(rows) + '</div>'
 
 
@@ -2726,6 +2729,8 @@ def build():
     for page in ("publications.html", "publications-en.html"):
         METADATA.graph[page] = [seo.article(a) for a in unit_papers[:20]]
     english_teams = [dict(t, titre=team_copy[str(t["num"])]["title"]) for t in teams]
+    home.still_art(write)
+
     def homepage(items, english=False):
         card = lambda n: news_cards([n], english=english, wrap=False)
         return home.render(items, articles, lambda src, alt: picture(src, alt, responsive=True), card, write, english)
@@ -2772,8 +2777,10 @@ def build():
         ),
         "unite:direction": organisation_profiles(organisation["direction"], members),
         "unite:missions": organisation_profiles(organisation["missions"], members),
-        "equipes:accueil": team_features(teams, members, questions, news=news),
-        "equipes:accueil:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy, news=news),
+        "equipes:accueil": team_features(teams, members, questions, news=news, sky=True),
+        "equipes:accueil:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy,
+                                            news=news, sky=True),
+        "equipes:liste:en": team_features(english_teams, members, questions_en, english=True, summaries_en=team_copy, news=news),
         "equipes:unite": team_features(teams, members, questions, link_profiles=True),
         "equipes:liste": cards_list(teams, members),
         "annuaire": directory(members, teams), "annuaire:total": str(len(members)),

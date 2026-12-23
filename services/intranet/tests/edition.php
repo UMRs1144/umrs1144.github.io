@@ -211,6 +211,11 @@ try {
     $ligne = $donnees['rubriques']['accueil']['lignes'][0];
     $ligne['principal'] = 'essai';
     $ligne['carte2'] = 'off';
+    $ligne['etoile1'] = '2';
+    $ligne['etoile2'] = '1';
+    $ligne['sujet1'] = $titre;
+    $ligne['etoile3'] = 'off';
+    $ligne['mouvement'] = 'off';
     $ligne['question'] = $titre . ' ?';
     $questions = $donnees['rubriques']['questions']['lignes'];
     $questions[0]['q1'] = $titre . ' 1 ?';
@@ -218,7 +223,8 @@ try {
       'revision' => $donnees['revision'], 'revisionAccueil' => $donnees['revisionAccueil'],
       'rubriques' => ['accueil' => [$ligne], 'questions' => $questions], 'ajouts' => [['position' => $position, 'titre' => $titre]]];
     $avant = $tete;
-    foreach (['principal' => 'non-publie', 'carte1' => 'essai', 'destination' => 'https://example.org/', 'code' => 'inconnu'] as $cle => $valeur) {
+    foreach (['etoile1' => '6', 'etoile2' => '2', 'sujet1' => str_repeat('é', 15), 'ciel' => 'non',
+      'principal' => 'non-publie', 'carte1' => 'essai', 'destination' => 'https://example.org/', 'code' => 'inconnu'] as $cle => $valeur) {
       $invalide = $lot;
       $invalide['rubriques']['accueil'][0][$cle] = $valeur;
       $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Rubrique invalide acceptée.');

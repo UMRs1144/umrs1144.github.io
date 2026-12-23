@@ -113,7 +113,56 @@
     document.querySelector("main > section");
   const sky = document.createElement("span");
   sky.className = "ciel-voyage";
-  attr(sky, "aria-hidden", true);
+  const links = banner?.querySelector(".sky-links");
+  const motion = banner?.querySelector(".sky-motion");
+  if (links) {
+    // Une seule tabulation. Le même choix existe en toutes lettres sous le Focus.
+    sky.append(links);
+    sky.classList.add("sky-map");
+    const stars = Array.from(links.children);
+    // Vérifier les lignes effectivement composées, y compris après un zoom ou une substitution de police.
+    function checkSpace() {
+      if (!stars[0].offsetWidth) return;
+      const used = [];
+      const range = document.createRange();
+      for (const text of banner.querySelectorAll("h1, p, .hero-teams")) {
+        const nodes = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+        while (nodes.nextNode()) {
+          range.selectNodeContents(nodes.currentNode);
+          used.push(...Array.from(range.getClientRects()).filter(rect => rect.width));
+        }
+      }
+      const top = banner.getBoundingClientRect().top;
+      const crowded = stars.some(link => {
+        const boxes = [link, link.firstElementChild].map(n => n.getBoundingClientRect());
+        const overlap = boxes.some(a => a.top < top || used.some(b =>
+          a.left < b.right + 1 && b.left < a.right + 1 && a.top < b.bottom + 1 && b.top < a.bottom + 1));
+        used.push(...boxes);
+        return overlap;
+      });
+      links.classList.toggle("crowded", crowded);
+    }
+    if (window.ResizeObserver) {
+      const resize = new ResizeObserver(checkSpace);
+      resize.observe(banner);
+      resize.observe(sky);
+      stars.forEach(link => resize.observe(link.firstElementChild));
+    } else window.addEventListener("resize", checkSpace);
+    document.fonts?.ready.then(checkSpace);
+    function select(link) {
+      for (const a of stars) a.tabIndex = a === link ? 0 : -1;
+    }
+    links.addEventListener("focusin", event => select(event.target));
+    links.addEventListener("keydown", event => {
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const i = stars.indexOf(event.target);
+      const n = stars.length;
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: n - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      stars[(n + next) % n].focus();
+    });
+  } else attr(sky, "aria-hidden", true);
   banner?.classList.add("depart-voyage");
   banner?.appendChild(sky);
   const trail = svg(document.body, "etoile-filante");
@@ -1085,7 +1134,7 @@
     const max = document.documentElement.scrollHeight - innerHeight;
     const end = Math.max(max * 0.65, max - rect.height);
     const stopped = max < 60;
-    const still = reduced.matches || stopped;
+    const still = reduced.matches || paused || stopped;
     if (still !== lastStill) sky.classList.toggle("ciel-fixe", still);
     const target = still ? 0.5 : readingProgress(end);
     progress = followScroll(target, time, still || still !== lastStill);
@@ -1139,11 +1188,24 @@
     if (!footer.classList.contains("en-scene")) footer.classList.add("en-scene");
   }
 
+  let paused = motion?.dataset.start === "off";
   function follow() {
+    if (motion) {
+      motion.hidden = reduced.matches;
+      motion.dataset.paused = String(paused);
+      motion.title = paused ? motion.dataset.play : motion.dataset.stop;
+      motion.setAttribute("aria-label", motion.title);
+      document.documentElement.classList.toggle("sky-paused", paused);
+      const image = banner.querySelector(".hero-figure img");
+      if (image && image.src.endsWith("-still.svg") !== paused) {
+        image.src = image.src.replace(/(?:-still)?\.svg$/, paused ? "-still.svg" : ".svg");
+      }
+    }
     window.removeEventListener("scroll", schedule);
-    if (!reduced.matches) window.addEventListener("scroll", schedule, { passive: true });
+    if (!reduced.matches && !paused) window.addEventListener("scroll", schedule, { passive: true });
     schedule();
   }
+  motion?.addEventListener("click", () => { paused = !paused; follow(); });
   reduced.addEventListener("change", follow);
   document.addEventListener("visibilitychange", schedule);
   window.addEventListener("resize", schedule);
