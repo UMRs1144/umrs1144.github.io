@@ -64,3 +64,20 @@ test('orientation téléphonique, source intacte et tailles de publication', asy
     assert.ok(c.getImageData(taille / 2, 5, 1, 1).data[0] < 145);
   }
 });
+
+test('petit portrait cadré, deux tailles sans agrandissement, remplacement complet', async t => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'portraits-'));
+  t.after(() => fs.rmSync(dossier, {recursive: true, force: true}));
+  const fichier = path.join(dossier, 'essai-cadre-a012345678.jpg');
+  for (const taille of [30, 200]) {
+    const source = fond(taille, taille).toBuffer('image/jpeg');
+    fs.writeFileSync(fichier, source);
+    await preparer(fichier);
+    for (const [fin, max] of [['.portrait.webp', 640], ['.portrait-mini.webp', 160]]) {
+      const image = await loadImage(fs.readFileSync(fichier + fin));
+      assert.equal(image.width, Math.min(max, taille));
+      assert.equal(image.width, image.height);
+    }
+    assert.deepEqual(fs.readFileSync(fichier), source);
+  }
+});

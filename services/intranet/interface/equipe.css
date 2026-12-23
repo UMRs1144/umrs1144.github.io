@@ -444,3 +444,17 @@ details.eq-plie > summary small { color: var(--secondaire); font-size: .78rem; }
   width: 1rem; height: 1rem; background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Ccircle cx='8' cy='10' r='2'/%3E%3Cpath d='m3 18 5-4 3 2 6-6 5 5'/%3E%3C/svg%3E") center/contain no-repeat;
 }
+
+/* Rubriques de personne et comparaison des fichiers avant envoi. */
+.eq-rubriques details { padding-block: .8rem; border-top: 1px solid var(--filet); }
+.eq-rubriques summary, .eq-lot summary { color: var(--encre); font-weight: 650; }
+.eq-rubriques fieldset, .eq-lot fieldset {
+  min-inline-size: 0; margin: .8rem 0; border: 1px solid var(--filet); border-radius: 12px;
+  padding: .8rem; background: var(--creme); overflow-wrap: anywhere;
+}
+.eq-rubriques legend, .eq-lot legend { font-weight: 650; padding-inline: .4rem; max-width: 100%; }
+.eq-lot { padding: .9rem; border: 1px solid var(--filet); border-radius: 12px; background: #fff; overflow-wrap: anywhere; min-width: 0; }
+.eq-lot input[type=file], .eq-lot select { max-width: 100%; min-width: 0; }
+.eq-lot img { border-radius: 6px; background: white; }
+.eq-lot [role=status] { font-size: .9rem; }
+.eq-rubriques .eq-mini { min-width: 36px; min-height: 36px; }

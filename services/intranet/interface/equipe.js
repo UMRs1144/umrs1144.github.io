@@ -105,8 +105,8 @@ const RenduSite = (function () {
    * ou image nouvellement ajoutée) en adresse affichable.
    */
   function membre(id, fiche) {
-    const m = {id};
-    for (const k of ['prenom', 'nom', 'grade', 'equipe', 'categorie', 'fonction', 'orcid', 'site', 'email', 'photo', 'presentation', 'role_equipe', 'direction_these', 'these_url', 'libelle_grade']) {
+    const m = {id, parcours_fiche: fiche.parcours_fiche};
+    for (const k of ['prenom', 'nom', 'grade', 'equipe', 'categorie', 'fonction', 'orcid', 'site', 'email', 'photo', 'presentation', 'presentation_en', 'role_equipe', 'direction_these', 'these_url', 'libelle_grade']) {
       m[k] = String(fiche[k] ?? '').trim();
     }
     const affiche = fiche.nom_affiche?.trim();
@@ -168,7 +168,7 @@ const RenduSite = (function () {
     const actifs = rows => rows.filter(m => !['these-soutenue', 'doctorat-annonce'].includes(m.categorie));
     const source = opts.source || ((s) => s);
     const flous = opts.flous || new Set();     // images qui ont une variante floutée (-flou.jpg) sur le site
-    const pic = (src, alt, lazy = true) => '<picture><img src="' + esc(source(src)) + '"' + (lazy ? ' loading="lazy"' : '') + ' alt="' + esc(alt || '') + '"></picture>';
+    const pic = (src, alt, lazy = true) => '<picture><img src="' + esc(source(src, lazy)) + '"' + (lazy ? ' loading="lazy"' : '') + ' alt="' + esc(alt || '') + '"></picture>';
 
     function avatar(m, size) {
       const cls = 'avatar' + (size ? ' avatar-' + size : '') + ' t' + (m.equipe || '0');
@@ -371,7 +371,7 @@ const RenduSite = (function () {
     function memberFacts(m, t) {
       const gradeTitle = m.libelle_grade || GRADES[m.grade] || '';
       const gradeLine = (gradeTitle ? gradeTitle + ' (' + m.grade + ')' : m.grade) || CATEGORIES[m.categorie] || '';
-      return '  <h3>Informations</h3>\n  <dl class="facts">'
+      return '  <h2>Informations</h2>\n  <dl class="facts">'
         + (t ? '<dt>Équipe</dt><dd><a href="equipe-' + m.equipe + '.html">Équipe ' + m.equipe + '</a><br><span class="meta">' + esc(t.titre) + '</span></dd>' : '')
         + (gradeLine ? '<dt>Statut</dt><dd>' + esc(gradeLine) + '</dd>' : '')
         + (m.fonction && !m.fonction.startsWith('Thèse : ') ? '<dt>Fonction</dt><dd>' + esc(m.fonction) + '</dd>' : '')
@@ -578,14 +578,83 @@ const RenduSite = (function () {
       carte: figure('visuel_question', 'home'), scene: figure('scene_equipe', 'scene')};
   }
 
-  function lecture(f, sources, modele, anglais, source = valeur => valeur) {
-    const tr = (fr, en) => anglais ? en : fr;
-    const cle = nom => f[anglais ? nom + '_en' : nom];
-    const url = f.lien_article || '';
+  function titresFiche(m) {
+    const support = ['ingenieur-technicien', 'gestionnaire'].includes(teamRole(m));
+    return {
+      question: support ? ['Ma mission', 'My role'] : ['Ma question de recherche', 'My research question'],
+      presentation: ['Présentation', 'Biography'], expertises: ['Expertises', 'Expertise'],
+      methodes: support ? ['Outils et méthodes', 'Tools and methods'] : ['Méthodes', 'Methods'],
+      projets: ['Projets', 'Projects'], focus: ['Résultats en lumière', 'Research highlights'],
+      ressources: ['Ressources', 'Resources'], collaborations: ['Collaborations', 'Collaborations'],
+    };
+  }
+
+  function rubriques(m) {
+    const titres = titresFiche(m);
+    const liste = (m.parcours_fiche || []).filter(r => Object.hasOwn(titres, r.cible));
+    for (const cible of Object.keys(titres)) if (!liste.some(r => r.cible === cible)) liste.push({cible});
+    return liste;
+  }
+
+  function focusLies(id, sujets, sources) {
+    return sujets.filter(f => f.categorie === 'Résultats' && !['off', 'equipes'].includes(f.relations)
+      && reference(f.lien_article || '', sources).r.auteurs?.some(([, mid]) => mid === id));
+  }
+
+  function profil(m, sujets, anglais) {
+    const lang = anglais ? 'en' : 'fr', titres = titresFiche(m);
+    const blocs = [];
+    for (const item of rubriques(m)) {
+      if (item['visible_' + lang] === 'off') continue;
+      const cle = item.cible;
+      let corps = '';
+      if (cle === 'presentation') corps = md(anglais ? m.presentation_en : m.presentation);
+      else if (cle === 'focus') {
+        const liens = sujets.filter(s => (!anglais || (s.titre_en && s.resume_en))
+          && (!item.selection?.length || item.selection.includes(s.id))).map(s => '<li><a href="'
+            + (anglais ? 'news/' : 'actualites/') + esc(s.id) + '.html">' + esc(anglais ? s.titre_en : s.titre) + '</a></li>');
+        if (liens.length) corps = '<ul>' + liens.join('') + '</ul>';
+      }
+      else corps = md(item['texte_' + lang]);
+      if (corps) blocs.push('<section class="profile-' + cle + '"><h2>' + esc(item[lang]?.trim() || titres[cle][anglais ? 1 : 0])
+        + '</h2>' + corps + '</section>');
+    }
+    return blocs.length ? '<div class="profile-editorial">' + blocs.join('') + '</div>' : '';
+  }
+
+  /** Aucun rapprochement sur le nom de fichier ou sur le patronyme. */
+  function simulerPortraits(lignes, fiches) {
+    const vus = new Set(), erreurs = [];
+    for (const {id, action, fichier, version} of lignes) {
+      const m = fiches.get(id);
+      let erreur = '';
+      if (!m) erreur = 'Choisissez une fiche de votre équipe.';
+      else if (vus.has(id)) erreur = 'Cette fiche apparaît deux fois.';
+      else if (version !== m.sha || m.modifie) erreur = 'Le portrait a déjà changé.';
+      else if (!['ajout', 'remplacement'].includes(action) || !!m.fiche.photo !== (action === 'remplacement')) {
+        erreur = 'Confirmez l’ajout ou le remplacement.';
+      }
+      else if (!fichier || !['image/jpeg', 'image/png', 'image/webp'].includes(fichier.type)) erreur = 'Choisissez une image JPEG, PNG ou WebP.';
+      if (erreur) erreurs.push([fichier?.name || '', erreur]);
+      vus.add(id);
+    }
+    if (!lignes.length || lignes.length > 20) erreurs.push(['', 'Choisissez de 1 à 20 fichiers.']);
+    return erreurs;
+  }
+
+  function reference(url, sources) {
     const pmid = url.match(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/([1-9][0-9]{0,8})\/?$/)?.[1];
     const doi = url.match(/^https:\/\/doi\.org\/(10\.[0-9]{4,9}\/[^\s<>"\\]+)$/i)?.[1]?.toLowerCase();
     const notices = sources.filter(r => (pmid && r.pmid === pmid) || (doi && r.doi.toLowerCase() === doi));
     const r = notices.length === 1 ? notices[0] : {};
+    return {r, pmid, doi};
+  }
+
+  function lecture(f, sources, modele, anglais, source = valeur => valeur) {
+    const tr = (fr, en) => anglais ? en : fr;
+    const cle = nom => f[anglais ? nom + '_en' : nom];
+    const url = f.lien_article || '';
+    const {r, pmid, doi} = reference(url, sources);
     const refs = f.complements === 'off' ? {} : r;
     const lien = (href, texte) => '<a href="' + esc(href) + '">' + esc(texte) + '</a>';
     const plus = (nom, titre) => cle(nom) ? '<h2>' + titre + '</h2><p>' + esc(cle(nom)) + '</p>' : '';
@@ -649,7 +718,7 @@ const RenduSite = (function () {
     return modele.replace(/\{([a-z]+)\}/g, (mot, nom) => valeurs[nom] ?? mot);
   }
 
-  return {parcours, planche, resultatEquipe, lecture, resultat, vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
+  return {rubriques, titresFiche, profil, focusLies, simulerPortraits, parcours, planche, resultatEquipe, lecture, resultat, vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -666,7 +735,7 @@ if (typeof module !== 'undefined') {
   const CHAMPS_MEDIA = ['image', 'alt', 'alt_en', 'legende', 'legende_en', 'credit', 'licence', 'source', 'type', 'affichage', 'cadre'];
   const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'illustrations', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements',
     ...MEDIAS, 'parcours_question', 'texte_question_fr', 'texte_question_en', 'affichage_question', 'liens_question', 'focus_question'];
-  const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
+  const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'presentation_en', 'parcours_fiche', 'photo'];
   const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en',
     'statut', 'revue_article', 'lien_article', 'corps_en', 'image_accueil', 'legende', 'legende_en', 'alt_en', 'credit_image', 'alt_accueil', 'alt_accueil_en',
     'type_travail', 'date_en_ligne', 'relations', 'complements', 'nature_image', 'nature_accueil', 'credit_article', 'limites', 'limites_en', 'suite', 'suite_en'];
@@ -717,9 +786,9 @@ if (typeof module !== 'undefined') {
   };
   const icone = (nom, taille = 18) => h('span.eq-icone', {'aria-hidden': 'true', html: '<svg width="' + taille + '" height="' + taille + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONES[nom] + '</svg>'});
   const nouvelleCle = () => 'nouvelle:' + Math.random().toString(36).slice(2, 12).padEnd(8, '0');
-  function sourceImage(v) {
+  function sourceImage(v, mini = false) {
     if (v?.startsWith('nouvelle:')) return S.images[v] || '';
-    return v && S.photos.has(v) ? v.replace(/^\/+/, '') + '.portrait.webp' : v;
+    return v && S.photos.has(v) ? v.replace(/^\/+/, '') + (mini === true ? '.portrait-mini.webp' : '.portrait.webp') : v;
   }
 
   /** Axes dépliés dans le formulaire (gardés d'un redessin à l'autre, jamais enregistrés). */
@@ -745,6 +814,7 @@ if (typeof module !== 'undefined') {
       S.empreintes = new Set(d.contactsPublics);
       d.equipe.fiche = normaliser(d.equipe.fiche);
       S.origEquipe = d.equipe;
+      for (const {id, fiche} of d.membres) fiche.parcours_fiche = RenduSite.rubriques(RenduSite.membre(id, fiche));
       S.origMembres = new Map(d.membres.map((m) => [m.id, m]));
       S.annuaire = d.annuaire;
       S.equipe = copie(d.equipe.fiche);
@@ -838,6 +908,9 @@ if (typeof module !== 'undefined') {
     // Une suppression ne doit pas être reportée sur une version différente de la fiche.
     d.versionEquipe = S.origEquipe.sha;
     d.avant = Object.fromEntries(Object.keys(d.equipe).map(k => [k, S.origEquipe.fiche[k]]));
+    d.versionsMembres = Object.fromEntries(Object.keys(d.membres).map(id => [id, S.origMembres.get(id).sha]));
+    d.avantMembres = Object.fromEntries(Object.entries(d.membres).map(([id, champs]) =>
+      [id, Object.fromEntries(Object.keys(champs).map(k => [k, S.origMembres.get(id).fiche[k]]))]));
     d.versionsRetraits = Object.fromEntries(d.retires.map((id) => [id, S.origMembres.get(id).sha]));
     const utilisees = JSON.stringify(d).match(/nouvelle:[a-z0-9]+/g) || [];
     const images = Object.fromEntries(utilisees.map((k) => [k, S.images[k]]).filter(([, v]) => v));
@@ -856,24 +929,44 @@ if (typeof module !== 'undefined') {
     if (!b || !b.d) return;
     let retraitIgnore = false;
     Object.assign(S.images, b.images || {});
-    const conflits = {};
+    const conflits = [];
     for (const [k, v] of Object.entries(b.d.equipe || {})) {
       if (b.d.versionEquipe && b.d.versionEquipe !== S.origEquipe.sha && !pareil(S.equipe[k], b.d.avant?.[k])
-          && !pareil(S.equipe[k], v)) conflits[k] = v;
+          && !pareil(S.equipe[k], v)) conflits.push({obj: S.equipe, k, v, nom: k});
       else S.equipe[k] = v;
-    }
-    if (Object.keys(conflits).length) {
-      dialogue('La page a changé pendant votre absence.', [
-        h('p', {}, 'Gardez la version en ligne ou reprenez vos changements après vérification.'),
-        ...Object.keys(conflits).map(k => h('p', {}, h('strong', {}, k), h('br'),
-          JSON.stringify(S.equipe[k] ?? ''), h('br'), '→ ', JSON.stringify(conflits[k]))),
-      ], [['Garder la version en ligne', sauver, 'plein'], ['Reprendre ces champs', () => {
-        Object.assign(S.equipe, conflits); dessinerGarde(); change('#question');
-      }]]);
     }
     if ($('[data-onglet="membres"]')) {
       for (const [id, champs] of Object.entries(b.d.membres || {})) {
-        if (S.membres.has(id)) Object.assign(S.membres.get(id), champs);
+        const obj = S.membres.get(id);
+        if (!obj) { retraitIgnore = true; continue; }
+        for (const [k, v] of Object.entries(champs)) {
+          if (!CHAMPS_MEMBRE.includes(k)) continue;
+          const avant = b.d.avantMembres?.[id], nom = nomPublie(id) + ' · ' + k;
+          if (b.d.versionsMembres?.[id] === S.origMembres.get(id).sha || pareil(obj[k], v) || (avant && pareil(avant[k], obj[k]))) {
+            obj[k] = v;
+          }
+          else if (k === 'parcours_fiche' && Array.isArray(avant?.[k])) {
+            // Le déplacement d’une rubrique ne doit pas écraser une traduction déposée entre-temps.
+            const ordre = liste => liste.map(r => r.cible);
+            const serveur = new Map(obj[k].map(r => [r.cible, r]));
+            for (const r of v) {
+              const ancien = avant[k].find(item => item.cible === r.cible);
+              const actuel = serveur.get(r.cible);
+              if (!ancien || !actuel) continue;
+              for (const champ of ['fr', 'en', 'texte_fr', 'texte_en', 'visible_fr', 'visible_en', 'selection']) {
+                if (pareil(ancien[champ], r[champ]) || pareil(actuel[champ], r[champ])) continue;
+                if (pareil(ancien[champ], actuel[champ])) actuel[champ] = r[champ];
+                else conflits.push({obj: actuel, k: champ, v: r[champ], nom: nom + ' · ' + r.cible + ' · ' + champ});
+              }
+            }
+            if (!pareil(ordre(v), ordre(avant[k])) && !pareil(ordre(v), ordre(obj[k]))) {
+              const nouveau = [...new Set([...ordre(v), ...serveur.keys()])].map(id => serveur.get(id)).filter(Boolean);
+              if (pareil(ordre(avant[k]), ordre(obj[k]))) obj[k] = nouveau;
+              else conflits.push({obj, k, v: nouveau, nom: nom + ' · ordre'});
+            }
+          }
+          else conflits.push({obj, k, v, nom});
+        }
       }
       S.nouveaux = (b.d.nouveaux || []).filter((n) => n && n.fiche);
       for (const id of b.d.retires || []) {
@@ -884,6 +977,27 @@ if (typeof module !== 'undefined') {
     for (const [id, champs] of Object.entries(b.d.actus || {})) if (S.actus.has(id) && actuModifiable(id)) Object.assign(S.actus.get(id), champs);
     S.actusNouvelles = (b.d.actusNouvelles || []).filter((n) => n && n.fiche);
     for (const id of b.d.actusRetirees || []) if (actuModifiable(id)) S.actusRetirees.add(id);
+    if (conflits.length) {
+      const d = $('[data-eq-dialogue]');
+      const rester = ev => ev.preventDefault();
+      d.addEventListener('cancel', rester);
+      const finir = () => {
+        d.removeEventListener('cancel', rester);
+        dessinerGarde();
+        change();
+      };
+      dialogue('La page a changé pendant votre absence.', [
+        h('p', {}, 'Relisez les différences. Seuls les champs cochés reprendront votre brouillon.'),
+        ...conflits.map(c => {
+          c.choix = h('input', {type: 'checkbox'});
+          return h('p', {}, h('label', {}, c.choix, ' ', c.nom), h('br'),
+            JSON.stringify(c.obj[c.k] ?? ''), h('br'), '→ ', JSON.stringify(c.v));
+        }),
+      ], [['Garder la version en ligne', finir], ['Reprendre ces champs', () => {
+        for (const c of conflits) if (c.choix.checked) c.obj[c.k] = c.v;
+        finir();
+      }, 'plein']]);
+    }
     if (retraitIgnore) {
       notifier('Brouillon repris. Certaines suppressions n’ont pas été reprises. Vérifiez les fiches concernées avant de publier.');
       return;
@@ -985,11 +1099,16 @@ if (typeof module !== 'undefined') {
     const cadre = $('[data-eq-cadre]');
     const titre = $('[data-eq-apercu-titre]');
     let html;
-    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en'].includes(qui)) {
+    if (S.ouvert && (qui === S.ouvert || qui === '@fiche-en')) {
+      try { S.sources = JSON.parse(await pagePublique('assets/data/sources-focus.json')); } catch { S.sources = null; }
+      if (S.apercu !== qui) return;
+    }
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en', '@fiche-en'].includes(qui)) {
       const lecture = qui.startsWith('lecture-'), planche = qui.startsWith('planche-');
       const chemin = qui.endsWith('-fr') ? 'index.html' : 'en.html';
       titre.textContent = qui.endsWith('-fr') ? 'Aperçu du résultat en français' : 'Aperçu du résultat en anglais';
       if (planche) titre.textContent = qui.endsWith('-fr') ? 'Question et accueil (FR)' : 'Question et accueil (EN)';
+      if (qui === '@fiche-en') titre.textContent = 'Rubriques (EN)';
       html = await pagePublique(chemin);
       if (lecture) {
         const res = await pagePublique('assets/data/sources-focus.json');
@@ -997,7 +1116,7 @@ if (typeof module !== 'undefined') {
         html = html.replace('</head>', '<link rel="stylesheet" href="assets/css/news.css"></head>');
       }
       if (S.apercu !== qui) return;
-      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture || planche
+      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture || planche || qui === '@fiche-en'
         ? '<main><!-- resultat:debut --><!-- resultat:fin --></main>'
         : '<main class="home editorial"><!-- resultat:debut --><!-- resultat:fin --></main>');
       $('[data-eq-en-ligne]').href = R().site + chemin;
@@ -1056,6 +1175,7 @@ if (typeof module !== 'undefined') {
     const prose = doc.querySelector('.layout-aside .prose');
     let reste = '';
     if (prose && !nouveau) {
+      prose.querySelector('.profile-editorial')?.remove();
       const enfants = [...prose.childNodes];
       let saute = false;
       for (const n of enfants) {
@@ -1066,7 +1186,7 @@ if (typeof module !== 'undefined') {
       }
     }
     else {
-      reste = '<h2>Publications récentes</h2><p class="note">Elles s’afficheront après la publication, d’après ORCID et les flux PubMed de l’unité.</p>';
+      reste = '';
     }
     S.resteFiche = reste;
     const debut = html.search(/<section class="page-hero member-hero/);
@@ -1085,6 +1205,12 @@ if (typeof module !== 'undefined') {
     const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
     const planche = en => RenduSite.planche(t, S.questions, RenduSite.actusPubliees(actusVisibles()), R().modeleQuestion, en, sourceImage);
+    if (S.apercu === '@fiche-en') {
+      const m = RenduSite.membre(S.ouvert, ficheDe(S.ouvert) || {});
+      const texte = RenduSite.profil(m, sujetsFiche(m.id), true);
+      return {resultat: '<section class="block t' + (n || '0') + '"><div class="container layout-aside"><div class="prose">'
+        + (texte || '<p>No profile sections to display.</p>') + '</div></div></section>'};
+    }
     if (S.apercu === 'planche-fr' || S.apercu === 'planche-en') {
       const en = S.apercu === 'planche-en', vue = planche(en);
       const extrait = document.createElement('template');
@@ -1159,13 +1285,13 @@ if (typeof module !== 'undefined') {
     if (!fiche) return {};
     const m = RenduSite.membre(S.membres.has(S.apercu) ? S.apercu : 'nouveau', Object.assign({}, fiche, {equipe: String(n || '')}));
     const collegues = membresVisibles().filter((c) => c.id !== S.apercu);
-    const body = (m.presentation ? '<h2 style="margin-top:0">Présentation</h2>\n' + RenduSite.md(m.presentation) + '\n' : '') + S.resteFiche;
+    const body = RenduSite.profil(m, sujetsFiche(m.id), false) + S.resteFiche;
     return {
       fiche: ctx.memberHero(m, t) + '\n<section class="block t' + n + '"><div class="container layout-aside"><div class="prose">\n' + body + '\n</div>'
         + '<aside class="aside-card aside-static">\n' + ctx.memberFacts(m, t)
-        + (n && collegues.length ? '\n  <h3>Équipe ' + n + ' <span class="count">(' + collegues.length + ' autres membres)</span></h3>\n  <ul class="aside-members">'
+        + (n && collegues.length ? '\n  <h2>Équipe ' + n + ' <span class="count">(' + collegues.length + ' autres membres)</span></h2>\n  <ul class="aside-members">'
           + collegues.map((c) => '<li><a href="membres/' + c.id + '.html">' + ctx.avatar(c, 'xs') + RenduSite.esc(c.prenom) + ' <span class="nom">' + RenduSite.esc(c.nom) + '</span></a></li>').join('') + '</ul>' : '')
-        + '\n  <h3>Annuaire</h3>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>\n</aside></div></section>',
+        + '\n  <h2>Annuaire</h2>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>\n</aside></div></section>',
     };
   }
 
@@ -1222,7 +1348,7 @@ if (typeof module !== 'undefined') {
       if (enLigne !== null) S.blocsVus[k] = comparable(enLigne);
     }
     const actu = S.apercu === 'actualites' && S.actuOuverte ? cibleActu(S.actuOuverte) : null;
-    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en'].includes(S.apercu)) apercu('main');
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en', 'planche-fr', 'planche-en', '@fiche-en'].includes(S.apercu)) apercu('main');
     else apercu(actu, !!actu);
   });
 
@@ -1772,6 +1898,99 @@ if (typeof module !== 'undefined') {
   }
 
   // ------------------------------------------------------------------------------------------------- Onglet Membres
+  /** Simulation locale puis recadrage avec le même outil que dans les fiches. */
+  function lotPortraits() {
+    const liste = h('div'), bilan = h('div', {role: 'status'});
+    const fichiers = h('input', {type: 'file', multiple: true, accept: 'image/jpeg,image/png,image/webp',
+      'aria-label': 'Portraits à associer'});
+    const membres = membresVisibles().filter(m => S.membres.has(m.id));
+    const actuels = () => new Map(membres.filter(m => !S.retires.has(m.id)).map(m => {
+      const origine = S.origMembres.get(m.id);
+      return [m.id, {...origine, modifie: !pareil(origine.fiche.photo, S.membres.get(m.id).photo)}];
+    }));
+    let lignes = [];
+    const preparer = h('button.eq-bouton', {type: 'button', hidden: true, onclick: async () => {
+      if (!simuler()) return;
+      const attente = [];
+      const lot = lignes;
+      const actif = document.activeElement;
+      const panneau = $('[data-eq-panneau]');
+      try {
+        preparer.disabled = true;
+        for (const l of lot) {
+          const temporaire = {};
+          const photo = await preparerImage(l.fichier, 'portrait', temporaire);
+          if (!photo) return;
+          attente.push({id: l.id, photo, cadre: portraitsEnCours.get(temporaire)});
+        }
+        if (!panneau.contains(preparer) || lot !== lignes || !simuler()) return;
+        const images = new Set(JSON.stringify(differences()).match(/nouvelle:[a-z0-9]+/g) || []);
+        if (images.size + attente.length > 20) throw new Error('Publiez les images en plusieurs fois.');
+        for (const ligne of attente) {
+          const m = ficheDe(ligne.id);
+          m.photo = ligne.photo;
+          portraitsEnCours.set(m, ligne.cadre);
+        }
+        attente.length = 0;
+        dessinerGarde();
+        change('#membres');
+        notifier('Lot ajouté au brouillon. Relisez les fiches avant publication.');
+      }
+      catch (e) { bilan.textContent = e.message; }
+      finally {
+        for (const image of attente) delete S.images[image.photo];
+        preparer.disabled = false;
+        if (actif?.isConnected) actif.focus();
+      }
+    }}, 'Cadrer les portraits et ajouter au brouillon');
+    function simuler() {
+      const erreurs = RenduSite.simulerPortraits(lignes, actuels());
+      preparer.hidden = !!erreurs.length;
+      bilan.replaceChildren(...(erreurs.length
+        ? erreurs.map(([nom, cause]) => h('p', {}, nom, ' ', cause))
+        : lignes.map(l => h('p', {}, l.fichier.name, ' → ', nomPublie(l.id), ' · ', l.id,
+          l.action === 'ajout' ? ' · ajout' : ' · remplacement'))));
+      return !erreurs.length;
+    }
+    const verifier = h('button.eq-bouton', {type: 'button', onclick: simuler, hidden: true}, 'Simuler');
+    function invalider() {
+      bilan.replaceChildren();
+      preparer.hidden = true;
+    }
+    fichiers.addEventListener('change', () => {
+      invalider();
+      lignes = [...fichiers.files].map(fichier => ({fichier}));
+      liste.replaceChildren();
+      verifier.hidden = !lignes.length || lignes.length > 20;
+      if (verifier.hidden) { if (lignes.length) simuler(); return; }
+      for (const ligne of lignes) {
+        const action = h('select', {'aria-label': 'Action · ' + ligne.fichier.name, onchange: () => {
+          ligne.action = action.value;
+          invalider();
+        }}, h('option', {value: ''}, 'Choisir'), h('option', {value: 'ajout'}, 'Ajouter'),
+        h('option', {value: 'remplacement'}, 'Remplacer'));
+        const personne = h('select', {'aria-label': 'Fiche · ' + ligne.fichier.name, onchange: () => {
+          ligne.id = personne.value;
+          ligne.version = S.origMembres.get(ligne.id)?.sha;
+          action.value = ligne.action = '';
+          invalider();
+        }}, h('option', {value: ''}, 'Choisir une fiche'),
+        ...membres.map(m => h('option', {value: m.id}, m.nom_complet, ' · ', m.id, m.photo ? ' · portrait' : '')));
+        const image = h('img', {alt: '', width: 76, height: 76});
+        if (['image/jpeg', 'image/png', 'image/webp'].includes(ligne.fichier.type)) {
+          const url = URL.createObjectURL(ligne.fichier);
+          image.onload = image.onerror = () => URL.revokeObjectURL(url);
+          image.src = url;
+          image.style.objectFit = 'contain';
+        }
+        liste.append(h('fieldset.eq-champ', {}, h('legend', {}, ligne.fichier.name), image, personne, action));
+      }
+    });
+    return h('details.eq-plie.eq-lot', {}, h('summary', {}, 'Importer plusieurs portraits'),
+      h('p.eq-aide', {}, 'Vérifiez les accords de diffusion. Associez chaque fichier à une fiche. La simulation ne modifie rien. Annuler un cadrage annule tout le lot.'),
+      fichiers, liste, verifier, bilan, preparer);
+  }
+
   function vueMembres() {
     const rows = membresVisibles();
     const recherche = h('input.eq-recherche', {type: 'search', placeholder: 'Rechercher un membre', 'aria-label': 'Rechercher un membre',
@@ -1796,6 +2015,7 @@ if (typeof module !== 'undefined') {
     return h('div.eq-pile', {},
       h('div.eq-membres-haut', {}, recherche,
         h('button.eq-bouton.eq-bouton--plein', {type: 'button', onclick: ajouterMembre}, icone('plus', 16), 'Ajouter un membre')),
+      membresVisibles().some(m => S.membres.has(m.id)) ? lotPortraits() : null,
       partis.length ? carte('Retraits en attente', 'Ces fiches restent en ligne jusqu’à la publication.', null, h('ul.eq-partis', {}, partis)) : null,
       rows.length ? h('p.eq-consigne', {}, icone('crayon', 16), 'Cliquez sur une fiche pour la corriger ou la supprimer.') : null,
       liste);
@@ -1804,7 +2024,7 @@ if (typeof module !== 'undefined') {
   function carteMembre(m) {
     const orig = S.origMembres.get(m.id);
     const modifie = orig && CHAMPS_MEMBRE.some((k) => !pareil(S.membres.get(m.id)[k], orig.fiche[k]));
-    const src = sourceImage(m.photo);
+    const src = sourceImage(m.photo, true);
     const visuel = src ? h('img', {src: src.startsWith('data:') ? src : R().site + src, alt: '', loading: 'lazy'}) : h('span', {}, RenduSite.initials(m));
     return h('button.eq-membre', {type: 'button', 'data-cherche': RenduSite.norm(m.prenom + ' ' + m.nom + ' ' + m.grade + ' ' + m.fonction), onclick: () => ouvrirFiche(m.id)},
       h('span.eq-membre-photo.t' + R().num, {}, visuel),
@@ -1833,9 +2053,72 @@ if (typeof module !== 'undefined') {
     ouvrirApercu('equipe').then(() => {});
   }
 
+  function sujetsFiche(id) {
+    return RenduSite.focusLies(id, RenduSite.actusPubliees(actusVisibles()), S.sources || []);
+  }
+
+  function editerProfil(f, id) {
+    const titres = RenduSite.titresFiche(RenduSite.membre(id, f));
+    const liste = h('div.eq-rubriques');
+    const voir = (nom, vue) => h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: ev => {
+      if (vueEtroite.matches) vueMobile(true, ev.currentTarget);
+      ouvrirApercu(vue);
+    }}, nom);
+    const cible = '.profile-editorial';
+    const afficher = [['oui', 'Afficher'], ['off', 'Masquer']];
+    function selection(r) {
+      const choixFocus = h('div', {}, h('p.eq-aide', {}, 'Sans sélection, tous les résultats signés sont inclus. Masquez la rubrique pour ne rien afficher.'));
+      pagePublique('assets/data/sources-focus.json').then(res => {
+        try { S.sources = JSON.parse(res); } catch { S.sources = null; }
+        if (!Array.isArray(S.sources)) return choixFocus.append(h('p', {}, 'Catalogue indisponible.'));
+        const titres = new Map(sujetsFiche(id).map(n => [n.id, n.titre]));
+        for (const cle of (r.selection || [])) if (!titres.has(cle)) titres.set(cle, cle + ' · indisponible');
+        for (const [cle, nom] of titres) {
+          const caseFocus = h('input', {type: 'checkbox', checked: r.selection?.includes(cle), onchange: () => {
+            const ids = new Set(r.selection || []);
+            if (caseFocus.checked) ids.add(cle); else ids.delete(cle);
+            r.selection = [...ids];
+            change(cible);
+          }});
+          choixFocus.append(h('p', {}, h('label', {}, caseFocus, ' ', nom)));
+        }
+        if (!titres.size) choixFocus.append(h('p', {}, 'Aucun Focus associé à cette fiche.'));
+      });
+      return choixFocus;
+    }
+    function afficherListe() {
+      liste.replaceChildren(...f.parcours_fiche.map((r, i, ordre) => {
+        const cle = r.cible, lib = titres[cle];
+        const deplacer = (sens, nom) => h('button.eq-mini', {type: 'button', title: nom, 'aria-label': nom + ' · ' + lib[0],
+          disabled: !ordre[i + sens], onclick: () => {
+            ordre.splice(i + sens, 0, ordre.splice(i, 1)[0]);
+            afficherListe();
+            const actif = liste.children[i + sens];
+            actif.open = true;
+            actif.querySelector('summary').focus();
+            change(cible);
+          }}, icone(sens < 0 ? 'haut' : 'bas', 16));
+        return h('details.eq-plie', {open: cle === 'presentation'}, h('summary', {}, lib[0]),
+          h('div.eq-ligne', {}, deplacer(-1, 'Monter'), deplacer(1, 'Descendre')),
+          ...['fr', 'en'].map((lang, j) => h('fieldset', {}, h('legend', {}, j ? 'English' : 'Français'),
+            choix(j ? 'Visibilité (EN)' : 'Visibilité (FR)', r, 'visible_' + lang, afficher, cible),
+            champ(j ? 'Titre (EN)' : 'Titre (FR)', r, lang, {placeholder: lib[j], max: 100, cible, facultatif: true}),
+            cle === 'focus' ? null : cle === 'presentation'
+              ? champ(j ? 'Biography' : 'Présentation', f, j ? 'presentation_en' : 'presentation', {lignes: 7, max: 8000, markdown: true, cible})
+              : champ(lib[j], r, 'texte_' + lang, {lignes: cle === 'question' ? 0 : 4, max: cle === 'question' ? 450 : 4000,
+                markdown: true, cible, facultatif: true}))),
+          cle === 'focus' ? selection(r) : null);
+      }));
+    }
+    afficherListe();
+    return carte('Rubriques de la fiche', 'Les rubriques vides restent invisibles. Demandez à la personne de rédiger sa question ou sa mission. Utilisez des liens https publics.', cible,
+      h('div.eq-ligne', {}, voir('Fiche (FR)', id), voir('Rubriques (EN)', '@fiche-en')), liste);
+  }
+
   function vueFiche(cle) {
     const f = ficheDe(cle);
     if (!f) { S.ouvert = null; return vueMembres(); }
+    f.parcours_fiche = RenduSite.rubriques(RenduSite.membre(cle, f));
     const nouveau = !S.membres.has(cle);
     const R0 = R();
     const sites = [...new Set([...S.membres.values()].map((x) => x.site).filter(Boolean))];
@@ -1850,7 +2133,9 @@ if (typeof module !== 'undefined') {
         titre),
       carte('Photo', null, '.member-photo',
         h('div.eq-ligne.eq-ligne--photo', {},
-          zoneImage('Portrait', f, 'photo', 'portrait', {retirable: true, cible: '.member-photo', vide: 'Pas de photo', aide: 'Le même cadrage carré est utilisé sur tout le site. Pour l’élargir, choisissez le fichier original.'}),
+          zoneImage('Portrait', f, 'photo', 'portrait', {retirable: true,
+            retrait: () => dialogue('Retirer le portrait ?', [h('p', {}, 'Après publication, les initiales reprendront sa place. L’historique du dépôt et les caches peuvent conserver une copie.')],
+              [['Annuler', null], ['Retirer à la publication', () => { f.photo = ''; portraitsEnCours.delete(f); dessinerGarde(); change('.member-photo'); }, 'danger']]), cible: '.member-photo', vide: 'Pas de photo', aide: 'Le même cadrage carré est utilisé sur tout le site. Pour l’élargir, choisissez le fichier original.'}),
           h('p.eq-aide', {}, 'Vérifiez que la personne accepte la publication de sa photo sur le site public de l’unité.'))),
       carte('Identité et statut', null, '.member-hero',
         h('div.eq-grille', {},
@@ -1867,8 +2152,7 @@ if (typeof module !== 'undefined') {
           champ('Adresse électronique', f, 'email', {max: 120, type: 'email', cible: '.member-hero', facultatif: true}),
           champ('ORCID', f, 'orcid', {max: 19, cible: '.member-hero', facultatif: true, placeholder: '0000-0000-0000-0000', aide: 'Les publications de la fiche viennent d’ORCID.'}),
           champ('Lieu de travail', f, 'site', {max: 200, liste: 'eq-sites', cible: '.facts', large: true}))),
-      carte('Biographie', 'Quelques phrases à la troisième personne : parcours, thèmes, responsabilités.', '.prose',
-        champ('Présentation', f, 'presentation', {lignes: 10, max: 8000, markdown: true, cible: '.prose'})),
+      editerProfil(f, cle),
       nouveau ? h('div.eq-zone-danger', {},
         h('button.eq-bouton.eq-bouton--danger', {type: 'button', onclick: () => { S.nouveaux = S.nouveaux.filter((n) => n.tmp !== cle); fermerFiche(); change(); }}, icone('croix', 16), 'Abandonner ce nouveau membre')) : null);
   }
@@ -2113,11 +2397,11 @@ if (typeof module !== 'undefined') {
       parcours_question: 'ordre et libellés des liens', texte_question_fr: 'résumé (FR)', texte_question_en: 'résumé (EN)',
       liens_question: 'liens vers les ressources', focus_question: 'résultat associé'};
     const nomsM = {prenom: 'prénom', nom: 'nom', grade: 'grade', categorie: 'catégorie', role_equipe: 'groupe', fonction: 'fonction', site: 'lieu',
-      email: 'adresse', orcid: 'ORCID', presentation: 'biographie', photo: 'photo'};
+      email: 'adresse', orcid: 'ORCID', presentation: 'biographie (FR)', presentation_en: 'biographie (EN)', parcours_fiche: 'rubriques de la fiche', photo: 'photo'};
     if (Object.keys(d.equipe).length) lignes.push('Page de l’équipe : ' + Object.keys(d.equipe).map((k) => noms[k]).join(', '));
     for (const [id, c] of Object.entries(d.membres)) {
       const f = S.membres.get(id);
-      lignes.push((f.prenom || '') + ' ' + (f.nom || '') + ' : ' + Object.keys(c).map((k) => nomsM[k]).join(', '));
+      lignes.push((f.prenom || '') + ' ' + (f.nom || '') + ' : ' + Object.keys(c).map(k => k === 'photo' ? (f.photo ? 'portrait' : 'retrait du portrait') : nomsM[k]).join(', '));
     }
     for (const n of d.nouveaux) lignes.push('Nouveau membre : ' + ((n.fiche.prenom || '') + ' ' + (n.fiche.nom || '')).trim());
     for (const id of d.retires) lignes.push('Suppression de la fiche de ' + nomPublie(id));
@@ -2194,6 +2478,11 @@ if (typeof module !== 'undefined') {
       retirer_actualites: d.actusRetirees.map((id) => ({id, sha: S.origActus.get(id).sha})),
       images: {},
     };
+    for (const {fiche} of corps.membres) {
+      if (!fiche.parcours_fiche) continue;
+      fiche.parcours_fiche = fiche.parcours_fiche.map(r => Object.fromEntries(Object.entries(r).filter(([cle]) =>
+        ['cible', 'fr', 'en', 'texte_fr', 'texte_en', 'visible_fr', 'visible_en', 'selection'].includes(cle))));
+    }
     if (d.equipe.parcours_question) {
       d.equipe.parcours_question = d.equipe.parcours_question.map(({cible, fr, en, affichage}) => ({cible, fr, en, affichage}));
     }

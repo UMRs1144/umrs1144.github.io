@@ -17,6 +17,7 @@ on:
       - "content/publications-focus.json"
       - "partials/lecture.html"
       - "scripts/team_media.py"
+      - "scripts/member_sections.py"
       - "partials/question.html"
       - "partials/resultat.html"
       - "scripts/portraits/**"

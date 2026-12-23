@@ -108,4 +108,16 @@ for t in equipes:
             carte = b.team_media.figure(b.team_media.visual(fiche, "visuel_question", news, en), b.picture, en, where="home")
             scene = b.team_media.figure(b.team_media.visual(fiche, "scene_equipe", news, en), b.picture, en, where="scene")
             sortie["questions"].append([num, questions, options, en, dict(question=question, carte=carte, scene=scene)])
+sortie["profils"] = []
+exemple = dict(id="test", grade="TCH", role_equipe="", categorie="permanent", fonction="", equipe="1",
+               presentation="Exemple", presentation_en="Example", parcours_fiche=[
+                   dict(cible="question", texte_fr="Mission ?", texte_en="Mission?", en="My task"),
+                   dict(cible="focus", selection=["exemple"]), dict(cible="presentation", visible_en="off"),
+                   dict(cible="ressources", texte_fr="[Lien](https://example.org/)", texte_en="Resource")])
+notice = dict(id='exemple', titre='Exemple & test', titre_en='Example', resume_en='Body')
+for m in [*membres, exemple]:
+    donnees = [notice] if m is exemple else []
+    for anglais in (False, True):
+        sortie["profils"].append([m["id"], exemple if m is exemple else None, donnees, anglais,
+                                  b.member_sections.sections(dict(m, focus_lies=donnees), b.team_role(m), b.md, anglais)])
 json.dump(sortie, sys.stdout, ensure_ascii=True)

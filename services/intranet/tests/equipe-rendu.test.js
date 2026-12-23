@@ -90,6 +90,10 @@ for (const [num, textes, options, en, blocs] of attendu.questions) {
     egal('équipe ' + num + ' ' + cle + (en ? ' EN' : ' FR'), visuel(rendu[cle]), visuel(valeur));
   }
 }
+for (const [id, fiche, sujets, en, html] of attendu.profils) {
+  const m = fiche ? R.membre(id, fiche) : fiches.find(m => m.id === id);
+  egal('rubriques ' + id + (en ? ' EN' : ' FR'), R.profil(m, sujets, en), html);
+}
 const serie = attendu.serie;
 egal('série dans le calendrier d’équipe', R.vieEquipe({num: 1}, [serie.fiche]), serie.vie);
 egal('série dans la page Actualités', ctxActus.newsList([serie.fiche]), serie.liste);

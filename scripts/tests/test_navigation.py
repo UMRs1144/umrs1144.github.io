@@ -75,7 +75,10 @@ class NavigationTest(unittest.TestCase):
                     self.assertIn(site.en.GRADES[member["grade"]], source)
                 if member["orcid"]:
                     self.assertIn("https://orcid.org/" + member["orcid"], source)
-                self.assertEqual("<h2>Biography</h2>" in source, bool(member.get("presentation_en")))
+                bio = site.member_sections.biography(member, True)
+                self.assertEqual('class="profile-presentation"' in source, bool(bio))
+                if bio and not member.get('parcours_fiche'):
+                    self.assertIn("<h2>Biography</h2>", source)
         for team in site.load_teams():
             source = site.read(f'team-{team["num"]}.html')
             self.assertIn("Team members", source)

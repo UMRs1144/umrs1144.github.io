@@ -22,6 +22,7 @@ import jobs
 import home
 import focus
 import team_media
+import member_sections
 import giving
 import bulletins
 import publication_html
@@ -1031,13 +1032,13 @@ def directory(members, teams):
             '<span class="mbx-portrait initials t%s" aria-hidden="true">%s</span>' % (m["equipe"] or "0", esc(initials(m))))
         return (
             '<li class="member" id="m-%s" data-equipe="%s" data-tags="%s" data-search="%s">\n'
-            '  <div class="mbx-identity"><div class="member-body">\n'
+            '  <div class="mbx-identity">%s<div class="member-body">\n'
             '    <p class="member-name"><a href="%s">%s <span class="nom">%s</span></a></p>\n'
-            '%s%s  </div>%s</div>\n  <div class="member-links">%s%s</div>\n</li>'
-            % (m["id"], m["equipe"], tags, esc(search), member_url(m), esc(m["prenom"]), esc(m["nom"]),
+            '%s%s  </div></div>\n  <div class="member-links">%s%s</div>\n</li>'
+            % (m["id"], m["equipe"], tags, esc(search), portrait, member_url(m), esc(m["prenom"]), esc(m["nom"]),
                '    <p class="member-meta">%s</p>\n' % " · ".join(meta) if meta else "",
                '    <p class="member-site">%s</p>\n' % esc(m["site"]) if m["site"] else "",
-               portrait, team, orcid_link(m) + '<a class="mbx-link" href="%s">%s</a>' %
+               team, orcid_link(m) + '<a class="mbx-link" href="%s">%s</a>' %
                (esc(mailto(m)), "Contacter" if m["email"] else "Écrire via le secrétariat")))
     out = ['<div id="annuaire-liste">']
     for key, group in groups.items():
@@ -1077,7 +1078,7 @@ def team_members(members, num):
 
     def card(m):
         src = m["photo"]
-        pic = picture(src) if src else '<span class="person-initials">%s</span>' % esc(initials(m))
+        pic = picture(src, mini=True) if src else '<span class="person-initials">%s</span>' % esc(initials(m))
         extra = ""
         if m["categorie"] == "doctorant" and m["fonction"].startswith("Thèse : "):
             extra = '<p class="person-card-topic">%s</p>' % esc(m["fonction"][8:])
@@ -1674,7 +1675,7 @@ def english_profile(member, copy, works, header, footer):
     if m["orcid"]:
         buttons += f'<a class="btn btn-outline" href="https://orcid.org/{m["orcid"]}">{ORCID_ICON}ORCID</a>'
     team_name = (f'<a href="team-{team}.html">Team {team} · {esc(copy[team]["title"])}</a>' if team else 'UMR-S 1144')
-    bio = '<h2>Biography</h2>' + md(m["presentation_en"]) if m.get("presentation_en") else ""
+    bio = member_sections.sections(m, team_role(m), md, True)
     if m["fonction"].startswith("Thèse : "):
         thesis = m["fonction"][8:]
         bio += f'<h2>PhD thesis</h2><p lang="{en.thesis_lang(thesis)}">{esc(thesis)}</p>'
@@ -1705,7 +1706,7 @@ def team_sections(team, group, stories):
     number = team["num"]
     cards = []
     for m in group:
-        photo = picture(m["photo"]) if m["photo"] else f'<span class="person-initials">{esc(initials(m))}</span>'
+        photo = picture(m["photo"], mini=True) if m["photo"] else f'<span class="person-initials">{esc(initials(m))}</span>'
         cards.append(f'<li class="person-card"><a class="person-photo" href="{profile_en(m)}" tabindex="-1" aria-hidden="true">{photo}</a>'
                      f'<h3 class="person-card-name"><a href="{profile_en(m)}">{esc(m["nom_complet"])}</a></h3>'
                      f'<p class="person-card-role">{esc(grade_en(m))}</p></li>')
@@ -1753,7 +1754,7 @@ def english_people(members, teams, profiles):
             links.append(f'<a href="publications-en.html?membre={esc(mid)}">Publications</a>')
         links.append(f'<a href="{profile_en(m)}">Profile</a>')
         rows.append(f'<li class="member" id="m-{esc(mid)}" data-tags="{role}" data-equipe="{num}" data-search="{esc(norm(search))}">'
-                    f'{avatar(m)}<div class="member-body"><h2 class="member-name">{esc(m["nom_complet"])}</h2>'
+                    f'{avatar(m)}<div class="member-body"><h2 class="member-name"><a tabindex="-1" href="{profile_en(m)}">{esc(m["nom_complet"])}</a></h2>'
                     f'<p class="member-meta">{esc(job)}</p><p class="member-site">{esc(m["site"])}</p></div>'
                     f'<div class="member-links">{team}{"".join(links)}</div></li>')
     return f'''<div class="member-tools js-only">
@@ -2297,7 +2298,8 @@ def member_citation(a, mid, english=False):
         if prev + 1 < a["n_auteurs"]:
             authors.append("et al.")
         if len(authors) > 15 and len(authors) == a["n_auteurs"] and "…" not in authors:
-            preview = ", ".join(authors[:3]) + ", …, " + authors[-1]
+            # A native disclosure is itself a control. Links belong in its full list.
+            preview = ", ".join(esc(name) for name, _, _ in a["auteurs"][:3]) + ", …, " + esc(a["auteurs"][-1][0])
             parts.append(f'<details class="work-authors"><summary>{preview} · {len(authors)} auteurs</summary>'
                          + ", ".join(authors) + '</details>')
         else:
@@ -2328,7 +2330,7 @@ def bibliography(m, works, english=False):
     for work in works:
         years.setdefault(work["date"][:4] or "Sans date", []).append(work)
     if not years:
-        return '<h2>Publications</h2><p class="note">Aucune publication identifiée dans les sources consultées.</p>'
+        return ""
     total = len(works)
     label = "référence" if total == 1 else "références"
     parts = [f'<section class="orcid-works"><h2>Publications</h2>'
@@ -2373,8 +2375,8 @@ def member_main(m, teams, members, works):
         supervisor = next(d for d in members if d["id"] == m["direction_prevue"])
         body.append(f'<h2>Projet de doctorat</h2><p>Arrivée annoncée dans l’équipe {esc(m["equipe"])} sous la direction de '
                     f'<a href="{member_url(supervisor)}">{esc(supervisor["nom_complet"])}</a>.</p>')
-    if m["presentation"]:
-        body.append('<h2 style="margin-top:0">Présentation</h2>\n%s' % md(m["presentation"]))
+    if editorial := member_sections.sections(m, team_role(m), md):
+        body.append(editorial)
     if m["fonction"].startswith("Thèse : "):
         body.append('<h2%s>Sujet de thèse</h2>\n<p class="lead-p" lang="%s">%s</p>%s' % (
             "" if body else ' style="margin-top:0"', en.thesis_lang(m["fonction"][8:]), esc(m["fonction"][8:]),
@@ -2384,17 +2386,17 @@ def member_main(m, teams, members, works):
     if m.get("academic_tree_figure"):
         body.append(m["academic_tree_figure"])
     body.append(bibliography(m, works))
-    aside = ['  <h3>Informations</h3>\n  <dl class="facts">%s%s%s%s</dl>' % (
+    aside = ['  <h2>Informations</h2>\n  <dl class="facts">%s%s%s%s</dl>' % (
         '<dt>Équipe</dt><dd><a href="equipe-%s.html">Équipe %s</a><br><span class="meta">%s</span></dd>' % (m["equipe"], m["equipe"], esc(team["titre"])) if team else "",
         "<dt>Statut</dt><dd>%s</dd>" % esc(grade_line) if grade_line else "",
         "<dt>Fonction</dt><dd>%s</dd>" % esc(m["fonction"]) if m["fonction"] and not m["fonction"].startswith("Thèse : ") else "",
         "<dt>Lieu de travail</dt><dd>%s</dd>" % "<br>".join(esc(x.strip()) for x in m["site"].split(" / ")) if m["site"] else "")]
     colleagues = [c for c in members if team and c["equipe"] == m["equipe"] and c["id"] != m["id"]]
     if colleagues:
-        aside.append('  <h3>Équipe %s <span class="count">(%d autres membres)</span></h3>\n  <ul class="aside-members">%s</ul>'
+        aside.append('  <h2>Équipe %s <span class="count">(%d autres membres)</span></h2>\n  <ul class="aside-members">%s</ul>'
                      % (m["equipe"], len(colleagues), "".join('<li><a href="%s">%s%s <span class="nom">%s</span></a></li>'
                                                              % (member_url(c), avatar(c, "xs"), esc(c["prenom"]), esc(c["nom"])) for c in colleagues)))
-    aside.append('  <h3>Annuaire</h3>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>')
+    aside.append('  <h2>Annuaire</h2>\n  <ul><li><a href="membres.html">Tous les membres</a></li></ul>')
     return ('<section class="page-hero member-hero t%s"><div class="container member-hero-grid">\n'
             '  <div class="member-photo%s">%s</div>\n  <div>\n'
             '    <nav class="breadcrumb" aria-label="Fil d\'Ariane"><a href="index.html">Accueil</a> / Laboratoire / <a href="membres.html">Membres</a> / %s</nav>\n'
@@ -2832,6 +2834,7 @@ def build():
     build_jobs(job_rows, header, footer, False, sitemap, index)
     build_jobs(job_rows, english_header, english_footer, True, sitemap, index)
     sources = focus.sources(articles)
+    member_sections.attach(members, news, sources)
     write("assets/data/sources-focus.json", json.dumps(sources, ensure_ascii=False, separators=(',', ':')))
     build_stories(stream, header, footer, False, sitemap, index, sources)
     build_stories(stream_en, english_header, english_footer, True, sitemap, index, sources)
@@ -2854,6 +2857,9 @@ def build():
         path = f"assets/data/{filename}.json"
         if write(path, json.dumps(data, ensure_ascii=False, separators=(",", ":"))):
             changed.append(path)
+    directory_data = members_data(members, teams, theses)
+    for key in ("equipes", "sites", "articles_cosignes", "articles_membres"):
+        blocks["effectif:" + key] = str(directory_data["totaux"][key])
     os.makedirs(os.path.join(ROOT, "membres"), exist_ok=True)
     os.makedirs(os.path.join(ROOT, "people"), exist_ok=True)
     for old in glob.glob(os.path.join(ROOT, "people", "*.html")):
@@ -2914,7 +2920,7 @@ def build():
         index.append({"u": member_url(m), "en": profile_en(m),
                       "role": " · ".join(filter(None, [grade_en(m), ROLE_EN[english_role(m)],
                                "Team " + m["equipe"] if m["equipe"] else "", team_copy.get(m["equipe"], {}).get("title"),
-                               m["site"], m.get("presentation_en")])), "t": m["nom_complet"], "h": ["Membres"],
+                               m["site"], member_sections.biography(m, True)])), "t": m["nom_complet"], "h": ["Membres"],
                       "x": " ".join(filter(None, [m["grade"], m["grade"].replace("-", "") if "-" in m["grade"] else "", m.get("libelle_grade") or GRADES.get(m["grade"], ""), CATEGORIES.get(m["categorie"], ""),
                                                   m["fonction"], "Équipe " + m["equipe"] if m["equipe"] else "", m["site"]]))})
     os.makedirs(os.path.join(ROOT, "assets", "data"), exist_ok=True)
@@ -2931,7 +2937,7 @@ def build():
     if theses and write(os.path.join("assets", "data", "theses.json"), json.dumps(theses, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/theses.json")
     # read by the explorer of membres.html (reuses the theses computed above for the supervisions)
-    if write(os.path.join("assets", "data", "membres.json"), json.dumps(members_data(members, teams, theses), ensure_ascii=False, separators=(",", ":"))):
+    if write(os.path.join("assets", "data", "membres.json"), json.dumps(directory_data, ensure_ascii=False, separators=(",", ":"))):
         changed.append("assets/data/membres.json")
     xml = METADATA.sitemap(sitemap + [member_url(m) for m in members], write)
     if write("sitemap.xml", xml):

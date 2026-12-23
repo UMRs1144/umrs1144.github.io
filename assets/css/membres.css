@@ -8,6 +8,12 @@
 .mbx-section-head h2 { margin: 0; font: 600 clamp(1.6rem, 2.6vw, 2.15rem)/1.1 var(--serif); color: var(--navy); }
 [hidden].mbx-overview, .mbx .pubx-top[hidden], .mbx .pubx-active[hidden], .mbx-tip[hidden], .mbx-const-status[hidden], .mbx-jump[hidden], .mbx-more-sites[hidden] { display: none; }
 
+/* Réserver la place de l’atlas dès la lecture du document. La liste reste autonome. */
+@media (scripting: enabled) {
+  .mbx-overview[hidden]:not(.is-unavailable) { display: block; }
+  .mbx-overview[hidden] .mbx-const > :not(figcaption) { visibility: hidden; }
+}
+
 /* ---- key figures ---------------------------------------------------------------------------------------- */
 .mbx-overview { margin-bottom: clamp(2.4rem, 4.5vw, 3.6rem); }
 .mbx-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .8rem; margin-bottom: 1.4rem; }
@@ -139,7 +145,7 @@
 .mbx-card.is-picked { background: var(--accent-soft); }
 .mbx-card-body { display: grid; align-content: start; gap: .45rem; }
 .mbx-card-body > *, .mbx-identity p, .mbx-identity h4 { margin: 0; }
-.mbx-identity { display: flex; align-items: flex-start; justify-content: space-between; gap: .9rem; }
+.mbx-identity { display: flex; align-items: center; gap: .9rem; }
 .mbx-identity > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mbx-portrait { flex: none; width: 56px; height: 56px; }
 .mbx-role { padding-block-start: .2rem; font-size: .79rem; line-height: 1.4; color: var(--muted); }

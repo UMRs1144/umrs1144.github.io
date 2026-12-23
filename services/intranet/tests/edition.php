@@ -33,7 +33,8 @@ $source = [
   'content/adresses.json' => Equipe::json(['adresses' => ['test@example.org']]),
   'content/equipes/equipe-1.json' => Equipe::json(['num' => 1, 'titre' => 'Équipe A', 'illustration' => 'a.jpg', 'visuel_question' => ['archive' => 'intacte']]),
   $fiche => Equipe::json(['equipe' => '1', 'nom' => 'Essai', 'prenom' => 'Lou', 'email' => 'test@example.org',
-    'presentation_en' => 'Original', 'champ_inconnu' => 42]),
+    'presentation_en' => 'Original', 'champ_inconnu' => 42,
+    'parcours_fiche' => [['cible' => 'question', 'texte_en' => 'Question?', 'ancien' => 12]]]),
   'content/membres/autre.json' => Equipe::json(['equipe' => '2', 'nom' => 'Autre']),
 ];
 $source['assets/data/sources-focus.json'] = Equipe::json([['annee' => '2024', 'doi' => '10.0000/exemple', 'pmid' => '']]);
@@ -171,11 +172,25 @@ try {
     $invalide = $pageEquipe($initial, $refus) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
     $verifier($equipe->publier($requete($invalide), 1)->getStatusCode() === 422, 'Visuel ou résultat non autorisé accepté.');
   }
+  foreach ([['equipe' => '2'], ['photo' => 'assets/img/membres/inconnu.jpg'], ['presentation_en' => '<i>HTML</i>'],
+    ['parcours_fiche' => [['cible' => 'inconnu']]], ['parcours_fiche' => [['cible' => 'question', 'visible_en' => 'non']]],
+    ['parcours_fiche' => [['cible' => 'question', 'ancien' => 13]]],
+    ['parcours_fiche' => [['cible' => 'focus', 'selection' => ['../prive']]]],
+    ['parcours_fiche' => [['cible' => 'question'], ['cible' => 'question']]],
+    ['parcours_fiche' => [['cible' => 'ressources', 'texte_fr' => '[Essai](https://a:b@example.org/)']]]] as $refus) {
+    $verifier($equipe->publier($requete($modifier($initial, $refus)), 1)->getStatusCode() === 422, 'Champs de membre invalides acceptés.');
+  }
+  $double = $modifier($initial, ['presentation' => 'Doublon']);
+  $double['membres'][] = $double['membres'][0];
+  $verifier($equipe->publier($requete($double), 1)->getStatusCode() === 422, 'Fiche en double acceptée.');
   $autre = $modifier($initial, ['presentation' => 'Interdit']);
   $autre['membres'][0]['id'] = 'autre';
   $verifier($equipe->publier($requete($autre), 1)->getStatusCode() === 422, 'Autre équipe acceptée.');
   $changer->switchBack();
   $changer->switchTo($comptes['delegue']);
+  $apercuDelegue = $lire($equipe->donnees(1))['membres'][0]['fiche'];
+  $verifier(!array_intersect_key($apercuDelegue, array_flip(['presentation_en', 'parcours_fiche', 'champ_inconnu']))
+    && $apercuDelegue['nom'] === 'Essai', 'Une délégation reçoit les champs de rédaction individuels.');
   $demande = $requete($modifier($initial, ['presentation' => 'Interdit']));
   $verifier($equipe->publier($demande, 1)->getStatusCode() === 403, 'Délégation étendue aux fiches.');
   $db->delete('umrs1144_delegue')->condition('uid', $comptes['delegue']->id())->execute();
@@ -226,7 +241,9 @@ try {
   ob_start();
   imagejpeg($pixel);
   $photo = base64_encode(ob_get_clean());
-  $modif = $modifier($initial, ['presentation' => 'Biographie', 'photo' => 'nouvelle:portrait']);
+  $modif = $modifier($initial, ['presentation' => 'Biographie', 'photo' => 'nouvelle:portrait',
+    'parcours_fiche' => [['cible' => 'question', 'texte_fr' => 'Question de test ?', 'fr' => 'Sujet'],
+      ['cible' => 'ressources', 'texte_fr' => '[Essai](https://example.org)', 'texte_en' => 'Test', 'visible_en' => 'off']]]);
   $modif += $actualite($initial, ['legende' => 'Essai autorisé', 'date_en_ligne' => '2023-12-01',
     'limites' => 'Limite de test', 'limites_en' => 'Test limitation', 'type_travail' => 'revue', 'relations' => 'auteurs',
     'nature_image' => 'contexte', 'nature_accueil' => 'donnees', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
@@ -248,13 +265,16 @@ try {
     && $focus['image_accueil'] !== $focus['image'] && isset($versions[$tete][$focus['image_accueil']]), 'Image ou texte de résultat perdu.');
   $f = $apres['membres'][0]['fiche'];
   $verifier($f['presentation'] === 'Biographie' && $f['presentation_en'] === 'Original' && $f['champ_inconnu'] === 42
-    && base64_encode($versions[$tete][$f['photo']]) === $photo, 'Fiche ou portrait altéré.');
+    && $f['parcours_fiche'][0]['ancien'] === 12 && $f['parcours_fiche'][0]['texte_en'] === 'Question?'
+    && $f['parcours_fiche'][1]['visible_en'] === 'off'
+    && getimagesizefromstring($versions[$tete][$f['photo']])[0] === getimagesizefromstring(base64_decode($photo))[0], 'Fiche ou portrait altéré.');
   $changer->switchBack();
   $changer->switchTo($comptes['direction']);
   $avant = $tete;
   $verifier($unite->publier($requete($lot))->getStatusCode() === 409 && $tete === $avant, 'Référence modifiée sans relecture.');
   $verifier($equipe->publier($demande, 1)->getStatusCode() === 409 && $tete === $avant, 'Conflit de fiche ignoré.');
-  $retrait = $modifier($apres, ['photo' => '']) + $actualite($apres, ['image_accueil' => '', 'statut' => 'brouillon']);
+  $retrait = $modifier($apres, ['photo' => '', 'parcours_fiche' => [
+    ['cible' => 'ressources', 'visible_en' => 'oui'], ['cible' => 'question', 'visible_fr' => 'off']]]) + $actualite($apres, ['image_accueil' => '', 'statut' => 'brouillon']);
   $retrait += $pageEquipe($apres, ['affichage_question' => 'off', 'focus_question' => 'off',
     'scene_equipe' => ['image' => '', 'affichage' => 'off'], 'visuel_question' => ['affichage' => 'off']]);
   $lire($equipe->publier($requete($retrait), 1));
@@ -266,6 +286,8 @@ try {
   $lire($equipe->publier($requete($pageEquipe($masquee, ['visuel_question' => ['affichage' => 'oui']])), 1));
   $verifier($lire($equipe->donnees(1))['equipe']['fiche']['visuel_question']['credit'] === 'Atelier', 'Crédit perdu.');
   $final = $lire($equipe->donnees(1))['membres'][0]['fiche'];
+  $verifier($final['parcours_fiche'][0]['texte_en'] === 'Test' && $final['parcours_fiche'][1]['texte_fr'] === 'Question de test ?'
+    && $final['parcours_fiche'][1]['ancien'] === 12 && $final['parcours_fiche'][1]['visible_fr'] === 'off', 'Ordre ou contenu perdu.');
   $verifier($final['photo'] === '' && $final['presentation'] === 'Biographie'
     && str_contains($versions[$tete]['index.html'], 'Repère') && str_contains($versions[$tete]['en.html'], 'Landmark'), 'Retrait ou conservation des autres contributions incorrect.');
   $changer->switchBack();

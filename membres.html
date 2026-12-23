@@ -19,6 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://umrs1144.fr/membres.html">
 <link rel="preload" href="assets/fonts/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/data/membres.json" as="fetch" crossorigin>
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -130,13 +131,17 @@
 <!-- annuaire:doctorants:fin --> doctorants en cours de thèse d’après le registre national theses.fr.</p>
 <nav class="directory-shortcuts" aria-label="Sur cette page">
   <a class="btn btn-accent" href="#explorateur">Trouver un membre <span aria-hidden="true">↓</span></a>
-  <a href="#constellation" hidden>Explorer les collaborations</a>
+  <a href="#constellation">Explorer les collaborations</a>
 </nav></div></section>
 <section class="block mbx-block"><div class="container container-wide">
 
 <div id="constellation">
+<div class="mbx-figures">
+  <div class="mbx-figure"><span class="mbx-figure-n"><!-- effectif:equipes:debut --><!-- effectif:equipes:fin --></span><span class="mbx-figure-what">équipes de recherche</span></div>
+  <div class="mbx-figure"><span class="mbx-figure-n"><!-- effectif:sites:debut --><!-- effectif:sites:fin --></span><span class="mbx-figure-what">lieux de travail</span><span class="mbx-figure-note">faculté, hôpitaux et instituts</span></div>
+  <div class="mbx-figure"><span class="mbx-figure-n"><!-- effectif:articles_cosignes:debut --><!-- effectif:articles_cosignes:fin --></span><span class="mbx-figure-what">articles cosignés</span><span class="mbx-figure-note">par au moins deux membres, sur <!-- effectif:articles_membres:debut --><!-- effectif:articles_membres:fin --> de la liste des publications</span></div>
+</div>
 <section class="mbx-overview" aria-labelledby="mbx-const-titre" hidden>
-  <div class="mbx-figures"></div>
   <figure class="mbx-const">
     <figcaption class="mbx-const-cap">
       <div>

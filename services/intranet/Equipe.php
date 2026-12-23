@@ -52,7 +52,7 @@ final class Equipe extends ControllerBase {
   /** Champs d'une fiche membre modifiables depuis l'intranet => longueur maximale. */
   const CHAMPS_MEMBRE = [
     'prenom' => 60, 'nom' => 80, 'grade' => 40, 'categorie' => 20, 'role_equipe' => 30, 'fonction' => 200,
-    'site' => 200, 'email' => 120, 'orcid' => 19, 'presentation' => 8000, 'photo' => 200,
+    'site' => 200, 'email' => 120, 'orcid' => 19, 'presentation' => 8000, 'presentation_en' => 8000, 'photo' => 200,
   ];
 
   private const REFERENCE = '~^https://(?:pubmed\.ncbi\.nlm\.nih\.gov/[1-9][0-9]{0,8}/?|doi\.org/10\.[0-9]{4,9}/[^\s<>"\\\\]+)$~iD';
@@ -253,6 +253,7 @@ final class Equipe extends ControllerBase {
     if (!$equipe) {
       return new JsonResponse(['erreur' => "Fiche de l'équipe $num introuvable."], 404);
     }
+    $editeFiches = self::toutes($this->currentUser()) || ($num && self::estChef($this->currentUser(), $num));
     $equipeMembres = [];
     $annuaire = [];
     $actus = [];
@@ -273,6 +274,14 @@ final class Equipe extends ControllerBase {
       $id = basename($chemin, '.json');
       $annuaire[] = ['id' => $id, 'prenom' => (string) ($fiche['prenom'] ?? ''), 'nom' => (string) ($fiche['nom'] ?? ''), 'equipe' => (string) ($fiche['equipe'] ?? '')];
       if ((string) ($fiche['equipe'] ?? '') === ($num ? (string) $num : '')) {
+        if (!$editeFiches) {
+          // L’aperçu d’une page déléguée ne nécessite aucun champ de rédaction individuelle.
+          $fiche = array_intersect_key($fiche, array_flip(['nom', 'prenom', 'nom_affiche', 'grade', 'libelle_grade',
+            'categorie', 'role_equipe', 'equipe', 'fonction', 'site', 'photo', 'orcid', 'email']));
+          if (!in_array($fiche['email'] ?? '', $adresses, TRUE)) {
+            unset($fiche['email']);
+          }
+        }
         $equipeMembres[] = ['id' => $id, 'sha' => $chemins[$chemin], 'fiche' => $fiche];
       }
     }
@@ -411,7 +420,7 @@ final class Equipe extends ControllerBase {
       if (!isset($nouvelles[$valeur])) {
         throw new \InvalidArgumentException("$champ : image inconnue.");
       }
-      $contenu = $illustration ? self::pixels($nouvelles[$valeur], FALSE) : $nouvelles[$valeur];
+      $contenu = ($illustration || $dossier === 'assets/img/membres') ? self::pixels($nouvelles[$valeur], FALSE) : $nouvelles[$valeur];
       $chemin = "$dossier/$prefixe-" . substr(hash('sha256', $contenu), 0, 10) . '.jpg';
       $images[$chemin] = $contenu;
       return $utilisees[$prefixe][$valeur] = $chemin;
@@ -618,11 +627,17 @@ final class Equipe extends ControllerBase {
     $modifies = array_slice((array) ($corps['membres'] ?? []), 0, 200);
     $retires = array_slice((array) ($corps['retirer'] ?? []), 0, 200);
     $lire = [];
+    if (count($modifies) !== count((array) ($corps['membres'] ?? [])) || count($retires) !== count((array) ($corps['retirer'] ?? []))) {
+      throw new \InvalidArgumentException('Trop de fiches dans le même envoi.');
+    }
     foreach (array_merge($modifies, $retires) as $m) {
       $id = (string) ($m['id'] ?? '');
       if ($id !== '') {
         if (!preg_match('/^[a-z0-9-]{1,90}$/', $id) || !isset($listeMembres["$id.json"])) {
           throw new \InvalidArgumentException("Fiche « $id » introuvable.");
+        }
+        if (isset($lire["content/membres/$id.json"])) {
+          throw new \InvalidArgumentException('Une fiche ne peut figurer deux fois dans le même envoi.');
         }
         $lire["content/membres/$id.json"] = $listeMembres["$id.json"];
       }
@@ -643,10 +658,17 @@ final class Equipe extends ControllerBase {
       $id = (string) ($m['id'] ?? '');
       $actuelle = $id !== '' ? $verifier($id, $m['sha'] ?? '') : ['prenom' => '', 'nom' => '', 'grade' => '', 'equipe' => (string) $num, 'categorie' => '', 'fonction' => '', 'orcid' => '', 'site' => '', 'email' => ''];
       $f = (array) ($m['fiche'] ?? []);
+      if (array_diff_key($f, self::CHAMPS_MEMBRE + ['parcours_fiche' => TRUE])) {
+        throw new \InvalidArgumentException('Champ de membre non modifiable.');
+      }
       $nouvelle = $actuelle;
+      if (array_key_exists('parcours_fiche', $f)) {
+        $nouvelle['parcours_fiche'] = self::rubriquesFiche($f['parcours_fiche'], $actuelle['parcours_fiche'] ?? []);
+      }
+      unset($nouveauId);
       foreach (self::CHAMPS_MEMBRE as $champ => $max) {
         if (array_key_exists($champ, $f)) {
-          $nouvelle[$champ] = self::texte($f[$champ], $max, "Fiche : $champ", $champ !== 'presentation');
+          $nouvelle[$champ] = self::texte($f[$champ], $max, "Fiche : $champ", !in_array($champ, ['presentation', 'presentation_en'], TRUE));
         }
       }
       $nouvelle['equipe'] = $num ? (string) $num : '';
@@ -950,6 +972,73 @@ final class Equipe extends ControllerBase {
       }
     }
     return $t;
+  }
+
+  /** Les rubriques ont des identifiants stables, indépendants du titre ou de la langue. */
+  private static function rubriquesFiche($liste, array $original): array {
+    $cles = ['question', 'presentation', 'expertises', 'methodes', 'projets', 'focus', 'ressources', 'collaborations'];
+    $precedentes = array_column($original, NULL, 'cible');
+    if (!is_array($liste) || !array_is_list($liste) || count($liste) > count($cles)) {
+      throw new \InvalidArgumentException('Vérifiez les rubriques de la fiche.');
+    }
+    $resultat = [];
+    foreach ($liste as $rubrique) {
+      $cle = $rubrique['cible'] ?? NULL;
+      if (!is_array($rubrique) || !in_array($cle, $cles, TRUE) || isset($resultat[$cle])) {
+        throw new \InvalidArgumentException('Rubrique inconnue ou en double.');
+      }
+      $valeurs = $precedentes[$cle] ?? ['cible' => $cle];
+      $champs = ['cible', 'fr', 'en', 'visible_fr', 'visible_en'];
+      if ($cle === 'focus') {
+        $champs[] = 'selection';
+        if (array_key_exists('selection', $rubrique)) {
+          $ids = $rubrique['selection'];
+          if (!is_array($ids) || !array_is_list($ids) || count($ids) > 100) {
+            throw new \InvalidArgumentException('Sélection de Focus illisible.');
+          }
+          foreach ($ids as $id) {
+            if (!is_string($id) || !preg_match('/^[a-z0-9-]{1,140}$/D', $id)) {
+              throw new \InvalidArgumentException('Identifiant de Focus invalide.');
+            }
+          }
+          // Simple filtre. Le lien auteur et la disponibilité sont revérifiés à chaque génération.
+          $valeurs['selection'] = array_values(array_unique($ids));
+        }
+      }
+      elseif ($cle !== 'presentation') {
+        array_push($champs, 'texte_fr', 'texte_en');
+      }
+      if (array_diff_key($rubrique, array_flip($champs))) {
+        throw new \InvalidArgumentException('Champ de fiche non modifiable.');
+      }
+      foreach (['fr', 'en'] as $langue) {
+        $visible = "visible_$langue";
+        if (array_key_exists($visible, $rubrique)) {
+          if (!in_array($rubrique[$visible], ['oui', 'off'], TRUE)) {
+            throw new \InvalidArgumentException('Choisissez Afficher ou Masquer.');
+          }
+          $valeurs[$visible] = $rubrique[$visible];
+        }
+        if (array_key_exists($langue, $rubrique)) {
+          $valeurs[$langue] = self::texte($rubrique[$langue], 100, 'Titre de la rubrique', TRUE);
+        }
+        $texte = "texte_$langue";
+        if (array_key_exists($texte, $rubrique)) {
+          $valeurs[$texte] = self::texte($rubrique[$texte], $cle === 'question' ? 450 : 4000, "Fiche ($langue)", $cle === 'question');
+          if (preg_match_all('/\]\(([^)\s]+)\)/', $valeurs[$texte], $liens)) {
+            foreach ($liens[1] as $lien) {
+              if (!str_starts_with($lien, 'https://') || !filter_var($lien, FILTER_VALIDATE_URL) ||
+                  parse_url($lien, PHP_URL_USER) !== NULL || str_contains($lien, '\\')) {
+                throw new \InvalidArgumentException('Utilisez une adresse https publique sans identifiants.');
+              }
+            }
+          }
+        }
+      }
+      $resultat[$cle] = $valeurs;
+    }
+    // Une mise à jour partielle ne supprime jamais les autres rubriques ni leurs champs inconnus.
+    return array_values($resultat + $precedentes);
   }
 
   /** Après contrôle du format, ne conserver que les pixels, sans métadonnées. */
