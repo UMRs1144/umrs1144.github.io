@@ -37,6 +37,15 @@ RewriteRule ^(.+)$ $1.html [L]
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Un an de HTTPS obligatoire pour umrs1144.fr seulement : les sous-domaines ne sont pas concernés.
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-WZRJfWvsnNCPcxzZwvyhovnZGqhZaC+8gPGPRbx6wTk=' 'sha256-hfFrGJMfr6v7WwYJzZ6zRHnZTj20igcGUrApJU/KWwY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'self' https://don.fondation-inserm.org; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+  # Le lecteur PDF de certains navigateurs s'affiche mal sous cette politique, prévue pour les pages.
+  <FilesMatch "\.pdf$">
+    Header always unset Content-Security-Policy
+  </FilesMatch>
   # Pages et données : le navigateur vérifie à chaque visite s'il existe une version plus récente.
   <FilesMatch "\.(html|json|xml|txt|yml)$">
     Header set Cache-Control "no-cache"

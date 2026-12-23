@@ -882,7 +882,8 @@ function Explorer(theses, defences, now, updated) {
     defendedYears.forEach((y) => {
       const bar = button("pubx-bar");
       bar.dataset.year = y;
-      bar.innerHTML = '<span class="pubx-bar-n"></span><span class="pubx-bar-fill"></span><span class="pubx-bar-y">' + y.slice(2) + "</span>";
+      bar.innerHTML = '<span class="visually-hidden"></span><span class="pubx-bar-n" aria-hidden="true"></span><span class="pubx-bar-fill"></span>' +
+        '<span class="pubx-bar-y" aria-hidden="true">' + y.slice(2) + "</span>";
       hist.appendChild(bar);
     });
     hist.addEventListener("click", (e) => {
@@ -989,7 +990,7 @@ function Explorer(theses, defences, now, updated) {
       b.classList.toggle("is-out", !!state.an && state.an !== y);
       b.classList.toggle("is-empty", !n);
       b.setAttribute("aria-pressed", String(state.an === y));
-      b.setAttribute("aria-label", y + " : " + plural(n, "thèse soutenue", "thèses soutenues"));
+      b.querySelector(".visually-hidden").textContent = y + " : " + plural(n, "thèse soutenue", "thèses soutenues");
     });
     yearBox.querySelectorAll("button").forEach((b) => {
       const n = Number(b.dataset.ath);

@@ -20,7 +20,7 @@
 .appels-reperes {
   display: flex; justify-content: space-between; gap: .75rem;
   padding-bottom: .65rem; border-bottom: 2px solid var(--accent);
-  font-size: .85rem; color: var(--muted);
+  font-size: max(var(--texte-min, 0px), .85rem); color: var(--muted);
 }
 .appels-reperes span:first-child { font-weight: 700; color: var(--navy); }
 .appel-ligne {
@@ -34,7 +34,7 @@
 .appel-feuillet span { font-size: .88rem; }
 .appel-texte h2 { margin: .25rem 0 .6rem; font-size: clamp(1.4rem, 2.6vw, 2rem); }
 .appel-texte p { margin: 0 0 .75rem; max-width: 63ch; }
-.appel-texte .appel-organisme { margin: 0; color: var(--muted); font-size: .83rem; font-weight: 650; }
+.appel-texte .appel-organisme { margin: 0; color: var(--muted); font-size: max(var(--texte-min, 0px), .83rem); font-weight: 650; }
 .appel-source { color: var(--navy); font-weight: 600; text-underline-offset: .2em; }
 .appel-echeance { display: grid; justify-items: start; gap: .22rem; border-inline-start: 1px solid var(--line); padding-inline-start: 1.25rem; font-size: .9rem; }
 .appel-echeance time { font-variant-numeric: tabular-nums; }
@@ -45,7 +45,7 @@
 }
 @media (max-width: 440px) {
   .appel-ligne { grid-template-columns: 3.4rem minmax(0, 1fr); column-gap: .8rem; }
-  .appel-feuillet span { font-size: .78rem; }
+  .appel-feuillet span { font-size: max(var(--texte-min, 0px), .78rem); }
   .appel-entree { gap: .7rem; }
   .appel-entree svg { width: 23px; }
 }

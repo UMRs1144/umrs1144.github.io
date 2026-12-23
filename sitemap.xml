@@ -15,6 +15,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/acces.html" />
   </url>
   <url>
+    <loc>https://umrs1144.fr/accessibilite.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/accessibilite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/accessibility.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/accessibilite.html" />
+  </url>
+  <url>
+    <loc>https://umrs1144.fr/accessibility.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/accessibilite.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/accessibility.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/accessibilite.html" />
+  </url>
+  <url>
     <loc>https://umrs1144.fr/actualites.html</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites.html" />

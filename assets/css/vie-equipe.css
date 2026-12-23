@@ -104,7 +104,7 @@ umrs-fil-public[data-agenda] { margin-bottom: clamp(1.5rem, 3vw, 3rem); }
 .actu-unite a.actu-source { margin-top: .85rem; font: 630 .95rem/1.45 var(--font); text-underline-offset: .25em; }
 .actu-source::after { content: "→"; display: inline-block; margin-left: .4em; }
 .actu-commandes { gap: .5rem; flex-wrap: wrap; }
-.actu-commandes small { margin-inline-end: .6rem; font: 600 .87rem/1.4 var(--font); font-variant-numeric: tabular-nums; }
+.actu-commandes small { margin-inline-end: .6rem; font: 600 max(var(--texte-min, 0px), .87rem)/1.4 var(--font); font-variant-numeric: tabular-nums; }
 .actu-commandes button, .actu-unite .actu-toutes {
   min-width: 2.625rem; min-height: 2.625rem;
   padding: .45rem .75rem;
@@ -183,16 +183,16 @@ html:not([data-theme="dark"]) .actu-unite {
   .actu-jours .marked::after { width: 4px; height: 4px; }
   .actu-journal { gap: .85rem; padding: 1.05rem; }
   .fil-pret .actu-unite .actu-journal .actu-entete h2 { font-size: 1.05rem; }
-  .actu-reperes { gap: .35rem .55rem; margin-bottom: .6rem; font-size: .8rem; }
+  .actu-reperes { gap: .35rem .55rem; margin-bottom: .6rem; font-size: max(var(--texte-min, 0px), .8rem); }
   .actu-edition { padding-inline-start: .8rem; }
   .actu-unite .actu-edition h3 { font-size: clamp(1.45rem, 5.2vw, 1.75rem); line-height: 1.15; }
   .actu-edition p { font-size: .92rem; }
-  .actu-edition .actu-lieu, .actu-unite a.actu-source { font-size: .85rem; }
-  .actu-commandes button, .actu-unite .actu-toutes { min-width: 2.4rem; min-height: 2.4rem; font-size: .8rem; padding: .4rem .58rem; }
+  .actu-edition .actu-lieu, .actu-unite a.actu-source { font-size: max(var(--texte-min, 0px), .85rem); }
+  .actu-commandes button, .actu-unite .actu-toutes { min-width: 2.4rem; min-height: 2.4rem; font-size: max(var(--texte-min, 0px), .8rem); padding: .4rem .58rem; }
   .actu-commandes [data-actu="pause"] { min-width: 5.5rem; }
-  .actu-commandes small { font-size: .8rem; margin-inline-end: .25rem; }
-  .actu-ruban { font-size: .82rem; }
-  .actu-ruban > b { font-size: .78rem; padding: .65rem .8rem; }
+  .actu-commandes small { font-size: max(var(--texte-min, 0px), .8rem); margin-inline-end: .25rem; }
+  .actu-ruban { font-size: max(var(--texte-min, 0px), .82rem); }
+  .actu-ruban > b { font-size: max(var(--texte-min, 0px), .78rem); padding: .65rem .8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

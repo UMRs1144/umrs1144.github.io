@@ -73,7 +73,7 @@
   align-items: flex-start;
   padding: 1.95rem 1.15rem 1rem;
 }
-.platform-copy .platform-location { font-size: .83rem; color: var(--muted); margin: 0 0 .3rem; }
+.platform-copy .platform-location { font-size: max(var(--texte-min, 0px), .83rem); color: var(--muted); margin: 0 0 .3rem; }
 .platform-copy h4 { font: 600 1.3rem/1.18 var(--serif); margin: 0 0 .65rem; }
 .platform-description { color: var(--ink-soft); line-height: 1.55; margin: 0 0 1rem; }
 .platform-action { margin-top: auto; padding-block: .45rem; color: var(--accent); font-weight: 600; }
