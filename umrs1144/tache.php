@@ -21,6 +21,13 @@ if (!is_file('sites/default/settings.php')) {
 $chemin = getenv('PATH') ?: '/usr/bin:/bin';
 putenv('PATH=' . dirname(PHP_BINARY) . PATH_SEPARATOR . $chemin);
 
+// Site public : rattrape une publication que le workflow n'aurait pas mise en ligne. Un échec ne bloque pas l'entretien.
+if (($argv[1] ?? '') === '') {
+  echo "== site public\n";
+  passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("$racine/publier-site.php") . ' 2>&1');
+  echo "\n";
+}
+
 // Une seule exécution à la fois. Un verrou de plus de 15 minutes vient d'une exécution interrompue.
 $prive = dirname($racine) . '/intranet-prive';
 $verrou = "$prive/actualisation.verrou";
