@@ -16,3 +16,25 @@
 .news-year h3 { font: 550 clamp(1.35rem,2.4vw,2rem)/1.16 var(--serif); margin-block: .6rem; }
 .news-year article[hidden], .story-filters[hidden], .story-nav[hidden] { display: none; }
 .story-body img[src*="assets/actualites/"] { max-width: 22rem; width: 100%; height: auto; }
+
+/* Le texte et la planche partagent la même première vue. Conserver le cadre de la figure. */
+.focus-story { max-width: 70rem; padding-block-start: clamp(1.75rem,4vw,3.5rem); }
+.focus-spread { display: grid; align-items: start; gap: 1.75rem; }
+.focus-text > :first-child { margin-top: 0; }
+.focus-text p a { display: inline-block; max-width: 100%; }
+.focus-text > p:first-child { font: 400 clamp(1.45rem,2.1vw,1.9rem)/1.27 var(--serif); color: var(--accent); text-wrap: pretty; }
+.focus-spread figure { margin-bottom: 1.35rem; }
+.focus-spread img { height: auto; max-height: 20rem; border-radius: .2rem; }
+.focus-spread figcaption { margin-top: .6rem; font-size: .96rem; line-height: 1.4; }
+.focus-margin .article-reference { padding: 1.25rem 1.4rem; margin: 0; font-size: 1rem; line-height: 1.5; }
+.focus-margin p + p { margin-top: .25rem; }
+.focus-margin h2 + p { text-wrap: balance; }
+.focus-people { padding-block: 1.5rem; border-block: 1px solid var(--line); margin-block: 2rem; }
+.focus-people h2 { margin: 0 0 .45rem; font-size: clamp(1.8rem,3vw,2.5rem); }
+.focus-people .eyebrow { margin-bottom: .8rem; }
+.focus-people ul { display: flex; flex-wrap: wrap; gap: .55rem 1.5rem; padding: 0; margin: 0; list-style: none; }
+.focus-people ul + ul { margin-top: .8rem; }
+.focus-story > :not(.focus-spread,.focus-people) { max-width: 48rem; margin-inline: auto; }
+@media (min-width: 56rem) {
+  .focus-spread { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: clamp(2rem,5vw,4.5rem); }
+}

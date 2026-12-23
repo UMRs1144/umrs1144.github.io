@@ -20,6 +20,7 @@ the live site stays as it was. Standard library only.
 import english as en
 import jobs
 import home
+import focus
 import giving
 import bulletins
 import publication_html
@@ -533,6 +534,16 @@ def load_news(today=None):
         n["date_fr"] = "%s/%s/%s" % (d[8:10], d[5:7], d[:4])
         n["equipe"] = str(n.get("equipe") or "")
         n["corps_html"] = md(n.get("corps", ""))
+        if n['categorie'] == 'Résultats':
+            for field in ('image', 'image_accueil'):
+                if n.get(field) and not os.path.isfile(os.path.join(ROOT, n[field].lstrip('/'))):
+                    print(f"::warning::{where} · illustration de résultat indisponible ({field})")
+                    n[field] = ''
+                    # Do not transfer a different photograph's caption or credit.
+                    if field == 'image_accueil':
+                        n.update(legende='', legende_en='', credit_image=n.get('credit_article', ''))
+            if n.get('date_en_ligne'):
+                date.fromisoformat(n['date_en_ligne'])
         if n.get("image"):
             picture(n["image"])                      # raises if the image is missing
         news.append(n)
@@ -1327,18 +1338,7 @@ def story_dates(n, english):
     return " · ".join(filter(None, dates))
 
 
-def focus_reference(n, english):
-    if not n["titre"].lower().startswith("focus"):
-        return ""
-    label = "Article reference" if english else "Référence de l’article"
-    cite = ", ".join(filter(None, (n.get("revue_article"), n.get("annee_article"))))
-    value = esc(cite) or ("Reference pending" if english else "Référence à compléter")
-    if n.get("lien_article"):
-        value = f'<a href="{esc(n["lien_article"])}">{value}</a>'
-    return f'<aside class="article-reference"><h2>{label}</h2><p>{value}</p></aside>'
-
-
-def build_stories(items, header, footer, english, sitemap, index):
+def build_stories(items, header, footer, english, sitemap, index, sources):
     folder, label, home = ("news", "News", "en.html") if english else ("actualites", "Actualités", "index.html")
     page = folder + ".html"
     os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
@@ -1355,17 +1355,22 @@ def build_stories(items, header, footer, english, sitemap, index):
         METADATA.graph[path] = [node]
         title = esc(n["titre"])
         credit = f'<p class="meta">{esc(n["auteurs"])}</p>' if n.get("auteurs") else ""
-        photo = news_figure(n, lazy=False)
-        if n.get("credit_image") and n.get("image") and not n.get("image_accueil"):
-            photo = photo.replace('</figure>', f'<figcaption>{esc(n["credit_image"])}</figcaption></figure>')
+        result = n["titre"].lower().startswith("focus") or (n["categorie"] in ("Résultats", "Results") and n.get("lien_article"))
+        if result:
+            row = focus.match(n.get('lien_article'), sources)
+            photo = picture(n['image'], n.get('alt', ''), lazy=False) if n.get('image') else ''
+            body = focus.detail(n, english, row, photo)
+        else:
+            photo = news_figure(n, lazy=False)
+            if n.get("credit_image") and n.get("image") and not n.get("image_accueil"):
+                photo = photo.replace('</figure>', f'<figcaption>{esc(n["credit_image"])}</figcaption></figure>')
+            body = photo + '\n' + n["corps_html"]
         main = f'''<section class="page-hero"><div class="container">
 <nav class="breadcrumb" aria-label="{"Breadcrumb" if english else "Fil d’Ariane"}"><a href="{home}">{"Home" if english else "Accueil"}</a> / <a href="{page}">{label}</a> / {title}</nav>
 <p class="eyebrow">{esc(n["categorie"])}</p><h1>{title}</h1>
 <p>{story_dates(n, english)} {bulletins.badge(n, english)}</p>{credit}</div></section>
-<article class="container block story-body">
-{photo}
-{n["corps_html"]}
-{focus_reference(n, english)}
+<article class="container block story-body{' focus-story' if result else ''}">
+{body}
 {giving.support(n.get("equipe"), english) if n["titre"].lower().startswith("focus") else ""}
 {news_navigation(items, i, english)}
 <p><a href="{page}#{esc(n["id"])}">← {label}</a></p>
@@ -1375,7 +1380,7 @@ def build_stories(items, header, footer, english, sitemap, index):
                              '<link rel="stylesheet" href="assets/css/news.css">\n<script defer src="assets/js/copy.js"></script>\n'))
         sitemap.append(path)
         index.append({"u": path, "lang": "en" if english else "fr", "t": n["titre"],
-                      "h": [label, n["categorie"]], "x": text_of(n["corps_html"])})
+                      "h": [label, n["categorie"]], "x": text_of(body if result else n["corps_html"])})
         records.append((path, n["titre"], desc, n.get("date_publication", n["date"])))
     METADATA.graph[page] = graph
     feed(folder + ".xml", label, page, records, english)
@@ -2794,10 +2799,10 @@ def build():
         blocks["equipe-%d:vie" % n] = team_life(t, news)
         blocks[f"equipe-{n}:financements"] = team_funding(t)
         flux = feeds[n]
-        articles = sorted(flux.get("articles", []), key=lambda article: article.get("date", ""), reverse=True)
+        feed_articles = sorted(flux.get("articles", []), key=lambda article: article.get("date", ""), reverse=True)
         reperes = ['<article><time datetime="%s"></time><h3>%s</h3><p>%s</p><a href="%s">Voir la publication</a></article>'
                    % (esc(article["date"]), esc(article["titre"]), esc(article.get("revue")), esc(article["lien"]))
-                   for article in articles if re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", ""))]
+                   for article in feed_articles if re.fullmatch(r"\d{4}-\d{2}-\d{2}", article.get("date", ""))]
         blocks["equipe-%d:fil-publications" % n] = '<template id="fil-publications">%s</template>' % "".join(reperes[:3])
         blocks["equipe-%d:entete" % n] = team_hero(t, members)
         blocks["equipe-%d:presentation" % n] = md(t.get("presentation", ""), "lead-p", t.get("illustrations", []))
@@ -2807,11 +2812,13 @@ def build():
     changed, index, sitemap, used = [], [], [], set()
     build_jobs(job_rows, header, footer, False, sitemap, index)
     build_jobs(job_rows, english_header, english_footer, True, sitemap, index)
-    build_stories(stream, header, footer, False, sitemap, index)
-    build_stories(stream_en, english_header, english_footer, True, sitemap, index)
+    sources = focus.sources(articles)
+    write("assets/data/sources-focus.json", json.dumps(sources, ensure_ascii=False, separators=(',', ':')))
+    build_stories(stream, header, footer, False, sitemap, index, sources)
+    build_stories(stream_en, english_header, english_footer, True, sitemap, index, sources)
     os.makedirs(os.path.join(ROOT, "publications"), exist_ok=True)
-    publication_pages(publication_html.public_articles(catalogue), header, footer, False, sitemap, index)
-    publication_pages(publication_html.public_articles(catalogue), english_header, english_footer, True, sitemap, index)
+    publication_pages(articles, header, footer, False, sitemap, index)
+    publication_pages(articles, english_header, english_footer, True, sitemap, index)
     build_archives(years, header, footer, False, sitemap, changed)
     build_archives(years, english_header, english_footer, True, sitemap, changed)
     for year, papers in years.items():

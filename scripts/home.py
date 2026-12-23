@@ -1,9 +1,11 @@
 """Public homepage selections. No drafts or full directory data in the preview."""
 import hashlib
+from datetime import datetime
 from html import escape as esc
 import json
 from pathlib import Path
 import re
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SLOTS = ('principal', 'carte1', 'carte2', 'carte3')
@@ -54,28 +56,37 @@ def feature(n, labels, picture, english):
     invitation = ('<a class="read-on" href="#collaborations"><span data-label="repere">'
                   + esc(labels['repere']) + '</span> <span aria-hidden="true">↓</span></a>')
     caption = n.get('legende_en' if english else 'legende') or n['alt']
-    return STORY.format(
+    data = n.get('nature_accueil' if n.get('image_accueil') else 'nature_image') == 'donnees'
+    story = STORY.replace('data-label="contexte"', 'data-label="donnees"') if data else STORY
+    return story.format(
         team=' · ' + team + ' ' + esc(n['equipe']) if n.get('equipe') else '',
         year=esc(n['annee_article']), title=esc(n['titre'].removeprefix('Focus · ')),
         question=esc(labels['question']), answer=esc(n['texte'] if english else n['resume']),
         story=prefix + '/' + esc(n['id']) + '.html', lire=esc(labels['lire']),
         url=esc(n['lien_article']), journal=esc(n['revue_article']), reference=esc(reference),
         link=invitation, picture=picture(n.get('image_accueil') or n['image'], n['alt']),
-        contexte=esc(labels['contexte']), caption=esc(caption),
+        contexte=esc(labels['donnees' if data else 'contexte']), caption=esc(caption),
         credit=' · ' + esc(n['credit_image']) if n.get('credit_image') else '')
 
 
-def options_for(news, papers, labels, picture, card, english):
+def options_for(news, papers, labels, picture, card, english, today=None):
+    today = today or datetime.now(ZoneInfo('Europe/Paris')).date().isoformat()
     references = {}
     for paper in papers:
         if paper['retire'] or paper.get('profil_uniquement'):
             continue
         for field in ('doi', 'pmid'):
             if paper.get(field):
-                references.setdefault((field, str(paper[field]).lower()), paper)
+                key = (field, str(paper[field]).lower())
+                existing = references.setdefault(key, paper)
+                if existing and existing['ancre'] != paper['ancre']:
+                    references[key] = None
     entries, seen = {}, set()
     for n in news:
         if n['categorie'] not in ('Résultats', 'Results') or n.get('evenement'):
+            continue
+        if (n.get('statut', 'publié') != 'publié' or (n.get('date_publication') or n['date']) > today
+                or (n.get('date_en_ligne') or '') > today):
             continue
         ref = identifier(n.get('lien_article'))
         if n.get('image_accueil') and (n.get('alt_accueil') or n.get('alt_accueil_en')):
@@ -86,6 +97,8 @@ def options_for(news, papers, labels, picture, card, english):
         if not photo or not (ROOT / photo.lstrip('/')).is_file():
             continue
         paper = references.get(ref)
+        if not paper or (n['annee_article'] > today[:4] and not n.get('date_en_ligne')):
+            continue
         key = paper['ancre'] if paper else ref
         if key in seen:
             continue
@@ -95,9 +108,25 @@ def options_for(news, papers, labels, picture, card, english):
         sha = hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
         entries[n['id']] = {
             'titre': n['titre'], 'sha': sha, 'principal': feature(n, labels, picture, english),
-            'carte': card(n), 'auteurs': related(dict(paper, url=n['lien_article']) if paper else None, labels, english),
+            'carte': card(n), 'auteurs': related(dict(paper, url=n['lien_article']), labels, english),
         }
     return entries
+
+
+def fallback(papers, labels, english, today=None):
+    today = today or datetime.now(ZoneInfo('Europe/Paris')).date().isoformat()
+    for p in papers:
+        if (not p.get('unite') or p.get('retire') or p.get('profil_uniquement') or not p.get('titre')
+                or not p.get('revue') or not p.get('date') or p['date'] > today):
+            continue
+        url = ('https://pubmed.ncbi.nlm.nih.gov/' + p['pmid'] + '/' if p.get('pmid')
+               else 'https://doi.org/' + p.get('doi', ''))
+        if identifier(url):
+            return (f'<section class="block container focus-alternative"><h2 data-label="publication">{esc(labels["publication"])}</h2>'
+                    f'<p><a href="{esc(url)}">{esc(p["titre"])}</a><br>{esc(p["revue"])} · {esc(p["date"])}</p></section>')
+    anchor = '#teams' if english else '#equipes'
+    return (f'<p class="container focus-alternative"><a href="{anchor}" data-label="questions">'
+            f'{esc(labels["questions"])}</a></p>')
 
 
 def render(news, papers, picture, card, write, english=False):
@@ -106,6 +135,9 @@ def render(news, papers, picture, card, write, english=False):
     entries = options_for(news, papers, labels, picture, card, english)
     lead, *others = choose(labels, entries)
     html = lead['principal'] if lead else ''
+    alternative = fallback(papers, labels, english) if not entries else ''
+    if labels['principal'] != 'off' and not entries:
+        html = alternative
     authors = lead['auteurs'] if lead else ''
     link = esc(labels['destination'])
     if not authors:
@@ -123,7 +155,7 @@ def render(news, papers, picture, card, write, english=False):
             f'<span data-label="archives">{esc(labels["archives"])}</span> →</a></div>'
             '<div class="news-grid">{cards}</div></div></section>')
     # Only public, already eligible stories. This optional resource is never fetched by homepage visitors.
-    preview = {'choix': entries, 'collaboration': collab, 'grille': grid}
+    preview = {'choix': entries, 'collaboration': collab, 'grille': grid, 'alternative': alternative}
     write(f'assets/data/selection-{lang}.json', json.dumps(preview, ensure_ascii=False))
     cards = ''.join(item['carte'] for item in others if item)
     return {f'principal:{lang}': html,

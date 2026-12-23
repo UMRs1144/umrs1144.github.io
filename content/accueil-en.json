@@ -14,5 +14,8 @@
   "destination": "membres.html#constellation",
   "selection": "Research highlights",
   "archives": "All results",
-  "catalogue": "news.html?categorie=scope"
+  "catalogue": "news.html?categorie=scope",
+  "donnees": "Study data",
+  "publication": "Unit publication",
+  "questions": "Explore the teams’ questions"
 }

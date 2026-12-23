@@ -70,9 +70,21 @@ texte = "Début **gras**.\n\n- A\n- B\n\nFin."
 axe = {"num": 4, "axes": [{"titre": "Biologie", "texte": texte, "illustrations": figures}]}
 sortie["images"] = {"texte": texte, "figures": figures, "fiche": axe, "axes": b.axes_block(axe),
                     "presentation": b.md(texte, "lead-p", figures)}
+with redirect_stdout(sys.stderr):
+    publications, _ = b.load_catalogue(membres)
+articles = b.publication_html.public_articles(publications)
+sources = b.focus.sources(articles)
 sortie["focus"] = {}
+sortie["lecture"] = {}
 for langue, lignes in (("fr", news), ("en", list(b.english_news(news)))):
     labels = json.loads(b.read("content/accueil-" + langue + ".json"))
-    options = b.home.options_for(lignes, [], labels, b.picture, lambda n: "", langue == "en")
+    options = b.home.options_for(lignes, articles, labels, b.picture, lambda n: "", langue == "en")
     sortie["focus"][langue] = {k: v["principal"] for k, v in options.items()}
+    sortie["lecture"][langue] = {}
+    for n in lignes:
+        if n['categorie'] not in ('Résultats', 'Results'):
+            continue
+        row = b.focus.match(n.get('lien_article'), sources)
+        photo = b.picture(n['image'], n.get('alt', '')) if n.get('image') else ''
+        sortie["lecture"][langue][n["id"]] = [row, b.focus.detail(n, langue == "en", row, photo)]
 json.dump(sortie, sys.stdout, ensure_ascii=True)

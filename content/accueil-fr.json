@@ -14,5 +14,8 @@
   "destination": "membres.html#constellation",
   "selection": "Résultats marquants",
   "archives": "Tous les résultats",
-  "catalogue": "actualites.html?categorie=scope"
+  "catalogue": "actualites.html?categorie=scope",
+  "donnees": "Données de l’étude",
+  "publication": "Publication de l’unité",
+  "questions": "Voir les questions des équipes"
 }

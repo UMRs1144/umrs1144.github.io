@@ -35,6 +35,7 @@ $source = [
     'presentation_en' => 'Original', 'champ_inconnu' => 42]),
   'content/membres/autre.json' => Equipe::json(['equipe' => '2', 'nom' => 'Autre']),
 ];
+$source['assets/data/sources-focus.json'] = Equipe::json([['annee' => '2024', 'doi' => '10.0000/exemple', 'pmid' => '']]);
 $resultat = 'content/actualites/essai.json';
 $source[$resultat] = Equipe::json(['equipe' => '1', 'titre' => 'Focus · Essai', 'titre_en' => 'Focus · Example',
   'date' => '2025-01-03', 'categorie' => 'Résultats', 'resume' => 'Exemple.', 'resume_en' => 'Example.',
@@ -151,7 +152,10 @@ try {
   $unite = new Unite();
   $verifier($unite->donnees(Request::create('/', 'GET', ['page' => 'index.html']))->getStatusCode() === 403
     && $unite->publier($requete([]))->getStatusCode() === 403, 'Accès global accordé à une équipe.');
-  foreach ([['principal' => 'essai'], ['equipe' => '2'], ['lien_article' => 'http://example.org'], ['statut' => 'secret']] as $refus) {
+  foreach ([['principal' => 'essai'], ['equipe' => '2'], ['lien_article' => 'http://example.org'], ['statut' => 'secret'],
+    ['date_en_ligne' => '2024-02-31'], ['date_en_ligne' => '2025-01-04'], ['annee_article' => '2013'],
+    ['nature_image' => 'photo'], ['relations' => 'autre'], ['type_travail' => 'rapport'],
+    ['lien_article' => 'https://doi.org/10.0000/inconnu']] as $refus) {
     $lot = $actualite($initial, $refus) + $modifier($initial, ['presentation' => 'Ne pas écrire']);
     $verifier($equipe->publier($requete($lot), 1)->getStatusCode() === 422, 'Lot non autorisé accepté.');
   }
@@ -211,12 +215,15 @@ try {
   imagejpeg($pixel);
   $photo = base64_encode(ob_get_clean());
   $modif = $modifier($initial, ['presentation' => 'Biographie', 'photo' => 'nouvelle:portrait']);
-  $modif += $actualite($initial, ['legende' => 'Essai autorisé', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
+  $modif += $actualite($initial, ['legende' => 'Essai autorisé', 'date_en_ligne' => '2023-12-01',
+    'limites' => 'Limite de test', 'limites_en' => 'Test limitation', 'type_travail' => 'revue', 'relations' => 'auteurs',
+    'nature_image' => 'contexte', 'nature_accueil' => 'donnees', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
   $modif['images'] = ['nouvelle:portrait' => $photo];
   $lire($equipe->publier($requete($modif), 1));
   $apres = $lire($equipe->donnees(1));
   $focus = $apres['actualites'][0]['fiche'];
-  $verifier($focus['legende'] === 'Essai autorisé' && $focus['resume_en'] === 'Example.' && $focus['inconnu'] === 42
+  $verifier($focus['relations'] === 'auteurs' && $focus['limites'] === 'Limite de test' && $focus['limites_en'] === 'Test limitation'
+    && $focus['date_en_ligne'] === '2023-12-01' && $focus['legende'] === 'Essai autorisé' && $focus['resume_en'] === 'Example.' && $focus['inconnu'] === 42
     && $focus['image_accueil'] !== $focus['image'] && isset($versions[$tete][$focus['image_accueil']]), 'Image ou texte de résultat perdu.');
   $f = $apres['membres'][0]['fiche'];
   $verifier($f['presentation'] === 'Biographie' && $f['presentation_en'] === 'Original' && $f['champ_inconnu'] === 42

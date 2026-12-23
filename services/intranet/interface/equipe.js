@@ -511,6 +511,50 @@ const RenduSite = (function () {
       + '</div></section></umrs-vie-equipe>';
   }
 
+  function lecture(f, sources, modele, anglais, source = valeur => valeur) {
+    const tr = (fr, en) => anglais ? en : fr;
+    const cle = nom => f[anglais ? nom + '_en' : nom];
+    const url = f.lien_article || '';
+    const pmid = url.match(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/([1-9][0-9]{0,8})\/?$/)?.[1];
+    const doi = url.match(/^https:\/\/doi\.org\/(10\.[0-9]{4,9}\/[^\s<>"\\]+)$/i)?.[1]?.toLowerCase();
+    const notices = sources.filter(r => (pmid && r.pmid === pmid) || (doi && r.doi.toLowerCase() === doi));
+    const r = notices.length === 1 ? notices[0] : {};
+    const refs = f.complements === 'off' ? {} : r;
+    const lien = (href, texte) => '<a href="' + esc(href) + '">' + esc(texte) + '</a>';
+    const plus = (nom, titre) => cle(nom) ? '<h2>' + titre + '</h2><p>' + esc(cle(nom)) + '</p>' : '';
+    const type = !f.type_travail || f.type_travail === 'auto' ? r.type : f.type_travail;
+    const genres = {revue: tr('Revue de la littérature', 'Literature review'), article: tr('Article de recherche', 'Research article'),
+      meta: tr('Revue systématique et méta-analyse', 'Systematic review and meta-analysis'), synthese: tr('Synthèse', 'Review')};
+    const journal = [f.revue_article, f.annee_article].filter(Boolean).join(', ');
+    const liens = [];
+    if (pmid || refs.pmid) liens.push(lien(pmid ? url : 'https://pubmed.ncbi.nlm.nih.gov/' + refs.pmid + '/', 'PMID ' + (pmid || refs.pmid)));
+    if (doi || refs.doi) liens.push(lien(doi ? url : 'https://doi.org/' + refs.doi, 'DOI ' + (refs.doi || doi)));
+    if (/^PMC[0-9]+$/.test(refs.ouvert)) liens.push(lien('https://pmc.ncbi.nlm.nih.gov/articles/' + refs.ouvert + '/', tr('Texte intégral libre', 'Open full text')));
+    else if (refs.acces) liens.push(lien(refs.acces, tr('Texte intégral libre', 'Open full text')));
+    if (!pmid && !doi && /^https:\/\//.test(url)) liens.push(lien(url, tr('Consulter la source', 'View source')));
+    const date = f.date_en_ligne || refs.en_ligne || '';
+    const role = f.nature_image === 'donnees' ? tr('Données de l’étude', 'Study data') : tr('Image de contexte', 'Context image');
+    const words = [role, (!f.image_accueil && cle('legende')) || cle('alt'), f.image_accueil ? f.credit_article : f.credit_image].filter(Boolean);
+    const auteurs = (r.auteurs || []).map(([nom, mid]) => lien(tr('membres/', 'people/') + mid + '.html', nom));
+    const equipes = (r.equipes || []).map(i => lien(tr('equipe-', 'team-') + i + '.html', tr('Équipe ', 'Team ') + i));
+    const liste = items => items.length ? '<ul><li>' + items.join('</li><li>') + '</li></ul>' : '';
+    const liensEquipe = (['off', 'equipes'].includes(f.relations) ? '' : liste(auteurs)) + (['off', 'auteurs'].includes(f.relations) ? '' : liste(equipes));
+    const valeurs = {
+      body: md(cle('corps')) || '<p>' + esc(cle('resume')) + '</p>',
+      limits: plus('limites', tr('Limites', 'Limitations')), next: plus('suite', tr('Question suivante', 'Next question')),
+      image: f.image ? '<figure><picture><img src="' + esc(source(f.image)) + '" alt="' + esc(cle('alt')) + '"></picture><figcaption>'
+        + esc(words.join(' · ')) + '</figcaption></figure>'
+        : '<figure><img src="assets/actualites/' + (RUBRIQUES[f.categorie] || 'news') + '.svg" width="600" height="360" alt="" loading="lazy"></figure>',
+      heading: tr('Référence de l’article', 'Article reference'), info: esc([genres[type], journal].filter(Boolean).join(' · ')),
+      date: date ? '<p>' + tr('En ligne le ', 'First online ') + '<time datetime="' + esc(date) + '">'
+        + esc(tr(date.split('-').reverse().join('/'), date)) + '</time></p>' : '',
+      links: liens.map(a => '<p>' + a + '</p>').join(''),
+      people: liensEquipe ? '<section class="focus-people"><h2>' + tr('Retrouver les signataires', 'Find the authors')
+        + '</h2><p class="eyebrow">' + tr('Dans l’annuaire de l’unité', 'In the unit directory') + '</p>' + liensEquipe + '</section>' : '',
+    };
+    return modele.replace(/\{([a-z]+)\}/g, (mot, nom) => valeurs[nom] ?? mot);
+  }
+
   /** Même gabarit pour le résultat mis en avant et son aperçu isolé. */
   function resultat(f, id, labels, modele, anglais, source = valeur => valeur) {
     const cle = nom => f[anglais ? nom + '_en' : nom];
@@ -521,6 +565,8 @@ const RenduSite = (function () {
     const doi = url.match(/^https:\/\/doi\.org\/(10\.[0-9]{4,9}\/[^\s<>"\\]+)$/i);
     if (f.categorie !== 'Résultats' || f.evenement || (!pmid && !doi) || !image || !cle('titre')
         || !cle('resume') || !alt || !f.revue_article || !f.annee_article) return '';
+    const data = (f.image_accueil ? f.nature_accueil : f.nature_image) === 'donnees';
+    if (data) modele = modele.replace('data-label="contexte"', 'data-label="donnees"');
     const valeurs = {
       team: f.equipe ? ' · ' + (anglais ? 'Team ' : 'Équipe ') + esc(f.equipe) : '',
       year: esc(f.annee_article), title: esc(cle('titre').replace(/^Focus · /, '')),
@@ -530,13 +576,13 @@ const RenduSite = (function () {
       link: '<a class="read-on" href="#collaborations"><span data-label="repere">' + esc(labels.repere)
         + '</span> <span aria-hidden="true">↓</span></a>',
       picture: '<picture><img src="' + esc(source(image).replace(/^\//, '')) + '" alt="' + esc(alt) + '"></picture>',
-      contexte: esc(labels.contexte), caption: esc(cle('legende') || alt),
+      contexte: esc(data ? labels.donnees : labels.contexte), caption: esc(cle('legende') || alt),
       credit: f.credit_image ? ' · ' + esc(f.credit_image) : '',
     };
     return modele.replace(/\{([a-z]+)\}/g, (mot, nom) => valeurs[nom] ?? mot);
   }
 
-  return {resultat, vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
+  return {lecture, resultat, vieEquipe, actusPubliees, esc, norm, md, mdInline, membre, equipe, trier, teamRole, initials, contexte, contactsPublics, actualite, trierActus, CATEGORIES, TEAM_ROLES, GRADES};
 })();
 
 if (typeof module !== 'undefined') {
@@ -552,7 +598,8 @@ if (typeof module !== 'undefined') {
   const CHAMPS_EQUIPE = ['titre', 'resume', 'presentation', 'illustrations', 'axes', 'mots_cles', 'services', 'diaporama', 'illustration', 'logo', 'calendrier', 'financements'];
   const CHAMPS_MEMBRE = ['prenom', 'nom', 'grade', 'categorie', 'role_equipe', 'fonction', 'site', 'email', 'orcid', 'presentation', 'photo'];
   const CHAMPS_ACTU = ['titre', 'date', 'annee_article', 'categorie', 'evenement', 'heure', 'lieu', 'recurrence', 'auteurs', 'image', 'alt', 'resume', 'corps', 'titre_en', 'resume_en',
-    'statut', 'revue_article', 'lien_article', 'corps_en', 'image_accueil', 'legende', 'legende_en', 'alt_en', 'credit_image', 'alt_accueil', 'alt_accueil_en'];
+    'statut', 'revue_article', 'lien_article', 'corps_en', 'image_accueil', 'legende', 'legende_en', 'alt_en', 'credit_image', 'alt_accueil', 'alt_accueil_en',
+    'type_travail', 'date_en_ligne', 'relations', 'complements', 'nature_image', 'nature_accueil', 'credit_article', 'limites', 'limites_en', 'suite', 'suite_en'];
   const FREQUENCES = {hebdomadaire: 'Chaque semaine', quinzaine: 'Toutes les deux semaines', mensuelle: 'Chaque mois'};
   const copie = (x) => JSON.parse(JSON.stringify(x));
   const pareil = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
@@ -849,14 +896,22 @@ if (typeof module !== 'undefined') {
     const cadre = $('[data-eq-cadre]');
     const titre = $('[data-eq-apercu-titre]');
     let html;
-    if (qui === 'focus-fr' || qui === 'focus-en') {
-      const chemin = qui === 'focus-fr' ? 'index.html' : 'en.html';
-      titre.textContent = qui === 'focus-fr' ? 'Aperçu du résultat en français' : 'Aperçu du résultat en anglais';
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en'].includes(qui)) {
+      const lecture = qui.startsWith('lecture-');
+      const chemin = qui.endsWith('-fr') ? 'index.html' : 'en.html';
+      titre.textContent = qui.endsWith('-fr') ? 'Aperçu du résultat en français' : 'Aperçu du résultat en anglais';
       html = await pagePublique(chemin);
+      if (lecture) {
+        const res = await pagePublique('assets/data/sources-focus.json');
+        try { S.sources = JSON.parse(res); } catch { S.sources = null; }
+        html = html.replace('</head>', '<link rel="stylesheet" href="assets/css/news.css"></head>');
+      }
       if (S.apercu !== qui) return;
       // Seul le résultat est monté ici. Les scripts de recherche et de navigation exigent la page complète.
       html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
-      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, '<main class="home editorial"><!-- resultat:debut --><!-- resultat:fin --></main>');
+      html = html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, lecture
+        ? '<main><!-- resultat:debut --><!-- resultat:fin --></main>'
+        : '<main class="home editorial"><!-- resultat:debut --><!-- resultat:fin --></main>');
       $('[data-eq-en-ligne]').href = R().site + chemin;
     }
     else if (qui === 'actualites') {
@@ -939,6 +994,22 @@ if (typeof module !== 'undefined') {
     const ctx = RenduSite.contexte({source: sourceImage, flous: S.flous, contacts});
     const t = R().num ? RenduSite.equipe(Object.assign({}, S.equipe)) : null;
     const n = R().num;
+    if (S.apercu === 'lecture-fr' || S.apercu === 'lecture-en') {
+      const en = S.apercu === 'lecture-en';
+      const f = actuDe(S.actuOuverte);
+      if (!Array.isArray(S.sources)) return {resultat: '<p class="container">' +
+        (en ? 'The catalogue is unavailable. Reopen this preview later.' : 'Catalogue indisponible. Rouvrez l’aperçu plus tard.') + '</p>'};
+      if (!f || f.categorie !== 'Résultats' || (en && (!f.titre_en || !f.resume_en))) {
+        return {resultat: '<p class="container">' + (en ? 'Choose Results. Check the translation.' : 'Choisissez Résultats.') + '</p>'};
+      }
+      const date = f.date_publication || f.date || '';
+      const texte = RenduSite.esc(en ? f.titre_en : f.titre);
+      const signature = en ? (f.equipe ? 'Team ' + f.equipe : '') : f.auteurs;
+      return {resultat: '<section class="page-hero"><div class="container"><p class="eyebrow">' + (en ? 'Results' : 'Résultats')
+        + '</p><h1>' + texte + '</h1><p>' + (en ? 'Published ' : 'Publié le ') + RenduSite.esc(en ? date : date.split('-').reverse().join('/'))
+        + '</p>' + (signature ? '<p class="meta">' + RenduSite.esc(signature) + '</p>' : '') + '</div></section>'
+        + '<article class="container block story-body focus-story">' + RenduSite.lecture(f, S.sources, R().modeleLecture, en, sourceImage) + '</article>'};
+    }
     if (S.apercu === 'focus-fr' || S.apercu === 'focus-en') {
       const lang = S.apercu.slice(-2);
       const f = actuDe(S.actuOuverte);
@@ -1040,7 +1111,7 @@ if (typeof module !== 'undefined') {
       if (enLigne !== null) S.blocsVus[k] = comparable(enLigne);
     }
     const actu = S.apercu === 'actualites' && S.actuOuverte ? cibleActu(S.actuOuverte) : null;
-    if (S.apercu === 'focus-fr' || S.apercu === 'focus-en') apercu('main');
+    if (['focus-fr', 'focus-en', 'lecture-fr', 'lecture-en'].includes(S.apercu)) apercu('main');
     else apercu(actu, !!actu);
   });
 
@@ -1704,11 +1775,26 @@ if (typeof module !== 'undefined') {
   }
 
   function optionsFocus(f, cible) {
+    const nature = [['contexte', 'Image de contexte'], ['donnees', 'Données de l’étude']];
+    const detail = (titre, champFr, max) => ['fr', 'en'].map(lang =>
+      champ(titre + ' (' + lang.toUpperCase() + ')', f, champFr + (lang === 'fr' ? '' : '_en'), {max, cible, facultatif: true}));
     return h('details.eq-carte.eq-plie', {open: f.categorie === 'Résultats' || undefined},
       h('summary', {}, h('h2', {}, 'Résultat et source')),
       h('p.eq-aide', {}, 'Choisissez Résultats. Utilisez deux phrases validées, une référence vérifiée et une image autorisée. La direction choisit la mise en avant.'),
       champ('Revue scientifique', f, 'revue_article', {max: 200, cible, facultatif: true}),
       champ('Lien PubMed ou DOI', f, 'lien_article', {max: 500, cible, facultatif: true}),
+      choix('Type de travail', f, 'type_travail', [['auto', 'Selon la notice'], ['article', 'Article de recherche'],
+        ['revue', 'Revue de la littérature'], ['synthese', 'Synthèse'], ['meta', 'Revue systématique et méta-analyse'], ['autre', 'Ne pas préciser']], cible),
+      champ('Première publication en ligne', f, 'date_en_ligne', {type: 'date', cible, facultatif: true,
+        aide: 'Laissez vide pour utiliser la notice. Vérifiez la date en ligne si le numéro paraît plus tard.'}),
+      choix('Compléments bibliographiques', f, 'complements', [['auto', 'Selon la notice'], ['off', 'Source saisie uniquement']], cible),
+      choix('Liens vers les signataires', f, 'relations', [['auto', 'Profils et équipes du catalogue'], ['auteurs', 'Profils seuls'],
+        ['equipes', 'Équipes seules'], ['off', 'Masquer']], cible),
+      h('p.eq-aide', {}, 'Dans le texte, précisez le contexte, la méthode, la population ou le modèle et le résultat. Utilisez des liens vérifiés pour les ressources.'),
+      ...detail('Limites', 'limites', 600), ...detail('Question suivante', 'suite', 400),
+      choix('Image du Focus', f, 'nature_image', nature, cible),
+      champ('Crédit du Focus si les images diffèrent', f, 'credit_article', {max: 200, cible, facultatif: true}),
+      choix('Nature de l’image distincte', f, 'nature_accueil', nature, cible),
       zoneImage('Image distincte de l’accueil', f, 'image_accueil', 'carte', {retirable: true, cible,
         vide: 'Par défaut, la photo de l’actualité.', aide: 'Conservez les échelles et les annotations.'}),
       champ('Description de l’image distincte', f, 'alt_accueil', {max: 200, cible, facultatif: true}),
@@ -1719,6 +1805,8 @@ if (typeof module !== 'undefined') {
       champ('Context caption', f, 'legende_en', {max: 400, cible, facultatif: true}),
       h('div.eq-ligne', {}, ...[['fr', 'Aperçu du résultat en français'], ['en', 'Aperçu du résultat en anglais']].map(([langue, nom]) =>
         h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => ouvrirApercu('focus-' + langue)}, nom)),
+      ...[['fr', 'Lire le Focus en français'], ['en', 'Lire le Focus en anglais']].map(([langue, nom]) =>
+        h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => ouvrirApercu('lecture-' + langue)}, nom)),
       h('button.eq-bouton.eq-bouton--petit', {type: 'button', onclick: () => ouvrirApercu('actualites')}, 'Aperçu des actualités')));
   }
 
@@ -1831,6 +1919,8 @@ if (typeof module !== 'undefined') {
       const suite = [];
       if (fiche.statut) suite.push(fiche.statut === 'brouillon' ? 'Retiré du site, fiche conservée' : 'Publié');
       if (fiche.image_accueil !== undefined) suite.push(fiche.image_accueil ? 'Image distincte de l’accueil' : 'Retrait de l’image distincte');
+      if (fiche.relations !== undefined || fiche.complements !== undefined) suite.push('Liens vers les signataires et la source');
+      if (fiche.date_en_ligne) suite.push(fiche.date_en_ligne);
       if (fiche.lien_article !== undefined) suite.push(fiche.lien_article || 'Retrait de la référence');
       lignes.push(['Actualité « ' + S.actus.get(id).titre + ' »', ...suite].join(' · '));
     }
