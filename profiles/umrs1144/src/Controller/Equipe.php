@@ -65,6 +65,10 @@ final class Equipe extends ControllerBase {
   const CHAMPS_ACTU = [
     'titre' => [200, TRUE], 'titre_en' => [200, TRUE], 'resume_en' => [400, TRUE], 'auteurs' => [300, TRUE],
     'alt_accueil' => [200, TRUE], 'alt_accueil_en' => [200, TRUE],
+    'type_travail' => [20, TRUE], 'date_en_ligne' => [10, TRUE], 'relations' => [20, TRUE],
+    'nature_image' => [20, TRUE], 'nature_accueil' => [20, TRUE], 'complements' => [10, TRUE],
+    'credit_article' => [200, TRUE], 'limites' => [600, TRUE], 'limites_en' => [600, TRUE],
+    'suite' => [400, TRUE], 'suite_en' => [400, TRUE],
     'legende' => [400, TRUE], 'legende_en' => [400, TRUE], 'credit_image' => [200, TRUE],
     'alt_en' => [200, TRUE], 'corps_en' => [15000, FALSE], 'revue_article' => [200, TRUE],
     'lien_article' => [500, TRUE], 'alt' => [200, TRUE], 'resume' => [400, TRUE], 'corps' => [15000, FALSE],
@@ -176,6 +180,7 @@ final class Equipe extends ControllerBase {
           'grades' => self::GRADES,
           'categoriesActu' => self::CATEGORIES_ACTU,
           'modeleFocus' => trim(file_get_contents(dirname(__DIR__, 2) . '/interface/resultat.html')),
+          'modeleLecture' => trim(file_get_contents(dirname(__DIR__, 2) . '/interface/lecture.html')),
         ]],
       ],
     ];
@@ -280,7 +285,7 @@ final class Equipe extends ControllerBase {
       }
       return new Response($image, 200, ['Content-Type' => $info['mime'], 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }
-    if (!preg_match('#^((equipe-[1-9]|index|en|actualites|membres|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
+    if ($chemin !== 'assets/data/sources-focus.json' && !preg_match('#^((equipe-[1-9]|index|en|actualites|membres|membres/[a-z0-9-]{1,90})\.html|assets/img/navigation\.svg)$#', $chemin)) {
       return new Response('', 404);
     }
     $html = Depot::pagePublique($chemin);
@@ -758,6 +763,7 @@ final class Equipe extends ControllerBase {
         $nouvelle['evenement'] = !empty($f['evenement']);
       }
       self::reglerEvenement($nouvelle, $f, $nom);
+      self::verifierResultat($nouvelle, $f);
       $nouvelle['equipe'] = $num ? (string) $num : '';
       if (trim((string) ($nouvelle['titre'] ?? '')) === '' || trim((string) ($nouvelle['categorie'] ?? '')) === '') {
         throw new \InvalidArgumentException("$nom : le titre et la rubrique sont obligatoires.");
@@ -907,6 +913,51 @@ final class Equipe extends ControllerBase {
       ];
     }
     return $resultat;
+  }
+
+  /** Les personnes et les équipes proviennent uniquement des signatures déjà publiques. */
+  private static function verifierResultat(array $n, array $champs): void {
+    foreach ([
+      'relations' => ['auto', 'auteurs', 'equipes', 'off'], 'complements' => ['auto', 'off'],
+      'type_travail' => ['auto', 'article', 'revue', 'meta', 'synthese', 'autre'],
+      'nature_image' => ['contexte', 'donnees'], 'nature_accueil' => ['contexte', 'donnees'],
+    ] as $cle => $choix) {
+      if (isset($champs[$cle]) && $n[$cle] !== '' && !in_array($n[$cle], $choix, TRUE)) {
+        throw new \InvalidArgumentException('Choix inconnu pour cette fiche de résultat.');
+      }
+    }
+    $date = $n['date_en_ligne'] ?? '';
+    if ($date !== '' && (!self::dateValide($date) || $date > ($n['date_publication'] ?? $n['date']))) {
+      throw new \InvalidArgumentException('Vérifiez la première mise en ligne. Elle doit précéder ou coïncider avec la date du Focus.');
+    }
+    if ($n['categorie'] !== 'Résultats' || ($n['statut'] ?? 'publié') === 'brouillon'
+        || !array_intersect(['lien_article', 'annee_article', 'revue_article', 'date_en_ligne', 'statut', 'categorie', 'relations'], array_keys($champs))) {
+      return;
+    }
+    $url = $n['lien_article'] ?? '';
+    if (!$url && !str_starts_with(mb_strtolower($n['titre']), 'focus')) {
+      return;
+    }
+    if (!$url || empty($n['annee_article']) || empty($n['revue_article'])) {
+      throw new \InvalidArgumentException('Pour publier un Focus, indiquez la revue, son année et le lien PubMed ou DOI.');
+    }
+    $sources = json_decode(Depot::pagePublique('assets/data/sources-focus.json'), TRUE);
+    if (!is_array($sources)) {
+      throw new \InvalidArgumentException('Catalogue momentanément indisponible. Gardez le brouillon et réessayez.');
+    }
+    $pmid = preg_match('~^https://pubmed\.ncbi\.nlm\.nih\.gov/([1-9][0-9]{0,8})/?$~D', $url, $m);
+    $valeur = $pmid ? $m[1] : strtolower(substr($url, strlen('https://doi.org/')));
+    $champ = $pmid ? 'pmid' : 'doi';
+    $sources = array_values(array_filter($sources, static fn($s) => $valeur !== '' && strtolower($s[$champ]) === $valeur));
+    if (count($sources) !== 1) {
+      throw new \InvalidArgumentException('La référence doit correspondre à une seule publication du catalogue. Vous pouvez conserver un brouillon.');
+    }
+    $notice = $sources[0];
+    if ((!empty($notice['annee']) && $notice['annee'] !== $n['annee_article'])
+        || ($date && !empty($notice['en_ligne']) && $date !== $notice['en_ligne'])
+        || ($n['annee_article'] > substr($n['date'], 0, 4) && !$date && empty($notice['en_ligne']))) {
+      throw new \InvalidArgumentException('Vérifiez l’année du numéro et la date de première publication en ligne.');
+    }
   }
 
   /** Vérifie le jour civil, y compris pour les années bissextiles. */

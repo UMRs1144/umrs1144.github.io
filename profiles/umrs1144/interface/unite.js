@@ -285,7 +285,8 @@
       emplacement.dataset.champ = 'accueil0';
       return emplacement;
     }
-    const principal = inserer('principal', une?.principal || '');
+    const alternative = places[0] !== 'off' && !Object.keys(choix).length ? original.selection.alternative : '';
+    const principal = inserer('principal', une?.principal || alternative || '');
     const reseau = inserer('collaboration', afficher ? collaboration : '');
     if (afficher && reseau) reseau.querySelector('[data-authors]').innerHTML = une?.auteurs || '';
     const lien = principal?.querySelector('a.read-on');

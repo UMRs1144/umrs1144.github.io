@@ -16,7 +16,8 @@ final class Rubriques {
     'lire' => 'Lien vers le Focus', 'contexte' => 'Nature de l’illustration', 'repere' => 'Lien vers les coauteurs',
     'titre' => 'Titre des collaborations', 'auteurs' => 'Périmètre des auteurs', 'explorer' => 'Lien vers la constellation',
     'destination' => 'Adresse des collaborations', 'selection' => 'Titre de la sélection', 'archives' => 'Lien vers les résultats',
-    'catalogue' => 'Adresse des résultats',
+    'catalogue' => 'Adresse des résultats', 'donnees' => 'Légende des figures de données',
+    'publication' => 'Titre sans Focus illustré', 'questions' => 'Lien sans publication disponible',
   ];
   private const PLACES = ['principal', 'carte1', 'carte2', 'carte3'];
 

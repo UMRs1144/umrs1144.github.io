@@ -27,6 +27,43 @@ Masquer|Hide
 Indisponible, sélection automatique|Unavailable, automatic selection
 Les emplacements automatiques suivent la date du Focus. Masquer un emplacement conserve la fiche. Modifiez le texte, la source et la photo dans les actualités de son équipe.|Automatic slots follow the Focus date. Hiding a slot preserves the article. Edit its text, source and image under the team’s news.
 La sélection est en cours de publication. Rouvrez la page dans quelques instants.|The selection is being published. Reopen this page shortly.
+Légende des figures de données|Label for data figures
+Titre sans Focus illustré|Heading when there is no illustrated Focus
+Lien sans publication disponible|Link when no paper is available
+Type de travail|Type of work
+Selon la notice|Use the catalogue record
+Article de recherche|Research article
+Revue de la littérature|Literature review
+Synthèse|Review
+Revue systématique et méta-analyse|Systematic review and meta-analysis
+Ne pas préciser|Leave unspecified
+Première publication en ligne|First published online
+Laissez vide pour utiliser la notice. Vérifiez la date en ligne si le numéro paraît plus tard.|Leave blank to use the record. Check the online date if the issue appears later.
+Compléments bibliographiques|Additional bibliographic details
+Source saisie uniquement|Only the source entered
+Liens vers les signataires|Links to authors
+Profils et équipes du catalogue|Profiles and teams from the catalogue
+Profils seuls|Profiles only
+Équipes seules|Teams only
+Dans le texte, précisez le contexte, la méthode, la population ou le modèle et le résultat. Utilisez des liens vérifiés pour les ressources.|Describe the background, method, population or model and findings in the body. Use verified links to resources.
+Limites (FR)|Limitations (FR)
+Limites (EN)|Limitations (EN)
+Question suivante (FR)|Next question (FR)
+Question suivante (EN)|Next question (EN)
+Image du Focus|Focus image
+Crédit du Focus si les images diffèrent|Focus credit if images differ
+Nature de l’image distincte|Type of separate image
+Image de contexte|Context image
+Données de l’étude|Study data
+Lire le Focus en français|Read the Focus in French
+Lire le Focus en anglais|Read the Focus in English
+Liens vers les signataires et la source|Links to authors and source
+Choix inconnu pour cette fiche de résultat.|Unknown option for this result.
+Vérifiez la première mise en ligne. Elle doit précéder ou coïncider avec la date du Focus.|Check the date of online publication. It must fall on or before the Focus date.
+Pour publier un Focus, indiquez la revue, son année et le lien PubMed ou DOI.|To publish a Focus, enter the journal, issue year and PubMed or DOI link.
+Catalogue momentanément indisponible. Gardez le brouillon et réessayez.|The catalogue is temporarily unavailable. Keep the draft and try again.
+La référence doit correspondre à une seule publication du catalogue. Vous pouvez conserver un brouillon.|The reference must match a single paper in the catalogue. You can keep a draft.
+Vérifiez l’année du numéro et la date de première publication en ligne.|Check the issue year and the first online publication date.
 Résultat et source|Result and source
 Choisissez Résultats. Utilisez deux phrases validées, une référence vérifiée et une image autorisée. La direction choisit la mise en avant.|Choose Results. Use two approved sentences, a verified reference and an image cleared for use. Unit management selects the featured result.
 Revue scientifique|Journal
