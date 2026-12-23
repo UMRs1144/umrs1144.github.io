@@ -30,6 +30,7 @@
     training: "formations",
     facilities: "plateaux",
     tutorials: "tutoriels",
+    accessibility: "accessibilite",
   };
   const scene = profile || (Object.hasOwn(versions, page) ? versions[page] : page);
   // Le motif quitte la scène, puis continue sa course dans le panorama.
@@ -56,6 +57,7 @@
     "contact",
     "appels-offres",
     "mentions-legales",
+    "accessibilite",
     "seminaires",
     "acces",
     "404",
@@ -735,6 +737,7 @@
     "participer-a-une-etude": study,
     "appels-offres": grants,
     "mentions-legales": legal,
+    accessibilite: legal,
     intranet: () => doors(true),
     rejoindre: () => doors(false),
     acces: () => locationMap(false),

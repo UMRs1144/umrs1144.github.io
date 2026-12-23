@@ -57,6 +57,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BASE_URL = seo.BASE
 ENGLISH_PAGES = {"unit.html": "unite.html", "access.html": "acces.html",
                  "phd.html": "theses.html", "legal.html": "mentions-legales.html",
+                 "accessibility.html": "accessibilite.html",
                  "team-2-publications.html": "publications-equipe-2.html",
                  "en.html": "index.html", "training.html": "formations.html",
                  "tutorials.html": "tutoriels.html", "support.html": "soutenir.html",
