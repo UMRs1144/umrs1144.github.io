@@ -206,9 +206,10 @@
   padding-block: 1.7rem;
   border-top: 1px solid var(--line);
 }
-/* Seule l’illustration de l’équipe est au format paysage, pas les portraits. */
-.question-row > picture { overflow: hidden; aspect-ratio: 1.9; }
-.question-illustration { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Le cadre conserve les annotations des figures et les visages. */
+.field-home img { max-height: 14rem; }
+.field-home figcaption { font-size: .88rem; }
+.home .question-row:not(:has(.field-home)) { grid-template-columns: minmax(0,1fr) 2rem; }
 .question-row .eyebrow { color: var(--team); margin: 0 0 .5rem; text-wrap: balance; }
 .editorial .question-row h3 {
   color: var(--navy);
@@ -235,8 +236,7 @@
 .question-subject { margin: .55rem 0 0; font-size: .95rem; line-height: 1.5; color: var(--ink-soft); }
 .question-arrow { font: 400 2rem/1 var(--font); color: var(--team); }
 @media (prefers-reduced-motion:no-preference) {
-  .question-illustration, .read-on span, .question-arrow { transition: transform .28s ease; }
-  .question-row:hover .question-illustration { transform: scale(1.05); }
+  .read-on span, .question-arrow { transition: transform .28s ease; }
   .question-row:hover .question-arrow, .read-on:hover span { transform: translateX(4px); }
 }
 
@@ -268,6 +268,7 @@
   .editorial .home-tools nav { justify-content: space-around; gap: .25rem; }
   .editorial .hero h1 { font-size: 5.1vw; }
   .question-row { grid-template-columns: 9.5rem minmax(0,1fr) 2rem; }
+  .home .question-row:has(.field-home) { grid-template-columns: min(29%,12.5rem) minmax(0,1fr) 1.4rem; gap: 1rem; }
 }
 @media(max-width: 760px) {
   .editorial.home .hero { padding: 1.6rem 0 1rem; }
@@ -288,7 +289,6 @@
   .editorial .eyebrow { font-size: .69rem; letter-spacing: .095em; }
   .editorial .pubfeed-cards .pubfeed-list { grid-template-columns: minmax(0,1fr); }
   .question-row { grid-template-columns: minmax(0,1fr) 1.4rem; gap: .6rem; padding: 1.4rem 0; }
-  .question-row > picture { display: none; }
   .question-arrow { font-size: 1.45rem; }
   .question-team { font-size: 1.58rem; line-height: 1.15; }
   .question-subject { font-size: .89rem; }
@@ -534,3 +534,14 @@
 .home :is(#actualites, #news) .news-card .thumb img { object-fit: contain; }
 .home :is(#actualites, #news) .news-card:hover img { transform: none; }
 .home ~ .site-footer .partner-list a { min-width: 24px; }
+
+@media (max-width: 599px) {
+  .home .question-row:has(.field-home) { grid-template-columns: minmax(0,1fr) 1.4rem; gap: .65rem; }
+  .home .question-row:has(.field-home) > div { display: contents; }
+  .home .question-row:has(.field-home) :is(h3,.question-summary,.question-subject,.field-home) { grid-column: 1 / -1; margin-block: 0; }
+  .home .question-row:has(.field-home) .eyebrow { grid-row: 1; grid-column: 1; margin: 0; }
+  .home .question-row:has(.field-home) h3 { grid-row: 2; }
+  .home .question-row .field-home { grid-row: 3; margin-block: .45rem; }
+  .home .question-row:has(.field-home) .question-arrow { grid-column: 2; grid-row: 1; }
+  .field-home img { max-height: 13.5rem; }
+}
