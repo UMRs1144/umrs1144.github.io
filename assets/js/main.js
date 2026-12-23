@@ -241,6 +241,8 @@
     var sel = document.getElementById("f-equipe");
     var txt = document.getElementById("f-texte");
     var chips = document.querySelectorAll(".member-tools .chip");
+    var scopes = document.querySelectorAll(".staff-filter");
+    if (english && scopes.length) dir.classList.add("staff-ready");
     var applyMembers = function () {
       var terms = plain(state.q).split(/\s+/).filter(Boolean), shown = 0;
       members.forEach(function (m) {
@@ -259,9 +261,10 @@
         if (state.eq) { params.set("equipe", state.eq); }
         if (state.tag) { params.set("statut", state.tag); }
         var anchor = document.getElementById(location.hash.slice(1));
-        var keepAnchor = anchor && !anchor.classList.contains("is-hidden");
+        var keepAnchor = anchor && !anchor.classList.contains("is-hidden") &&
+          (!anchor.classList.contains("staff-filter") || anchor.id === "vue-" + state.tag);
         history.replaceState(null, "", location.pathname + (params.size ? "?" + params : "") + (keepAnchor ? location.hash : ""));
-        count.textContent = shown + " of " + members.length + " people" + (shown ? "" : ". Try another name or clear the filters.");
+        count.textContent = shown + " of " + members.length + " profiles" + (shown ? "" : ". Try another name or clear the filters.");
       } else if (count) { count.textContent = shown + " membre" + (shown > 1 ? "s" : "") + " affiché" + (shown > 1 ? "s" : "") + " sur " + members.length + "."; }
     };
     chips.forEach(function (c) {
@@ -288,6 +291,9 @@
     }
     if (txt) { txt.addEventListener("input", function () { state.q = txt.value; applyMembers(); }); }
     applyMembers();
+    if (english && location.hash.indexOf("#vue-") === 0) {
+      document.getElementById("explorateur").scrollIntoView();
+    }
   }
 
   // ---------------------------------------------------------------------------
