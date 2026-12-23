@@ -56,8 +56,12 @@ def verify_pairs(page, graph):
         assert scope.input_value() == key
         badge.press('Escape')
         assert scope.input_value() == ''
+    verify_labels(page)
+
+
+def verify_labels(page):
     assert page.evaluate("""() => {
-        const labels = [...document.querySelectorAll('.mbx-region-label, .mbx-count, .mbx-core-name')]
+        const labels = [...document.querySelectorAll('.mbx-region-label, .mbx-count, .mbx-core-name, .mbx-names g')]
             .map(n => n.getBoundingClientRect());
         const box = document.querySelector('.mbx-const-svg').getBoundingClientRect();
         return labels.every((r,i) => r.left >= box.left && r.right <= box.right &&
@@ -84,6 +88,23 @@ def verify(browser, url, output, width, en, dark, graph):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), path
     capture(page, '.mbx-const', path)
     verify_pairs(page, graph)
+    # Exercise long surnames and the second label without relying on particular people.
+    linked = [m for m in graph['membres'] if m.get('coauteurs')]
+    if linked:
+        author = max(linked, key=lambda m: len(m['nom']))
+        partner = max((m for m in linked if m['id'] in author['coauteurs']), key=lambda m: len(m['nom']))
+        page.locator(f'.mbx-node[data-id="{author["id"]}"]').click()
+        scope = page.locator('#mbx-scope')
+        scope.focus()
+        scope.select_option(partner['id'])
+        names = page.locator('.mbx-names g')
+        assert names.count() == 2
+        for i, member in enumerate([author, partner]):
+            assert names.nth(i).locator('text').all_text_contents() == [member['prenom'], member['nom']]
+        verify_labels(page)
+        assert page.locator('.mbx-tip').is_hidden()
+        page.locator('.mbx-badge').first.click()
+        assert names.count() == 0
     first = page.locator('.mbx-node[tabindex="0"]')
     first.focus()
     page.keyboard.press('ArrowRight')

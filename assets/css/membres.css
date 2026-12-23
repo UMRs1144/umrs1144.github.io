@@ -134,7 +134,11 @@
 .mbx-const-svg.is-focus .mbx-node:not(.is-hot):not(.is-near) { opacity: .2; }
 .mbx-const-svg.is-focus .mbx-edge:not(.is-hot) { stroke-opacity: .05; }
 .mbx-const-svg.is-focus .mbx-edge.is-hot { stroke-opacity: .95; stroke-width: 1.7; }
-.mbx-star-name { fill: var(--ink); font-size: 15px; font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.mbx-names { pointer-events: none; }
+.mbx-names path { fill: none; stroke: var(--gold); }
+.mbx-names circle { fill: var(--team); stroke: var(--bg); stroke-width: 1.5; }
+.mbx-star-name { fill: var(--ink); font: 500 15px var(--serif); }
+.mbx-star-name + .mbx-star-name { fill: var(--team); font: 650 13px var(--font); }
 .mbx-tip { position: absolute; z-index: 5; width: min(300px, 80vw); transform: translate(-50%, -100%); display: grid; gap: .15rem; padding: .65rem .85rem;
   font-size: .84rem; line-height: 1.4; color: var(--ink); background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 12px;
   box-shadow: var(--shadow); pointer-events: none; }
@@ -291,6 +295,10 @@ html[data-theme=dark] .mbx-const { --gold: #edbe7d; }
   .mbx-legend { gap: .3rem .7rem; }
   .mbx-card { padding-block: 1rem; }
   .mbx-group-label { font-size: 1.35rem; }
+}
+@media (max-width: 580px) {
+  .mbx-star-name { font-size: 17px; }
+  .mbx-star-name + .mbx-star-name { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mbx-node, .mbx-star, .mbx-edge, .mbx-card, .mbx-jump-btn { transition: none; }

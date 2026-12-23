@@ -422,6 +422,9 @@ function Constellation(ctx, onPick) {
     scope = key;
     authors = people;
     coauthor = other;
+    // Clear the transient tooltip when the selection changes.
+    hover = null;
+    tip.hidden = true;
     paint();
   });
 
@@ -703,14 +706,10 @@ function Constellation(ctx, onPick) {
     starLayer.addEventListener("pointerout", (e) => { const g = e.target.closest(".mbx-node"); if (g && !g.contains(e.relatedTarget)) { setHover(null); } });
     starLayer.addEventListener("focusin", (e) => { const g = e.target.closest(".mbx-node"); if (g) { setHover(g.dataset.id); } });
     starLayer.addEventListener("focusout", () => setHover(null));
-    // on a touch screen a tap also focuses the star: the tooltip would stay parked over it, so it closes after the tap
-    let touch = false;
-    starLayer.addEventListener("pointerdown", (e) => { touch = e.pointerType === "touch"; });
     starLayer.addEventListener("click", (e) => {
       const g = e.target.closest(".mbx-node");
       if (!g) { return; }
       onPick(g.dataset.id);
-      if (touch) { setHover(null); }
     });
     starLayer.addEventListener("keydown", keys);
     paint();
@@ -791,18 +790,28 @@ function Constellation(ctx, onPick) {
       l.e.classList.toggle("is-out", !match(l.a) || !match(l.b));
       l.e.classList.toggle("is-hot", !!focus && (l.a === focus || l.b === focus) && (!coauthor || hover || inPair));
     });
-    // names: only the hovered star and the picked one
-    nameLayer.textContent = "";
-    Array.from(new Set([picked, hover].filter(Boolean))).forEach((id) => {
-      const n = nodes.get(id), right = n.x < W / 2;
-      const t = svg("text", { x: (n.x + (right ? 13 : -13)).toFixed(1), y: (n.y + 4.5).toFixed(1), "text-anchor": right ? "start" : "end" }, "mbx-star-name");
-      t.textContent = n.m.nomComplet;
-      nameLayer.appendChild(t);
-      const available = (right ? W - n.x : n.x) - 19;
-      if (t.getComputedTextLength() > available) {
-        t.setAttribute("textLength", available);
-        t.setAttribute("lengthAdjust", "spacingAndGlyphs");
-      }
+    // Keep the selected names in the clear upper-left area of both layouts.
+    // The tooltip already identifies the star being explored with the mouse or keyboard.
+    const key = [picked, coauthor].filter(Boolean).join(" ");
+    if (nameLayer.dataset.selection === key) return;
+    nameLayer.dataset.selection = key;
+    nameLayer.replaceChildren();
+    if (!picked) return;
+    if (coauthor) nameLayer.append(svg("path", { d: "M14 33v40" }));
+    [picked, coauthor].filter(Boolean).forEach((id, i) => {
+      const m = ctx.byId.get(id);
+      const entry = svg("g", { transform: "translate(14 " + (33 + 40 * i) + ")" }, "t" + m.equipe);
+      entry.append(svg("circle", { r: 5 }));
+      nameLayer.append(entry);
+      [m.prenom, m.nom].forEach((part, j) => {
+        const name = svg("text", { x: 12, y: j ? 10 : -6 }, "mbx-star-name");
+        name.textContent = part;
+        entry.append(name);
+        if (name.getComputedTextLength() > 152) {
+          name.setAttribute("textLength", 152);
+          name.setAttribute("lengthAdjust", "spacingAndGlyphs");
+        }
+      });
     });
   }
 
