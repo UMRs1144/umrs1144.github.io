@@ -3,6 +3,44 @@
   'use strict';
   const cle = 'umrs1144-langue';
   const lexique = new Map(`
+Importer plusieurs portraits|Import several portraits
+Portraits à associer|Portraits to match
+Choisir une fiche|Choose a profile
+Choisir|Choose
+Simuler|Simulate
+Vérifiez les accords de diffusion. Associez chaque fichier à une fiche. La simulation ne modifie rien. Annuler un cadrage annule tout le lot.|Check consent for publication. Assign each file to a profile. Simulating makes no changes. Cancelling one crop cancels the entire batch.
+Cadrer les portraits et ajouter au brouillon|Crop portraits and add to draft
+Lot ajouté au brouillon. Relisez les fiches avant publication.|Batch added to draft. Check each profile before publishing.
+Choisissez une fiche de votre équipe.|Choose a profile on your team.
+Cette fiche apparaît deux fois.|This profile appears twice.
+Le portrait a déjà changé.|The portrait has already changed.
+Confirmez l’ajout ou le remplacement.|Confirm addition or replacement.
+Choisissez de 1 à 20 fichiers.|Choose 1 to 20 files.
+Choisissez une image JPEG, PNG ou WebP.|Choose a JPEG, PNG or WebP image.
+Publiez les images en plusieurs fois.|Publish these images in smaller batches.
+Retirer le portrait ?|Remove the portrait?
+Après publication, les initiales reprendront sa place. L’historique du dépôt et les caches peuvent conserver une copie.|After publication, initials will replace the portrait. The repository history and caches may retain a copy.
+Relisez les différences. Seuls les champs cochés reprendront votre brouillon.|Review the differences. Only checked fields will use your draft values.
+Rubriques de la fiche|Profile sections
+Les rubriques vides restent invisibles. Demandez à la personne de rédiger sa question ou sa mission. Utilisez des liens https publics.|Empty sections stay hidden. Ask the person to write their question or describe their role. Use public https links.
+Fiche (FR)|Profile (FR)
+Rubriques (EN)|Sections (EN)
+Visibilité (FR)|Visibility (FR)
+Visibilité (EN)|Visibility (EN)
+Titre (FR)|Heading (FR)
+Titre (EN)|Heading (EN)
+Ma mission|My role
+Ma question de recherche|My research question
+Présentation|Biography
+Expertises|Expertise
+Projets|Projects
+Méthodes|Methods
+Outils et méthodes|Tools and methods
+Résultats en lumière|Research highlights
+Ressources|Resources
+Sans sélection, tous les résultats signés sont inclus. Masquez la rubrique pour ne rien afficher.|Leave the selection empty to include all signed results. Hide this section to display none.
+Aucun Focus associé à cette fiche.|No Focus articles linked to this profile.
+Catalogue indisponible.|Catalogue unavailable.
 Sélection de l’accueil|Homepage selection
 Résultat principal|Featured result
 Première carte|First card
