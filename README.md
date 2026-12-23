@@ -56,7 +56,9 @@ Modifiez les fiches dans [content/](content/). Le menu et le pied de page se tro
 
 ## Comment les changements arrivent en ligne
 
-**Le site public.** Chaque modification de `main` déclenche **Publier le site** sur GitHub Actions. Ce workflow actualise les publications (PubMed et ORCID), génère les pages et publie la copie GitHub Pages. **Préparer la version OVH** en reprend ensuite les fichiers pour alimenter la branche `ovh`, que l’intranet met en ligne sur **umrs1144.fr** (`services/intranet/publier-site.php`).
+**Le site public.** Chaque modification de `main` déclenche **Publier le site** sur GitHub Actions. Ce workflow actualise les publications (PubMed et ORCID), génère les pages et les dépose sur GitHub Pages. **Préparer la version OVH** en reprend ensuite les fichiers pour alimenter la branche `ovh`, que l’intranet met en ligne sur **umrs1144.fr** (`services/intranet/publier-site.php`).
+
+**L’ancienne adresse.** `umrs1144.github.io` renvoie vers la même page de **umrs1144.fr**. Ce renvoi vient du domaine personnalisé indiqué dans *Settings* > *Pages* : le retirer remettrait en ligne une copie du site, que les moteurs de recherche pourraient proposer à la place du vrai.
 
 **L’intranet.** Une modification de `services/intranet/` déclenche **Mettre à jour l’intranet**, qui teste la nouvelle version, l’envoie à OVHcloud, puis met à jour la base et vide le cache.
 
@@ -94,6 +96,8 @@ Avant de créer un lien de contact, vérifier son destinataire et l’inscrire d
 ## Référencement
 
 Le build produit les métadonnées et le plan de site pour le domaine officiel. Le fichier généré `assets/data/lastmod.json` conserve pour chaque URL l’empreinte du HTML et la date du dernier changement, heure de Paris. La publication reprend les empreintes du dernier déploiement réussi, y compris pour les archives générées. Une reconstruction identique conserve donc les dates. Les scripts externes à la page sont différés, y compris les modules ES dont le chargement est différé par défaut.
+
+**Identité de l’unité.** Les deux pages d’accueil portent la fiche `UNIT_CARD` de `scripts/seo.py` : noms actuels et anciens, adresse, tutelles, identifiants ROR, IdRef, HAL, OpenAlex, Wikidata, ISNI et RNSR. La compléter si l’unité change de nom ou d’adresse.
 
 **Homonymes et accès ouvert.** Les bibliographies exigent un ORCID concordant (y compris les travaux du profil ORCID) ou une signature non ambiguë avec affiliation à l’unité dans la notice. Une adresse ORCID contradictoire empêche la correspondance par nom. Dans **Publications et homonymes**, exclure un PMID ou DOI des fiches en cas de doute. L’article reste au catalogue. On peut aussi y indiquer un lien libre vérifié. Les identifiants PMC, liens HAL et DOI explicitement ouverts sont repris sans recherche supplémentaire. Les exports CSV, BibTeX et RIS portent sur toutes les pages de la sélection et reprennent les auteurs disponibles. La liste publique conserve l’exception éditoriale `profil_uniquement` des DOI réservés à une fiche.
 
@@ -149,6 +153,8 @@ Le rapprochement utilise PMID, DOI et, sous conditions, le titre normalisé. Les
 | Recrutement et formation | Offres complètes, archives après échéance, candidatures, parcours en deux langues | Corriger la fiche ou le formulaire commun et ses deux versions. |
 | Réseaux sociaux | Bloc présent si et seulement si des comptes sont renseignés | Retirer les entrées incomplètes ou renseigner un compte officiel validé. |
 | Typographie et accessibilité | Espaces insécables, guillemets, apostrophes, couleurs de texte sur les fonds de la charte à 4,5 pour 1, alternatives d’images et niveaux de titres | Corriger le texte, la palette ou le composant. Une alternative vide est réservée à un décor identifié. |
+| En-têtes de sécurité | Scripts écrits dans les pages, ressources et formulaires tous prévus par la politique de contenu | Déplacer le script dans `assets/js/`, héberger la ressource sur le site ou ajouter l’adresse extérieure à `POLITIQUE` dans `scripts/preparer_ovh.py`. |
+| Déclaration d’accessibilité, à la main | Pages `accessibilite.html` et `accessibility.html`, lien et état de conformité en pied de page | Mettre à jour après un audit ou une refonte, et au plus tard en décembre 2029. |
 | Validation HTML locale | Structure du HTML selon `.htmlvalidate.json` | Corriger le gabarit puis reconstruire toutes les pages avant de relancer la validation. |
 | Fraîcheur, avis non bloquant | Dates des événements annoncés, contradictions entre fiches et soutenances, arrivées annoncées depuis plus de six mois ou sans date | Vérifier le compte rendu de publication. Lever la mise en avant, confirmer la situation avec l’équipe ou compléter la date de première annonce. |
 | Liens externes, chaque semaine | Les liens HTTP du site sont testés hors publication. Le ticket unique distingue les erreurs et les refus ou indisponibilités | Ouvrir le relevé, contrôler la cible manuellement puis remplacer ou supprimer le lien à la source. |
