@@ -13,6 +13,32 @@ from publication_catalog import link
 
 BASE = "https://umrs1144.fr/"
 UNIT = {"@type": "ResearchOrganization", "@id": BASE + "#unite", "name": "Inserm UMR-S 1144", "url": BASE}
+# Fiche complète, sur les deux pages d'accueil : elle relie le site aux répertoires publics de la recherche
+# et rappelle les anciens noms, encore présents dans ces répertoires et dans les affiliations d'articles.
+UNIT_CARD = {
+    **UNIT,
+    "alternateName": ["UMR-S 1144", "UMRS 1144", "U1144", "OPTeN",
+                      "Optimisation Thérapeutique en Neuropharmacologie",
+                      "Therapeutic Optimization in Neuropharmacology",
+                      "Optimisation Thérapeutique en Neuropsychopharmacologie",
+                      "Variabilité de réponse aux psychotropes"],
+    "foundingDate": "2014-01-01",
+    "email": "contact@umrs1144.fr",
+    "logo": BASE + "assets/img/apple-touch-icon.png",
+    "address": {"@type": "PostalAddress",
+                "streetAddress": "Faculté de Pharmacie de Paris, 4 avenue de l’Observatoire",
+                "postalCode": "75006", "addressLocality": "Paris", "addressCountry": "FR"},
+    "parentOrganization": [
+        {"@type": "ResearchOrganization", "name": "Inserm", "url": "https://www.inserm.fr/",
+         "sameAs": "https://ror.org/02vjkv261"},
+        {"@type": "CollegeOrUniversity", "name": "Université Paris Cité", "url": "https://u-paris.fr/",
+         "sameAs": "https://ror.org/05f82e368"}],
+    "identifier": [{"@type": "PropertyValue", "propertyID": "RNSR", "value": "201420735G"},
+                   {"@type": "PropertyValue", "propertyID": "ISNI", "value": "0000000403672099"}],
+    "sameAs": ["https://ror.org/05wzabs02", "https://www.idref.fr/204405564",
+               "https://aurehal.archives-ouvertes.fr/structure/read/id/1004834",
+               "https://openalex.org/I4387154652", "https://www.wikidata.org/wiki/Q51781816"],
+}
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -104,7 +130,7 @@ class Metadata:
         self.today = datetime.now(ZoneInfo("Europe/Paris")).date().isoformat()
         for en, fr in translations.items():
             self.pair(fr, en)
-        self.graph = {"index.html": [UNIT], "en.html": [UNIT]}
+        self.graph = {"index.html": [UNIT_CARD], "en.html": [UNIT_CARD]}
 
     def pair(self, fr, en):
         self.pairs[fr] = self.pairs[en] = {"fr": url(fr), "en": url(en), "x-default": url(fr)}
