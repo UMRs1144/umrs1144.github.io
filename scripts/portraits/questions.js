@@ -12,6 +12,9 @@ async function variantes(racine) {
     for (const media of [t.visuel_question, t.scene_equipe]) {
       if (media?.affichage !== 'off' && media?.image) sources.add(media.image);
     }
+    for (const section of [t, ...(t.axes || [])]) {
+      for (const item of section.illustrations || []) sources.add(item.image);
+    }
     sources.add(t.illustration);
   }
   for (const source of sources) {

@@ -73,3 +73,11 @@ pour échapper aux robots ; elles restent lisibles dans les fichiers du dépôt.
 Photos : uniquement avec l'accord de la personne (dossier `assets/img/membres/`).
 N'y saisir aucune adresse personnelle, aucune donnée de santé ni aucun document interne.
 Les documents internes se déposent sur l'**intranet** (https://intranet.umrs1144.fr/), réservé aux personnes connectées.
+
+## Ajouter les médias au fil de la collecte
+
+- **Membres** · Utiliser la fiche de la personne, en vérifiant son équipe et son ORCID en cas d’homonymie. Ajouter la photo autorisée et les biographies relues. Chaque champ est indépendant. Sans photo, les initiales restent visibles. Pour retirer un portrait, vider le champ et enregistrer. L’historique Git public conserve les fichiers déjà déposés.
+- **Équipes** · Dans **Illustration de la question scientifique**, renseigner l’image, sa nature, les descriptions pour lecteurs d’écran, les légendes française et anglaise et le crédit. Ajouter la licence et la source HTTPS si elles sont connues. Les données et schémas sont montrés en entier. Le cadrage concerne les seules images de contexte. Sans image dédiée, l’illustration principale reprend sa place. **Masquer** permet de retirer tout le visuel.
+- **Vie de l’équipe** · Le même formulaire ajoute une scène sur les deux pages de l’équipe. L’emplacement disparaît quand il reste vide.
+
+Le dépôt est public dès le téléversement, y compris pour un visuel masqué. Conserver hors du dépôt les propositions, les autorisations et les fichiers à vérifier. Pour prévisualiser un lot avant accord, voir [le guide du dépôt](../README.md#essayer-un-lot-de-médias-en-local).

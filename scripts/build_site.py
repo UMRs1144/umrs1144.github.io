@@ -272,7 +272,7 @@ def md(text, first_class="", illustrations=()):
     total = len(out)
     for item in reversed(sorted(illustrations, key=lambda x: x["apres"])):
         caption = f'<figcaption>{esc(item["legende"])}</figcaption>' if item.get("legende") else ""
-        out.insert(min(item["apres"], total), '<figure class="text-figure">' + picture(item["image"], item["alt"]) + caption + '</figure>')
+        out.insert(min(item["apres"], total), '<figure class="text-figure">' + picture(item["image"], item["alt"], responsive=True) + caption + '</figure>')
     return "\n".join(out)
 
 
@@ -395,6 +395,10 @@ def load_teams():
         need(t, "titre", where)
         need(t, "axes", where)
         need(t, "illustration", where)
+        try:
+            team_media.validate(t)
+        except ValueError as exc:
+            raise ContentError(f"{where} · {exc}") from exc
         axes = []
         for i, a in enumerate(t["axes"], 1):
             a = {"titre": a} if isinstance(a, str) else dict(a)

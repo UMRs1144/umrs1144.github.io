@@ -2022,3 +2022,16 @@ html:has(.toc-sheet[open]) { overflow: hidden; }
   .team-question .container { grid-template-columns: minmax(0,1fr); gap: 1.4rem; padding-block: 1.35rem; }
   .team-evidence { padding-left: 1rem; }
 }
+
+/* Sur grand écran, réunir la question et son résultat en regard de la planche entière. */
+@media (min-width: 761px) {
+  .team-question .container:has(figure.field-detail) {
+    grid-template-rows: auto 1fr;
+    row-gap: 1.5rem;
+  }
+  .team-evidence:has(figure.field-detail) { display: contents; }
+  .team-evidence > figure.field-detail { grid-area: 1 / 2 / 3 / 3; }
+  .team-evidence > figure.field-detail + .team-finding {
+    grid-area: 2 / 1; margin: 0; border-inline-start: 2px solid var(--team); padding-left: 1.45rem;
+  }
+}

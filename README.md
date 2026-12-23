@@ -160,3 +160,40 @@ Les contrôles locaux se lancent après `python3 scripts/build_site.py` avec `py
 ### Revoir la constellation avant publication
 
 Après la génération, servir la racine du site sur un port local. Avec Playwright pour Python et Chromium installés, lancer par exemple `python3 scripts/tests/visuels.py http://127.0.0.1:8000 ../captures`. Ce contrôle facultatif conserve quatre captures de l’annuaire (ordinateur et téléphone, français en clair et anglais en sombre). Il vérifie le clavier, les filtres de publications, la pagination et l’accès aux notices sans JavaScript. Garder les captures hors du dépôt.
+
+### Essayer un lot de médias en local
+
+Pour repérer les champs déjà remplis, lancer `python3 scripts/apercu_medias.py --inventaire`. Le résultat utilise les identifiants des fiches, sans les coordonnées. Une illustration principale déjà en place ne compte pas comme un nouveau visuel de question.
+
+Conserver les fichiers à valider dans un dossier **hors du dépôt**, par exemple `../collecte/`. Un lot peut contenir une seule modification. Utiliser les identifiants de l’inventaire et des noms de fichiers relatifs au dossier du lot. Exemple de `../collecte/lot.json` à adapter avec les textes et crédits de l’équipe.
+
+```json
+{
+  "membres": {
+    "identifiant-de-la-fiche": {
+      "photo": "portrait.jpg",
+      "presentation": "Biographie en français",
+      "presentation_en": "Biography in English"
+    }
+  },
+  "equipes": {
+    "equipe-4": {
+      "visuel_question": {
+        "image": "figure.png", "type": "schema",
+        "alt": "Description du schéma", "alt_en": "Diagram description",
+        "legende": "Légende", "legende_en": "Caption", "credit": "Auteur de la figure"
+      }
+    }
+  }
+}
+```
+
+```sh
+npm ci --prefix scripts/portraits --ignore-scripts
+python3 scripts/apercu_medias.py ../collecte/lot.json ../relecture
+python3 -m http.server 8123 --bind 127.0.0.1 --directory ../relecture
+```
+
+Examiner sur [la copie locale](http://127.0.0.1:8123/) les deux langues, la fiche, l’annuaire et la page d’équipe. Les champs absents du lot gardent leur valeur. Pour simuler un retrait, utiliser `"photo": ""` ou `"visuel_question": {}`. Le champ `scene_equipe` accepte les mêmes clés que `visuel_question`. Les natures reconnues sont `donnees`, `schema`, `contexte` et `equipe`.
+
+Ce dossier de travail contient les propositions et les sources. Garder la copie privée. Après validation des textes, des droits de diffusion et des crédits, publier les seuls éléments retenus depuis [l’administration](admin/LISEZMOI.md#ajouter-les-médias-au-fil-de-la-collecte) ou « Mon équipe ».

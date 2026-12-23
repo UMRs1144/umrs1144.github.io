@@ -49,3 +49,23 @@ class TeamMedia(unittest.TestCase):
             self.assertNotIn('<picture>', m.question(self.team, 'Q?', '', [], photo, True))
         self.assertFalse(m.question(self.team, '', '', [], photo))
         self.assertFalse(m.question(dict(self.team, affichage_question='off'), 'Q ?', '', [], photo))
+
+    def test_scientific_media(self):
+        new = dict(image=self.src, type='schema', alt='Coupe', alt_en='Section',
+                   legende='Paroi', legende_en='Wall', source='https://example.org/study', credit='Labo')
+        for key in ('visuel_question', 'scene_equipe'):
+            for bad in (dict(alt_en=' '), dict(credit=None), dict(source='javascript:alert(1)'),
+                        dict(source='https://user@example.com/'), dict(image='../autre.jpg'), dict(type='autre')):
+                with self.subTest(key=key, bad=bad), self.assertRaises(ValueError):
+                    m.validate({key: dict(new, **bad)})
+            team = dict(self.team, **{key: new})
+            m.validate(team)
+            self.assertEqual('Section', m.visual(team, key, [], True)['description'])
+            team[key] = dict(new, affichage='off', alt='')
+            m.validate(team)
+            self.assertFalse(m.visual(team, key, [], False))
+            team[key] = dict(new, image='')
+            fallback = m.visual(team, key, [self.news], False)
+            self.assertNotIn('credit', fallback)
+            self.assertNotIn('source', fallback)
+            self.assertEqual(bool(fallback), key == 'visuel_question')

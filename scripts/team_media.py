@@ -1,9 +1,34 @@
 """Questions et illustrations. Les seuls textes scientifiques sont ceux des équipes."""
 from html import escape as esc
+import re
+from urllib.parse import urlsplit
 
 from home import ROOT, identifier
 
 MODEL = (ROOT / 'partials/question.html').read_text(encoding='utf-8').strip()
+
+
+def validate(team):
+    """Align the file and administration paths with the intranet editor."""
+    for key in ('visuel_question', 'scene_equipe'):
+        m = team.get(key) or {}
+        if not isinstance(m, dict):
+            raise ValueError(f'{key} · objet attendu')
+        if m.get('affichage') == 'off' or not m.get('image'):
+            continue
+        path = m['image']
+        if (not isinstance(path, str) or not re.fullmatch(r'/?assets/img/[\w./-]+\.(?:jpe?g|png|webp)', path, re.I)
+                or '..' in path or not (ROOT / path.lstrip('/')).is_file()):
+            raise ValueError(f'{key} · image locale introuvable ou invalide')
+        for field in ('alt', 'alt_en', 'legende', 'legende_en', 'credit'):
+            if not isinstance(m.get(field), str) or not m[field].strip():
+                raise ValueError(f'{key} · renseigner {field} ou masquer le visuel')
+        if m.get('type') not in ('contexte', 'donnees', 'schema', 'equipe'):
+            raise ValueError(f'{key} · préciser le type de visuel')
+        if m.get('source'):
+            url = urlsplit(m['source'])
+            if url.scheme != 'https' or not url.hostname or url.username is not None or any(c.isspace() for c in m['source']):
+                raise ValueError(f'{key} · source HTTPS publique attendue')
 
 
 def visual(team, key, news, english):
@@ -21,7 +46,8 @@ def visual(team, key, news, english):
     auto = not settings.get('image')
     desc = (existing.get(alt) or article.get(alt) or existing.get(cap) or '') if auto else ''
     caption = (existing.get(cap) or article.get(alt) or '') if auto else ''
-    return dict(settings, image=src.lstrip('/'), description=desc if auto else settings.get(alt, ''),
+    # Removing a custom image restores the existing illustration with its own credits.
+    return dict({} if auto else settings, image=src.lstrip('/'), description=desc if auto else settings.get(alt, ''),
                 caption=caption if auto else settings.get(cap, ''))
 
 
