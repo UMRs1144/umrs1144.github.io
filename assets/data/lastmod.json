@@ -3795,9 +3795,17 @@
     "date": "2026-12-23",
     "hash": "a4824a84bd7b10c4020eed3e01bfdad46beb62bf0b0991c08b3e590c67450964"
   },
+  "publications/titles.html": {
+    "date": "2026-12-23",
+    "hash": "4449e5a20ad7f6d36504cc07c7fb18f78ccdd946b9b75f5044d75fd18809b589"
+  },
+  "publications/titres.html": {
+    "date": "2026-12-23",
+    "hash": "6141602e6ed233ec2c78b8f8b4f2345ab530b64ae320bae6658050f4723f724d"
+  },
   "recherche.html": {
     "date": "2026-12-23",
-    "hash": "ef8feaaeec4fc300771e9dbb351d06cfede7e7c510ab27d54f92d471852b3f4d"
+    "hash": "b464093af02f5652736bb8ec7bb320030e2bbdd0d2f7ead26a992ed4265b069b"
   },
   "rejoindre.html": {
     "date": "2026-12-23",
@@ -3805,7 +3813,7 @@
   },
   "search.html": {
     "date": "2026-12-23",
-    "hash": "39cc0ba54d0c85335f5dd5d162094f6d10636e31f92620affff7cdd2861d90e1"
+    "hash": "0e945ac78f10b6c5a437b9e3fe5a20ad5913f2ba962483ae67750af768e1b51c"
   },
   "seminaires.html": {
     "date": "2026-12-23",

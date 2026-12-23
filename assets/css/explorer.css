@@ -33,3 +33,17 @@ html:not(.js) .search-layout .search-reading { grid-row: 2; }
   .search-layout .search-row input { flex-basis: 100%; }
   .search-layout .search-row .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Annexe alphabétique du formulaire, consultable sans JavaScript. */
+.publication-index { overflow-wrap: anywhere; padding-top: clamp(1.25rem,3vw,2.4rem); }
+.page-hero:has(+ .publication-index) a { display: inline-flex; min-height: 44px; align-items: center; margin-bottom: .45rem; }
+.publication-index nav { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 2rem; }
+.publication-index nav a { min-width: 44px; padding-inline: .5rem; justify-content: center; border: 1px solid var(--line); }
+.publication-index a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .2em; }
+.publication-index section { margin-block: 2rem; }
+.publication-index h2 { font: 480 2.4rem/1.1 var(--serif); color: var(--accent); }
+.publication-index :is(nav,h2) { scroll-margin-block-start: calc(var(--header-h, 90px) + 1.2rem); }
+.publication-index ul { list-style: none; padding: 0; max-width: 82ch; }
+.publication-index li { padding-block: .45rem; border-top: 1px solid var(--line); }
+.publication-index li a { font: 500 1.22rem/1.36 var(--serif); color: var(--ink); }
+.publication-index li a:hover { color: var(--accent); }

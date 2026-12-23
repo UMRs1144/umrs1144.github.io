@@ -113,8 +113,25 @@
     }
     return p;
   }
-  Promise.all(['recherche', 'pistes'].map(name => fetch('assets/data/' + name + '.json', {cache: 'no-cache'})
-    .then(r => { if (!r.ok) throw Error(r.status); return r.json(); }))).then(([index, guide]) => {
+  async function download(path) {
+    const response = await fetch('assets/data/' + path, {cache: 'no-cache'});
+    if (!response.ok) throw Error(response.status);
+    return response;
+  }
+  async function loadIndex() {
+    if (typeof DecompressionStream === 'function') {
+      try {
+        const response = await download(english ? 'recherche-en.gz' : 'recherche-fr.gz');
+        const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+        const data = await new Response(stream).json();
+        if (Array.isArray(data) && data.length) return data;
+      } catch {
+        // Older mirrors or browsers can always use the full uncompressed index.
+      }
+    }
+    return (await download('recherche.json')).json();
+  }
+  Promise.all([loadIndex(), download('pistes.json').then(r => r.json())]).then(([index, guide]) => {
     const hits = search(index, guide, english, q, scope.value, team?.value || '');
     const size = Number(guide.taille), count = hits.length, pages = Math.ceil(count / size);
     const page = Math.max(1, Math.min(Number(params.get('page')) || 1, pages));
