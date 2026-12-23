@@ -1,6 +1,7 @@
 # Après chaque publication réussie (« Publier le site »), reprend le même site,
 # l'adapte à https://umrs1144.fr/ et l'enregistre sur la branche « ovh ».
-# L'hébergement OVHcloud suit cette branche (espace client > Hébergements web > Mes sites > Git).
+# L'intranet, sur le même hébergement OVHcloud, met ensuite cette branche en ligne (services/intranet/publier-site.php).
+# Le Git d'OVHcloud n'est plus nécessaire au site public : il est resté bloqué du 17 au 23 décembre 2026.
 # Ne rien modifier à la main sur la branche « ovh » : elle est réécrite à chaque publication.
 name: Préparer la version OVH
 
@@ -52,3 +53,18 @@ jobs:
             git commit -qm "Version OVH du $(date -u +'%d/%m/%Y %H:%M') UTC"
             git push origin ovh
           fi
+      # Même sans changement : une mise en ligne manquée est ainsi rattrapée.
+      - name: Mettre en ligne sur umrs1144.fr
+        run: |
+          version="$(git rev-parse HEAD)"
+          for essai in $(seq 1 60); do
+            reponse="$(curl -sS --max-time 170 "https://intranet.umrs1144.fr/publier-site.php?version=$version" || true)"
+            case "$reponse" in
+              a-jour) echo "Version en ligne."; exit 0 ;;
+              en-attente|en-cours|echec*) echo "$reponse" ;;
+              *) echo "pas encore de réponse" ;;
+            esac
+            sleep 10
+          done
+          echo "::error::Version prête, mais pas mise en ligne ($reponse). La tâche OVHcloud réessaiera à l'heure suivante."
+          exit 1

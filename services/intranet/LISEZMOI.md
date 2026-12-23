@@ -194,12 +194,17 @@ doit recevoir sa ligne. Le job « interface » du workflow ouvre les pages princ
   OVHcloud réessaie à l'heure suivante. Le détail est dans `intranet-prive/actualisation.log`, sur l'hébergement.
 - **« La nouvelle version n'est pas arrivée sur OVHcloud »** : espace client OVHcloud > *Hébergements web* > *Mes sites* >
   menu ⋮ de l'intranet > *Déployer*, puis relancez le workflow avec *Re-run all jobs*.
+- **« Version prête, mais pas mise en ligne »** (workflow *Préparer la version OVH*) : la raison est affichée dans le journal
+  du workflow et dans `intranet-prive/site-publication.log`. La tâche planifiée réessaie à l'heure suivante.
 - **Erreur à une autre étape** : rien n'a changé en ligne. Corrigez, puis enregistrez de nouveau sur `main`.
 
 ## Comment ça marche
 
 - `.github/workflows/intranet.yml` construit le site, l'essaie, l'enregistre sur la branche `intranet`, suivie par OVHcloud
   (dossier `intranet`), puis appelle `actualiser.php`, qui met la base à jour et vide le cache.
+- **Site public** : `publier-site.php` met en ligne la branche `ovh` dans le dossier voisin `site`. Il est appelé par
+  `.github/workflows/ovh.yml` après chaque publication, et chaque heure par `tache.php`. Il compare les fichiers, n'écrit que
+  ceux qui ont changé et termine par `version-site.txt`. Il ne dépend pas de Drupal ni du Git d'OVHcloud.
 - Les correctifs de sécurité de Drupal sont repris chaque nuit de la même façon.
 - La tâche planifiée OVHcloud `intranet/umrs1144/tache.php` passe chaque heure, pour l'entretien et en secours.
   OVHcloud ne permet pas une fréquence plus élevée.

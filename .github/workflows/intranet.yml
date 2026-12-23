@@ -66,6 +66,8 @@ jobs:
           }
       - name: Vérifier les dates et la sélection des annonces de l’unité
         run: node --test services/intranet/tests/apparence.test.js services/intranet/tests/actualites-unite.test.js services/intranet/tests/recurrence.test.js
+      - name: Vérifier la mise en ligne du site public par l’intranet
+        run: python3 services/intranet/tests/publier-site.py
       - name: Construire
         run: bash services/intranet/construire.sh ../intranet
       - name: Essayer l'installation

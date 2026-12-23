@@ -56,7 +56,7 @@ Modifiez les fiches dans [content/](content/). Le menu et le pied de page se tro
 
 ## Comment les changements arrivent en ligne
 
-**Le site public.** Chaque modification de `main` déclenche **Publier le site** sur GitHub Actions. Ce workflow actualise les publications (PubMed et ORCID), génère les pages et publie la copie GitHub Pages. **Préparer la version OVH** en reprend ensuite les fichiers pour alimenter la branche `ovh`, utilisée par OVHcloud pour servir **umrs1144.fr**.
+**Le site public.** Chaque modification de `main` déclenche **Publier le site** sur GitHub Actions. Ce workflow actualise les publications (PubMed et ORCID), génère les pages et publie la copie GitHub Pages. **Préparer la version OVH** en reprend ensuite les fichiers pour alimenter la branche `ovh`, que l’intranet met en ligne sur **umrs1144.fr** (`services/intranet/publier-site.php`).
 
 **L’intranet.** Une modification de `services/intranet/` déclenche **Mettre à jour l’intranet**, qui teste la nouvelle version, l’envoie à OVHcloud, puis met à jour la base et vide le cache.
 
