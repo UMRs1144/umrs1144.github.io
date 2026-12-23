@@ -2,6 +2,7 @@
 
 Usage : python rendu_python.py > attendu.json  (appelé par equipe-rendu.test.js)
 """
+from contextlib import redirect_stdout
 import json
 import os
 import sys
@@ -27,7 +28,9 @@ CAS = [
     "## **Titre gras**",
 ]
 
-equipes, membres = b.load_teams(), b.load_members()
+# Réserver stdout au JSON, y compris si une fiche déclenche un avertissement.
+with redirect_stdout(sys.stderr):
+    equipes, membres = b.load_teams(), b.load_members()
 sortie = {"equipes": {}, "membres": {}, "cas": [[c, b.md(c)] for c in CAS]}
 news = [n for n in b.load_news() if not b.is_funding(n)]
 sprite = b.read("assets/img/navigation.svg")

@@ -187,6 +187,13 @@ final class Equipe extends ControllerBase {
     $num = (int) $num;
     try {
       $commit = Depot::tete();
+      // Même instantané que les fiches. Ne pas transmettre les coordonnées des
+      // autres équipes pour prévisualiser une adresse en cours de saisie.
+      [$referentiel] = Depot::source($commit, 'content/adresses.json');
+      $adresses = json_decode($referentiel, TRUE)['adresses'] ?? NULL;
+      if (!is_array($adresses) || array_filter($adresses, 'is_string') !== $adresses) {
+        throw new \RuntimeException('Référentiel des contacts publics illisible.');
+      }
       $equipes = $num ? Depot::dossier($commit, 'content/equipes') : [];
       $membres = Depot::dossier($commit, 'content/membres');
       $actualites = Depot::dossier($commit, 'content/actualites');
@@ -234,6 +241,7 @@ final class Equipe extends ControllerBase {
       'commit' => $commit,
       'equipe' => ['sha' => $chemins["content/equipes/equipe-$num.json"], 'fiche' => $equipe],
       'membres' => $equipeMembres,
+      'contactsPublics' => array_values(array_map(static fn($adresse) => hash('sha256', $adresse), $adresses)),
       'annuaire' => $annuaire,
       'actualites' => $actus,
     ], 200, ['Cache-Control' => 'no-store']);

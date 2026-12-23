@@ -146,11 +146,17 @@ si une fiche a changé entre-temps sur GitHub (autre éditeur, `/admin`, import 
 propose de recharger en réappliquant le brouillon ; une personne citée dans `organisation.json` ou comme direction d'un
 doctorat annoncé ne peut pas être retirée d'ici.
 
-**Aperçu fidèle.** `interface/equipe.js` (RenduSite) reproduit en JavaScript les fonctions de `scripts/build_site.py` qui
-produisent une page d'équipe et le haut d'une fiche. `tests/equipe-rendu.test.js` les compare sur toutes les fiches
-réelles (`node services/intranet/tests/equipe-rendu.test.js`) ; il tourne dans « Mettre à jour l'intranet », lancé aussi
-quand `build_site.py` change, sans jamais bloquer la mise à jour. Un avertissement « Aperçu de Mon équipe » dans
-le journal signale un écart : reportez la modification de `build_site.py` dans `equipe.js`.
+**Contacts dans l’aperçu.** Dans **Mon équipe → Membres → Coordonnées**, vérifiez le bouton de la fiche
+sur ordinateur et téléphone avant de publier. Les responsables habilités et la direction peuvent modifier la
+fiche. Une délégation de page seule ne le permet pas. Le lien direct apparaît uniquement pour une adresse
+référencée dans **Adresses électroniques autorisées**. Sinon, le visiteur passe par le secrétariat.
+L’adresse saisie reste dans la source publique. Pour retirer le lien direct, videz le champ, vérifiez l’aperçu,
+confirmez la publication puis rouvrez la fiche.
+
+**Contrôle de fidélité.** `node services/intranet/tests/equipe-rendu.test.js` compare le rendu de
+`interface/equipe.js` à celui de `scripts/build_site.py` sur les fiches réelles. Un écart bloque le déploiement
+de l’intranet lors d’une modification de main. Les mises à jour de sécurité planifiées continuent.
+Le test Drush `tests/edition.php` exige une installation jetable sans jeton configuré et simule le dépôt en mémoire.
 
 ## Mettre à jour le design ou le fonctionnement
 

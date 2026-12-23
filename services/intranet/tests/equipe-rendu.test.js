@@ -16,6 +16,7 @@ const images = (html) => html.replace(/<picture>.*?<\/picture>/gs, (p) => 'IMG('
 
 const fiches = fs.readdirSync(path.join(racine, 'content/membres')).filter((f) => f.endsWith('.json'))
   .map((f) => R.membre(f.slice(0, -5), lire('content/membres/' + f)));
+const contacts = new Set(lire('content/adresses.json').adresses);
 let echecs = 0, essais = 0;
 function egal(nom, a, b) {
   essais++;
@@ -30,7 +31,7 @@ const news = R.actusPubliees(R.trierActus(fs.readdirSync(path.join(racine, 'cont
 for (const [num, py] of Object.entries(attendu.equipes)) {
   const t = R.equipe(lire('content/equipes/equipe-' + num + '.json'));
   const flous = new Set([...py.entete.matchAll(/url\(&#39;([^&]+?)-flou\.jpg&#39;\)/g)].map((m) => m[1] + '.jpg'));
-  const ctx = R.contexte({flous});
+  const ctx = R.contexte({flous, contacts});
   const rows = R.trier(fiches.filter((m) => m.equipe === num));
   egal('équipe ' + num + ' vie', R.vieEquipe(t, news), py.vie);
   egal('équipe ' + num + ' entête', images(ctx.teamHero(t, rows)), images(py.entete));

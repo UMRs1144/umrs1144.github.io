@@ -19,6 +19,7 @@ on:
       - "assets/js/fil-actualites.js"
       - "assets/fonts/newsreader-*.woff2"
       - "assets/data/theses-unite.json"
+      - "content/adresses.json"
       - "content/soutenances-confirmees.json"
       - "content/actualites/**"
       - "content/equipes/**"
@@ -56,14 +57,12 @@ jobs:
             git checkout --orphan intranet
             git rm -rfq .
           fi
-      # Ne bloque jamais la mise à jour (ni les correctifs de sécurité de la nuit) : un écart ne fausse que l'aperçu.
+      # Protéger les modifications de main sans suspendre les correctifs de sécurité nocturnes.
       - name: Comparer l'aperçu de « Mon équipe » au générateur du site
-        continue-on-error: true
-        run: |
-          node services/intranet/tests/equipe-rendu.test.js || {
-            echo "::warning title=Aperçu de Mon équipe::Le rendu de build_site.py a changé : reportez-le dans services/intranet/interface/equipe.js (RenduSite)."
-            exit 1
-          }
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        run: node services/intranet/tests/equipe-rendu.test.js
+      - name: Vérifier les contacts publics et les brouillons de l’aperçu
+        run: node --test services/intranet/tests/contacts.test.js
       - name: Vérifier les dates et la sélection des annonces de l’unité
         run: node --test services/intranet/tests/apparence.test.js services/intranet/tests/actualites-unite.test.js services/intranet/tests/recurrence.test.js
       - name: Vérifier la mise en ligne du site public par l’intranet
@@ -152,6 +151,9 @@ jobs:
       - name: Vérifier les illustrations des pages publiques
         working-directory: ../essai
         run: php vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/illustrations.php"
+      - name: Simuler les publications concurrentes et les refus des éditeurs
+        working-directory: ../essai
+        run: UMRS_ESSAI=1 php -d sendmail_path=/bin/false vendor/bin/drush.php php:script "$GITHUB_WORKSPACE/services/intranet/tests/edition.php"
       - name: Vérifier le sélecteur d’équipes dans Drupal
         working-directory: ../essai
         run: |
