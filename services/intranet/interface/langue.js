@@ -111,6 +111,9 @@ Afficher les sujets|Display topics
 Activer les filtres détaillés|Enable detailed filters
 Inclure les articles affiliés et leurs signatures|Include affiliated publications and bylines
 Résultats par page|Results per page
+Index des publications · FR|Publication index · FR
+Index des publications · EN|Publication index · EN
+Ordre des titres de publications|Publication title order
 Titre des sujets · FR|Topic heading · FR
 Titre des sujets · EN|Topic heading · EN
 Toutes les équipes · FR|All teams · FR

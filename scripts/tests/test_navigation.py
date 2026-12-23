@@ -92,6 +92,17 @@ class NavigationTest(unittest.TestCase):
             self.assertIn('name="mode" value="html"', source)
             index = source.split('<!-- index-site:debut -->')[1].split('<!-- index-site:fin -->')[0]
             hrefs = set(re.findall('<li><a href="([^"]+)"', index))
+            # The alphabetical supplement is loaded on demand, even on a static host.
+            if any(row['k'] == 'publications' and 'en' in row for row in entries):
+                supplement = re.search('<a id="index-papers" href="([^"]+)"', index)[1]
+                self.assertIn(supplement, hrefs)
+                page_source = site.read(supplement).split('id="alphabet"')[1].split('</main>')[0]
+                papers = {urljoin(supplement, ref) for ref in re.findall('<li><a href="([^"]+)"', page_source)}
+                self.assertEqual(papers, {r['en' if lang == 'en' else 'u'] for r in entries
+                                          if r['k'] == 'publications' and 'en' in r})
+                hrefs.update(papers)
+            else:
+                self.assertNotIn('id="index-papers"', index)
             expected = {e.get('en', e['u']) if lang == 'en' else e['u']
                         for e in entries if e.get('lang', lang) == lang}
             self.assertEqual(hrefs, expected)

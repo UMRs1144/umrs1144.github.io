@@ -129,6 +129,8 @@ final class Rubriques {
   private const RECHERCHE = [
     'affichage' => 'Afficher les sujets', 'filtres' => 'Activer les filtres détaillés',
     'articles' => 'Inclure les articles affiliés et leurs signatures', 'taille' => 'Résultats par page',
+    'titre_index' => 'Index des publications · FR', 'titre_index_en' => 'Index des publications · EN',
+    'ordre_index' => 'Ordre des titres de publications',
     'titre' => 'Titre des sujets · FR', 'titre_en' => 'Titre des sujets · EN',
     'equipe' => 'Toutes les équipes · FR', 'equipe_en' => 'Toutes les équipes · EN',
     'effacer' => 'Effacer les filtres · FR', 'effacer_en' => 'Effacer les filtres · EN',
@@ -142,7 +144,7 @@ final class Rubriques {
   private const BASCULE = ['oui' => 'Activer', 'off' => 'Désactiver'];
   private const REGLAGES = [
     'recherche' => ['affichage' => self::BASCULE, 'filtres' => self::BASCULE, 'articles' => self::BASCULE,
-      'taille' => [10 => '10', 20 => '20', 40 => '40']],
+      'ordre_index' => ['az' => 'A → Z', 'za' => 'Z → A'], 'taille' => [10 => '10', 20 => '20', 40 => '40']],
     'sujets' => ['affichage' => self::BASCULE,
       'nature' => ['theme' => 'Thèmes', 'pathologie' => 'Pathologies', 'methode' => 'Méthodes'],
       'equipe' => [1 => 'Équipe 1', 2 => 'Équipe 2', 3 => 'Équipe 3', 4 => 'Équipe 4', 5 => 'Équipe 5']],

@@ -1,4 +1,6 @@
 """Recherche, dictionnaire et destination des résultats publics."""
+import gzip
+import json
 from test_site import ROOT, data, site
 from functools import lru_cache
 import unittest
@@ -49,3 +51,24 @@ class Expertise(unittest.TestCase):
         self.assertEqual(personnes['a']['preuves']['mot'], [rows[0]['u'], rows[0]['en'], '123'])
         self.assertFalse(personnes['b'] or personnes['c'])
         self.assertFalse(list(expertise.article_rows([art], dict(guide, articles='off'), {})))
+
+    def test_compression(self):
+        index = data('assets/data/recherche.json')
+        for lang in ['fr', 'en']:
+            fichier = ROOT / f'assets/data/recherche-{lang}.gz'
+            with gzip.open(fichier, 'rt', encoding='utf-8') as stream:
+                self.assertEqual(json.load(stream), [entry for entry in index if entry.get('lang', lang) == lang])
+            self.assertLess(fichier.stat().st_size, (ROOT / 'assets/data/recherche.json').stat().st_size // 2)
+
+    def test_index_alphabetique(self):
+        config = dict(titre_index='Index', titre_index_en='Titles', ordre_index='az')
+        self.assertIsNone(expertise.title_index([], config, False))
+        entries = [dict(t=t, u='fr', en='en', k='publications') for t in ('Zoé', 'Élodie', 'Antoine', '3D & films')]
+        _, _, fr = expertise.title_index(entries, config, False)
+        self.assertIn('3D &amp; films', fr)
+        self.assertLess(fr.index('Antoine'), fr.index('Élodie'))
+        self.assertLess(fr.index('Élodie'), fr.index('Zoé'))
+        titre, _, en = expertise.title_index(entries, dict(config, ordre_index='za'), True)
+        self.assertEqual(titre, 'Titles')
+        self.assertIn('href="en"', en)
+        self.assertLess(en.index('Zoé'), en.index('Antoine'))

@@ -25,3 +25,7 @@ assets/img/**/*.question-*.webp
 # Versions immobiles du ciel, générées à partir des deux planches originales.
 /assets/img/brand/hero-planet-still.svg
 /assets/img/brand/courtyard-light-still.svg
+
+# Index de recherche par langue générés avec le catalogue HTML.
+/assets/data/recherche-fr.gz
+/assets/data/recherche-en.gz

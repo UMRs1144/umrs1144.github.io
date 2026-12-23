@@ -1,6 +1,8 @@
 """Public search metadata derived from the rendered pages and the existing publication catalogue."""
 from html import escape as esc
+import gzip
 import json
+from pathlib import Path
 import re
 import unicodedata
 from urllib.parse import quote
@@ -27,7 +29,7 @@ def fold(text):
 def guide_for(config):
     guide = {k: v for k, v in config['recherche'].items() if k in (
         'affichage', 'filtres', 'articles', 'taille', 'titre', 'titre_en', 'equipe', 'equipe_en',
-        'effacer', 'effacer_en', 'vide', 'vide_en')}
+        'effacer', 'effacer_en', 'vide', 'vide_en', 'titre_index', 'titre_index_en', 'ordre_index')}
     guide['types'] = TYPES
     guide['sujets'] = []
     used = set()
@@ -164,3 +166,47 @@ def enrich(index, articles, teams, members, news, read, text_of, biography):
         if row['k'] == 'equipes':
             row['direct'] = [s['id'] for s in guide['sujets'] if s['equipe'] in row['eq']]
     return guide
+
+TITLE_PATHS = ('publications/titres.html', 'publications/titles.html')
+
+
+def title_index(index, guide, english):
+    """The long list is the second part of the static index. It uses exactly the search URLs."""
+    link_key = 'en' if english else 'u'
+    entries = [(r['t'], r[link_key]) for r in index if r['k'] == 'publications' and 'en' in r]
+    if not entries:
+        return None
+    reverse = guide['ordre_index'] == 'za'
+    groups = {}
+    for name, url in sorted(entries, key=lambda x: fold(x[0]), reverse=reverse):
+        letter = fold(name)[:1].upper()
+        if not letter.isalpha():
+            letter = '0–9'
+        groups.setdefault(letter, []).append(f'<li><a href="{esc(url)}">{esc(name)}</a></li>')
+    title = guide['titre_index_en' if english else 'titre_index']
+    description = ('Find an article that lists the unit as an affiliation. Select the title to read its record.'
+                   if english else 'Retrouvez un article mentionnant l’affiliation à l’unité. Sélectionnez son titre pour lire la notice.')
+    home = 'search.html' if english else 'recherche.html'
+    label = 'Search' if english else 'Rechercher'
+    back = 'Back to the alphabet' if english else 'Retour à l’alphabet'
+    letters = []
+    sections = []
+    for letter, links in groups.items():
+        anchor = 'lettre-' + letter[0]
+        letters.append(f'<a href="#{anchor}">{letter}</a>')
+        sections.append(f'<section><h2 id="{anchor}">{letter}</h2><ul>{"".join(links)}</ul>'
+                        f'<a href="#alphabet">{back} ↑</a></section>')
+    body = (f'<section class="page-hero"><div class="container"><a href="{home}">← {label}</a>'
+            f'<h1>{esc(title)}</h1><p>{esc(description)}</p></div></section>'
+            f'<div class="container block publication-index"><nav id="alphabet" aria-label="{esc(title)}">'
+            f'{"".join(letters)}</nav>{"".join(sections)}</div>')
+    return title, description, body
+
+
+def compressed_index(root, lang, index):
+    """One deterministic download per language. The OVH service still reads the shared JSON."""
+    entries = [row for row in index if row.get('lang', lang) == lang]
+    raw = json.dumps(entries, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    path = Path(root) / 'assets' / 'data' / f'recherche-{lang}.gz'
+    with path.open('wb') as out, gzip.GzipFile(fileobj=out, filename='', mode='wb', compresslevel=6, mtime=0) as writer:
+        writer.write(raw)

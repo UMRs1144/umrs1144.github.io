@@ -29,7 +29,7 @@ def diffuser(root, sortie):
         if parent == root:
             return {'.git'}
         if parent == root / 'content':
-            return {'actualites', 'offres.json', 'membres', 'adresses.json'}
+            return {'actualites', 'offres.json', 'membres', 'adresses.json', 'exploration.json'}
         if parent == dossier or dossier in parent.parents:
             return {n for n in noms if (parent / n).is_symlink() or
                     (not (parent / n).is_dir() and parent / n not in photos)}

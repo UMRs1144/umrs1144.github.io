@@ -2630,16 +2630,15 @@ def static_search_index(index, english):
     lang = "en" if english else "fr"
     pages = [(row["t"], row["u"]) for row in index if row.get("lang") == lang]
     people = [(row["t"], row["en" if english else "u"]) for row in index if row["k"] == "membres"]
-    papers = [(row["t"], row["en" if english else "u"]) for row in index if row["k"] == "publications" and "en" in row]
+    titles = next(((name, path) for name, path in pages if path == expertise.TITLE_PATHS[english]), None)
     heading = "Site index" if english else "Index du site"
     hint = ("Use Find in page to look up a name or topic." if english else
             "Utilisez « Rechercher dans la page » pour retrouver un nom ou un sujet.")
     label = "People" if english else "Membres"
     parts = [f'<section id="site-index"><h2>{heading}</h2><p>{hint} <a href="#index-people">{label} ↓</a></p>']
-    if papers:
-        parts.append('<p><a href="#index-papers">Publications ↓</a></p>')
-    for title, anchor, entries in [("Pages", "index-pages", pages), (label, "index-people", people),
-                                   ("Publications", "index-papers", papers)]:
+    if titles:
+        parts.append(f'<p><a id="index-papers" href="{titles[1]}">{esc(titles[0])} →</a></p>')
+    for title, anchor, entries in [("Pages", "index-pages", pages), (label, "index-people", people)]:
         if not entries:
             continue
         parts.append(f'<h3 id="{anchor}">{title}</h3><ul class="index-list">')
@@ -2963,6 +2962,22 @@ def build():
                 row[key] = quality.SPELLINGS.normalize(row[key])
     guide = expertise.enrich(index, articles, teams, members, stream, read, text_of, member_sections.biography)
     write("assets/data/pistes.json", json.dumps(guide, ensure_ascii=False, separators=(",", ":")))
+    METADATA.pair(*expertise.TITLE_PATHS)
+    for english, head, foot in ((False, header, footer), (True, english_header, english_footer)):
+        lang = "en" if english else "fr"
+        path, other = expertise.TITLE_PATHS[english], expertise.TITLE_PATHS[not english]
+        titles = expertise.title_index(index, guide, english)
+        if titles:
+            title, note, body = titles
+            extra = '<link rel="stylesheet" href="assets/css/explorer.css">\n'
+            write(path, document(path, other, title + " | UMR-S 1144", note, body, head, foot, english, extra=extra, kind="website"))
+            sitemap.append(path)
+            index.append({"u": path, "lang": lang, "k": "publications", "id": "article-index",
+                          "eq": [], "t": title, "h": [title], "x": note, "s": []})
+        elif os.path.isfile(os.path.join(ROOT, path)):
+            # Like the annual archives, only these two generated pages can disappear.
+            os.remove(os.path.join(ROOT, path))
+        expertise.compressed_index(ROOT, lang, index)
     for page, template in search_templates.items():
         for key, block in expertise.controls(guide, page in ENGLISH_PAGES).items():
             template = fill(page, template, key, block)

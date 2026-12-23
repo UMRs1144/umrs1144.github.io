@@ -221,6 +221,9 @@ try {
   $regles['titre'] = 'Sujets de test';
   $regles['titre_en'] = 'Test topics';
   $regles['taille'] = '10';
+  $regles['ordre_index'] = 'za';
+  $regles['titre_index'] = 'Index de test';
+  $regles['titre_index_en'] = 'Test index';
   [$premier, $second] = $donnees['rubriques']['sujets']['lignes'];
   $second['affichage'] = 'off';
   $premier['synonymes'] = 'Essais, Démonstration';
@@ -234,7 +237,7 @@ try {
     $invalide['rubriques']['sujets'][1][$cle] = $valeur;
     $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, "Sujet incorrect accepté ($cle).");
   }
-  foreach (['taille' => '0', 'articles' => 'libres', 'origine' => NULL, 'ajout' => 'non'] as $cle => $valeur) {
+  foreach (['taille' => '0', 'ordre_index' => 'date', 'titre_index' => '', 'articles' => 'libres', 'origine' => NULL, 'ajout' => 'non'] as $cle => $valeur) {
     $invalide = $lot;
     $invalide['rubriques']['recherche'][0][$cle] = $valeur;
     $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Réglage de recherche incorrect accepté.');
