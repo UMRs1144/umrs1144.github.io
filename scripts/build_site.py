@@ -323,7 +323,7 @@ def variant(src, suffix):
 def picture(src, alt="", cls="", lazy=True, mini=False, mobile=False, responsive=False):
     """<picture> with the .webp sibling when it exists, width/height from the file.
     mini: 120 x 160 thumbnail (avatars); mobile: 960 px version for screens up to 700 px wide (banners).
-    Each <source> holds a single URL so that prefix_paths() can rewrite it for member pages."""
+    Width lists are only used on top-level pages. Nested member pages keep single source URLs."""
     src = src.lstrip("/")
     if mini and src.endswith(".portrait.webp"):
         src = variant(src, "-mini.webp") or src
@@ -347,7 +347,9 @@ def picture(src, alt="", cls="", lazy=True, mini=False, mobile=False, responsive
         sources.append('<source srcset="%s" sizes="%s" type="image/webp">' % (', '.join(candidates), sizes))
     elif not src.endswith(".webp") and os.path.exists(os.path.join(ROOT, webp)):
         sources.append('<source srcset="%s" type="image/webp">' % esc(webp))
-    return "<picture>%s%s</picture>" % ("".join(sources), img)
+    # Reserve exactly the visible area of the illustration, even before its first paint.
+    ratio = f' style="--image-ratio:{w}/{h}"' if cls == 'question-illustration' else ''
+    return f'<picture{ratio}>{"".join(sources)}{img}</picture>'
 
 
 # ------------------------------------------------------------------ content loading + validation

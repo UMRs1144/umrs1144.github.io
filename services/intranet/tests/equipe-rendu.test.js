@@ -12,7 +12,7 @@ const R = require('../interface/equipe.js');
 const racine = path.resolve(__dirname, '..', '..', '..');
 const attendu = JSON.parse(execFileSync(process.platform === 'win32' ? 'python' : 'python3', [path.join(__dirname, 'rendu_python.py')], {encoding: 'utf8', maxBuffer: 64 << 20}));
 const lire = (p) => JSON.parse(fs.readFileSync(path.join(racine, p), 'utf8'));
-const images = (html) => html.replace(/<picture>.*?<\/picture>/gs, (p) => 'IMG(' + (p.match(/<img[^>]*?\ssrc="([^"]+)"/) || [])[1] + ')');
+const images = (html) => html.replace(/<picture\b[^>]*>.*?<\/picture>/gs, (p) => 'IMG(' + (p.match(/<img[^>]*?\ssrc="([^"]+)"/) || [])[1] + ')');
 
 const fiches = fs.readdirSync(path.join(racine, 'content/membres')).filter((f) => f.endsWith('.json'))
   .map((f) => R.membre(f.slice(0, -5), lire('content/membres/' + f)));
@@ -82,7 +82,7 @@ for (const [langue, sujets] of Object.entries(attendu.lecture)) {
   }
 }
 const question = fs.readFileSync(path.join(racine, 'partials/question.html'), 'utf8').trim();
-const visuel = html => html.replace(/<picture>.*?<\/picture>/gs, extrait => images(extrait) + extrait.match(/ alt="[^"]*"/)?.[0]);
+const visuel = html => html.replace(/<picture\b[^>]*>.*?<\/picture>/gs, extrait => images(extrait) + extrait.match(/ alt="[^"]*"/)?.[0]);
 for (const [num, textes, options, en, blocs] of attendu.questions) {
   const t = R.equipe({...lire('content/equipes/equipe-' + num + '.json'), ...options});
   const rendu = R.planche(t, textes, news, question, en);
