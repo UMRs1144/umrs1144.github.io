@@ -104,6 +104,33 @@ Profils et équipes du catalogue|Profiles and teams from the catalogue
 Profils seuls|Profiles only
 Équipes seules|Teams only
 Dans le texte, précisez le contexte, la méthode, la population ou le modèle et le résultat. Utilisez des liens vérifiés pour les ressources.|Describe the background, method, population or model and findings in the body. Use verified links to resources.
+Recherche et filtres|Search and filters
+Sujets et synonymes|Topics and synonyms
+Ajouter un sujet|Add a topic
+Afficher les sujets|Display topics
+Activer les filtres détaillés|Enable detailed filters
+Inclure les articles affiliés et leurs signatures|Include affiliated publications and bylines
+Résultats par page|Results per page
+Titre des sujets · FR|Topic heading · FR
+Titre des sujets · EN|Topic heading · EN
+Toutes les équipes · FR|All teams · FR
+Toutes les équipes · EN|All teams · EN
+Effacer les filtres · FR|Clear filters · FR
+Effacer les filtres · EN|Clear filters · EN
+Aide sans résultat · FR|No results message · FR
+Aide sans résultat · EN|No results message · EN
+Terme · FR|Term · FR
+Terme · EN|Term · EN
+Synonymes et sigles · FR|Synonyms and acronyms · FR
+Synonymes et sigles · EN|Synonyms and acronyms · EN
+Catégorie du sujet|Topic category
+Équipe associée|Linked team
+Utiliser ce sujet|Use this topic
+Thèmes|Topics
+Pathologies|Conditions
+Retirer ce sujet dans les deux langues ?|Remove this topic in both languages?
+Utilisez les termes vérifiés dans les travaux de l’équipe. Séparez les synonymes par des virgules. L’ordre est conservé dans chaque catégorie. Désactiver un sujet retire ses correspondances dans les deux langues.|Use terms verified in the team’s work. Separate synonyms with commas. Order is preserved within each category. Disabling a topic removes its matching rules in both languages.
+Ces réglages sont communs aux deux langues. Masquer le menu des sujets conserve les synonymes actifs. Les articles proviennent du catalogue public de l’unité.|These settings apply to both languages. Hiding the topic menu keeps synonyms active. Publications come from the unit’s public catalogue.
 Collaborations et constellation|Collaborations and constellation
 Destination du lien vers les coauteurs|Where the co-author link leads
 Ouvrir l’article dans l’annuaire|Open the article in the directory
