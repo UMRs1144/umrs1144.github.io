@@ -14,6 +14,8 @@ on:
       - "scripts/build_site.py"
       - "scripts/home.py"
       - "scripts/network.py"
+      - "scripts/expertise.py"
+      - "assets/js/explorer.js"
       - "scripts/focus.py"
       - "content/publications-focus.json"
       - "partials/lecture.html"

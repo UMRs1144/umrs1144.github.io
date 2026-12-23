@@ -24,6 +24,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <script data-theme-init>try { if (localStorage.getItem("umrs1144-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
+<script defer src="assets/js/explorer.js"></script>
 <link rel="stylesheet" href="assets/css/style.css?v=327b74e542">
 <!-- seo:debut -->
 <link rel="alternate" hreflang="fr" href="https://umrs1144.fr/recherche.html">
@@ -31,6 +32,7 @@
 <link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/recherche.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://umrs1144.fr/"},{"@type":"ListItem","position":2,"name":"Rechercher"}]}]}</script>
 <!-- seo:fin -->
+<link rel="stylesheet" href="assets/css/explorer.css">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -121,14 +123,19 @@
 <!-- en-tete:fin -->
 <main id="contenu">
 <section class="page-hero"><div class="container"><nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Rechercher</nav><h1>Rechercher</h1></div></section>
-<section class="block"><div class="container">
+<section class="block"><div class="container search-layout">
 <form class="search-form" action="recherche.html" data-static-search="" method="get" role="search">
         <noscript><input type="hidden" name="mode" value="html"></noscript>
   <label for="q">Rechercher dans le site</label>
-  <div class="search-row"><input type="search" id="q" name="q" autocomplete="off"><select name="dans" id="search-scope" aria-label="Périmètre de recherche"><option value="">Tout le site</option><option value="membres">Fiches membres</option><option value="pages">Autres pages</option></select><button class="btn btn-accent" type="submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#search"/></svg>Rechercher</button></div>
+  <div class="search-row"><input type="search" id="q" name="q" autocomplete="off"><select name="dans" id="search-scope" aria-label="Périmètre de recherche"><option value="">Tout le site</option><option value="membres">Fiches membres</option><option value="pages">Autres pages</option><!-- types:fr:debut --><!-- types:fr:fin --></select><!-- filtres:fr:debut --><!-- filtres:fr:fin --><button class="btn btn-accent" type="submit"><svg class="section-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/img/navigation.svg#search"/></svg>Rechercher</button></div>
+<!-- effacer:fr:debut --><!-- effacer:fr:fin -->
 </form>
+<!-- pistes:fr:debut --><!-- pistes:fr:fin -->
+<div class="search-reading">
+<p class="catalogue-link"><a href="publications.html" id="paper-search">Chercher dans les publications par titre, auteur ou DOI →</a></p>
 <p class="tool-count" id="search-count" aria-live="polite"></p>
 <ol class="search-results" id="search-results"></ol>
+<div id="search-next"></div>
 <noscript>
 <!-- index-site:debut -->
 <section id="site-index"><h2>Index du site</h2><p>Utilisez « Rechercher dans la page » pour retrouver un nom ou un sujet. <a href="#index-people">Membres ↓</a></p>
@@ -614,6 +621,7 @@
 </section>
 <!-- index-site:fin -->
 </noscript>
+</div>
 </div></section>
 </main>
 <!-- pied:debut -->

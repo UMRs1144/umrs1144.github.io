@@ -68,7 +68,20 @@
       ...d.retraits.map(id => 'Retrait · ' + reperes.get(id)?.textContent.trim().slice(0, 70)),
       ...Object.keys(d.rubriques).flatMap(id => {
         const r = original.rubriques[id];
-        if (!['accueil', 'reseau'].includes(id)) return [r.titre];
+        if (id === 'sujets') {
+          const avant = r.lignes;
+          const apres = d.rubriques[id];
+          return [r.titre + ' · ' + apres.length,
+            ...avant.filter(a => !apres.some(n => n.origine === a.origine)).map(a => 'Retrait · ' + a.titre),
+            ...apres.flatMap((n, i) => {
+              const ancien = avant[n.origine];
+              if (n.origine === i && JSON.stringify(n) === JSON.stringify(ancien)) return [];
+              const valeurs = Object.entries(r.champs).filter(([k]) => n[k] !== ancien?.[k])
+                .map(([k, label]) => label + ' · ' + (r.options[k]?.[n[k]] || n[k] || '∅'));
+              return [[i + 1, n.titre, ...valeurs].join(' · ')];
+            })];
+        }
+        if (!['accueil', 'reseau', 'recherche'].includes(id)) return [r.titre];
         return Object.entries(d.rubriques[id][0]).filter(([k, v]) => v !== r.lignes[0][k])
           .map(([k, v]) => r.champs[k] + ' · ' + (r.options[k]?.[v] || v));
       }),
@@ -410,9 +423,71 @@
     });
   }
 
+  function apercuRecherche(doc) {
+    const {sujets, recherche} = brouillon.rubriques;
+    const regles = recherche[0];
+    const en = page.value === 'search.html';
+    const texte = (cle, ligne = regles) => ligne[cle + (en ? '_en' : '')];
+    const menu = doc.querySelector('.search-paths');
+    if (!menu) return;
+    // Dans le cadre sans scripts, ne pas intercaler l’index de secours sous le formulaire.
+    const index = doc.getElementById('site-index');
+    if (index) index.hidden = true;
+    menu.dataset.champ = 'recherche0';
+    menu.open = true;
+    const titre = element('summary');
+    titre.append(element('h2', '', texte('titre')));
+    titre.firstChild.id = 'topics-title';
+    menu.replaceChildren(titre);
+    for (const [type, fr, anglais] of [['theme', 'Thèmes', 'Topics'], ['pathologie', 'Pathologies', 'Conditions'], ['methode', 'Méthodes', 'Methods']]) {
+      const liste = element('ul');
+      sujets.forEach((sujet, i) => {
+        if (sujet.nature !== type || sujet.affichage !== 'oui') return;
+        const li = element('li');
+        li.dataset.champ = 'sujets' + i;
+        const sujetLien = element('a', 'topic-link', texte('titre', sujet));
+        sujetLien.href = '?q=' + encodeURIComponent(sujetLien.textContent);
+        const equipe = element('a', '', (en ? 'Team ' : 'Équipe ') + sujet.equipe);
+        equipe.href = (en ? 'team-' : 'equipe-') + sujet.equipe + '.html';
+        li.append(sujetLien, equipe);
+        liste.append(li);
+      });
+      if (liste.children.length) menu.append(element('h3', '', en ? anglais : fr), liste);
+    }
+    menu.hidden = menu.children.length === 1 || regles.affichage !== 'oui';
+    const form = doc.querySelector('.search-form');
+    form.removeAttribute('data-static-search');
+    const filtre = doc.getElementById('search-scope');
+    const actif = regles.filtres === 'oui';
+    for (const [id, fr, anglais] of [['equipes', 'Équipes', 'Teams'], ['projets', 'Axes et projets', 'Research themes and projects'],
+      ['resultats', 'Résultats', 'Research stories'], ['publications', 'Publications', 'Publications'],
+      ['ressources', 'Ressources', 'Resources'], ['actualites', 'Actualités', 'News']]) {
+      const option = Array.from(filtre.options).find(o => o.value === id);
+      if (actif && !option) filtre.add(new Option(en ? anglais : fr, id));
+      if (!actif) option?.remove();
+    }
+    let equipes = doc.getElementById('search-team');
+    if (!equipes) {
+      equipes = element('select');
+      equipes.id = 'search-team';
+      equipes.disabled = true;
+      equipes.add(new Option('', ''));
+      for (let i = 1; i <= 5; i++) equipes.add(new Option((en ? 'Team ' : 'Équipe ') + i, String(i)));
+      filtre.after(equipes);
+    }
+    equipes.hidden = !actif;
+    equipes.options[0].textContent = texte('equipe');
+    equipes.setAttribute('aria-label', texte('equipe'));
+    form.querySelector('.search-clear').textContent = texte('effacer');
+    const note = doc.getElementById('search-count');
+    note.textContent = [regles.taille + (en ? ' results per page' : ' résultats par page'),
+      regles.articles === 'oui' ? 'Publications' : '', texte('vide')].filter(Boolean).join(' · ');
+  }
+
   function apercuRubrique(cle) {
     const doc = cadre.contentDocument;
     const lignes = brouillon.rubriques[cle];
+    if (cle === 'recherche' || cle === 'sujets') return apercuRecherche(doc);
     if (cle === 'reseau') return apercuReseau(doc, lignes[0]);
     if (cle === 'accueil') return apercuAccueil(doc, lignes[0]);
     if (cle === 'questions') {
@@ -549,7 +624,8 @@
       if (index >= 0) ouvrir(controles.get(cle + index));
     }
     if (modele.bouton) section.append(bouton('+ ' + modele.bouton, () => {
-      liste.push({});
+      liste.push(cle === 'sujets' ? {titre: '', titre_en: '', synonymes: '', synonymes_en: '',
+        nature: 'theme', equipe: '', affichage: 'oui'} : {});
       redessiner(liste.length - 1);
     }, 'eq-bouton eq-bouton--ajout'));
     liste.forEach((ligne, i) => {
@@ -578,7 +654,7 @@
           if (modele.bouton) bloc.firstChild.textContent = ligne.nom || ligne.titre || 'Nouvel élément';
           apercuRubrique(cle);
           actualiser();
-          if (cle === 'accueil' || cle === 'reseau') saisie.onfocus();
+          if (['accueil', 'reseau', 'recherche', 'sujets'].includes(cle)) saisie.onfocus();
           else montrer(cadre.contentDocument.querySelector('[data-champ="' + cle + i + '"]'));
         }, modele.options?.[nom] || choix);
         if (cle === 'accueil') {
@@ -589,6 +665,14 @@
             const cible = ['collaborations', 'titre', 'auteurs', 'destination', 'explorer'].includes(nom) ? 'collaboration'
               : ['carte1', 'carte2', 'carte3', 'selection', 'archives', 'catalogue'].includes(nom) ? 'selection' : 'principal';
             montrer(cadre.contentDocument.querySelector('[data-home="' + cible + '"]'));
+          };
+        }
+        if (cle === 'recherche' || cle === 'sujets') {
+          if (type !== 'select') saisie.maxLength = /^(synonymes|vide)/.test(nom) ? 220 : 96;
+          saisie.onfocus = () => {
+            const cible = cle === 'sujets' ? '[data-champ="sujets' + i + '"]'
+              : /^(taille|articles|vide)/.test(nom) ? '#search-count' : /^(titre|affichage)/.test(nom) ? '.search-paths' : '.search-form';
+            montrer(cadre.contentDocument.querySelector(cible));
           };
         }
         if (cle === 'reseau') {
@@ -619,8 +703,11 @@
         }));
       }
       actions.append(bouton('Retirer', () => {
-        liste.splice(i, 1);
-        redessiner(-1);
+        const retirer = () => { liste.splice(i, 1); redessiner(-1); };
+        if (cle === 'sujets') {
+          confirmer('Retirer ce sujet dans les deux langues ?', [element('p', '', ligne.titre + ' · ' + ligne.titre_en)], 'Retirer', retirer);
+        }
+        else retirer();
       }, 'eq-bouton eq-bouton--danger eq-bouton--petit'));
       bloc.append(actions);
       section.append(bloc);

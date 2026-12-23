@@ -7,6 +7,7 @@ DOSSIER contient une copie du site déjà construit (voir .github/workflows/ovh.
 Le script remplace l’adresse github.io, adapte les mentions d'hébergement,
 retire les fichiers de travail, installe les services PHP publics et ajoute le fichier .htaccess.
 """
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -116,6 +117,10 @@ def main():
     for fichier in fichiers:
         avant = fichier.read_text(encoding="utf-8")
         apres = avant.replace(ANCIENNE, NOUVELLE).replace(' data-static-search=""', '')
+        if fichier.name in ("recherche.html", "search.html"):
+            # Les sujets envoient la même requête que le formulaire sans JavaScript.
+            apres = re.sub(r'class="topic-link" href="[^"]+" data-term="([^"]+)"',
+                           r'class="topic-link" href="?q=\1&amp;mode=html" data-term="\1"', apres)
         for texte, remplacement in TEXTES.items():
             vus[texte] += apres.count(texte)
             apres = apres.replace(texte, remplacement)

@@ -1,0 +1,98 @@
+{
+  "recherche": {
+    "affichage": "oui",
+    "filtres": "oui",
+    "articles": "oui",
+    "taille": "20",
+    "titre": "Explorer par sujet",
+    "titre_en": "Explore by topic",
+    "equipe": "Toutes les équipes",
+    "equipe_en": "All teams",
+    "effacer": "Effacer les filtres",
+    "effacer_en": "Clear filters",
+    "vide": "Essayez un autre mot, un sigle ou le nom d’une personne.",
+    "vide_en": "Try a different word, an acronym or a person’s name."
+  },
+  "sujets": [
+    {
+      "id": "addiction",
+      "titre": "Addiction",
+      "titre_en": "Addiction",
+      "synonymes": "Addictions",
+      "synonymes_en": "Addictions",
+      "nature": "theme",
+      "equipe": "2",
+      "affichage": "oui"
+    },
+    {
+      "id": "lithium",
+      "titre": "Lithium",
+      "titre_en": "Lithium",
+      "synonymes": "",
+      "synonymes_en": "",
+      "nature": "theme",
+      "equipe": "3",
+      "affichage": "oui"
+    },
+    {
+      "id": "avc",
+      "titre": "Accident vasculaire cérébral",
+      "titre_en": "Stroke",
+      "synonymes": "AVC, accidents vasculaires cérébraux",
+      "synonymes_en": "Strokes",
+      "nature": "pathologie",
+      "equipe": "4",
+      "affichage": "oui"
+    },
+    {
+      "id": "bhe",
+      "titre": "Barrière hémato-encéphalique",
+      "titre_en": "Blood-brain barrier",
+      "synonymes": "BHE, barrière hématoencéphalique",
+      "synonymes_en": "BBB, blood brain barriers",
+      "nature": "theme",
+      "equipe": "3",
+      "affichage": "oui"
+    },
+    {
+      "id": "audition",
+      "titre": "Audition",
+      "titre_en": "Hearing",
+      "synonymes": "",
+      "synonymes_en": "",
+      "nature": "theme",
+      "equipe": "5",
+      "affichage": "oui"
+    },
+    {
+      "id": "actigraphie",
+      "titre": "Actigraphie",
+      "titre_en": "Actigraphy",
+      "synonymes": "",
+      "synonymes_en": "",
+      "nature": "methode",
+      "equipe": "1",
+      "affichage": "oui"
+    },
+    {
+      "id": "alzheimer",
+      "titre": "Maladie d’Alzheimer",
+      "titre_en": "Alzheimer’s disease",
+      "synonymes": "Alzheimer",
+      "synonymes_en": "Alzheimer disease",
+      "nature": "pathologie",
+      "equipe": "5",
+      "affichage": "oui"
+    },
+    {
+      "id": "thrombolyse",
+      "titre": "Thrombolyse",
+      "titre_en": "Thrombolysis",
+      "synonymes": "",
+      "synonymes_en": "",
+      "nature": "methode",
+      "equipe": "4",
+      "affichage": "oui"
+    }
+  ]
+}

@@ -46,6 +46,11 @@ $source[$resultat] = Equipe::json(['equipe' => '1', 'titre' => 'Focus · Essai',
   'evenement' => FALSE, 'inconnu' => 42]);
 $source['content/actualites/non-publie.json'] = Equipe::json(['equipe' => '2', 'statut' => 'brouillon']);
 $source['content/actualites/futur.json'] = Equipe::json(['equipe' => '2', 'date' => '2999-01-03']);
+$source['recherche.html'] = $source['search.html'] = '<main><section><h2>Recherche</h2></section></main>';
+$exploration = json_decode(file_get_contents(getenv('GITHUB_WORKSPACE') . '/content/exploration.json'), TRUE, 64, JSON_THROW_ON_ERROR);
+$sujet = ['titre' => 'Essai', 'titre_en' => 'Test', 'synonymes' => '', 'synonymes_en' => '', 'nature' => 'theme', 'equipe' => '1', 'affichage' => 'oui'];
+$exploration['sujets'] = [['id' => 'essai', 'archive' => 'avant'] + $sujet, ['id' => 'second', 'titre' => 'Deuxième', 'titre_en' => 'Second'] + $sujet];
+$source['content/exploration.json'] = Equipe::json($exploration);
 foreach (['fr', 'en'] as $langue) {
   $source[$langue === 'fr' ? 'membres.html' : 'people.html'] = '<main><section><h2>Annuaire</h2></section></main>';
   $carte = "content/reseau-$langue.json";
@@ -159,6 +164,7 @@ try {
   $unite = new Unite();
   $verifier($unite->donnees(Request::create('/', 'GET', ['page' => 'index.html']))->getStatusCode() === 403
     && $unite->donnees(Request::create('/', 'GET', ['page' => 'people.html']))->getStatusCode() === 403
+    && $unite->donnees(Request::create('/', 'GET', ['page' => 'search.html']))->getStatusCode() === 403
     && $unite->publier($requete([]))->getStatusCode() === 403, 'Accès global accordé à une équipe.');
   foreach ([['principal' => 'essai'], ['equipe' => '2'], ['lien_article' => 'http://example.org'], ['statut' => 'secret'],
     ['date_en_ligne' => '2024-02-31'], ['date_en_ligne' => '2025-01-04'], ['annee_article' => '2013'],
@@ -171,7 +177,7 @@ try {
   $pageEquipe = static fn($etat, $champs) => ['commit' => $etat['commit'],
     'equipe' => ['sha' => $etat['equipe']['sha'], 'fiche' => $champs]];
   $verifier($initial['questions'] === ['fr' => 'Question ?', 'en' => 'Question?', 'resume_en' => 'Example'], 'Question ou langue incorrecte.');
-  foreach ([['questions' => []], ['affichage_question' => 'autre'],
+  foreach ([['sujets' => []], ['recherche' => []], ['questions' => []], ['affichage_question' => 'autre'],
     ['parcours_question' => [['cible' => 'hors-site']]], ['parcours_question' => [['cible' => 'axes'], ['cible' => 'axes']]], ['focus_question' => 'non-publie'],
     ['focus_question' => 'futur'], ['scene_equipe' => ['image' => 'a.jpg']], ['visuel_question' => ['image' => 'autre.jpg']],
     ['scene_equipe' => ['source' => 'https://test:exemple@example.org']], ['visuel_question' => ['inconnu' => 42]],
@@ -209,6 +215,47 @@ try {
   // Une modification de l’accueil ne doit pas invalider une fiche indépendante.
   $changer->switchTo($comptes['direction']);
   $unite = new Unite();
+  $lireRecherche = static fn($page) => $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
+  $donnees = $lireRecherche('recherche.html');
+  $regles = $donnees['rubriques']['recherche']['lignes'][0];
+  $regles['titre'] = 'Sujets de test';
+  $regles['titre_en'] = 'Test topics';
+  $regles['taille'] = '10';
+  [$premier, $second] = $donnees['rubriques']['sujets']['lignes'];
+  $second['affichage'] = 'off';
+  $premier['synonymes'] = 'Essais, Démonstration';
+  $nouveau = ['titre' => 'Exemple', 'titre_en' => 'Example', 'nature' => 'methode', 'equipe' => '3'] + $sujet;
+  $lot = ['page' => 'recherche.html', 'version' => $donnees['version'], 'revision' => $donnees['revision'],
+    'champs' => [], 'ajouts' => [], 'retraits' => [], 'rubriques' => ['recherche' => [$regles], 'sujets' => [$second, $nouveau, $premier]]];
+  $avant = $tete;
+  foreach (['origine' => 0, 'id' => 'force', 'titre' => '', 'titre_en' => 'DEMONSTRATION', 'equipe' => '6',
+    'nature' => 'autre', 'affichage' => TRUE, 'synonymes' => '<a>', 'synonymes_en' => str_repeat('a', 221)] as $cle => $valeur) {
+    $invalide = $lot;
+    $invalide['rubriques']['sujets'][1][$cle] = $valeur;
+    $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, "Sujet incorrect accepté ($cle).");
+  }
+  foreach (['taille' => '0', 'articles' => 'libres', 'origine' => NULL, 'ajout' => 'non'] as $cle => $valeur) {
+    $invalide = $lot;
+    $invalide['rubriques']['recherche'][0][$cle] = $valeur;
+    $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Réglage de recherche incorrect accepté.');
+  }
+  $invalide = $lot;
+  unset($invalide['rubriques']['sujets'][2]['synonymes_en']);
+  $verifier($unite->publier($requete($invalide))->getStatusCode() === 422 && $avant === $tete, 'Sujet incomplet accepté.');
+  $lire($unite->publier($requete($lot)));
+  $relue = $lireRecherche('search.html');
+  $enregistres = json_decode($versions[$tete]['content/exploration.json'], TRUE)['sujets'];
+  $verifier($relue['rubriques']['recherche']['lignes'][0] === $regles && $enregistres[2]['archive'] === 'avant'
+    && $enregistres[0]['affichage'] === 'off' && $enregistres[2]['id'] === 'essai' && str_starts_with($enregistres[1]['id'], 'sujet-')
+    && $relue['rubriques']['sujets']['lignes'][2]['synonymes'] === $premier['synonymes'], 'Sujet perdu.');
+  $verifier($unite->publier($requete($lot))->getStatusCode() === 409, 'Conflit de recherche ignoré.');
+  $lot['page'] = 'search.html';
+  $lot['version'] = $relue['version'];
+  $lot['revision'] = $relue['revision'];
+  $lot['rubriques'] = ['sujets' => array_slice($relue['rubriques']['sujets']['lignes'], 1)];
+  $lire($unite->publier($requete($lot)));
+  $verifier(count($lireRecherche('recherche.html')['rubriques']['sujets']['lignes']) === 2, 'Retrait de sujet ignoré.');
+
   foreach (['membres.html' => 'fr', 'people.html' => 'en'] as $page => $langue) {
     $lireCarte = static fn() => $lire($unite->donnees(Request::create('/', 'GET', ['page' => $page])));
     $donnees = $lireCarte();
@@ -288,13 +335,14 @@ try {
     'nature_image' => 'contexte', 'nature_accueil' => 'donnees', 'credit_image' => 'Crédit', 'alt_accueil' => 'Vue de test', 'alt_accueil_en' => 'Test view', 'image_accueil' => 'nouvelle:portrait']);
   $media = ['image' => 'nouvelle:portrait', 'alt' => 'Essai', 'alt_en' => 'Test', 'legende' => 'Exemple',
     'legende_en' => 'Example', 'credit' => 'Atelier', 'source' => 'https://example.org', 'licence' => 'CC0'];
-  $modif += $pageEquipe($initial, ['focus_question' => 'essai', 'liens_question' => 'oui',
+  $modif += $pageEquipe($initial, ['mots_cles' => ['Essai de recherche'], 'focus_question' => 'essai', 'liens_question' => 'oui',
     'parcours_question' => [['cible' => 'contact', 'fr' => 'Contacter', 'en' => 'Get in touch'], ['cible' => 'axes']],
     'visuel_question' => $media + ['type' => 'donnees'], 'scene_equipe' => $media + ['type' => 'equipe']]);
   $modif['images'] = ['nouvelle:portrait' => $photo];
   $lire($equipe->publier($requete($modif), 1));
   $apres = $lire($equipe->donnees(1));
   $page = $apres['equipe']['fiche'];
+  $verifier($page['mots_cles'] === ['Essai de recherche'], 'Mot-clé de l’équipe perdu.');
   $verifier($page['parcours_question'][0]['en'] === 'Get in touch' && $page['visuel_question']['archive'] === 'intacte' && $page['focus_question'] === 'essai'
     && $page['scene_equipe']['type'] === 'equipe' && $page['visuel_question']['image'] !== $page['scene_equipe']['image']
     && isset($versions[$tete][$page['visuel_question']['image']], $versions[$tete][$page['scene_equipe']['image']]), 'Images ou champ ancien perdus.');

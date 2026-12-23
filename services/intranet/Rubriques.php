@@ -126,6 +126,51 @@ final class Rubriques {
     return $source;
   }
 
+  private const RECHERCHE = [
+    'affichage' => 'Afficher les sujets', 'filtres' => 'Activer les filtres détaillés',
+    'articles' => 'Inclure les articles affiliés et leurs signatures', 'taille' => 'Résultats par page',
+    'titre' => 'Titre des sujets · FR', 'titre_en' => 'Titre des sujets · EN',
+    'equipe' => 'Toutes les équipes · FR', 'equipe_en' => 'Toutes les équipes · EN',
+    'effacer' => 'Effacer les filtres · FR', 'effacer_en' => 'Effacer les filtres · EN',
+    'vide' => 'Aide sans résultat · FR', 'vide_en' => 'Aide sans résultat · EN',
+  ];
+  private const SUJETS = [
+    'titre' => 'Terme · FR', 'titre_en' => 'Terme · EN',
+    'synonymes' => 'Synonymes et sigles · FR', 'synonymes_en' => 'Synonymes et sigles · EN',
+    'nature' => 'Catégorie du sujet', 'equipe' => 'Équipe associée', 'affichage' => 'Utiliser ce sujet',
+  ];
+  private const BASCULE = ['oui' => 'Activer', 'off' => 'Désactiver'];
+  private const REGLAGES = [
+    'recherche' => ['affichage' => self::BASCULE, 'filtres' => self::BASCULE, 'articles' => self::BASCULE,
+      'taille' => [10 => '10', 20 => '20', 40 => '40']],
+    'sujets' => ['affichage' => self::BASCULE,
+      'nature' => ['theme' => 'Thèmes', 'pathologie' => 'Pathologies', 'methode' => 'Méthodes'],
+      'equipe' => [1 => 'Équipe 1', 2 => 'Équipe 2', 3 => 'Équipe 3', 4 => 'Équipe 4', 5 => 'Équipe 5']],
+  ];
+
+  /** Un même terme peut figurer en français et en anglais, mais pour un seul sujet actif. */
+  private static function verifierSujets(array $liste): void {
+    $termes = [];
+    foreach ($liste as $i => $sujet) {
+      if ($sujet['affichage'] !== 'oui') {
+        continue;
+      }
+      $noms = [$sujet['titre'], $sujet['titre_en'], ...explode(',', $sujet['synonymes']), ...explode(',', $sujet['synonymes_en'])];
+      foreach ($noms as $nom) {
+        if (trim($nom) === '') {
+          continue;
+        }
+        $mot = strtr(mb_strtolower($nom), ['œ' => 'oe', 'æ' => 'ae']);
+        $mot = preg_replace('/[\x{0300}-\x{036f}]/u', '', \Normalizer::normalize($mot, \Normalizer::FORM_D));
+        $mot = trim(preg_replace('/[^a-z0-9]+/', ' ', $mot));
+        if (strlen($mot) < 2 || (isset($termes[$mot]) && $termes[$mot] !== $i)) {
+          throw new \InvalidArgumentException("« $nom » est trop court ou désigne déjà un autre sujet.");
+        }
+        $termes[$mot] = $i;
+      }
+    }
+  }
+
   private const RESEAU = [
     'selection' => 'Sélection dans la constellation', 'choix' => 'Menu des résultats',
     'ordre' => 'Ordre des résultats et des années', 'contacts' => 'Contacts directs autorisés',
@@ -150,6 +195,7 @@ final class Rubriques {
       return 'content/equipes/' . basename($page, '.html') . '.json';
     }
     return match ($page) {
+      'recherche.html', 'search.html' => 'content/exploration.json',
       'membres.html' => 'content/reseau-fr.json',
       'people.html' => 'content/reseau-en.json',
       'index.html' => 'content/questions-equipes.json',
@@ -163,6 +209,10 @@ final class Rubriques {
 
   private static function modele(string $page): array {
     return match ($page) {
+      'recherche.html', 'search.html' => [
+        'recherche' => ['Recherche et filtres', '', self::RECHERCHE],
+        'sujets' => ['Sujets et synonymes', 'Ajouter un sujet', self::SUJETS],
+      ],
       'membres.html', 'people.html' => [
         'reseau' => ['Collaborations et constellation', '', self::RESEAU],
       ],
@@ -193,7 +243,7 @@ final class Rubriques {
       'questions' => [array_combine(array_map(fn($n) => 'q' . $n, array_keys($source)), $source)],
       'appels' => $source,
       'introduction' => [$source],
-      'depot', 'reseau' => [$source[$cle]],
+      'depot', 'reseau', 'recherche' => [$source[$cle]],
       'codirection' => array_map(fn($nom) => ['nom' => $nom], $source[$cle] ?? []),
       default => $source[$cle] ?? [],
     };
@@ -207,6 +257,12 @@ final class Rubriques {
         $lignes[] = ['origine' => $i] + array_intersect_key($ligne, $champs);
       }
       $rubriques[$cle] = compact('titre', 'bouton', 'champs', 'lignes');
+      if (isset(self::REGLAGES[$cle])) {
+        $rubriques[$cle]['options'] = self::REGLAGES[$cle];
+        $rubriques[$cle]['aide'] = $cle === 'sujets'
+          ? 'Utilisez les termes vérifiés dans les travaux de l’équipe. Séparez les synonymes par des virgules. L’ordre est conservé dans chaque catégorie. Désactiver un sujet retire ses correspondances dans les deux langues.'
+          : 'Ces réglages sont communs aux deux langues. Masquer le menu des sujets conserve les synonymes actifs. Les articles proviennent du catalogue public de l’unité.';
+      }
       if ($cle === 'reseau') {
         $rubriques[$cle]['options'] = self::OPTIONS_RESEAU;
         $rubriques[$cle]['aide'] = 'Modifiez chaque résultat et son lien dans Mon équipe. Les signatures proviennent du catalogue et les contacts des fiches publiques.';
@@ -225,6 +281,9 @@ final class Rubriques {
       if (!$bouton && count($liste) !== 1) {
         throw new \InvalidArgumentException("La rubrique « $titre » est obligatoire.");
       }
+      if ($cle === 'sujets' && count($liste) > 50) {
+        throw new \InvalidArgumentException('Cinquante sujets au maximum.');
+      }
       $originaux = self::lignes($source, $cle);
       $resultat = [];
       foreach ($liste as $saisie) {
@@ -234,6 +293,10 @@ final class Rubriques {
         }
         if ($cle === 'reseau' && ($index !== 0 || array_diff_key($saisie, $champs + ['origine' => 0]) || array_diff_key($champs, $saisie))) {
           throw new \InvalidArgumentException('Champs inconnus ou incomplets pour les collaborations.');
+        }
+        if (isset(self::REGLAGES[$cle]) && ((!$bouton && $index !== 0)
+          || array_diff_key($saisie, $champs + ['origine' => 0]) || array_diff_key($champs, $saisie))) {
+          throw new \InvalidArgumentException("Champs inconnus ou incomplets pour « $titre ».");
         }
         // Garder les champs hors formulaire (figures, crédits, icônes, etc.).
         $ligne = $originaux[$index] ?? [];
@@ -248,11 +311,17 @@ final class Rubriques {
           if ($cle === 'reseau') {
             $maximum = in_array($champ, ['precision', 'introduction'], TRUE) ? 250 : 96;
           }
+          if (isset(self::REGLAGES[$cle])) {
+            $maximum = preg_match('/^(vide|synonymes)/', $champ) ? 220 : 96;
+            if (!is_string($valeur) || (isset(self::REGLAGES[$cle][$champ]) && !isset(self::REGLAGES[$cle][$champ][$valeur]))) {
+              throw new \InvalidArgumentException("Choix incorrect pour « $label ».");
+            }
+          }
           $valeur = Equipe::texte($valeur, $maximum, $label, !$long);
           if ($cle === 'reseau' && isset(self::OPTIONS_RESEAU[$champ]) && !isset(self::OPTIONS_RESEAU[$champ][$valeur])) {
             throw new \InvalidArgumentException("Choix incorrect pour « $label ».");
           }
-          if ($valeur === '' && $cle !== 'publications_phares') {
+          if ($valeur === '' && $cle !== 'publications_phares' && !in_array($champ, ['synonymes', 'synonymes_en'], TRUE)) {
             throw new \InvalidArgumentException("$titre — Renseignez le champ « $label ».");
           }
           if ($champ === 'url' || $champ === 'lien') {
@@ -277,6 +346,9 @@ final class Rubriques {
           }
           $attendus['content/membres/' . $nom] = $membres[$nom];
         }
+        if ($cle === 'sujets' && $index === NULL) {
+          $ligne['id'] = 'sujet-' . bin2hex(random_bytes(8));
+        }
         if ($cle === 'appels' && $index === NULL) {
           $ligne['id'] = 'appel-' . bin2hex(random_bytes(8));
         }
@@ -300,6 +372,12 @@ final class Rubriques {
           $source['presentation'] = $resultat[0]['presentation'];
           break;
 
+        case 'sujets':
+          self::verifierSujets($resultat);
+          $source[$cle] = $resultat;
+          break;
+
+        case 'recherche':
         case 'depot':
         case 'reseau':
           $source[$cle] = $resultat[0];

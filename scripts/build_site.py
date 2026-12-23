@@ -24,6 +24,7 @@ import focus
 import team_media
 import member_sections
 import network
+import expertise
 import giving
 import bulletins
 import publication_html
@@ -174,7 +175,7 @@ def stamp_assets(text):
     image = "assets/img/brand/og-image.jpg"
     text = re.sub(r'(https://umrs1144\.fr/assets/img/brand/og-image\.jpg)(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s?v=%s"' % (m.group(1), asset_version(image)), text)
-    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:style|news|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:main|news|copy|exports|sommaire|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
+    return re.sub(r'((?:\.\./)*)(assets/(?:css/(?:explorer|style|news|charte|editorial|unite|rejoindre|orcid|participation|formations|tutoriels|membres|theses|neurotree|publications|soutenir|vie-equipe|fil-actualites|appels-offres)\.css|js/(?:explorer|main|news|copy|exports|sommaire|voyage|phd|accueil|unite|orcid|formations|tutoriels|membres|theses|neurotree|soutenir|publications|vie-equipe|fil-actualites|recurrence|appels-offres)\.js))(?:\?v=[0-9a-f]+)?"',
                   lambda m: '%s%s?v=%s"' % (m.group(1), m.group(2), asset_version(m.group(2))), text)
 
 
@@ -2628,13 +2629,19 @@ def static_search_index(index, english):
     """Browsable HTML index for static hosts and browsers without scripting."""
     lang = "en" if english else "fr"
     pages = [(row["t"], row["u"]) for row in index if row.get("lang") == lang]
-    people = [(row["t"], row["en" if english else "u"]) for row in index if "en" in row]
+    people = [(row["t"], row["en" if english else "u"]) for row in index if row["k"] == "membres"]
+    papers = [(row["t"], row["en" if english else "u"]) for row in index if row["k"] == "publications" and "en" in row]
     heading = "Site index" if english else "Index du site"
     hint = ("Use Find in page to look up a name or topic." if english else
             "Utilisez « Rechercher dans la page » pour retrouver un nom ou un sujet.")
     label = "People" if english else "Membres"
     parts = [f'<section id="site-index"><h2>{heading}</h2><p>{hint} <a href="#index-people">{label} ↓</a></p>']
-    for title, anchor, entries in [("Pages", "index-pages", pages), (label, "index-people", people)]:
+    if papers:
+        parts.append('<p><a href="#index-papers">Publications ↓</a></p>')
+    for title, anchor, entries in [("Pages", "index-pages", pages), (label, "index-people", people),
+                                   ("Publications", "index-papers", papers)]:
+        if not entries:
+            continue
         parts.append(f'<h3 id="{anchor}">{title}</h3><ul class="index-list">')
         for text, target in sorted(entries, key=lambda pair: norm(pair[0])):
             parts.append(f'<li><a href="{esc(target)}">{esc(text)}</a></li>')
@@ -2954,7 +2961,11 @@ def build():
         for key in ("t", "x", "role"):
             if row.get(key):
                 row[key] = quality.SPELLINGS.normalize(row[key])
+    guide = expertise.enrich(index, articles, teams, members, stream, read, text_of, member_sections.biography)
+    write("assets/data/pistes.json", json.dumps(guide, ensure_ascii=False, separators=(",", ":")))
     for page, template in search_templates.items():
+        for key, block in expertise.controls(guide, page in ENGLISH_PAGES).items():
+            template = fill(page, template, key, block)
         listing = static_search_index(index, page in ENGLISH_PAGES)
         if write(page, fill(page, template, "index-site", listing)):
             changed.append(page)
