@@ -310,6 +310,7 @@
     barre.className = 'sky-links';
     barre.setAttribute('role', 'toolbar');
     barre.setAttribute('aria-label', ligne.titre_ciel);
+    doc.querySelectorAll('[data-question-topic]').forEach(rep => { rep.textContent = ''; });
     for (let i = 1; i <= 5 && ligne.ciel === 'oui'; i++) {
       const n = ligne['etoile' + i];
       if (!/^[1-5]$/.test(n)) continue;
@@ -318,6 +319,8 @@
       lien.href = '#question-' + n;
       lien.dataset.champ = 'etoile' + i;
       texte.textContent = n + ' · ' + ligne['sujet' + n];
+      const rep = doc.querySelector('[data-question-topic="' + n + '"]');
+      if (rep) rep.textContent = ' · ' + ligne['sujet' + n];
       lien.append(texte);
       barre.append(lien);
       const item = element('li');
@@ -674,7 +677,7 @@
         const ordre = element('ol');
         ordre.dataset.ordreCiel = '';
         ordre.setAttribute('aria-label', 'Ordre des étoiles');
-        ciel.append(element('p', 'eq-aide', 'Une étoile par équipe. Sur petit écran, la liste des questions prend le relais. Choisissez le visuel et le résultat dans Mon équipe.'), ordre);
+        ciel.append(element('p', 'eq-aide', 'Le sujet de chaque étoile apparaît aussi au-dessus de la question, même sur téléphone. Masquer une étoile retire son sujet des deux emplacements. Choisissez le visuel et le résultat dans Mon équipe.'), ordre);
         contenu.append(ciel);
       }
       for (const [nom, libelle] of Object.entries(modele.champs)) {
@@ -696,6 +699,7 @@
           if (reglageCiel(nom)) controles.set(nom, saisie);
           if (nom.startsWith('sujet')) saisie.maxLength = 14;
           saisie.onfocus = () => {
+            if (nom.startsWith('sujet')) return montrer(cadre.contentDocument.getElementById('question-' + nom.slice(-1)));
             if (reglageCiel(nom)) return montrer(cadre.contentDocument.querySelector('.hero'));
             const cible = ['collaborations', 'titre', 'auteurs', 'destination', 'explorer'].includes(nom) ? 'collaboration'
               : ['carte1', 'carte2', 'carte3', 'selection', 'archives', 'catalogue'].includes(nom) ? 'selection' : 'principal';
