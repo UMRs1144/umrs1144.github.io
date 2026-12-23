@@ -49,6 +49,12 @@ try {
   $r = Request::create('/');
   $r->cookies->set(Etape::APPAREIL, Etape::jeton($membre, time() - 1));
   verifierEtape(!Etape::reconnu($membre, $r), 'Expiration de l’appareil');
+  // La date doit rester exacte quelle que soit la suite du séparateur.
+  $debut = time() + 600;
+  for ($i = 0; $i < 256; $i++) {
+    $r->cookies->set(Etape::APPAREIL, Etape::jeton($membre, $debut + $i));
+    verifierEtape(Etape::reconnu($membre, $r), 'Lecture de la date de validité');
+  }
   $r->cookies->set(Etape::APPAREIL, Etape::jeton($membre, time() + 3600));
   verifierEtape(Etape::reconnu($membre, $r) && !Etape::reconnu($admin, $r), 'Appareil lié au compte');
   Etape::changer($membre, 'courriel');
