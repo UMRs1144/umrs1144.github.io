@@ -11,6 +11,12 @@ final class Rubriques {
 
   /** La présentation est propre à chaque langue. Le contenu appartient à l’actualité. */
   private const ACCUEIL = [
+    'chiffres_titre' => 'Titre des chiffres clés',
+    'chiffre1' => 'Premier indicateur', 'chiffre2' => 'Deuxième indicateur',
+    'chiffre3' => 'Troisième indicateur', 'chiffre4' => 'Quatrième indicateur',
+    'chiffres_teams' => 'Libellé des équipes', 'chiffres_people' => 'Libellé de l’effectif actuel',
+    'chiffres_degree' => 'Libellé des doctorants', 'chiffres_book' => 'Libellé des publications affiliées',
+    'chiffres_precision' => 'Afficher la note de lecture', 'chiffres_note' => 'Note de lecture des chiffres',
     'ciel' => 'Activer les étoiles sur grand écran',
     'titre_ciel' => 'Nom accessible des étoiles',
     'mouvement' => 'Animer le ciel à l’ouverture',
@@ -52,6 +58,11 @@ final class Rubriques {
       'ciel' => ['oui' => 'Activer', 'off' => 'Désactiver'],
       'mouvement' => ['oui' => 'Activer', 'off' => 'Désactiver'],
     ];
+    $options['chiffres_precision'] = self::BASCULE;
+    for ($i = 1; $i <= 4; $i++) {
+      $options['chiffre' . $i] = ['teams' => 'Équipes de recherche', 'people' => 'Membres actuels',
+        'degree' => 'Doctorants', 'book' => 'Publications affiliées', 'off' => 'Masquer'];
+    }
     $equipes = ['off' => 'Masquer'];
     for ($i = 1; $i <= 5; $i++) {
       $equipes[$i] = 'Équipe ' . $i;
@@ -78,11 +89,20 @@ final class Rubriques {
       throw new \InvalidArgumentException('Champs inconnus ou incomplets pour la sélection.');
     }
     $options = self::accueil($source, $apercu)['options'];
-    $reserves = $equipes = [];
+    $reserves = $equipes = $indicateurs = [];
     foreach (self::ACCUEIL as $cle => $libelle) {
       $v = Equipe::texte($ligne[$cle], 240, $libelle, TRUE);
       if ($v === '' || (isset($options[$cle]) && !isset($options[$cle][$v]))) {
         throw new \InvalidArgumentException("Choix incorrect pour « $libelle ».");
+      }
+      if (str_starts_with($cle, 'chiffre') && $cle !== 'chiffres_note' && mb_strlen($v) > 96) {
+        throw new \InvalidArgumentException("« $libelle » dépasse 96 caractères.");
+      }
+      if (preg_match('/^chiffre[1-4]$/D', $cle) && $v !== 'off') {
+        if (isset($indicateurs[$v])) {
+          throw new \InvalidArgumentException('Choisissez chaque indicateur une seule fois.');
+        }
+        $indicateurs[$v] = TRUE;
       }
       if (str_starts_with($cle, 'sujet') && mb_strlen($v) > 14) {
         throw new \InvalidArgumentException("« $libelle » dépasse la place disponible.");
@@ -152,7 +172,15 @@ final class Rubriques {
     'nature' => 'Catégorie du sujet', 'equipe' => 'Équipe associée', 'affichage' => 'Utiliser ce sujet',
   ];
   private const BASCULE = ['oui' => 'Activer', 'off' => 'Désactiver'];
+  private const EFFECTIF = [
+    'liens' => 'Afficher les accès par statut', 'ordre' => 'Ordre des effectifs',
+    'explication' => 'Afficher la méthode de calcul', 'titre' => 'Titre de la méthode',
+    'intro' => 'Explication des effectifs', 'actuel' => 'Membres actuels', 'doctorant' => 'Doctorants',
+    'these-soutenue' => 'Thèses soutenues', 'doctorat-annonce' => 'Arrivées annoncées', 'total' => 'Toutes les fiches',
+  ];
   private const REGLAGES = [
+    'effectif' => ['liens' => self::BASCULE, 'explication' => self::BASCULE,
+      'ordre' => ['actuel' => 'Effectif actuel en premier', 'archives' => 'Autres fiches en premier']],
     'science' => ['affichage' => self::BASCULE, 'article' => self::BASCULE, 'logiciel' => self::BASCULE,
       'donnees' => self::BASCULE, 'protocole' => self::BASCULE, 'atlas' => self::BASCULE, 'depot' => self::BASCULE],
     'recherche' => ['affichage' => self::BASCULE, 'filtres' => self::BASCULE, 'articles' => self::BASCULE,
@@ -232,6 +260,7 @@ final class Rubriques {
         'sujets' => ['Sujets et synonymes', 'Ajouter un sujet', self::SUJETS],
       ],
       'membres.html', 'people.html' => [
+        'effectif' => ['Effectifs et statuts', '', self::EFFECTIF],
         'reseau' => ['Collaborations et constellation', '', self::RESEAU],
       ],
       'index.html', 'en.html' => [
@@ -261,7 +290,7 @@ final class Rubriques {
       'questions' => [array_combine(array_map(fn($n) => 'q' . $n, array_keys($source)), $source)],
       'appels' => $source,
       'introduction' => [$source],
-      'depot', 'reseau', 'recherche', 'science' => [$source[$cle]],
+      'depot', 'reseau', 'recherche', 'science', 'effectif' => [$source[$cle]],
       'codirection' => array_map(fn($nom) => ['nom' => $nom], $source[$cle] ?? []),
       default => $source[$cle] ?? [],
     };
@@ -280,6 +309,9 @@ final class Rubriques {
         $rubriques[$cle]['aide'] = $cle === 'sujets'
           ? 'Utilisez les termes vérifiés dans les travaux de l’équipe. Séparez les synonymes par des virgules. L’ordre est conservé dans chaque catégorie. Désactiver un sujet retire ses correspondances dans les deux langues.'
           : 'Ces réglages sont communs aux deux langues. Masquer le menu des sujets conserve les synonymes actifs. Les articles proviennent du catalogue public de l’unité.';
+      }
+      if ($cle === 'effectif') {
+        $rubriques[$cle]['aide'] = 'Les effectifs proviennent des fiches et du registre des thèses. Chaque lien ouvre le groupe correspondant. Le classement des fiches se règle dans Mon équipe.';
       }
       if ($cle === 'science') {
         $rubriques[$cle]['aide'] = 'Saisissez les cinq numéros séparés par des espaces. La première équipe visible ouvre la sélection. Modifiez chaque ressource dans Mon équipe. Désactiver la rubrique ou une catégorie conserve ses sources.';
@@ -410,6 +442,7 @@ final class Rubriques {
 
         case 'recherche':
         case 'depot':
+        case 'effectif':
         case 'reseau':
           $source[$cle] = $resultat[0];
           break;

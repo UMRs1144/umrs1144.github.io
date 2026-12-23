@@ -56,6 +56,36 @@ Sujet de l’équipe 2 · 14 caractères|Topic of team 2 · 14 characters
 Sujet de l’équipe 3 · 14 caractères|Topic of team 3 · 14 characters
 Sujet de l’équipe 4 · 14 caractères|Topic of team 4 · 14 characters
 Sujet de l’équipe 5 · 14 caractères|Topic of team 5 · 14 characters
+Chiffres clés|Key figures
+Titre des chiffres clés|Key figures heading
+Premier indicateur|First figure
+Deuxième indicateur|Second figure
+Troisième indicateur|Third figure
+Quatrième indicateur|Fourth figure
+Libellé des équipes|Team label
+Libellé de l’effectif actuel|Current members label
+Libellé des doctorants|PhD students label
+Libellé des publications affiliées|Affiliated publications label
+Afficher la note de lecture|Show the explanatory note
+Note de lecture des chiffres|Note on the figures
+Équipes de recherche|Research teams
+Membres actuels|Current members
+Doctorants|PhD students
+Publications affiliées|Affiliated publications
+Chaque chiffre ouvre ses données. Les dates, les valeurs et les destinations sont calculées. Masquer un indicateur conserve sa source.|Each figure links to its records. Dates, figures and destinations are calculated automatically. Hiding a figure keeps its source.
+Effectifs et statuts|Headcount and status
+Afficher les accès par statut|Show links by status
+Ordre des effectifs|Order of headcounts
+Afficher la méthode de calcul|Show how members are counted
+Titre de la méthode|Counting method heading
+Explication des effectifs|Note on the headcount
+Thèses soutenues|Completed PhDs
+Arrivées annoncées|Incoming PhD students
+Toutes les fiches|All profiles
+Effectif actuel en premier|Current members first
+Autres fiches en premier|Other profiles first
+Les effectifs proviennent des fiches et du registre des thèses. Chaque lien ouvre le groupe correspondant. Le classement des fiches se règle dans Mon équipe.|Counts come from the profiles and thesis register. Each link opens the relevant group. Edit profile status in My team.
+Choisissez chaque indicateur une seule fois.|Choose each figure only once.
 Ordre des étoiles|Star order
 Le sujet de chaque étoile apparaît aussi au-dessus de la question, même sur téléphone. Masquer une étoile retire son sujet des deux emplacements. Choisissez le visuel et le résultat dans Mon équipe.|The topic of each star also appears above the team’s question, even on phones. Hiding a star removes the topic from both places. Choose the image and result in My team.
 Activer|Enable
