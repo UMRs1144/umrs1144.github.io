@@ -136,5 +136,9 @@
   "Alzheimer’s Association": {
     "logo": "alzheimers-association.png",
     "source": "https://www.alz.org/getmedia/9835cc37-036e-4930-b77d-467a25c9db31/alz-stacked-rgb.png"
+  },
+  "EU4Health": {
+    "logo": "commission-europeenne-fr.svg",
+    "source": "https://eic.ec.europa.eu/themes/contrib/oe_theme/dist/ec/images/logo/positive/logo-ec--fr.svg"
   }
 }
