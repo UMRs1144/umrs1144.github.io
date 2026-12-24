@@ -132,5 +132,9 @@
   "ALBA Network": {
     "logo": "alba.png",
     "source": "https://fens.jotform.com/uploads/office/form_files/ALBA%20logo%20Horizontal_Motto_FENS.691b30119cd777.46901261.png"
+  },
+  "Alzheimer’s Association": {
+    "logo": "alzheimers-association.png",
+    "source": "https://www.alz.org/getmedia/9835cc37-036e-4930-b77d-467a25c9db31/alz-stacked-rgb.png"
   }
 }
