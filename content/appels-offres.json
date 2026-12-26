@@ -612,6 +612,42 @@
     "resume_en": "Early-career researchers at the unit of any nationality can join Institut Pasteur in Paris for 18 to 24 months. Funding covers salary only. Applicants must have defended their PhD after 1 April 2021 unless an exemption applies, or have a defence scheduled before 30 June 2027. Pasteur Paris graduates must have completed a first postdoc elsewhere. Secure prior acceptance from the host lab and, for PRC-Tech, the co-supervising core facility. Choose one track only. Referees must send their letters separately before 26 March."
   },
   {
+    "id": "iresp-tnd-shs-2027",
+    "titre": "TND & SHS · Parcours et accompagnement des personnes concernées",
+    "financeur": "IReSP · CNSA",
+    "resume": "À partir de ses travaux sur le TDAH en addictologie, l’équipe 1 pourrait étudier l’accès au diagnostic et aux traitements des personnes dont le handicap est reconnu. Le projet doit relever principalement des sciences humaines et sociales ou de la santé publique. Les études purement biomédicales et les interventions sur les soins sont exclues. Une équipe française peut coordonner ou participer. L’aide va de 30 000 à 250 000 € sur 48 mois maximum, ou de 15 000 à 50 000 € sur 18 mois maximum pour l’amorçage ou le montage d’un projet européen.",
+    "etape": "Dossier complet sur EVA3",
+    "echeance": "2027-04-05T12:00:00+02:00",
+    "url": "https://iresp.net/appel_a_projets/appel-a-projets-tnd-shs-2027/",
+    "titre_en": "Neurodevelopmental disorders · Access to support and services",
+    "etape_en": "Full application via EVA3",
+    "resume_en": "Building on its ADHD screening research in addiction care, Team 1 could study access to diagnosis and treatment for people with officially recognised disabilities. Social sciences, humanities or public health must lead the research. Purely biomedical studies and clinical interventions are excluded. French teams may lead or join. Funding ranges from €30,000 to €250,000 for up to 48 months, or €15,000 to €50,000 for up to 18 months for seed funding or European proposal development."
+  },
+  {
+    "id": "iresp-apolau-2027",
+    "titre": "APOLAU · Évaluer les politiques de l’autonomie",
+    "financeur": "IReSP · CNSA",
+    "resume": "L’équipe 5 pourrait étudier comment les dispositifs d’aide à domicile influencent le choix et l’usage des aides techniques par les personnes âgées en perte d’autonomie. Les projets en sciences humaines et sociales ou en santé publique doivent porter sur les politiques de l’autonomie. Un test technique seul est exclu. Une équipe française peut coordonner ou participer. L’aide va de 30 000 à 250 000 € sur 48 mois maximum, ou de 15 000 à 50 000 € sur 18 mois maximum pour l’amorçage ou le montage d’un projet européen.",
+    "etape": "Dossier complet sur EVA3",
+    "echeance": "2027-04-05T12:00:00+02:00",
+    "url": "https://iresp.net/appel_a_projets/appel-a-projets-apolau-2027/",
+    "titre_en": "APOLAU · Evaluating policies for independent living",
+    "etape_en": "Full application via EVA3",
+    "resume_en": "Team 5 could study how home support services shape the way older people who are losing independence choose and use assistive devices. Projects must examine disability or independent living policies through social sciences, humanities or public health. Technology testing alone is excluded. French teams may lead or join. Funding ranges from €30,000 to €250,000 for up to 48 months, or €15,000 to €50,000 for up to 18 months for seed funding or European proposal development."
+  },
+  {
+    "id": "iresp-cmr-2027",
+    "titre": "Autonomie · Communautés mixtes de recherche",
+    "financeur": "IReSP · CNSA",
+    "resume": "Les équipes 4 et 5 pourraient réunir chercheurs, personnes en perte d’autonomie, aidants et professionnels autour de la vie à domicile après un AVC ou avec des troubles cognitifs. L’appel finance l’animation d’une communauté en sciences humaines et sociales ou en santé publique et la diffusion de ressources en libre accès. Les études cliniques et les événements isolés sont exclus. Une équipe française peut coordonner ou participer. La subvention va de 30 000 à 250 000 € sur 48 mois maximum.",
+    "etape": "Dossier complet sur EVA3",
+    "echeance": "2027-04-05T12:00:00+02:00",
+    "url": "https://iresp.net/appel_a_projets/aac-cmr-2027/",
+    "titre_en": "Independent living · Collaborative research communities",
+    "etape_en": "Full application via EVA3",
+    "resume_en": "Teams 4 and 5 could bring researchers, people losing independence, carers and professionals together to explore living at home after stroke or with cognitive impairment. Funding supports a sustained community in social sciences, humanities or public health that produces open resources. Clinical studies and one-off events are excluded. French teams may lead or join. Grants range from €30,000 to €250,000 for up to 48 months."
+  },
+  {
     "id": "msca-cofund-doctorat-2027",
     "titre": "MSCA COFUND 2027 · Programmes doctoraux",
     "financeur": "Horizon Europe · MSCA",
