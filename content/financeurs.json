@@ -140,5 +140,9 @@
   "EU4Health": {
     "logo": "commission-europeenne-fr.svg",
     "source": "https://eic.ec.europa.eu/themes/contrib/oe_theme/dist/ec/images/logo/positive/logo-ec--fr.svg"
+  },
+  "FightMND": {
+    "logo": "fightmnd.svg",
+    "source": "https://fightmnd.org.au/our-work/our-grants/"
   }
 }

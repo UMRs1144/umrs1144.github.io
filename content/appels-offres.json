@@ -420,6 +420,54 @@
     "resume_en": "Consortia with clinical proof of concept can propose early trials in cardiovascular disease, chronic respiratory disease, chronic kidney disease or diabetes."
   },
   {
+    "id": "fightmnd-impact-2027",
+    "titre": "IMPACT · Accélérer les essais sur la SLA",
+    "financeur": "FightMND",
+    "resume": "Une équipe française peut coordonner un projet translationnel sur les maladies du motoneurone, par exemple pour valider un biomarqueur de progression de la SLA. FightMND encourage la collaboration avec une équipe australienne. Jusqu’à 300 000 AUD sur deux ans.",
+    "etape": "Pré-dépôt obligatoire dans Fluxx · Dossier complet le 22 mars à 7 h, heure de Paris",
+    "echeance": "2027-02-22T07:00:00+01:00",
+    "url": "https://fightmnd.org.au/wp-content/uploads/2026/11/IMPACT_guidelines_for-upload.pdf",
+    "titre_en": "IMPACT · Advancing ALS clinical trials",
+    "etape_en": "Mandatory minimum data in Fluxx · Full application due 22 March at 07:00 Paris time",
+    "resume_en": "French institutions can lead translational research on motor neurone disease, such as validating a biomarker of ALS progression. FightMND encourages collaboration with Australian investigators. Up to AUD 300,000 over two years."
+  },
+  {
+    "id": "fightmnd-discovery-2027",
+    "titre": "Discovery · Mécanismes des maladies du motoneurone",
+    "financeur": "FightMND",
+    "resume": "Un responsable basé en Australie peut associer une équipe française à des travaux sur la neurodégénérescence ou les biomarqueurs de la SLA. Pour financer des travaux en France, il faut démontrer leur caractère indispensable et l’absence des ressources nécessaires en Australie. De 250 000 à 1 million AUD par projet sur trois ans maximum.",
+    "etape": "Pré-dépôt obligatoire dans Fluxx · Dossier complet le 22 mars à 7 h, heure de Paris",
+    "echeance": "2027-02-22T07:00:00+01:00",
+    "url": "https://fightmnd.org.au/wp-content/uploads/2026/11/Discovery_Grants_for-upload.pdf",
+    "titre_en": "Discovery · Mechanisms of motor neurone disease",
+    "etape_en": "Mandatory minimum data in Fluxx · Full application due 22 March at 07:00 Paris time",
+    "resume_en": "An Australia-based lead investigator can involve French partners in research on neurodegeneration or ALS biomarkers. Funding for work in France requires evidence that it is essential and that the necessary resources are unavailable in Australia. AUD 250,000 to 1 million per project for up to three years."
+  },
+  {
+    "id": "fightmnd-ecrf-2027",
+    "titre": "SLA · Bourse de début de carrière en Australie",
+    "financeur": "FightMND",
+    "resume": "Les chercheurs en neurosciences ayant obtenu leur doctorat depuis cinq ans au plus peuvent candidater depuis la France avec deux laboratoires d’accueil indépendants. Le projet sur les maladies du motoneurone se déroule principalement en Australie, deux ans par laboratoire. Jusqu’à 545 000 AUD sur quatre ans.",
+    "etape": "Pré-dépôt obligatoire dans Fluxx · Dossier complet le 22 mars à 7 h, heure de Paris",
+    "echeance": "2027-02-22T07:00:00+01:00",
+    "url": "https://fightmnd.org.au/wp-content/uploads/2026/11/ECRF_guidelines_for-upload.pdf",
+    "titre_en": "ALS · Early-Career Research Fellowship in Australia",
+    "etape_en": "Mandatory minimum data in Fluxx · Full application due 22 March at 07:00 Paris time",
+    "resume_en": "Neuroscientists within five years of their PhD can apply from France with two independent host laboratories. Fellows study motor neurone disease primarily in Australia, spending two years in each lab. Up to AUD 545,000 over four years."
+  },
+  {
+    "id": "fightmnd-bill-guest-2027",
+    "titre": "SLA · Bourse Bill Guest de milieu de carrière en Australie",
+    "financeur": "FightMND",
+    "resume": "Les chercheurs en neurosciences ayant obtenu leur doctorat depuis cinq à douze ans peuvent candidater depuis la France avec un laboratoire d’accueil australien. Le projet porte sur les mécanismes ou les traitements des maladies du motoneurone. Jusqu’à 720 000 AUD pour quatre ans à temps plein, principalement en Australie.",
+    "etape": "Pré-dépôt obligatoire dans Fluxx · Dossier complet le 22 mars à 7 h, heure de Paris",
+    "echeance": "2027-02-22T07:00:00+01:00",
+    "url": "https://fightmnd.org.au/wp-content/uploads/2026/11/MCRF_guidelines_for-upload.pdf",
+    "titre_en": "ALS · Bill Guest Mid-Career Research Fellowship in Australia",
+    "etape_en": "Mandatory minimum data in Fluxx · Full application due 22 March at 07:00 Paris time",
+    "resume_en": "Neuroscientists five to twelve years beyond their PhD may apply from France with an Australian host lab to study mechanisms or treatments of motor neurone disease. Up to AUD 720,000 for four years of full-time research, primarily in Australia."
+  },
+  {
     "id": "eu4h-2027-sante-01-pj-10",
     "titre": "PJ-10 · Détecter plus tôt les maladies neurodégénératives grâce à l’IA",
     "financeur": "EU4Health · HaDEA",

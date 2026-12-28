@@ -12,8 +12,12 @@
     "hash": "eca2685cd401a61b2e5c07c59ddd9320dcde256aa3999150c6f9b52293d1f9ac"
   },
   "actualites.html": {
-    "date": "2026-12-26",
-    "hash": "eb8680876bdec8ab76d9ea44a48af2d4f8611583980178febc3274f50a4e9abb"
+    "date": "2026-12-28",
+    "hash": "f65876d993ab12357e1421422826317277a20555ad7e137ccb41a4b91a360ab6"
+  },
+  "actualites/academie-pharmacie-paris-2027.html": {
+    "date": "2026-12-28",
+    "hash": "562eb14a6267e0f3cd3489221f57390c5c30cbd502a90d7cefdb53b5cdef864b"
   },
   "actualites/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -1036,8 +1040,8 @@
     "hash": "e12e0d549f31a89a2123d1b74ae8f20efa432aa827aad67d95df29680941d5ab"
   },
   "appels-offres.html": {
-    "date": "2026-12-26",
-    "hash": "7d55df5e61b7bbfe74bb530338a7c2235515e23715fb9396eae82c24b20e4598"
+    "date": "2026-12-28",
+    "hash": "02a2d054347d25020fb611f4e67ea4026f1be427d7f03cc4d988c9fbb683d5a4"
   },
   "charte.html": {
     "date": "2026-12-17",
@@ -1052,8 +1056,8 @@
     "hash": "c0a6a5a8e996847c5da30c6e0dd6947af388b75001155d7359b4d505fe6c8936"
   },
   "en.html": {
-    "date": "2026-12-23",
-    "hash": "b4711c63f9ccab47daa10247cf6384e4921918707df82a4f19edbe33fb30743d"
+    "date": "2026-12-28",
+    "hash": "b379a3d6c0d16e18eacb69bf67df781f3d775f3d33dbe8d58e36a7ca45720206"
   },
   "equipe-1.html": {
     "date": "2026-12-17",
@@ -1088,12 +1092,12 @@
     "hash": "86c368403229b943785e142548a36599d44ea34c387391eca1990228ca1c0291"
   },
   "funding.html": {
-    "date": "2026-12-26",
-    "hash": "9a0ffa843a6bb7831e6c365d55e43002400856f3ad5af56d561af794ddb969b3"
+    "date": "2026-12-28",
+    "hash": "1a1034636838d676a061ba41b253f9432e1092a525edf27a716f69078e3e23c3"
   },
   "index.html": {
-    "date": "2026-12-23",
-    "hash": "f5a11c4230949cf9cd8be21bebc45a57d802209143e9d9db3665e9c2c1acfdd4"
+    "date": "2026-12-28",
+    "hash": "7e9ffe6001969a438a7d47287e48fb854453616a1249013e84de227813cd9b72"
   },
   "intranet.html": {
     "date": "2026-12-17",
@@ -1672,8 +1676,12 @@
     "hash": "f59a3a3e7bb222dda4b7f04332ef1d626e0a9704fa2462a7ab5fd7dfc0f83b72"
   },
   "news.html": {
-    "date": "2026-12-23",
-    "hash": "959b5f272ae215ec196ec31ccb622d0f50399dc2562d63a41efb5b247b6506d3"
+    "date": "2026-12-28",
+    "hash": "cfea37172a331baa040e41e51ee84602b59a84f3f029f328dd89b464feaaa807"
+  },
+  "news/academie-pharmacie-paris-2027.html": {
+    "date": "2026-12-28",
+    "hash": "e2d1d4e44361ad24c273fbd02b28c12fb6b4cbf16d0117b37bce550c1ba72965"
   },
   "news/age-epigenetique-bipolaire-2023.html": {
     "date": "2026-12-17",
@@ -3740,24 +3748,24 @@
     "hash": "0a357729c3d5deac5cfd829193e5e177861fe226571ad7a0cf7d8213c928125e"
   },
   "recherche.html": {
-    "date": "2026-12-23",
-    "hash": "ec43872b6c5bbc3376b6c88ef9ce41bf6c27fdc30ad1e510a83107e05d55218a"
+    "date": "2026-12-28",
+    "hash": "19cd7d114520ed8e1eb83df5866c9f8d53b8d6afccce5509e6f3f3cd584fdb2b"
   },
   "rejoindre.html": {
     "date": "2026-12-17",
     "hash": "5ba5d39096ef635138bc4e0cd9037f56a66aba001e05f9b7a63c21e7ed1f42f2"
   },
   "search.html": {
-    "date": "2026-12-23",
-    "hash": "e22673cf2962340c22570fd4346c2d2481fb89bd8a67c51f6623caa1cddca3af"
+    "date": "2026-12-28",
+    "hash": "404f2f93a31f148833ead0b5c34e69333333bcb4f5db9cd45cd5d9213075bfe5"
   },
   "seminaires.html": {
-    "date": "2026-12-23",
-    "hash": "590a033004d8b11ac1e87641ac73b0d06a584d3c1176a473cbe8394aa49e8693"
+    "date": "2026-12-28",
+    "hash": "fae956fe60e978965a3703d38e3e1a0b97d1d2d0ea7995c457d99a178d4c655e"
   },
   "seminars.html": {
-    "date": "2026-12-23",
-    "hash": "681547db1372bf999382eb512f4c65f34e800976c602d784422efc1b2a3a71fa"
+    "date": "2026-12-28",
+    "hash": "8922399d05ff7b43b6f974ccb5ee98fe4925ce88ef30ee893f3b0b4dab5384d1"
   },
   "soutenir.html": {
     "date": "2026-12-17",

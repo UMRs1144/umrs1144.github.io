@@ -16,7 +16,7 @@
   </url>
   <url>
     <loc>https://umrs1144.fr/actualites.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites.html" />
@@ -1794,7 +1794,7 @@
   </url>
   <url>
     <loc>https://umrs1144.fr/appels-offres.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/appels-offres.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/funding.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/appels-offres.html" />
@@ -1814,6 +1814,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/contact.html" />
   </url>
   <url>
+    <loc>https://umrs1144.fr/actualites/academie-pharmacie-paris-2027.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/academie-pharmacie-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/academie-pharmacie-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/academie-pharmacie-paris-2027.html" />
+  </url>
+  <url>
     <loc>https://umrs1144.fr/actualites/encephale-paris-2027.html</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/encephale-paris-2027.html" />
@@ -1829,7 +1836,7 @@
   </url>
   <url>
     <loc>https://umrs1144.fr/en.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/en.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/" />
@@ -1892,14 +1899,14 @@
   </url>
   <url>
     <loc>https://umrs1144.fr/funding.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/appels-offres.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/funding.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/appels-offres.html" />
   </url>
   <url>
     <loc>https://umrs1144.fr/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/en.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/" />
@@ -2907,7 +2914,7 @@
   </url>
   <url>
     <loc>https://umrs1144.fr/news.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites.html" />
@@ -6518,6 +6525,13 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/rejoindre.html" />
   </url>
   <url>
+    <loc>https://umrs1144.fr/news/academie-pharmacie-paris-2027.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/academie-pharmacie-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/news/academie-pharmacie-paris-2027.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/actualites/academie-pharmacie-paris-2027.html" />
+  </url>
+  <url>
     <loc>https://umrs1144.fr/news/encephale-paris-2027.html</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/actualites/encephale-paris-2027.html" />
@@ -6533,14 +6547,14 @@
   </url>
   <url>
     <loc>https://umrs1144.fr/seminaires.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/seminaires.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/seminars.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/seminaires.html" />
   </url>
   <url>
     <loc>https://umrs1144.fr/seminars.html</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <xhtml:link rel="alternate" hreflang="fr" href="https://umrs1144.fr/seminaires.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://umrs1144.fr/seminars.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://umrs1144.fr/seminaires.html" />
