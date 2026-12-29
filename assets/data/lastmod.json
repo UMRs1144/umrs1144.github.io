@@ -12,8 +12,8 @@
     "hash": "eca2685cd401a61b2e5c07c59ddd9320dcde256aa3999150c6f9b52293d1f9ac"
   },
   "actualites.html": {
-    "date": "2026-12-28",
-    "hash": "a7635e5209d9065568a8c1d94384a29d980c669908b64dd61f50398b83cdd0c2"
+    "date": "2026-12-29",
+    "hash": "9ad7cccbfd83beb3aa9ce61c91bc5aaeb1bbb65e7be2b0a4ee25f848904193fe"
   },
   "actualites/academie-pharmacie-paris-2027.html": {
     "date": "2026-12-28",
@@ -166,6 +166,10 @@
   "actualites/focus-2-intoxications.html": {
     "date": "2026-12-17",
     "hash": "b092b6901fb450060a02812dc15ccf56b82c8dfe66badae6ed1cb245944b763d"
+  },
+  "actualites/focus-2026.html": {
+    "date": "2026-12-29",
+    "hash": "93c17ce8ab28d3cfcf7250e4aa4210e8efa87db9afb5ef8a64ed5c8098b4676a"
   },
   "actualites/focus-3-lithium.html": {
     "date": "2026-12-17",
@@ -1040,8 +1044,8 @@
     "hash": "e12e0d549f31a89a2123d1b74ae8f20efa432aa827aad67d95df29680941d5ab"
   },
   "appels-offres.html": {
-    "date": "2026-12-28",
-    "hash": "5fd38910060ee384c17e96f0162c111b25510f2592146a61915824bd466542c9"
+    "date": "2026-12-29",
+    "hash": "bced62601f9cc1a555ea30620b77f81d360d5a84bd9bf4e8630d794ad111aaa8"
   },
   "charte.html": {
     "date": "2026-12-17",
@@ -1056,16 +1060,16 @@
     "hash": "c0a6a5a8e996847c5da30c6e0dd6947af388b75001155d7359b4d505fe6c8936"
   },
   "en.html": {
-    "date": "2026-12-28",
-    "hash": "91a8853206d56e0715bfc9e9201f71eb6523c20b4fa600c8d7a416398d3ca7e3"
+    "date": "2026-12-29",
+    "hash": "0cbdb8c991e86d346e8b2957f2a6a846f1b532a7e998f79b77ff0e003fd40999"
   },
   "equipe-1.html": {
     "date": "2026-12-17",
     "hash": "38a905c0f4ce9425119e74a321e6a973710e2b872cad47585328d96cc8bccdcf"
   },
   "equipe-2.html": {
-    "date": "2026-12-17",
-    "hash": "85b26bd0111e0cf5789c3be0e6bab5e92d92c040991650529dbd0721cf193c8f"
+    "date": "2026-12-29",
+    "hash": "d2a3c8a4fae90c5b0ddbb9b88db4c214d5908aeb990d1850fb4d412c7cbad0a5"
   },
   "equipe-3.html": {
     "date": "2026-12-17",
@@ -1092,12 +1096,12 @@
     "hash": "86c368403229b943785e142548a36599d44ea34c387391eca1990228ca1c0291"
   },
   "funding.html": {
-    "date": "2026-12-28",
-    "hash": "78b160aed51a043265654969b1352eeb98382cd78b49440d93ab23d6d738e030"
+    "date": "2026-12-29",
+    "hash": "391e398cfc5aaca0ccefd3e6e5be10ec3b7566fe1e26654d4ddab68a825fb98f"
   },
   "index.html": {
-    "date": "2026-12-28",
-    "hash": "57b087bbdbfcc2e14f0d5ec74faab8c2629306b4476c8ae4b066392cbe15c43c"
+    "date": "2026-12-29",
+    "hash": "8fd37ac99bdbe0822c7dcdd9aad0ac28637d1888f501d31ecdcd0d97a7106724"
   },
   "intranet.html": {
     "date": "2026-12-17",
@@ -1676,8 +1680,8 @@
     "hash": "f59a3a3e7bb222dda4b7f04332ef1d626e0a9704fa2462a7ab5fd7dfc0f83b72"
   },
   "news.html": {
-    "date": "2026-12-28",
-    "hash": "cfea37172a331baa040e41e51ee84602b59a84f3f029f328dd89b464feaaa807"
+    "date": "2026-12-29",
+    "hash": "d05ab4499cc79eb65047640f152a4a1b7e6bcb3322b9495b6ba78fafe0d88e34"
   },
   "news/academie-pharmacie-paris-2027.html": {
     "date": "2026-12-28",
@@ -1830,6 +1834,10 @@
   "news/focus-2-intoxications.html": {
     "date": "2026-12-17",
     "hash": "4558225707cae32b7b0a72c4ebb5c3a00cdb78bfaf77252b0fb47d1128d50ad8"
+  },
+  "news/focus-2026.html": {
+    "date": "2026-12-29",
+    "hash": "239601563dd2dc7b1f134315e32d8b5bdb3f15b46b90a0c5d219142a5853aa38"
   },
   "news/focus-3-lithium.html": {
     "date": "2026-12-17",
@@ -3748,16 +3756,16 @@
     "hash": "0a357729c3d5deac5cfd829193e5e177861fe226571ad7a0cf7d8213c928125e"
   },
   "recherche.html": {
-    "date": "2026-12-28",
-    "hash": "19cd7d114520ed8e1eb83df5866c9f8d53b8d6afccce5509e6f3f3cd584fdb2b"
+    "date": "2026-12-29",
+    "hash": "9f98395ed4ad836cabd261349f6e6269b1f0645b3c0aee41f0a3d80bc423315a"
   },
   "rejoindre.html": {
     "date": "2026-12-17",
     "hash": "5ba5d39096ef635138bc4e0cd9037f56a66aba001e05f9b7a63c21e7ed1f42f2"
   },
   "search.html": {
-    "date": "2026-12-28",
-    "hash": "404f2f93a31f148833ead0b5c34e69333333bcb4f5db9cd45cd5d9213075bfe5"
+    "date": "2026-12-29",
+    "hash": "5d96902231f986122809e1678b4d3699832b16ee05735583e1864bda73dab5f2"
   },
   "seminaires.html": {
     "date": "2026-12-28",
@@ -3784,8 +3792,8 @@
     "hash": "409a6de0d70fb27486ef1615a59b1380c9a5917436f7e1d21e4b7c4d84a8e068"
   },
   "team-2.html": {
-    "date": "2026-12-17",
-    "hash": "e2e1f0e876b2e6bc7f11ca34322e763fd7726a4bf4609f22e87f612f6bead4d0"
+    "date": "2026-12-29",
+    "hash": "0f8cf7972dac77951f42313398fb9dee8f9385aa9cbd28d3c621170301207686"
   },
   "team-3.html": {
     "date": "2026-12-17",
