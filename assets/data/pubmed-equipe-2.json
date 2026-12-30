@@ -1,8 +1,25 @@
 {
  "equipe": 2,
  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1r_ozhVnyKqre6eypw5EltIMFOQTh6v5w8geN8z5vW5FsGAIgl/?limit=15&utm_campaign=pubmed-2&fc=20261104053520",
- "mis_a_jour": "2026-12-29T16:14Z",
+ "mis_a_jour": "2026-12-30T08:10Z",
  "articles": [
+  {
+   "pmid": "43253004",
+   "titre": "Blood biomarkers for early differentiation of intracerebral haemorrhage and acute ischaemic stroke: a systematic review and meta-analysis",
+   "revue": "European stroke journal",
+   "date": "2026-12-29",
+   "auteurs": [
+    "Aurélien Freiherr von Seckendorff",
+    "Laurine Bedoucha",
+    "David Weisenburger-Lile",
+    "Benoit Ho-Tin-Noé",
+    "Virginie Siguret",
+    "Mikael Mazighi"
+   ],
+   "et_al": true,
+   "doi": "10.1093/esj/aakag160",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43253004/"
+  },
   {
    "pmid": "43166655",
    "titre": "Impact of FXI(a) inhibitors on coagulation assays",
@@ -228,23 +245,6 @@
    "et_al": true,
    "doi": "10.1002/psp4.70180",
    "lien": "https://pubmed.ncbi.nlm.nih.gov/42170807/"
-  },
-  {
-   "pmid": "42084333",
-   "titre": "Evaluation of oral fluid microsampling as a urine surrogate matrix in substance use disorder care: clinical applicability and analytical performance",
-   "revue": "Clinical toxicology (Philadelphia, Pa.)",
-   "date": "2026-05-05",
-   "auteurs": [
-    "Pauline Thiebot",
-    "Virgile Clergue Duval",
-    "Neila Djaker",
-    "Alexandre Kononov",
-    "Thomas Schiestel",
-    "Florence Vorspan"
-   ],
-   "et_al": true,
-   "doi": "10.1080/15563650.2026.2657990",
-   "lien": "https://pubmed.ncbi.nlm.nih.gov/42084333/"
   }
  ]
 }

@@ -1,8 +1,42 @@
 {
  "equipe": 4,
  "flux": "https://pubmed.ncbi.nlm.nih.gov/rss/search/1BOJ2J2KKlLEU4I4WH9WBf8PPMIWh_cVLENNQthLCAvESUMIZY/?limit=15&utm_campaign=pubmed-2&fc=20261104053230",
- "mis_a_jour": "2026-12-29T16:14Z",
+ "mis_a_jour": "2026-12-30T08:10Z",
  "articles": [
+  {
+   "pmid": "43253004",
+   "titre": "Blood biomarkers for early differentiation of intracerebral haemorrhage and acute ischaemic stroke: a systematic review and meta-analysis",
+   "revue": "European stroke journal",
+   "date": "2026-12-29",
+   "auteurs": [
+    "Aurélien Freiherr von Seckendorff",
+    "Laurine Bedoucha",
+    "David Weisenburger-Lile",
+    "Benoit Ho-Tin-Noé",
+    "Virginie Siguret",
+    "Mikael Mazighi"
+   ],
+   "et_al": true,
+   "doi": "10.1093/esj/aakag160",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43253004/"
+  },
+  {
+   "pmid": "43250726",
+   "titre": "Are Soluble Platelet Biomarkers Valid Surrogates for Platelet Function Tests? A Systematic Review and Individual Patient Data Meta-analysis",
+   "revue": "Thrombosis and haemostasis",
+   "date": "2026-12-28",
+   "auteurs": [
+    "Pierre Fontana",
+    "Christophe Combescure",
+    "Erik Lerkevang Grove",
+    "Stefan Brunner",
+    "Madhu Dikshit",
+    "Craig Richard Lee"
+   ],
+   "et_al": true,
+   "doi": "10.1055/a-3037-6921",
+   "lien": "https://pubmed.ncbi.nlm.nih.gov/43250726/"
+  },
   {
    "pmid": "43196271",
    "titre": "Carotid endothelial dysfunction in early Alzheimer's disease: Evidence and implications",
@@ -222,40 +256,6 @@
    "et_al": true,
    "doi": "10.1161/STROKEAHA.126.055955",
    "lien": "https://pubmed.ncbi.nlm.nih.gov/42089148/"
-  },
-  {
-   "pmid": "41815305",
-   "titre": "Mastering the Maze: A Narrative Guide on Advanced Tips and Tricks for the Management of Complex Thrombectomy",
-   "revue": "Stroke (Hoboken, N.J.)",
-   "date": "2026-03-12",
-   "auteurs": [
-    "Benjamin Maïer",
-    "Solène Hébert",
-    "Simon Escalard",
-    "Hocine Redjem",
-    "Jean-Philippe Desilles",
-    "William Boisseau"
-   ],
-   "et_al": true,
-   "doi": "10.1161/SVIN.125.002209",
-   "lien": "https://pubmed.ncbi.nlm.nih.gov/41815305/"
-  },
-  {
-   "pmid": "41804921",
-   "titre": "Specific Features of Cerebral Venous Thrombosis Associated With Iron Deficiency Anemia",
-   "revue": "Journal of the American Heart Association",
-   "date": "2026-03-10",
-   "auteurs": [
-    "Diana Doukhi",
-    "Agnes Aghetti",
-    "Virginie Siguret",
-    "Julien Labreuche",
-    "Maxime Delrue",
-    "Peggy Reiner"
-   ],
-   "et_al": true,
-   "doi": "10.1161/JAHA.125.046478",
-   "lien": "https://pubmed.ncbi.nlm.nih.gov/41804921/"
   }
  ]
 }
