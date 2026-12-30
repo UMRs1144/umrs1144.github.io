@@ -588,6 +588,18 @@
     "resume_en": "Teams can host an international course in France, for instance on blood–brain barrier models. Hands-on sessions must account for at least 40% of the programme and at least 80% of invited speakers must have confirmed by submission. Funding including participant support can reach €42,500 for in-person courses or €45,500 for hybrid courses."
   },
   {
+    "id": "cure-parkinsons-combinaisons-2027",
+    "titre": "Maladie de Parkinson · Évaluer des associations de médicaments",
+    "financeur": "Cure Parkinson’s",
+    "resume": "Les équipes françaises peuvent coordonner un projet ou y participer pour étudier au moins deux médicaments associés visant à freiner la progression de la maladie. L’équipe 3 pourrait étudier leur passage dans le cerveau. Un seul établissement porte le projet, sous la responsabilité d’un chercheur senior ou responsable scientifique salarié de cet établissement. Jusqu’à 300 000 £ en préclinique et environ 3 millions de livres au maximum pour un essai clinique, selon sa phase. Dossier complet sur invitation.",
+    "etape": "Première étape · Manifestation d’intérêt et fiche pour chaque médicament",
+    "echeance": "2027-03-02T00:59:00+01:00",
+    "url": "https://cureparkinsons.org.uk/research/for-researchers/apply-for-funding/combination-therapies-funding-call/",
+    "titre_en": "Parkinson’s disease · Testing drug combinations",
+    "etape_en": "Stage 1 · Expression of interest and a drug CV for each agent",
+    "resume_en": "French teams can lead or join a study of two or more drugs used together to slow disease progression. Team 3 could assess how the drugs reach the brain. A single host institution must employ the lead investigator as a senior researcher or scientific lead. Funding is available up to £300,000 for preclinical work and up to about £3 million for clinical trials, depending on trial phase. Full applications are by invitation only."
+  },
+  {
     "id": "anr-astrid-2027",
     "titre": "ASTRID · Recherche exploratoire en santé mentale et neurosciences",
     "financeur": "ANR · Agence de l’innovation de défense",
