@@ -21,7 +21,7 @@
   },
   "actualites.html": {
     "date": "2026-12-31",
-    "hash": "081c1d633403e2a72034dbd772bfa6a67b345367d81aafd47778ee34b5a384fc"
+    "hash": "da005b5d28827f32a7cbae3305efd050f0b1ef380f25b53ebf6eba40a0bed5da"
   },
   "actualites/academie-pharmacie-paris-2027.html": {
     "date": "2026-12-29",
@@ -608,8 +608,8 @@
     "hash": "ea798ea151362a77dcbeb39ce033fcf9f9e5632b160d26aba720326d2a587d5b"
   },
   "actualites/publications-2022-05.html": {
-    "date": "2026-12-29",
-    "hash": "e34a22b71623173c584ab6ff6018c0ef055ef97fac362caf0528983ca247faed"
+    "date": "2026-12-31",
+    "hash": "4e1d4ff3bd40593076f52697980ac635fe7d40676b4245d07aaeaf2d55d631cf"
   },
   "actualites/publications-2022-06.html": {
     "date": "2026-12-29",
@@ -1069,7 +1069,7 @@
   },
   "en.html": {
     "date": "2026-12-31",
-    "hash": "3fa8d534d2b2099d0c81c7819eac9e213690abf8dc6745744d2af3ef4f9ad778"
+    "hash": "f6467874b88219e21385db67c5f9fadf173e53a3c64f0e2d384dc30c4b840c22"
   },
   "equipe-1.html": {
     "date": "2026-12-23",
@@ -1109,7 +1109,7 @@
   },
   "index.html": {
     "date": "2026-12-31",
-    "hash": "6c65c487cfc7ffd33fcbd52434ede8fbd81d1fc3163ee6b07b27bfb776c1239a"
+    "hash": "df3b810259d782943c74e65ea860c52bb9ca33642ae438b3eba2e6d20e47becb"
   },
   "intranet.html": {
     "date": "2026-12-23",
@@ -1216,8 +1216,8 @@
     "hash": "faccdeb67be189286214c038f048ff27d0357e07c2fe68bfce0bc5211ea6864e"
   },
   "membres/bruno-etain.html": {
-    "date": "2026-12-30",
-    "hash": "429e0dd229d0c201b4fb8bbac02fe853d29e398ecc2e522d001782c265fad577"
+    "date": "2026-12-31",
+    "hash": "86aa2efac8b38f47b5edf1144492be16328845aa7f865637d51db5a474d25281"
   },
   "membres/bruno-megarbane.html": {
     "date": "2026-12-29",
@@ -1352,8 +1352,8 @@
     "hash": "476fa1b41f8bb1ace44e03d3708427ccd9877784376b7262bb9b861799a7b74a"
   },
   "membres/eduardo-angles-cano.html": {
-    "date": "2026-12-30",
-    "hash": "cf3f2ec3e7942d509ca830991fe404c667f8885f5bdbd2b924d25aa850f224d2"
+    "date": "2026-12-31",
+    "hash": "72ea02a26bb603c6c9c3be3fdfaf1854281542bf0e4e86d35711a921d670d1c4"
   },
   "membres/elisa-rossi.html": {
     "date": "2026-12-29",
@@ -1712,8 +1712,8 @@
     "hash": "f8fbf55d7198a69d93913ead7480277ce3ccfd6607c2cbab1201d10dff1a730e"
   },
   "news.html": {
-    "date": "2026-12-30",
-    "hash": "0bd69595204a89f433ef60383be3d7a372bea43ae97c664126bf3ccf9c1fe549"
+    "date": "2026-12-31",
+    "hash": "0b1c512776955ba1188404118adff44ee867394ab727dcf8b1ab7f859f69ec2a"
   },
   "news/academie-pharmacie-paris-2027.html": {
     "date": "2026-12-29",
@@ -2300,8 +2300,8 @@
     "hash": "18cd2d38692ae44f18d43844ce55ea1972c5ffc98e07c4e3128c5ae9b278d243"
   },
   "news/publications-2022-05.html": {
-    "date": "2026-12-29",
-    "hash": "1eb7c1129f7abf1b4e9b30a4ad5a6bc76355a2033a6803de97f14ac73f26cfd5"
+    "date": "2026-12-31",
+    "hash": "35d54f84b668cb996382c2ab141c5eda3c2d0506714ce9f69f0e688efac2c422"
   },
   "news/publications-2022-06.html": {
     "date": "2026-12-29",
@@ -2844,8 +2844,8 @@
     "hash": "afffe814199a188bd664181fea7f906437d37a48a4ec95e34a817216ada549e4"
   },
   "people/bruno-etain.html": {
-    "date": "2026-12-30",
-    "hash": "de7577cb68559520a9daf65782b33c50f02fb71e25a5ffabd4ae65c628dba568"
+    "date": "2026-12-31",
+    "hash": "f7d5d09588afa3fc79795651c64e594502567de3df9857d4c163c13de7dcfdf3"
   },
   "people/bruno-megarbane.html": {
     "date": "2026-12-29",
@@ -2980,8 +2980,8 @@
     "hash": "2314c1a6b2d2bd7dceca4ee6fbb3a7fc6c759d40ad3726a17d089da6ae9f321b"
   },
   "people/eduardo-angles-cano.html": {
-    "date": "2026-12-30",
-    "hash": "f510df967e0bd06427f96159204d58394f0e9c93629eb5ffe709bee3899f3e61"
+    "date": "2026-12-31",
+    "hash": "a6bb5cb608cc19e8648baa5902c87dda23ea895879b237fa56fc9f72864db564"
   },
   "people/elisa-rossi.html": {
     "date": "2026-12-29",
@@ -3344,16 +3344,16 @@
     "hash": "6a4d19de97a1c7a164c82e71e0a0ce9387627bfbe25e1ec9588812f5b0e417bc"
   },
   "publications-en.html": {
-    "date": "2026-12-30",
-    "hash": "37d4043b6efe232189a78905fa4754cc4420d0635347d9f85bbb20d73a4635fb"
+    "date": "2026-12-31",
+    "hash": "d8c94e762844256d0c35ece98f3124c03a59d3138849b536560a26ae7474a306"
   },
   "publications-equipe-2.html": {
     "date": "2026-12-23",
     "hash": "7694fca96bd9b502e0f1296b8c88f0cd8bdaee982956f544b69748cd9af3fac8"
   },
   "publications.html": {
-    "date": "2026-12-30",
-    "hash": "c40f0f9dce1db45920fbb2da3c1e285a18b40bd6ccbe992fabf4d9ed160beee9"
+    "date": "2026-12-31",
+    "hash": "be47eaa9165bef44a53f76c4a052df6012258466023d92502c53dd1c1c2a09e3"
   },
   "publications/1976-en.html": {
     "date": "2026-12-30",
@@ -3420,20 +3420,20 @@
     "hash": "cd56f360e3f80a9875706f37ca1abd5a7d8ce936eb71142690fbe1218b111589"
   },
   "publications/1986-en.html": {
-    "date": "2026-12-30",
-    "hash": "6a13825e722fb51cbbdabda3a5e3207ac14950395e628a890811e0512c3ebff3"
+    "date": "2026-12-31",
+    "hash": "86ef95cd6ab730a8ce437688b305434dba235c33f6293fdc0b789b69a8064283"
   },
   "publications/1986.html": {
-    "date": "2026-12-30",
-    "hash": "520862212252670ba8b58afa33338c8b2a60449935a6c616d4fd9bcd525f8c5e"
+    "date": "2026-12-31",
+    "hash": "b97fbb452b48faa97d1ee0f0eefaa4110b6f9ada1191ca7a0d4da69fa6ef5d01"
   },
   "publications/1987-en.html": {
-    "date": "2026-12-30",
-    "hash": "e488def33bc2ba11189195f92bc006d38779812dfad4366936959e345d782e92"
+    "date": "2026-12-31",
+    "hash": "2bba82738c89d3cf428777f1c63a4753e2cf2a171545a1a253117f900316be0a"
   },
   "publications/1987.html": {
-    "date": "2026-12-30",
-    "hash": "8fdc9eeaa80c2653ebe9c6e94e7e62b7e7887593c34edad7935a65c849a0a69a"
+    "date": "2026-12-31",
+    "hash": "4e0fc688a3478412e523c3eb29a9a543fa8dfb7a2abb446c75648f9bacf2c265"
   },
   "publications/1988-en.html": {
     "date": "2026-12-30",
@@ -3508,12 +3508,12 @@
     "hash": "29db73b4f89efbf2daeed12f29eaeb7801c756e478a6c6eedfa02ded9017dcb4"
   },
   "publications/1997-en.html": {
-    "date": "2026-12-30",
-    "hash": "891ac6a43a30ce97c7753647e8150111538f8337b30b577b1a33ee52f85b4c63"
+    "date": "2026-12-31",
+    "hash": "9fe06cf9831c8ab36a9ab2228356d435225d11938a4b92148aaad63b5e493c57"
   },
   "publications/1997.html": {
-    "date": "2026-12-30",
-    "hash": "524911e8111836e847b77f53202ddc291bd81a6b6d96f8e82017e99e74016412"
+    "date": "2026-12-31",
+    "hash": "1d5875475cc3ebff0332882dc491ae84330a6a3d1edf54a1ede7d1a6528c214d"
   },
   "publications/1998-en.html": {
     "date": "2026-12-30",
@@ -3708,12 +3708,12 @@
     "hash": "ec3122cc06673a9aa013cf084b6f4f72eecdfd92522b13abbeed60b1bb41a9a3"
   },
   "publications/2022-en.html": {
-    "date": "2026-12-30",
-    "hash": "d04a78c415d9b9ddde5f99489badc30eb78c8ef6f30b2ad9db5a9a26163015ad"
+    "date": "2026-12-31",
+    "hash": "3b45817565f61e7485d4606e7a7c073229e17481d6b908a9bf05237e1ac964f2"
   },
   "publications/2022.html": {
-    "date": "2026-12-30",
-    "hash": "b03366c1b2751dc1d4f39fbe7bcde1b0220afcc37c9103d8d603bb87fd47577a"
+    "date": "2026-12-31",
+    "hash": "4b5d6c29a4a22ac154420bd9209e25730d7c6c5898d6f969592aa09c1009cb8a"
   },
   "publications/2023-en.html": {
     "date": "2026-12-30",
@@ -3756,12 +3756,12 @@
     "hash": "cdf18d45c347cab6e177e5eb8651258988f2ac65c00a7ba79aba1f35b2e4e872"
   },
   "publications/chiffres.html": {
-    "date": "2026-12-30",
-    "hash": "b1b916bc108778e882969ac118fe929f7879ed61b710518a0b1f6acc2823dcd3"
+    "date": "2026-12-31",
+    "hash": "dd240c3bbbae3d7b47ebea695b258c8e8f68251f5114bb32d479a25e362b59bd"
   },
   "publications/equipe-1.html": {
-    "date": "2026-12-30",
-    "hash": "3b8ce8272d8d6dfa4f7820a260736d39510c55f826121d8845cb3e9d8fe828c5"
+    "date": "2026-12-31",
+    "hash": "3430da307c8c17724eb4e55fb3e767ce8ce537cc468c4f6f365ed221feca0e36"
   },
   "publications/equipe-2.html": {
     "date": "2026-12-30",
@@ -3772,16 +3772,16 @@
     "hash": "66c5a2f62196bead84456938d5cbef74adbd07084e860fd4152fe769e9fd42ca"
   },
   "publications/equipe-4.html": {
-    "date": "2026-12-30",
-    "hash": "b2a00a367471ec866a636f167cccef11e0d3d30e8df5f28f208c8dfa4157e2f9"
+    "date": "2026-12-31",
+    "hash": "46bc8be7e22793118c93494df021f90230b7b0d0026599c3f677e94fd1284fa1"
   },
   "publications/equipe-5.html": {
     "date": "2026-12-30",
     "hash": "d0c1d2c71226390cda1b19dc2069eed4aed9903c3c1f64e8df50ad17363b33cc"
   },
   "publications/figures.html": {
-    "date": "2026-12-30",
-    "hash": "77ea1b45c63ea6d93121518de9a325fbdaafe7a43775f8e5cf54703a3ff2d553"
+    "date": "2026-12-31",
+    "hash": "86d2961b0a1e6436c959ac9e900cb8d41a2bd92babf836ec15a44cea32bf96d3"
   },
   "publications/nd-en.html": {
     "date": "2026-12-30",
@@ -3808,8 +3808,8 @@
     "hash": "0e39791736a4bc540af07d94f1dc91cb824b6c77846ce27f7cd4bda51c21cdd2"
   },
   "publications/team-1.html": {
-    "date": "2026-12-30",
-    "hash": "32db2b392a9b29cd47e15e445ab248454bdd455f90fd26935e80858d0d65b2df"
+    "date": "2026-12-31",
+    "hash": "a378534976d46f4bb1e6fd48aed233f8c80ad8be38984293cd5c30c0d44c01c4"
   },
   "publications/team-2.html": {
     "date": "2026-12-30",
@@ -3820,20 +3820,20 @@
     "hash": "0d1010b402f8cb3d63e14298fc766ed4502bc9102e44a7d1e8285a117940a276"
   },
   "publications/team-4.html": {
-    "date": "2026-12-30",
-    "hash": "af4fdd468183aa8ac7bc0f95a9f1b31f59fe40e370a8bf1cae9c33181018888d"
+    "date": "2026-12-31",
+    "hash": "ab59a17a0baceaab595faca6ae6cdc48c2b5d23ca95b9aa71d73ea5da348adba"
   },
   "publications/team-5.html": {
     "date": "2026-12-30",
     "hash": "0883f0827418893e3bc9ff74287bc6231d0996a8888898eeb8bd4beff9721aea"
   },
   "publications/titles.html": {
-    "date": "2026-12-30",
-    "hash": "eae3b8b6e0f72580370a6990429a0134e6edd6d7e6005689c509fb23339365c4"
+    "date": "2026-12-31",
+    "hash": "24775ca35900e0d355f7ea225d4b3d3685376bf6e9fc703a6ee718e1644d5f2c"
   },
   "publications/titres.html": {
-    "date": "2026-12-30",
-    "hash": "79a7f9d34c0e4616b165f95c17e2119c0ca0e07397df7ef94940b119686ab11b"
+    "date": "2026-12-31",
+    "hash": "81531218915d45818326a3daa7ee60fe2ae47fb6cde10e3de080e465cb5e08ab"
   },
   "recherche.html": {
     "date": "2026-12-29",
