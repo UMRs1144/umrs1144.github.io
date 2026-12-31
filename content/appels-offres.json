@@ -60,6 +60,18 @@
     "resume_en": "French universities and research organisations can apply for one year of research into a mechanism shared by multiple sclerosis, lupus and type 1 diabetes."
   },
   {
+    "id": "riken-cbs-2027",
+    "titre": "RIKEN CBS · Aide à la mobilité pour l’école d’été en neurosciences au Japon",
+    "financeur": "RIKEN Center for Brain Science",
+    "resume": "Les étudiants de master, doctorants et jeunes postdoctorants en France peuvent suivre des cours ou faire un stage à Wako, notamment sur les maladies neurodégénératives étudiées par l’équipe 5. Une affiliation continue et la présence sur place sont requises. L’aide, en principe réservée aux personnes sans salaire ni financement externe, peut couvrir l’hébergement et le vol aller-retour depuis l’Europe dans la limite de 300 000 ¥ pour le billet. Joindre la demande d’aide au dossier en anglais. La recommandation doit parvenir au RIKEN avant la même échéance.",
+    "etape": "Candidature individuelle complète avec demande d’aide",
+    "echeance": "2027-01-08T01:00:00+01:00",
+    "url": "https://cbs.riken.jp/en/summer/apply.html",
+    "titre_en": "RIKEN CBS · Travel support for the neuroscience summer program in Japan",
+    "etape_en": "Full individual application with funding request",
+    "resume_en": "Master’s and PhD students and early-career postdocs in France can attend lectures or join a lab in Wako. One host lab studies neurodegenerative disorders, a focus of Team 5. Continuous affiliation and full attendance on site are required. Support is normally limited to applicants without a salary or external funding. It may cover accommodation and up to JPY 300,000 for return airfare from Europe. Include a funding request in the English application. The reference letter is due by the same deadline."
+  },
+  {
     "id": "iresp-sip-2027",
     "titre": "SIP · Services, interventions et politiques favorables à la santé",
     "financeur": "IReSP",

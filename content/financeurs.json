@@ -144,5 +144,9 @@
   "FightMND": {
     "logo": "fightmnd.svg",
     "source": "https://fightmnd.org.au/our-work/our-grants/"
+  },
+  "RIKEN Center for Brain Science": {
+    "logo": "riken-cbs.png",
+    "source": "https://cbs.riken.jp/common/img/img_logo_cbs.png"
   }
 }
