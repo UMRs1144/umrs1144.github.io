@@ -1,29 +1,5 @@
 [
   {
-    "id": "anr-srsei-2026",
-    "titre": "SRSEI · Préparer la prochaine étape d’un projet international",
-    "financeur": "ANR",
-    "resume": "Une équipe française invitée à poursuivre la sélection d’un projet collaboratif européen ou international peut obtenir 17 000 € sur douze mois. La coordination et l’établissement doivent rester les mêmes. Déposez la demande dans les 15 jours calendaires suivant la notification du résultat et au plus tard à la clôture de l’appel.",
-    "etape": "Demande après invitation",
-    "echeance": "2026-12-31T23:59:00+01:00",
-    "url": "https://anr.fr/fr/detail/call/soutien-aux-reseaux-scientifiques-europeens-ou-internationaux-srsei-2026/",
-    "titre_en": "SRSEI · Next stage of an international proposal",
-    "etape_en": "After invitation",
-    "resume_en": "French teams invited to the next selection round can request €17,000 for 12 months. Apply within 15 calendar days of notification and before the call closes. The coordinator and host institution must remain the same."
-  },
-  {
-    "id": "anr-j-mrsei-2026",
-    "titre": "J-MRSEI · Monter un réseau européen ou international",
-    "financeur": "ANR",
-    "resume": "Les responsables scientifiques en France d’un projet PRCI ou FRAL qui se termine dans les deux ans ou s’est achevé depuis moins d’un an peuvent solliciter 36 000 € sur deux ans pour coordonner un futur projet collaboratif. La date limite de l’appel visé doit se situer au moins trois mois après la demande.",
-    "etape": "Demande au fil de l’eau",
-    "echeance": "2026-12-31T23:59:00+01:00",
-    "url": "https://anr.fr/fr/detail/call/jeton-au-montage-de-reseaux-scientifiques-europeens-ou-internationaux-j-mrsei/",
-    "titre_en": "J-MRSEI · Building an international network",
-    "etape_en": "Rolling applications",
-    "resume_en": "France-based leads of PRCI or FRAL projects ending within two years or completed less than a year ago can request €36,000 over two years. The target call must close at least three months after the application."
-  },
-  {
     "id": "cure-epilepsy-taking-flight-2027",
     "titre": "Taking Flight · Prévenir l’épilepsie après un AVC",
     "financeur": "CURE Epilepsy",
@@ -250,6 +226,18 @@
     "titre_en": "MLI-BH · Preventing cognitive decline beyond clinical trials",
     "etape_en": "Letter of intent · Standard deadline",
     "resume_en": "Up to US$425,000 over 24 months to study how to implement POINTER-Comprehensive or POINTER-Lite in healthcare or community settings. The call aligns with Team 5’s work on nutrition and cognition. A French nonprofit university or hospital can lead. Investigators must work at least half-time at the applicant organisation at both submissions. ISTAART members have until 28 January at 23:00 Paris time."
+  },
+  {
+    "id": "bna-belfast-2027",
+    "titre": "BNA · Bourse pour le Festival international des neurosciences à Belfast",
+    "financeur": "British Neuroscience Association",
+    "resume": "Les membres de la BNA en France déjà inscrits au festival peuvent demander jusqu’à 200 £ pour le transport ou l’hébergement. Il faut n’avoir jamais reçu cette bourse pour une édition précédente. Les travaux des équipes 1 et 5 sur la psychiatrie et la neurodégénérescence entrent dans le programme. La BNA donne notamment la priorité aux chercheurs en début de carrière et aux personnes ayant soumis un résumé de poster.",
+    "etape": "Demande individuelle après inscription",
+    "echeance": "2027-02-01T00:59:00+01:00",
+    "url": "https://www.bna.org.uk/membership/bursaries-grants/bna-festival-bursaries.html",
+    "titre_en": "BNA · International Festival of Neuroscience bursary for Belfast",
+    "etape_en": "Individual application after registration",
+    "resume_en": "BNA members in France who have registered for the festival and have never received a BNA Festival bursary can request up to £200 for travel or accommodation. The programme covers psychiatry and neurodegeneration, research areas of Teams 1 and 5. Priority groups include early-career researchers and applicants who submitted a poster abstract."
   },
   {
     "id": "france-berkeley-2027",
@@ -598,6 +586,18 @@
     "titre_en": "EMBO · Run a practical course in 2028",
     "etape_en": "Full proposal · First round",
     "resume_en": "Teams can host an international course in France, for instance on blood–brain barrier models. Hands-on sessions must account for at least 40% of the programme and at least 80% of invited speakers must have confirmed by submission. Funding including participant support can reach €42,500 for in-person courses or €45,500 for hybrid courses."
+  },
+  {
+    "id": "eha-barcelone-2027",
+    "titre": "EHA · Bourse de voyage pour le congrès d’hématologie à Barcelone",
+    "financeur": "European Hematology Association",
+    "resume": "Les chercheurs en hématologie en France de 36 ans au plus peuvent demander 500 € et l’inscription gratuite. Les travaux de l’équipe 4 sur les plaquettes et la thrombose sont concernés. Le premier auteur doit déposer et présenter le résumé, demander la bourse lors du dépôt ordinaire et solliciter l’adhésion Early Career avant la clôture. Cotisation à régler au plus tard le 6 mars. Seuls les résumés acceptés peuvent être primés.",
+    "etape": "Demande individuelle avec le résumé",
+    "echeance": "2027-03-01T23:59:00+01:00",
+    "url": "https://ehaweb.org/connect-network/eha2027-congress/eha2027-travel-grants-abstract-awards",
+    "titre_en": "EHA · Travel grant for the hematology congress in Barcelona",
+    "etape_en": "Individual application with regular abstract",
+    "resume_en": "Hematology researchers in France aged 36 or younger can apply for €500 and free registration. Eligible topics include Team 4’s work on platelets and thrombosis. The first author must submit and present the abstract, request the grant during regular submission and apply for Early Career membership by the deadline. Pay the fee by 6 March. Only accepted abstracts qualify for an award."
   },
   {
     "id": "cure-parkinsons-combinaisons-2027",

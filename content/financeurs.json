@@ -148,5 +148,13 @@
   "RIKEN Center for Brain Science": {
     "logo": "riken-cbs.png",
     "source": "https://cbs.riken.jp/common/img/img_logo_cbs.png"
+  },
+  "British Neuroscience Association": {
+    "logo": "bna.svg",
+    "source": "https://www.bna.org.uk/assets/img/logo.svg"
+  },
+  "European Hematology Association": {
+    "logo": "eha.png",
+    "source": "https://ehaweb.org/app/uploads/2025/06/eha-favicon-256x256.png"
   }
 }
