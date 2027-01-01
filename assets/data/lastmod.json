@@ -20,8 +20,8 @@
     "hash": "fae886cf431028713c7461beff6f589468b9d4a1c915273365d50172700e3acb"
   },
   "actualites.html": {
-    "date": "2026-12-31",
-    "hash": "da005b5d28827f32a7cbae3305efd050f0b1ef380f25b53ebf6eba40a0bed5da"
+    "date": "2027-01-01",
+    "hash": "e84fae6c9f90d759452fa8965ef9962f463913a5226b6d94068089aea84764e4"
   },
   "actualites/academie-pharmacie-paris-2027.html": {
     "date": "2026-12-29",
@@ -172,20 +172,20 @@
     "hash": "e370e855adc1db466a96549e400c637d13f8e8b8a4c91b905b1676e33bf32dab"
   },
   "actualites/focus-2-intoxications.html": {
-    "date": "2026-12-29",
-    "hash": "697ddbbc6a33de4b101f3dd545f812c67917c9a6fc38b32a4b6397574495e37e"
+    "date": "2027-01-01",
+    "hash": "5d3a5cc9332427eab229eeffbc5800e5d49520bdca7dd21c9f21ea7844e95fff"
   },
   "actualites/focus-2026.html": {
-    "date": "2026-12-29",
-    "hash": "93c17ce8ab28d3cfcf7250e4aa4210e8efa87db9afb5ef8a64ed5c8098b4676a"
+    "date": "2027-01-01",
+    "hash": "b56c61cf33d2144b137950f4383710b63846f831b117a6e11d7c49ae2d1c78a0"
   },
   "actualites/focus-3-lithium.html": {
-    "date": "2026-12-23",
-    "hash": "177bf1fb3621373c463fb5c43c94f528c7c12ec4a040a0ca5204d16f358c913a"
+    "date": "2027-01-01",
+    "hash": "d1f3be0be8709dddf154ae6fd5d92a9c0fb971d9df6fdf477ebd8d9b1b13a8d4"
   },
   "actualites/focus-4-avc.html": {
-    "date": "2026-12-23",
-    "hash": "32a9661a0756b285a142f7ace73e5fb661a0c3983e7f3d58c5e2a44d2cffc271"
+    "date": "2027-01-01",
+    "hash": "2b787980f72e6c6012bc51bab12acb2a9c6893de1eecd5229153e6b42e93e014"
   },
   "actualites/focus-5-memoire.html": {
     "date": "2026-12-23",
@@ -831,6 +831,10 @@
     "date": "2026-12-30",
     "hash": "c6301c946e50f7c9d7997d3d58ebac44bc1288e1651c33140ebe439f990526a9"
   },
+  "actualites/publications-2027-01.html": {
+    "date": "2027-01-01",
+    "hash": "8198fb667e5b2c3147276d0a515f4741b0859110bc84f16bcdb9776d61bbe4f8"
+  },
   "actualites/rencontres-pharmacie-hiver-2027.html": {
     "date": "2026-12-23",
     "hash": "df8788f3a078bcbc09b2cab9fafac90082b7878ddd531f656bbe803196c7df08"
@@ -884,84 +888,84 @@
     "hash": "4a881a69ba8b1ecc3552277df48dd320487079d2984cf417755ca7b47bf7a5da"
   },
   "actualites/soutenance-2014pa05p611.html": {
-    "date": "2026-12-29",
-    "hash": "f4630570e130d0f6cf95600eb2cb1f4ad2ee936a2680b014c9e73969b0d98a78"
+    "date": "2027-01-01",
+    "hash": "46389b4997d210d677f423f78f3191c18d0b5ce49533fb9d6f6eabcd887331d5"
   },
   "actualites/soutenance-2015uspcb162.html": {
-    "date": "2026-12-23",
-    "hash": "ae0bba8773f3ac9fc46c131125252b62d504475b1b88e56b4c61e75188035819"
+    "date": "2027-01-01",
+    "hash": "91de31e1b4746534035a60f5814fd6fb28ab22069b0227ead4b5e0cb184d24c4"
   },
   "actualites/soutenance-2016uspcb148.html": {
-    "date": "2026-12-29",
-    "hash": "aa345dc6dbff3b127bea9228bad1c82b2e59f6778739358c39468388cbdb7723"
+    "date": "2027-01-01",
+    "hash": "9fa3bf98b63604e3d7f6f9c6c094d9711369027f0258e972dd28427d2efed2f9"
   },
   "actualites/soutenance-2016uspcc142.html": {
-    "date": "2026-12-29",
-    "hash": "a734a61ec5be026e9f1b5292e0d70fd7bfa29c0dd9421ba8e5b0afbd76b458ce"
+    "date": "2027-01-01",
+    "hash": "b01a703466cea72a44e56403373d2aca5e8877ceae96eb98d680e07c24ba98a0"
   },
   "actualites/soutenance-2017uspcb135.html": {
     "date": "2026-12-23",
     "hash": "1ca67d6a27336f9dc4bc3190b171f2bf2c4b543d6a858cf71bfefbcfd69e7dbe"
   },
   "actualites/soutenance-2017uspcb145.html": {
-    "date": "2026-12-23",
-    "hash": "83e2110becbc3a8a149cad6717e9314646e470a2d1d5240d2082d55d5e34ac91"
+    "date": "2027-01-01",
+    "hash": "24dee7e038103ffaf566901a9848fc4ec2eae89866e2a92575d7434aeba316e9"
   },
   "actualites/soutenance-2017uspcb156.html": {
     "date": "2026-12-23",
     "hash": "48870eef305726a1c22b3e7efc96c75cb635ceaaed771230b263c5bb52b6a948"
   },
   "actualites/soutenance-2018uspcb013.html": {
-    "date": "2026-12-23",
-    "hash": "618651f4a0d6d87a1c8f36d210228aa1e356e9138c8c829517605d36ca323069"
+    "date": "2027-01-01",
+    "hash": "26d672260819d0e1f325a2f1fa7d57109632869a8741083686cfce303a1bff90"
   },
   "actualites/soutenance-2018uspcb048.html": {
     "date": "2026-12-23",
     "hash": "4c280bd888ecd6913217bd7b8948300812136c1a51c5009b2eeb0e9b3425c105"
   },
   "actualites/soutenance-2018uspcc095.html": {
-    "date": "2026-12-29",
-    "hash": "8661a475e95ec13460e01c5d8d7e4acde855a0c0801c6ee9f1c6daf59633be76"
+    "date": "2027-01-01",
+    "hash": "06fa80dce0d1de610dcad8aae62867c15b9b5563241184f6c7dce713a546f6eb"
   },
   "actualites/soutenance-2018uspcc168.html": {
-    "date": "2026-12-29",
-    "hash": "940408e01107babb1ff4f769bcfe7ec836cf6da2ce0d9cb52793506d39945dfa"
+    "date": "2027-01-01",
+    "hash": "9971a50ad31ea735d38be8cc28c2d34f804e89d7352a847e2336feffc279b18b"
   },
   "actualites/soutenance-2019unip5053.html": {
-    "date": "2026-12-23",
-    "hash": "4977d89dec06b5cb07758ddebee229ca4d57c2743df0024bb58a7a43fd62c771"
+    "date": "2027-01-01",
+    "hash": "30af2f539d8ef80eb19bc66f3119478dc5ca0335409c85ceb580a64ed0262a50"
   },
   "actualites/soutenance-2020unip5001.html": {
-    "date": "2026-12-23",
-    "hash": "6131734c7c76496b50b01184d99175a0c219faac18b989dcefa0a3317646192a"
+    "date": "2027-01-01",
+    "hash": "38bd5f64255844a9df8fd058737e5d331763a98aba1022ffc132001552f71304"
   },
   "actualites/soutenance-2021unip5025.html": {
-    "date": "2026-12-29",
-    "hash": "13934c54e635f47efd482a1a89bd2d0ab2c62c730329c07143e3430d4c1f1a53"
+    "date": "2027-01-01",
+    "hash": "175cabd8b6b0bd0e9a6b2d52854f10c017214e27953e44549abdd86f6417bf26"
   },
   "actualites/soutenance-2021unip5032.html": {
     "date": "2026-12-23",
     "hash": "0dec894822613af33266a7b6e9514ac10a9664b19050da938fb4f4992b2c201c"
   },
   "actualites/soutenance-2021unip5038.html": {
-    "date": "2026-12-23",
-    "hash": "603b799de76a05e1d0f0c1c8ac4242db603a2bc54a85c8afad836a5d2d301738"
+    "date": "2027-01-01",
+    "hash": "bc0b1e17d95cc3b075bc5c53e6b2e96ee27de69bab267c260da400ff6a3252a3"
   },
   "actualites/soutenance-2022unip5052.html": {
-    "date": "2026-12-23",
-    "hash": "595716e2847dc5be9921b5af55c1f73119be5a234626e58ca7c710572e578222"
+    "date": "2027-01-01",
+    "hash": "931f0cb1fca56c9cb08ceea48b7b0561618b8f91772ee74175a3e1772b3df7fe"
   },
   "actualites/soutenance-2022unip5053.html": {
     "date": "2026-12-23",
     "hash": "a96687a7986e792e017af09c39060ac44ec4ee38aa117fddbb673232c7d6bf46"
   },
   "actualites/soutenance-2022unip5137.html": {
-    "date": "2026-12-23",
-    "hash": "3cc6ddf12e85fff7f727c301c5c6908ad5505136c2a4fe1c473060891df7b32c"
+    "date": "2027-01-01",
+    "hash": "89643efe41e08d524cee1f329c64adbc4711f79030cdb2b1fc2c8f3ca160656c"
   },
   "actualites/soutenance-2022unip5190.html": {
-    "date": "2026-12-29",
-    "hash": "6be38599a474732d5b336293c6d7232a185c154ca087b812f6bb132506c63fb4"
+    "date": "2027-01-01",
+    "hash": "5e01cf31552e3a45d09ad470c4118a7a2b7012efc57f9d37eb740433f649c3a7"
   },
   "actualites/soutenance-2022unip5222.html": {
     "date": "2026-12-23",
@@ -980,52 +984,52 @@
     "hash": "ebe177cbac2f922fe931e05df8b806500cec7ecf3b06279e3afec625afeca3de"
   },
   "actualites/soutenance-2023unip5228.html": {
-    "date": "2026-12-29",
-    "hash": "44ee0e29adf2e0a8a8cfd100720eb42d9b40696e71c84e94d4b0597e2f92cedb"
+    "date": "2027-01-01",
+    "hash": "31596cd691fe8af2e680d439fd7b2dfbd9ff0111ba1da51431c7c983e27c43e0"
   },
   "actualites/soutenance-2023unip5235.html": {
-    "date": "2026-12-29",
-    "hash": "75f1f4e22ba8115f3c6dcdd7a726c8d97b80d6a32917a5db43546a9634558780"
+    "date": "2027-01-01",
+    "hash": "378fb3a548d363b2ae52f18c89992ff1b25a067a9635653a20f824e3d04b92a7"
   },
   "actualites/soutenance-2023unip5249.html": {
-    "date": "2026-12-23",
-    "hash": "6f07d70f40b91c3cffc746b488090b461410a0cc423e49dcd3d8f050d87ff3a2"
+    "date": "2027-01-01",
+    "hash": "b66c64c79879df4688e41ecbbd86d27b469f5bcfb7ac9588f2c1fa2aa6317b06"
   },
   "actualites/soutenance-2024unip5193.html": {
-    "date": "2026-12-23",
-    "hash": "aa2d3792fbe36126e46678b025753f5838fa85fa003ae2b2940f546914b91cd9"
+    "date": "2027-01-01",
+    "hash": "97d64f5e7921a1edcc8eb8ca0ac1ccca3c2d06b61d8b08f1b16a810750f203b1"
   },
   "actualites/soutenance-2024unip5269.html": {
-    "date": "2026-12-23",
-    "hash": "d3314270eeaa064d11850e1aa41109bf11b58b72cf9968c5be8ba06d7b07da5a"
+    "date": "2027-01-01",
+    "hash": "8f88f167b743c26430200a2ebea648619f47a8024f92a050fbf3701f1c948aa9"
   },
   "actualites/soutenance-2024unip5288.html": {
-    "date": "2026-12-23",
-    "hash": "07fa08ac14eba2cec69303ce992383a92459ed67c8673d8aa165e46b2680dc3d"
+    "date": "2027-01-01",
+    "hash": "17876195f859e1fab1cec6e1aa5dfcdc18c2f46b722da852e1694db96e8dc1f4"
   },
   "actualites/soutenance-2024unip5298.html": {
-    "date": "2026-12-23",
-    "hash": "c1dc1573d5287dc3c4922c9722df34cdeb6faa597fb8b4fd4e150231a255f4a5"
+    "date": "2027-01-01",
+    "hash": "125718bb5c4050c6b5eb661bb7004fb13c1c08099fcc6ed31fb8108f9cd582e3"
   },
   "actualites/soutenance-2025unip5016.html": {
     "date": "2026-12-23",
     "hash": "69b631e347ca06bb00ced3ce8177fc957f94db60e2dd36cc0b3d89696ba42ca1"
   },
   "actualites/soutenance-2025unip5206.html": {
-    "date": "2026-12-23",
-    "hash": "1c3a4649283816220792a19ff1b7f2aecf63ee494c3ef19cf9f9f40e47a16857"
+    "date": "2027-01-01",
+    "hash": "f5caac1c9c6f0ba4b9c197700e9e7ffe71b523128e627a1ca11df35d66ef3182"
   },
   "actualites/soutenance-2025unip5247.html": {
-    "date": "2026-12-29",
-    "hash": "f8f39f04fcff4b6d653b3b9941d080e388b22e2eaafef8a767617d451c8a55cd"
+    "date": "2027-01-01",
+    "hash": "c52c219d01c73330c9bf1be150822c914c081a978651a8c8c624b7160351021d"
   },
   "actualites/soutenance-2026unip5016.html": {
-    "date": "2026-12-29",
-    "hash": "ef19cf37d7afc23141a7b5df3567b138dfcaffd119250701eeb1de8bdeadad50"
+    "date": "2027-01-01",
+    "hash": "d2995aaa8735dbf06e5a533257f40d4487c3b79933b837c12207c7ba8d6afb1c"
   },
   "actualites/soutenance-2026unip5031.html": {
-    "date": "2026-12-29",
-    "hash": "adba17dd0ad9b06e2f1c5058518a427c1a405e117cd2990a81a27f8e627173d2"
+    "date": "2027-01-01",
+    "hash": "534e9580df1dad97359ddb49d6e34fdeef46b2d8ee6c9235812da255e39e429f"
   },
   "actualites/soutenance-s378363.html": {
     "date": "2026-12-23",
@@ -1036,8 +1040,8 @@
     "hash": "49401f79691b6919c4d9bf252b26f34955c0afeccacae11e7decdb9226fc2926"
   },
   "actualites/soutenance-unite-pauline-thiebot.html": {
-    "date": "2026-12-29",
-    "hash": "bfe85dd3eb546d245e96b35aec65a1de2cb335f5fe2bea971ec09e2beb6344fd"
+    "date": "2027-01-01",
+    "hash": "e59fd5b602f7b9cbd27dd8dc4173e458f6533d5c93516118b4e2e31c2b63fd0a"
   },
   "actualites/soutenances-decembre-2026.html": {
     "date": "2026-12-23",
@@ -1052,8 +1056,8 @@
     "hash": "26f3e5df430384032497b588ad3630b63c15f337ea5c3c46d6a70f10df06e5f4"
   },
   "appels-offres.html": {
-    "date": "2026-12-31",
-    "hash": "73308ec8752ef382a0ab1ded70012d68396e5f45d489e3156c9b1175dcd96672"
+    "date": "2027-01-01",
+    "hash": "05e806725b75167a6e82cc6b33cd82b7cef718d29c6914abb2de5baccb941135"
   },
   "charte.html": {
     "date": "2026-12-23",
@@ -1068,8 +1072,8 @@
     "hash": "37fad8f0e4a955d20f9bc9c7e09dfa4808eedd7c8fbd60d77027969410af344d"
   },
   "en.html": {
-    "date": "2026-12-31",
-    "hash": "f6467874b88219e21385db67c5f9fadf173e53a3c64f0e2d384dc30c4b840c22"
+    "date": "2027-01-01",
+    "hash": "529d1c127833ab30a049c041a56e7b11e63e126f185ebb912bb5e8e1630ad3f1"
   },
   "equipe-1.html": {
     "date": "2026-12-23",
@@ -1104,12 +1108,12 @@
     "hash": "2f4e9946881df7086fd2cd43d114dcde7fd91cef0f566ce240de1c4afc8eeeb6"
   },
   "funding.html": {
-    "date": "2026-12-31",
-    "hash": "31f0f61a81a964a97b5f9d8fe045181c0fd1f84a2347e9652449a9e6ac2c5c7b"
+    "date": "2027-01-01",
+    "hash": "f03775f871b0f6c6ef7fa468e2ff0875606c05299a528f0d9af046d2e4b05588"
   },
   "index.html": {
-    "date": "2026-12-31",
-    "hash": "df3b810259d782943c74e65ea860c52bb9ca33642ae438b3eba2e6d20e47becb"
+    "date": "2027-01-01",
+    "hash": "0988d0a6433adb4f16bc1e9dee90c5ebb19800be3bfa777a3cb54ca7c90f30f2"
   },
   "intranet.html": {
     "date": "2026-12-23",
@@ -1712,8 +1716,8 @@
     "hash": "f8fbf55d7198a69d93913ead7480277ce3ccfd6607c2cbab1201d10dff1a730e"
   },
   "news.html": {
-    "date": "2026-12-31",
-    "hash": "0b1c512776955ba1188404118adff44ee867394ab727dcf8b1ab7f859f69ec2a"
+    "date": "2027-01-01",
+    "hash": "84fed0153fb840d1eb4b87cf422767dd2f83855d8e59980daa23222ccff5c2aa"
   },
   "news/academie-pharmacie-paris-2027.html": {
     "date": "2026-12-29",
@@ -1864,20 +1868,20 @@
     "hash": "62f571a482b553ccb23ab80cd02d57d9a70e5676fce295830306f88b6a95c2a9"
   },
   "news/focus-2-intoxications.html": {
-    "date": "2026-12-29",
-    "hash": "f6b7da1cb23f7a541f3b1abb4015c5192467250ac3dd9b508766ebc662426000"
+    "date": "2027-01-01",
+    "hash": "5260f60e5535ac953ae6789365827a0c40a9714dd23b2b7c1f7ca17e3ec479ef"
   },
   "news/focus-2026.html": {
-    "date": "2026-12-29",
-    "hash": "239601563dd2dc7b1f134315e32d8b5bdb3f15b46b90a0c5d219142a5853aa38"
+    "date": "2027-01-01",
+    "hash": "3420c9c66e847f73e19e9a3fd5feb05cc151261ec1a9c499329a8d279d1716d6"
   },
   "news/focus-3-lithium.html": {
-    "date": "2026-12-23",
-    "hash": "04f60e41d43ec7a0c29f5411c1da297b5f4442bd17c8c1afb676f1567c211cca"
+    "date": "2027-01-01",
+    "hash": "64c036f96f54ad9b2c1e55bb851e7b74b24049212ea8d410ac66e03559602d88"
   },
   "news/focus-4-avc.html": {
-    "date": "2026-12-23",
-    "hash": "21dda50659a74636b662a82c414f60ac04c3db165dbd710cc55688de2a90d2e1"
+    "date": "2027-01-01",
+    "hash": "7a4686ea1a6c17a93c7372ea1901cf739d36bd4253778257f31e2a820ae85d48"
   },
   "news/focus-5-memoire.html": {
     "date": "2026-12-23",
@@ -2523,6 +2527,10 @@
     "date": "2026-12-30",
     "hash": "00065685848853ca59b588eea736dba368ebff1b3fbb72a2923a96db8f8f65f4"
   },
+  "news/publications-2027-01.html": {
+    "date": "2027-01-01",
+    "hash": "877d7c2b7729b863a5503ca8633c581d06cbaf9c27df9d445f7c5226eb8fcc26"
+  },
   "news/rencontres-pharmacie-hiver-2027.html": {
     "date": "2026-12-23",
     "hash": "f1faa6cf115bf74bd39c6cf80338aee80adeda3067d9244e5174e716c5e2cdd8"
@@ -2576,84 +2584,84 @@
     "hash": "9822684b742e99ac2d679b4bdf6a92337832a03e5568d95568c3dbe788d3bdd8"
   },
   "news/soutenance-2014pa05p611.html": {
-    "date": "2026-12-29",
-    "hash": "a5aeba3b9e5090544ecdf385158bb2cca09370e259908fd4f3bc6aca7185be5f"
+    "date": "2027-01-01",
+    "hash": "d298a4eb579961319772d20970c781429819215aa672991346c22cb121a1cbb5"
   },
   "news/soutenance-2015uspcb162.html": {
-    "date": "2026-12-23",
-    "hash": "060f051192ff440306a24eef700038ca0246796691a5d8432926564f5e98f9a4"
+    "date": "2027-01-01",
+    "hash": "7f5d187ab00649d5f480c75b7800aa2fdb6e13a963fa89404f6aea1e560623f9"
   },
   "news/soutenance-2016uspcb148.html": {
-    "date": "2026-12-29",
-    "hash": "4be26eab91a4e11c965297bdbd387b35a5eb10b6509a3ea7dffdf4bf56cb4e6e"
+    "date": "2027-01-01",
+    "hash": "f897531bb45cca5d4e580db8d0ec4cc64617325f197e5eff03763144f90e41ba"
   },
   "news/soutenance-2016uspcc142.html": {
-    "date": "2026-12-29",
-    "hash": "f7106f6b9330e9cbc1abccbbafd0af170582539ca85a16add220a7d657f4024b"
+    "date": "2027-01-01",
+    "hash": "9f3771eba6966ab27fc6bb2b73487621ba7a02a504a2c49b5e7b732326f04f8c"
   },
   "news/soutenance-2017uspcb135.html": {
     "date": "2026-12-23",
     "hash": "304ed3236d2bd984447fc34c81399b3ded5ef90c628010d0ff118b06e05ef67e"
   },
   "news/soutenance-2017uspcb145.html": {
-    "date": "2026-12-23",
-    "hash": "bfd081cc6029cbd9fdf3c26aa508d3145b813fd3e3e8b24733b5b49633e28f9c"
+    "date": "2027-01-01",
+    "hash": "ddd113a3abd7908fc2fda1eb492ae415ed3d93e0d8531d1fe50a9a8928082073"
   },
   "news/soutenance-2017uspcb156.html": {
     "date": "2026-12-23",
     "hash": "e4ed28d8f178fbc85679446f688240bc5d5d7fff73d7cf7f821e81d505a8e3a3"
   },
   "news/soutenance-2018uspcb013.html": {
-    "date": "2026-12-23",
-    "hash": "9d53118a2d8a0815bd4250a281f5c8e7da8cb8177c2e3ecbd0b432574e0dcb87"
+    "date": "2027-01-01",
+    "hash": "1e2e3cb43d869968dd50f37ed41d6eb631b339489b9dd270069178f48ad0cd3e"
   },
   "news/soutenance-2018uspcb048.html": {
     "date": "2026-12-23",
     "hash": "928dc9d5fbaeb983aa29665a049800f26af98a2cc257e07f1dcba0b7706ffdad"
   },
   "news/soutenance-2018uspcc095.html": {
-    "date": "2026-12-29",
-    "hash": "adfd5fafa812a0cbce81623156ec89c83eb2cf848f8c9757ead809f93b4bb1d9"
+    "date": "2027-01-01",
+    "hash": "533f383789f6f2b8d8616aff9b184da6f2c4ad99089beda349ab8b324dc5d4b8"
   },
   "news/soutenance-2018uspcc168.html": {
-    "date": "2026-12-29",
-    "hash": "693d4500ea7e6b1e9009694e804131ee0262eece045a4440045ed7c80896eaf7"
+    "date": "2027-01-01",
+    "hash": "2f69176a833faf2f9f14ea71a3f283dfc45e0020b6cdd4ced1600a4be6b1babd"
   },
   "news/soutenance-2019unip5053.html": {
-    "date": "2026-12-23",
-    "hash": "38fafcd834f868bed6997252b721b751eeb15d7be1fbfda2409b3a15c06e5ea6"
+    "date": "2027-01-01",
+    "hash": "0b852add15641de254404107e590d1d802c12ae845a71ce74cccb1328fb69e54"
   },
   "news/soutenance-2020unip5001.html": {
-    "date": "2026-12-23",
-    "hash": "1812d369019d88d16d44eca92e8aee5043f1769292cf5a1420f43e7e8e3b1620"
+    "date": "2027-01-01",
+    "hash": "0289cf41edfb8fa990d762a65487e4cb1586aa172e6a2ff4b2ec8f4b243fae2c"
   },
   "news/soutenance-2021unip5025.html": {
-    "date": "2026-12-29",
-    "hash": "620fb47a64bce6695508618071298f8f5cd44012744f629ca89bd6db9c0b4c8b"
+    "date": "2027-01-01",
+    "hash": "05a9ed4a1b7e83864d99489e45d44347f0b74e45a4d45859b3b359b5483d05a7"
   },
   "news/soutenance-2021unip5032.html": {
     "date": "2026-12-23",
     "hash": "f363c1d1fc7b2f75352ac64e5f5cd6212a1ee79575108029a654c638ebc4a933"
   },
   "news/soutenance-2021unip5038.html": {
-    "date": "2026-12-23",
-    "hash": "d9e9809373e9381624510775192d012b634f0f8c41cfc23be9e5ea391c663907"
+    "date": "2027-01-01",
+    "hash": "3e513fc551248064ddd10e49113154f207f4be7313bfb81e11b07257aaabd92f"
   },
   "news/soutenance-2022unip5052.html": {
-    "date": "2026-12-23",
-    "hash": "5d3907eb0727d2973c9a93b1658cffc289c54333976a04eb39ed7b471f7823ef"
+    "date": "2027-01-01",
+    "hash": "9aba99120e635b8b6e85a88790f50f66145fabec2c613ea697f7a415e2ed163a"
   },
   "news/soutenance-2022unip5053.html": {
     "date": "2026-12-23",
     "hash": "810e376dcc44076f1cbe8f3e9c908d1d0dd767f3390832ed538b52ce060e3e11"
   },
   "news/soutenance-2022unip5137.html": {
-    "date": "2026-12-23",
-    "hash": "ff0939a88e886200e726b413ab56e10b7d05be4465f31cb4174cb699aca30c38"
+    "date": "2027-01-01",
+    "hash": "84999a07a716c8e717d41495a8b7c337ec601854c667e4953a913fcdd6a62ca4"
   },
   "news/soutenance-2022unip5190.html": {
-    "date": "2026-12-29",
-    "hash": "28039bc1217ad3185f155dc81871b9288c54dc8770f42435a51c86538d4690eb"
+    "date": "2027-01-01",
+    "hash": "ef6d84fbe2976570d6745b1a07b1c636bd9394d33ce3a78244d956fe7a36a711"
   },
   "news/soutenance-2022unip5222.html": {
     "date": "2026-12-23",
@@ -2672,52 +2680,52 @@
     "hash": "7d9474cacdbe5b09743538058b9741fdbcc0124d9e5894165652a62a1e56f128"
   },
   "news/soutenance-2023unip5228.html": {
-    "date": "2026-12-29",
-    "hash": "c33987fd38eb1c765f7d7aac1cd71b5a5dca6889996fbf0ef39f699fbc61c047"
+    "date": "2027-01-01",
+    "hash": "76913722af6ebb98e0417b111fa648d5bd7f036435343e0869de3057663c56fd"
   },
   "news/soutenance-2023unip5235.html": {
-    "date": "2026-12-29",
-    "hash": "ba439f8d0871033c4b29cc23c2828c16a00a1d65dc7466c34d0cd9ee95c1ddc5"
+    "date": "2027-01-01",
+    "hash": "37ac84012237c5d0a50f7e65d042d133e679512ff27aee701dbfece4a147ca4e"
   },
   "news/soutenance-2023unip5249.html": {
-    "date": "2026-12-23",
-    "hash": "71259f32874b0ec5827230611749e74deaba11a647fab085b48cda7f4c6b70de"
+    "date": "2027-01-01",
+    "hash": "b3531e556d743e1009ba71301ef3571901918be4dc35be4e5fde76c2a2b40a23"
   },
   "news/soutenance-2024unip5193.html": {
-    "date": "2026-12-23",
-    "hash": "cdd433e8125c9f7b0d01c2bc7c13374b863a24192fe4cf2e3032ba810f4fa671"
+    "date": "2027-01-01",
+    "hash": "266107cbf45896276dec57e936586c3a2129ced54e137164042f6a2f0eb31403"
   },
   "news/soutenance-2024unip5269.html": {
-    "date": "2026-12-23",
-    "hash": "7c06e3ec95cd68c852a6526a92f4af49d0431eba072e9809462cd24f51fd7a2f"
+    "date": "2027-01-01",
+    "hash": "a7b4d5e2ee46d381410065f52eb9dc63df7c7b0f3ec8965517096026b16c2121"
   },
   "news/soutenance-2024unip5288.html": {
-    "date": "2026-12-23",
-    "hash": "1609cc414ae21d720018de4075cffb45cd0251eb25fb4a2cefb50c15ea686789"
+    "date": "2027-01-01",
+    "hash": "cc2682a932b4324c453b092d7293dfc4bdb858c84a723499b9fd627af0655ccc"
   },
   "news/soutenance-2024unip5298.html": {
-    "date": "2026-12-23",
-    "hash": "90ad1ea59596718e5ac5887d8c2ed9b17e4017ba054a97d11e9288cf62f282b7"
+    "date": "2027-01-01",
+    "hash": "1a39fc7dc2ca8a07c150fc26fd5c2a77d9bc0445e70013f7aafa56d3a51dcd8c"
   },
   "news/soutenance-2025unip5016.html": {
     "date": "2026-12-23",
     "hash": "d2221e828344b742065f376244e4a3c1ba568ab66eb9160a4f6d9353eeea4526"
   },
   "news/soutenance-2025unip5206.html": {
-    "date": "2026-12-23",
-    "hash": "13a41f761025c5390af736d3c99e91f6c3c4c679457923da872461850c9ec28c"
+    "date": "2027-01-01",
+    "hash": "ef33a907d2ff84620fe28c01a329cdb08b23b4394a8ed3acfd50d42065e3fc25"
   },
   "news/soutenance-2025unip5247.html": {
-    "date": "2026-12-29",
-    "hash": "d0d631234f6a816eb2f19438da60c60391d40a9f62403d17a16c190c56709106"
+    "date": "2027-01-01",
+    "hash": "f2bd2c4e5d9e8255f2d2721d5d7bbe2024a3ff944eda8a75c1f5dde59017ab2a"
   },
   "news/soutenance-2026unip5016.html": {
-    "date": "2026-12-29",
-    "hash": "ba5195c1ac0c8d2bfc60ae85e78fbdea637c430ca05ed8c45fee84cde94323bc"
+    "date": "2027-01-01",
+    "hash": "704e80f2c75edd6a777efbaca64b9c8cb4478dc31c2700f92cc070be59f95da4"
   },
   "news/soutenance-2026unip5031.html": {
-    "date": "2026-12-29",
-    "hash": "42ef9c3eaef90594274ce13775cac070b333eb4f63ceeaa710635e1d4c01f543"
+    "date": "2027-01-01",
+    "hash": "7a0df7aeae72a8a075c307c5a2a499091114e17c7f2a6d8d32ab2d419dab9836"
   },
   "news/soutenance-s378363.html": {
     "date": "2026-12-23",
@@ -2728,8 +2736,8 @@
     "hash": "7d269e925ef73aba4a38e9295380660ad88f1b863f626350d97596ce2e272bef"
   },
   "news/soutenance-unite-pauline-thiebot.html": {
-    "date": "2026-12-29",
-    "hash": "8565c479bfae72e8a1474eab64285126de2d52e112c6393af0fd26683a54f300"
+    "date": "2027-01-01",
+    "hash": "58723aa04e801933ce802e10ac9a7360247d9bf15d7a57673ef91d4ef865d045"
   },
   "news/soutenances-decembre-2026.html": {
     "date": "2026-12-23",
@@ -3756,8 +3764,8 @@
     "hash": "cdf18d45c347cab6e177e5eb8651258988f2ac65c00a7ba79aba1f35b2e4e872"
   },
   "publications/chiffres.html": {
-    "date": "2026-12-31",
-    "hash": "dd240c3bbbae3d7b47ebea695b258c8e8f68251f5114bb32d479a25e362b59bd"
+    "date": "2027-01-01",
+    "hash": "d7dcb19521409afac62a1a2ed86fbdea3a2c95981c823cd4f01c6024cb4db191"
   },
   "publications/equipe-1.html": {
     "date": "2026-12-31",
@@ -3780,8 +3788,8 @@
     "hash": "d0c1d2c71226390cda1b19dc2069eed4aed9903c3c1f64e8df50ad17363b33cc"
   },
   "publications/figures.html": {
-    "date": "2026-12-31",
-    "hash": "86d2961b0a1e6436c959ac9e900cb8d41a2bd92babf836ec15a44cea32bf96d3"
+    "date": "2027-01-01",
+    "hash": "9db03d9faff8ce637572d02d6a186f83d78bb38c5971d3595339724a4ff23554"
   },
   "publications/nd-en.html": {
     "date": "2026-12-30",
@@ -3836,16 +3844,16 @@
     "hash": "81531218915d45818326a3daa7ee60fe2ae47fb6cde10e3de080e465cb5e08ab"
   },
   "recherche.html": {
-    "date": "2026-12-29",
-    "hash": "9f98395ed4ad836cabd261349f6e6269b1f0645b3c0aee41f0a3d80bc423315a"
+    "date": "2027-01-01",
+    "hash": "2b33ee335d3d0d56e55a06925415763af0d0ccc0066cc9741114884c88d6d9c4"
   },
   "rejoindre.html": {
     "date": "2026-12-23",
     "hash": "45e551343678dfc2b9e2b56e50bd41a1db64c0a513e3f2525b34f216dc5c705d"
   },
   "search.html": {
-    "date": "2026-12-29",
-    "hash": "5d96902231f986122809e1678b4d3699832b16ee05735583e1864bda73dab5f2"
+    "date": "2027-01-01",
+    "hash": "c98516a130433de911ba0bb8a9ed2fb0b643499ad49ee14231ebd73bbb0bdba9"
   },
   "seminaires.html": {
     "date": "2026-12-30",
@@ -3864,28 +3872,28 @@
     "hash": "369514b2916082f30be5e4e26bdb380481705b6919f9a4f957de17f244314d5b"
   },
   "team-1.html": {
-    "date": "2026-12-31",
-    "hash": "694b438d72347361dd88f29740bd0c03aceec9f50831f01410afd77cecde8a21"
+    "date": "2027-01-01",
+    "hash": "6e72371b1226eeada223620ec6658c4f9968ef807f460977679ff2ef7f567559"
   },
   "team-2-publications.html": {
     "date": "2026-12-23",
     "hash": "322d8f4c7734d9b36871af155f3184da5255f927534ec2c19a49f17a7dc48978"
   },
   "team-2.html": {
-    "date": "2026-12-31",
-    "hash": "1daf366841364d708bc0226e332df50405fd9d103d67ad38dfe3638d7978b70b"
+    "date": "2027-01-01",
+    "hash": "e3f46660bb3d069bf01eaa893cb59b85568aaa5724c3da63897d67df5475d585"
   },
   "team-3.html": {
-    "date": "2026-12-31",
-    "hash": "acf9bd272bb997b05074cf6464b0cd451e1032930e70bb197a0a66244bc526cb"
+    "date": "2027-01-01",
+    "hash": "0e98c42fff2d364e8719f55cad5e99e05928a6cfc2ea4df21dc5ff6bcfcc55b6"
   },
   "team-4.html": {
-    "date": "2026-12-31",
-    "hash": "2643aa09e75d2db68179e66376b7e6b878ef8c2ab5f0ff44a3dc0475fb4159a3"
+    "date": "2027-01-01",
+    "hash": "b6b14e38eecc896713f20c75846a85a2eebf2dce1481de4f559c99ac8c5576c8"
   },
   "team-5.html": {
-    "date": "2026-12-31",
-    "hash": "737e4035421d888707e0e6b7b788d18f7620e2f932ad59e133f81f34355fe2c1"
+    "date": "2027-01-01",
+    "hash": "a0ff441706cacbf38f2bf95eb54c9860224babf29358c61ae0477afd810f8616"
   },
   "teams.html": {
     "date": "2026-12-23",
