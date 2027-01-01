@@ -336,6 +336,54 @@
     "resume_en": "PhD students and eligible postdocs can request €500 to €800 to present a poster. Submit a first-author abstract first. Check FENS membership, nationality, residence and career-stage rules."
   },
   {
+    "id": "ohbm-karl-zilles-2027",
+    "titre": "Prix Karl Zilles de neurosciences intégratives",
+    "financeur": "Organization for Human Brain Mapping",
+    "resume": "Ce prix de 500 USD distingue un doctorant ou un postdoctorant ayant publié un travail qui associe neuroanatomie moderne et imagerie multimodale in vivo. Les recherches sur les barrières cérébrales de l’équipe 3 peuvent s’y prêter si elles combinent ces approches chez l’humain. Joindre la publication et un argumentaire de 1 000 mots maximum.",
+    "etape": "Nomination individuelle · Dossier complet",
+    "echeance": "2027-02-09T05:59:00+01:00",
+    "url": "https://www.humanbrainmapping.org/KarlZillesAward/",
+    "titre_en": "Karl Zilles Award in Integrative Neuroscience",
+    "etape_en": "Individual nomination · Full submission",
+    "resume_en": "This USD 500 prize recognises a PhD student or postdoctoral fellow whose published work combines modern neuroanatomy with multimodal in vivo imaging. Team 3 researchers studying brain barriers could qualify if they combine these approaches in humans. Include the paper and a statement of up to 1,000 words."
+  },
+  {
+    "id": "ohbm-jeunes-chercheurs-2027",
+    "titre": "Cartographie du cerveau humain · Prix de début de carrière",
+    "financeur": "Organization for Human Brain Mapping",
+    "resume": "Ce prix de 500 USD récompense une contribution majeure à la cartographie du cerveau humain, par exemple sur les marqueurs de rechute étudiés en imagerie par l’équipe 1. La personne proposée doit avoir terminé son postdoctorat ou son internat dans les dix ans précédant la remise du prix, hors congés familiaux. Fournir un argumentaire, une biographie et une sélection de publications.",
+    "etape": "Nomination individuelle · Dossier complet",
+    "echeance": "2027-02-09T05:59:00+01:00",
+    "url": "https://www.humanbrainmapping.org/EarlyCareerInvestigatorAward/",
+    "titre_en": "Human brain mapping · Early Career Investigator Award",
+    "etape_en": "Individual nomination · Full submission",
+    "resume_en": "This USD 500 prize honours a major contribution to human brain mapping, such as imaging research on relapse markers in Team 1. Nominees must have completed a postdoctoral fellowship or residency within ten years of the award, excluding family leave. Include a nomination statement, a biography and selected publications."
+  },
+  {
+    "id": "ohbm-science-ouverte-2027",
+    "titre": "Science ouverte en neuroimagerie · Prix de l’OHBM",
+    "financeur": "Organization for Human Brain Mapping",
+    "resume": "Ce prix de 500 USD récompense une personne ou une équipe qui a fait progresser durablement la science ouverte en neurosciences. Le partage de données ou de logiciels d’imagerie cérébrale des équipes 1 et 3 peut en relever. Chaque candidat doit être membre à jour de sa cotisation à l’OHBM. Décrire les retombées en 1 000 mots maximum.",
+    "etape": "Nomination individuelle ou collective · Dossier complet",
+    "echeance": "2027-02-09T05:59:00+01:00",
+    "url": "https://www.humanbrainmapping.org/OpenScienceAward/",
+    "titre_en": "OHBM Open Science Award",
+    "etape_en": "Individual or team nomination · Full submission",
+    "resume_en": "This USD 500 prize recognises sustained leadership in open science by an individual or team. Shared brain imaging data or software from Teams 1 and 3 could qualify. All nominees must be OHBM members in good standing. Describe the impact on the community in up to 1,000 words."
+  },
+  {
+    "id": "ohbm-replication-2027",
+    "titre": "Prix de réplication en neuroimagerie humaine",
+    "financeur": "Organization for Human Brain Mapping",
+    "resume": "Ce prix de 500 USD distingue une étude de réplication en neuroimagerie humaine, par exemple sur un biomarqueur de rechute de l’équipe 1. L’étude doit paraître dans une revue à comité de lecture ou sur une plateforme de prépublications reconnue avant la clôture. Priorité aux travaux marquants des deux dernières années. Joindre le lien et une lettre de 300 mots.",
+    "etape": "Nomination individuelle ou collective · Dossier complet",
+    "echeance": "2027-02-09T05:59:00+01:00",
+    "url": "https://www.humanbrainmapping.org/ReplicationAward/",
+    "titre_en": "Human neuroimaging · Replication Award",
+    "etape_en": "Individual or team nomination · Full submission",
+    "resume_en": "This USD 500 prize recognises a replication study in human neuroimaging, for example on a relapse biomarker studied by Team 1. The study must appear in a peer-reviewed journal or a recognised preprint archive before the deadline. Priority goes to influential work from the past two years. Include a link and a 300-word nomination letter."
+  },
+  {
     "id": "efsd-lilly-jeunes-2027",
     "titre": "EFSD–Lilly · Jeunes chercheurs en diabétologie",
     "financeur": "EFSD",

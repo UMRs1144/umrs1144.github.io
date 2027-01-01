@@ -156,5 +156,9 @@
   "European Hematology Association": {
     "logo": "eha.png",
     "source": "https://ehaweb.org/app/uploads/2025/06/eha-favicon-256x256.png"
+  },
+  "Organization for Human Brain Mapping": {
+    "logo": "ohbm.png",
+    "source": "https://www.humanbrainmapping.org/templates/1013/images/hbm_logo.png"
   }
 }
