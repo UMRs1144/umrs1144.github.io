@@ -384,6 +384,18 @@
     "resume_en": "This USD 500 prize recognises a replication study in human neuroimaging, for example on a relapse biomarker studied by Team 1. The study must appear in a peer-reviewed journal or a recognised preprint archive before the deadline. Priority goes to influential work from the past two years. Include a link and a 300-word nomination letter."
   },
   {
+    "id": "rsna-aws-radiologie-2027",
+    "titre": "IA en radiologie · Évaluer le bénéfice et les risques de l’automatisation",
+    "financeur": "RSNA Research & Education Foundation · AWS",
+    "resume": "Jusqu’à 75 000 USD sur un an pour étudier les systèmes d’IA autonomes ou semi-autonomes en radiologie. L’équipe 4 pourrait évaluer la priorisation des examens en cas de suspicion d’AVC. Le porteur, à tout stade de carrière en France, doit être membre de la RSNA pendant la candidature et le projet, avec un établissement habilité à gérer les fonds. Si son adhésion est gratuite, un co-investigateur doit être membre cotisant. Une seule demande par porteur, sans cumul avec une autre aide de la fondation RSNA.",
+    "etape": "Dossier complet en ligne avec page de signatures numérisée",
+    "echeance": "2027-02-13T06:59:00+01:00",
+    "url": "https://www.rsna.org/research/funding-opportunities/research-grants/aws-sponsored-research-grant",
+    "titre_en": "AI in radiology · Evaluating the benefits and risks of automation",
+    "etape_en": "Full online application with a scanned signature page",
+    "resume_en": "Up to USD 75,000 for one year to study autonomous or semi-autonomous AI systems in radiology. Team 4 could assess how these tools prioritise scans for suspected stroke. Applicants in France at any career stage must be RSNA members in good standing from application through the award and have an institution able to administer funds. Non-paying members need a dues-paying RSNA co-investigator. One application per investigator and no concurrent RSNA Foundation grant."
+  },
+  {
     "id": "efsd-lilly-jeunes-2027",
     "titre": "EFSD–Lilly · Jeunes chercheurs en diabétologie",
     "financeur": "EFSD",
