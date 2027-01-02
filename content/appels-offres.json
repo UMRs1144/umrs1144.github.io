@@ -384,6 +384,18 @@
     "resume_en": "This USD 500 prize recognises a replication study in human neuroimaging, for example on a relapse biomarker studied by Team 1. The study must appear in a peer-reviewed journal or a recognised preprint archive before the deadline. Priority goes to influential work from the past two years. Include a link and a 300-word nomination letter."
   },
   {
+    "id": "sophie-germain-quebec-france-2027",
+    "titre": "Sophie Germain · Séjour de recherche du Québec vers la France",
+    "financeur": "Fonds de recherche du Québec · Consulat général de France à Québec",
+    "resume": "Les cinq équipes peuvent accueillir un doctorant ou un postdoctorant d’une université québécoise reconnue par le FRQ. Le candidat doit être domicilié au Québec depuis au moins un an. Les cotutelles France–Québec sont exclues. La bourse de 3 000 CAD, attribuable une seule fois, finance un séjour de recherche d’au moins un mois. Le règlement prévoit jusqu’à dix bourses pour les candidats de nationalité française. L’établissement français fournit une invitation datée.",
+    "etape": "Dossier individuel complet sur FRQnet",
+    "echeance": "2027-02-11T22:00:00+01:00",
+    "url": "https://frq.gouv.qc.ca/programme/bourses-de-mobilite-quebec-france-sophie-germain-2/",
+    "titre_en": "Sophie Germain · Research visits from Québec to France",
+    "etape_en": "Full individual application via FRQnet",
+    "resume_en": "All five teams can host PhD students or postdoctoral fellows from a Québec university recognised by the FRQ. Applicants must have lived in Québec for at least one year. Doctorates under a France–Québec cotutelle agreement are excluded. The one-time CAD 3,000 award supports research visits of at least one month. The rules provide for up to ten awards for French citizens. The French host institution supplies an invitation stating the dates."
+  },
+  {
     "id": "rsna-aws-radiologie-2027",
     "titre": "IA en radiologie · Évaluer le bénéfice et les risques de l’automatisation",
     "financeur": "RSNA Research & Education Foundation · AWS",

@@ -164,5 +164,9 @@
   "RSNA Research & Education Foundation": {
     "logo": "rsna.svg",
     "source": "https://www.rsna.org/-/media/images/rsna/menu/logo.svg?iar=0&rev=221743ad6305477e999961ebbff8e994&hash=7A1B9E759BFB33FFCE204D9681AB6F48"
+  },
+  "Consulat général de France à Québec": {
+    "logo": "consulat-france-quebec.jpg",
+    "source": "https://frq.gouv.qc.ca/app/uploads/2026/01/logocons-quebec-2-002-300x248.jpg"
   }
 }
